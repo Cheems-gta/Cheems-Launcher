@@ -16,7 +16,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          # Host toolchains are distinct from the Android JRE packed in assets.
+          java-version: |
+            8
+            17
+            21
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -73,7 +77,8 @@ jobs:
       - name: Build embedded debug APK (compile only)
         working-directory: runtime-host
         run: |
-          gradle :app_pojavlauncher:assembleDebug
+          gradle -q javaToolchains
+          gradle :app_pojavlauncher:assembleDebug --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
       # No APK upload or release: third-party license and authentication review required.

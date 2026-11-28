@@ -1,7 +1,9 @@
 name: Preview CI
 on:
   push:
+    branches-ignore: [runtime-preview]
   pull_request:
+    branches-ignore: [runtime-preview]
   workflow_dispatch:
 permissions:
   contents: read

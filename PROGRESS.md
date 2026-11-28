@@ -18,3 +18,5 @@ v0.1.5：用户反馈横屏空间不足和缺少开始游戏按钮。新增紧�
 v0.1.6-runtime 实验分支：固定 Amethyst 上游提交；Flutter AAR 内嵌原生宿主、固定 Java JAR 执行桥、源码构建 CI。未运行 CI/设备测试，未发布 APK。源码审查发现上游登录标识及凭据日志风险，实验不暴露原启动界面，不提供账号登录。main 保留用户认可的 v0.1.5。
 
 本地宿主验证：javac --release 8、jar cfe、java -jar 固定探针通过，输出 CHEEMS_JVM_OK / Java 21.0.12.1 / amd64；仅证明测试 JAR 可执行，不是 Android JVM。当前环境缺 Flutter/Gradle，完整 Android 构建与真机执行未验证。
+
+运行层 CI 46136110550：Java 探针、Flutter AAR、上游源码、移动 JRE8 下载、宿主准备均通过；最终构建因 MioLibPatcher 需要宿主 JDK8 而失败。普通 CI 46136110440 的 Rust/Flutter 测试通过，Android 构建因 Maven Central 429 失败。安装宿主 JDK8/17/21，明确工具链发现并开启 stacktrace；实验分支不再自动运行普通 APK 工作流。新结果待确认。
