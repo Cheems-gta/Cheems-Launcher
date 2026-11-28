@@ -66,15 +66,18 @@ touch_sent=0
 for attempt in $(seq 1 240); do
   if [[ "$mode" == graphics && "$touch_sent" == 0 ]]; then
     ready="$(adb shell run-as "$pkg" cat cache/cheems-touch-ready.txt 2>/dev/null | tr -d '\r' || true)"
-    bounds="$(sed -n 's/.*Touch bounds: //p' "$log" | tail -1)"
-    if [[ "$ready" == READY && "$bounds" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ [0-9]+$ ]]; then
+    if [[ "$ready" == READY ]]; then
+      bounds="$(adb exec-out run-as "$pkg" cat cache/cheems-touch-bounds.txt | tr -d '\r')"
       read -r ox oy w h <<< "$bounds"
-      if (( w > 64 && h > 64 )); then
-        # W and an unoccupied menu surface: real input down/up/cursor events.
-        adb shell input swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
-        adb shell input swipe "$((ox+w*50/100))" "$((oy+h*50/100))" "$((ox+w*60/100))" "$((oy+h*55/100))" 300
-        touch_sent=1
+      if ! [[ "$bounds" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ [0-9]+$ ]] || (( w <= 64 || h <= 64 )); then
+        echo "::error::Invalid touch overlay bounds: $bounds"
+        exit 1
       fi
+      echo "Injecting Android W and menu gestures into overlay ($bounds)"
+      adb shell input touchscreen swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
+      adb shell input touchscreen swipe "$((ox+w*50/100))" "$((oy+h*50/100))" "$((ox+w*60/100))" "$((oy+h*55/100))" 300
+      touch_sent=1
+      touch_deadline=$((SECONDS+125))
     fi
   fi
   marker="$(adb shell run-as "$pkg" cat "cache/$marker_file" 2>/dev/null | tr -d '\r' || true)"
@@ -95,6 +98,10 @@ for attempt in $(seq 1 240); do
       echo 'This does not establish Minecraft gameplay, ARM64 or authentication compatibility.'
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
+  fi
+  if (( touch_sent && SECONDS >= ${touch_deadline:-0} )); then
+    echo "::error::Android gestures sent but GLFW callback verification timed out"
+    exit 1
   fi
   if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed|Graphics probe failed|CHEEMS_GL_FAILED' "$log"; then
     echo "::error::The Android JVM invocation failed."

@@ -116,6 +116,8 @@ final class CheemsTouchControls extends View {
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){
+        if (diagnostic && (e.getActionMasked() == MotionEvent.ACTION_DOWN || e.getActionMasked() == MotionEvent.ACTION_UP))
+            android.util.Log.i("CheemsProbe", "Overlay received " + MotionEvent.actionToString(e.getActionMasked()));
         boolean now=grabbed();
         if(now!=lastGrab){releaseAll();lastGrab=now;}
         switch(e.getActionMasked()){

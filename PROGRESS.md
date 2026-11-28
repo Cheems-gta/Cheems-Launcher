@@ -56,3 +56,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46188615295 已验证 Android x86_64 管道、官方 Main 解析及图形回归。本轮接通启动页的已授权会话、1.21.1 数据复验、Java21 组件准备、独立游戏进程及固定 Minecraft main 调用。会话参数经仅同 UID 能消费一次的 Binder 和匿名管道传递；诊断走同一跨进程通道以便 CI 回归。本地使用 Android API 28 android.jar 编译 GameArgumentBinder、JvmArguments 通过，git diff --check 通过。新版尚待 CI、真实登录、ARM64 世界及触控验证。
 
 46196930025 (42ff45a) CI success：游戏启动桥已编译且 Binder/管道、官方 Main 解析、JVM/图形回归通过；没有真实账号或游戏世界测试。第六阶段首轮新增默认 Android 触控覆盖层，GLFW 键码 W/A/S/D/Space/E/Escape/Shift、鼠标左右键、抓取状态下相对视角、菜单绝对指针、各指针独立动作及暂停/取消释放；图形诊断等待 adb 实际 MotionEvent 并要求内嵌 JVM 收到 W/鼠标按下释放及 cursor 回调。新版 CI 尚待验证。自定义布局、真正多指事件验收、输入法与世界仍待完成。
+
+46199184906 的 x86_64 模拟器已创建触控就绪文件，五个 GLFW 回调标志均超时。旧脚本依赖从流式 logcat 提取布局范围，诊断未记录手势是否已注入。本轮改为直接读取诊断 Activity 写入私有缓存的屏幕范围，在注入前打印坐标，记录覆盖层收到的按下与抬起，并为回调等待单独设限。保留全部 JVM 回调验收条件。本地 bash -n、git diff --check 和带 CRLF 的真实布局范围样例脚本测试通过，设备复验待 CI。

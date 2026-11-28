@@ -35,7 +35,13 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
         setContentView(layout);
         if (diagnostic) controls.post(() -> {
             int[] xy = new int[2]; controls.getLocationOnScreen(xy);
-            Log.i("CheemsProbe", "Touch bounds: " + xy[0] + " " + xy[1] + " " + controls.getWidth() + " " + controls.getHeight());
+            String bounds = xy[0] + " " + xy[1] + " " + controls.getWidth() + " " + controls.getHeight();
+            File file = new File(getCacheDir(), "cheems-touch-bounds.txt");
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(bounds.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            } catch (java.io.IOException e) {
+                Log.e("CheemsProbe", "Could not publish touch bounds", e);
+            }
         });
     }
     @Override public void surfaceCreated(SurfaceHolder holder) {}
