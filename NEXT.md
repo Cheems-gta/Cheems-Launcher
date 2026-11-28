@@ -43,3 +43,5 @@
 23. 第五阶段先验证启动计划单元测试，再通过官方实际 1.21.1 元数据和下载内容核对参数/依赖，衔接安全的 Android Native 游戏启动桥。真实微软应用审批、会话、ARM64 验证、许可证审查继续保留为发布阻塞；未获正版授权不启动实际 Minecraft。
 
 24. 检查 official-install 任务实际下载、逐文件校验与最终 classpath 结果；结合已有移动 LWJGL/JVM 准备 native 游戏入口。
+
+25. 确认移动类路径在模拟器产生 Mobile LWJGL modules resolved 和图形回读标记。将同一组装函数接入已校验的 41 项游戏类路径，验证 Java21 能解析官方 Main 入口，再接授权会话和触屏。

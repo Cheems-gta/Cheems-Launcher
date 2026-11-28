@@ -64,6 +64,7 @@ ET.SubElement(intent,'category',{a+'name':'android.intent.category.LAUNCHER'})
 ET.SubElement(application,'meta-data',{a+'name':'flutterEmbedding',a+'value':'2'})
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
 shutil.copyfile(source/'runtime/CheemsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsActivity.java')
+shutil.copyfile(source/'runtime/MobileClasspath.java',app/'src/main/java/net/kdt/pojavlaunch/MobileClasspath.java')
 shutil.copyfile(source/'runtime/CheemsGraphicsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsGraphicsActivity.java')
 shutil.copyfile(source/'runtime/probe-build/cheems-graphics.jar',app/'src/main/assets/cheems-graphics.jar')
 for major in (8, 17, 21):

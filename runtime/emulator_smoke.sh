@@ -62,6 +62,7 @@ for attempt in $(seq 1 240); do
      printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
+      grep -Fxq 'Mobile LWJGL modules resolved' <<< "$marker" || { echo "::error::Mobile modules missing"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified" || { echo "::error::Basic graphics readback not verified"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Shader texture VBO VAO FBO depth verified" || { echo "::error::Textured graphics pipeline not verified"; exit 1; }
     fi

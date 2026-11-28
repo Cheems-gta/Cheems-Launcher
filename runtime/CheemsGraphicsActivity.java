@@ -63,10 +63,8 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             Runtime runtime = MultiRTUtils.forceReread("Cheems21");
             if (runtime.javaVersion != 21) throw new IllegalStateException("Java 21 not ready");
             File root = new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3");
-            File core = new File(root, "lwjgl.jar");
-            File merged = new File(root, "lwjgl-3.3.3-merged-modules.jar");
-            if (!core.isFile() || !merged.isFile() || !new File(Tools.lwjglNativesDir).isDirectory())
-                throw new IllegalStateException("LWJGL components not ready");
+            if (!new File(Tools.lwjglNativesDir).isDirectory())
+                throw new IllegalStateException("LWJGL natives not ready");
             File jar = new File(getCacheDir(), "cheems-graphics.jar");
             try (InputStream in = getAssets().open("cheems-graphics.jar");
                  FileOutputStream out = new FileOutputStream(jar)) {
@@ -76,7 +74,7 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             }
             File marker = new File(getCacheDir(), "cheems-graphics-result.txt");
             if (marker.exists() && !marker.delete()) throw new IllegalStateException("Cannot reset graphics marker");
-            String cp = core.getAbsolutePath() + ":" + merged.getAbsolutePath() + ":" + jar.getAbsolutePath();
+            String cp = MobileClasspath.for1211(root, java.util.Collections.singletonList(jar));
             List<String> args = new ArrayList<>(Arrays.asList(
                 "-Djava.library.path=" + Tools.lwjglNativesDir + ":" + Tools.NATIVE_LIB_DIR,
                 "-Dorg.lwjgl.librarypath=" + Tools.lwjglNativesDir,

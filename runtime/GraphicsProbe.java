@@ -29,6 +29,11 @@ public final class GraphicsProbe {
 
     private static void run(String[] args) throws Exception {
         if (args.length != 1) throw new IllegalArgumentException("Expected private result path");
+        for (String module : new String[] {
+                "org.lwjgl.util.freetype.FreeType", "org.lwjgl.openal.AL10",
+                "org.lwjgl.stb.STBImage", "org.lwjgl.util.tinyfd.TinyFileDialogs"}) {
+            Class.forName(module, false, GraphicsProbe.class.getClassLoader());
+        }
         if (!GLFW.glfwInit()) throw new IllegalStateException("GLFW init failed");
         long window = 0;
         try {
@@ -54,7 +59,7 @@ public final class GraphicsProbe {
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved";
             // Publish the complete result atomically, after all graphics assertions.
             Path target = Paths.get(args[0]);
             Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
