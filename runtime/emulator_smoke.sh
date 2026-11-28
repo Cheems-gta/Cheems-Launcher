@@ -63,6 +63,8 @@ adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime
 logpid=$!
 adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true --ei cheems.ci.major "$major" "${extra[@]}"
 touch_sent=0
+menu_attempts=0
+menu_retry_at=0
 for attempt in $(seq 1 240); do
   if [[ "$mode" == graphics && "$touch_sent" == 0 ]]; then
     ready="$(adb shell run-as "$pkg" cat cache/cheems-touch-ready.txt 2>/dev/null | tr -d '\r' || true)"
@@ -73,11 +75,23 @@ for attempt in $(seq 1 240); do
         echo "::error::Invalid touch overlay bounds: $bounds"
         exit 1
       fi
-      echo "Injecting Android W and menu gestures into overlay ($bounds)"
+      echo "Injecting Android W gesture into overlay ($bounds)"
       adb shell input touchscreen swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
-      adb shell input touchscreen swipe "$((ox+w*50/100))" "$((oy+h*50/100))" "$((ox+w*60/100))" "$((oy+h*55/100))" 300
       touch_sent=1
       touch_deadline=$((SECONDS+125))
+    fi
+  fi
+  if [[ "$mode" == graphics && "$touch_sent" == 1 ]] && (( menu_attempts < 3 && SECONDS >= menu_retry_at )); then
+    key_ack="$(adb exec-out run-as "$pkg" cat cache/cheems-touch-key.txt 2>/dev/null | tr -d '\r' || true)"
+    if [[ "$key_ack" == KEY_OK ]]; then
+      menu_attempts=$((menu_attempts+1))
+      echo "W acknowledged by embedded GLFW; injecting menu gesture $menu_attempts"
+      # Use a clear central area and allow separate Android input dispatch cycles.
+      adb shell input touchscreen tap "$((ox+w*45/100))" "$((oy+h*35/100))"
+      sleep 1
+      adb shell input touchscreen swipe "$((ox+w*45/100))" "$((oy+h*35/100))" "$((ox+w*60/100))" "$((oy+h*45/100))" 500
+      menu_retry_at=$((SECONDS+8))
+      adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4 || true
     fi
   fi
   marker="$(adb shell run-as "$pkg" cat "cache/$marker_file" 2>/dev/null | tr -d '\r' || true)"

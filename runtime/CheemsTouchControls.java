@@ -95,6 +95,7 @@ final class CheemsTouchControls extends View {
             int mode=grabbed()?LOOK:MENU;
             if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);hold(LEFT);}}
         }
+        if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
         fingers.put(e.getPointerId(i),new Finger(code,x,y));hold(code);
     }
     private void move(MotionEvent e){
@@ -112,6 +113,7 @@ final class CheemsTouchControls extends View {
     }
     private void up(int id){
         Finger f=fingers.get(id);if(f==null)return;
+        if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==MENU)release(LEFT);else release(f.code);
         fingers.remove(id);
     }

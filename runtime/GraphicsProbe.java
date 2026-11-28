@@ -95,15 +95,22 @@ public final class GraphicsProbe {
             if (Double.isFinite(x) && Double.isFinite(y) && (x != 0 || y != 0)) events[4] = true;
         });
         GLFW.glfwShowWindow(window);
+        GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
         GLFW.glfwSetKeyCallback(window,key);
         GLFW.glfwSetMouseButtonCallback(window,mouse);
         GLFW.glfwSetCursorPosCallback(window,cursor);
         GLFW.glfwPollEvents();
         Files.writeString(marker.resolveSibling("cheems-touch-ready.txt"),"READY");
+        boolean keyAcknowledged = false;
         long deadline = System.nanoTime() + 120_000_000_000L;
         try {
             while (System.nanoTime() < deadline) {
                 GLFW.glfwPollEvents();
+                if (!keyAcknowledged && events[0] && events[1]) {
+                    keyAcknowledged = true;
+                    Files.writeString(marker.resolveSibling("cheems-touch-key.txt"),"KEY_OK");
+                    System.out.println("Graphics stage: W press and release received");
+                }
                 if (events[0] && events[1] && events[2] && events[3] && events[4]) return;
                 Thread.sleep(16);
             }
