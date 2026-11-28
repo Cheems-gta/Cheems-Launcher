@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'catalog.dart';
+
+void main() => runApp(const CheemsApp());
+class CheemsApp extends StatelessWidget {
+  const CheemsApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Cheems Launcher', debugShowCheckedModeBanner: false,
+    theme: ThemeData(useMaterial3: true, brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff82b7ff), brightness: Brightness.dark),
+      scaffoldBackgroundColor: const Color(0xff101722)),
+    home: const LauncherHome());
+}
+class LauncherHome extends StatefulWidget {
+  const LauncherHome({super.key});
+  @override
+  State<LauncherHome> createState() => _LauncherHomeState();
+}
+class _LauncherHomeState extends State<LauncherHome> {
+  int page = 0;
+  String query = '';
+  final searchController = TextEditingController();
+  bool releasesOnly = true;
+  GameVersion? selected;
+  Catalog? catalog;
+  String? error;
+  bool loading = true;
+  @override
+  void initState() { super.initState(); refresh(); }
+  Future<void> refresh() async {
+    setState(() { loading = true; error = null; });
+    try {
+      final result = await fetchCatalog();
+      if (!mounted) return;
+      setState(() { catalog = result; loading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { error = '无法获取官方版本列表，请检查网络后重试。'; loading = false; });
+    }
+  }
+  @override
+  void dispose() { searchController.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final body = SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: switch(page) {
+      0 => home(), 1 => versions(), _ => settings(),
+    }));
+    const destinations = [NavigationDestination(icon: Icon(Icons.home_outlined), label: '主页'),
+      NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
+      NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
+    return Scaffold(appBar: AppBar(title: const Text('Cheems Launcher'), actions: [
+      IconButton(onPressed: loading ? null : refresh, tooltip: '刷新版本', icon: const Icon(Icons.refresh))]),
+      body: wide ? Row(children: [NavigationRail(selectedIndex: page, onDestinationSelected: (i) => setState(() => page = i),
+        labelType: NavigationRailLabelType.all, destinations: const [
+          NavigationRailDestination(icon: Icon(Icons.home_outlined), label: Text('主页')),
+          NavigationRailDestination(icon: Icon(Icons.layers_outlined), label: Text('版本')),
+          NavigationRailDestination(icon: Icon(Icons.settings_outlined), label: Text('设置'))]), const VerticalDivider(width: 1), Expanded(child: body)]) : body,
+      bottomNavigationBar: wide ? null : NavigationBar(selectedIndex: page, destinations: destinations, onDestinationSelected: (i) => setState(() => page = i)));
+  }
+  Widget home() => ListView(children: [
+    Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
+      gradient: const LinearGradient(colors: [Color(0xff234b72), Color(0xff17263c)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Icon(Icons.terrain, size: 42, color: Color(0xffb8dbff)), const SizedBox(height: 16),
+      const Text('你的方块世界', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8), const Text('Minecraft: Java Edition · 开发预览 0.1.0'), const SizedBox(height: 24),
+      Text(selected == null ? '尚未选择游戏版本' : '已选择：${selected!.id}'), const SizedBox(height: 12),
+      FilledButton.icon(onPressed: () => setState(() => page = 1), icon: const Icon(Icons.layers), label: const Text('选择版本')),
+      const SizedBox(height: 8), const Text('游戏启动与正版登录尚未实现。') ])),
+    const SizedBox(height: 16), Card(child: ListTile(leading: const Icon(Icons.public), title: const Text('官方正式版'), subtitle: Text(catalog?.release ?? (loading ? '正在读取…' : '未获取')))),
+    Card(child: ListTile(leading: const Icon(Icons.science_outlined), title: const Text('官方快照版'), subtitle: Text(catalog?.snapshot ?? '未获取'))),
+    if (error != null) Text(error!), const SizedBox(height: 16), const Text('非官方项目，与 Mojang / Microsoft 无关联。')]);
+  Widget versions() {
+    final list = catalog?.search(query, releasesOnly) ?? [];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('游戏版本', style: Theme.of(context).textTheme.headlineSmall), const SizedBox(height: 12),
+      TextField(onChanged: (value) => setState(() => query = value), controller: searchController, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '搜索版本号', border: OutlineInputBorder())),
+      SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('仅显示正式版'), value: releasesOnly, onChanged: (v) => setState(() => releasesOnly = v)),
+      if (loading) const LinearProgressIndicator(),
+      if (error != null) TextButton(onPressed: refresh, child: Text('$error 点击重试')),
+      Expanded(child: list.isEmpty ? Center(child: Text(loading ? '正在加载' : '暂无匹配版本')) : ListView.builder(itemCount: list.length, itemBuilder: (context, i) {
+        final v = list[i]; return Card(child: ListTile(leading: Icon(v.kind == 'release' ? Icons.inventory_2_outlined : Icons.science_outlined), title: Text(v.id), subtitle: Text(v.kind), trailing: selected?.id == v.id ? const Icon(Icons.check_circle) : const Icon(Icons.chevron_right), onTap: () => setState(() => selected = v)));
+      }))]);
+  }
+  Widget settings() => ListView(children: const [Text('关于 Cheems Launcher', style: TextStyle(fontSize: 24)), SizedBox(height: 16),
+    ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
+    ListTile(title: Text('当前阶段'), subtitle: Text('官方版本目录与界面；尚不能启动游戏')),
+    ListTile(title: Text('账号'), subtitle: Text('正版微软账号登录待开发'))]);
+}
