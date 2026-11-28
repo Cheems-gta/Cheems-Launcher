@@ -3,10 +3,10 @@ import 'package:http/http.dart' as http;
 
 const manifestUrl = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 class GameVersion {
-  final String id, kind, releaseTime;
-  const GameVersion(this.id, this.kind, this.releaseTime);
+  final String id, kind, releaseTime, url, sha1;
+  const GameVersion(this.id, this.kind, this.releaseTime, {this.url = '', this.sha1 = ''});
   factory GameVersion.fromJson(Map<String, dynamic> json) => GameVersion(
-    json['id'] as String, json['type'] as String, json['releaseTime'] as String);
+    json['id'] as String, json['type'] as String, json['releaseTime'] as String, url: json['url'] as String? ?? '', sha1: json['sha1'] as String? ?? '');
 }
 class Catalog {
   final String release, snapshot;

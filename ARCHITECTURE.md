@@ -6,3 +6,5 @@
 - iOS/iPadOS：共享 target，独立布局测试；验证受支持的运行方式与签名，不承诺完整 Java 运行能力。
 
 - 虚拟按键：control_layout.dart 保存 Unicode 标签、键名/文本动作、相对位置及大小；controls_editor.dart 提供布局编辑及 SharedPreferences 本地存储。后续独立 input bridge 负责游戏内 key-down/key-up、文本输入、触控与多指；目前仅配置。
+
+- v0.1.2 下载预览：Dart DownloadService 使用官方 HTTPS 目录中的 SHA-1 验证版本 JSON，再从官方允许域下载客户端 JAR；流式写入临时目录、长度及 SHA-1 验证后移入应用私有 versions 目录。当前仅支持客户端，不是完整实例；后续迁移到共享 Rust 核心。

@@ -1,7 +1,7 @@
-# Cheems Launcher 0.1.1 — 开发预览
+# Cheems Launcher 0.1.2 — 开发预览
 非官方 Minecraft Java Edition 启动器。目标：Windows、Android、Linux、iOS、iPadOS、macOS，不包括 TV。
 
-本版提供 Flutter 版本目录、搜索、筛选和选择版本；不能下载或启动游戏。Rust 核心目前独立，下一阶段接入 UI。仅支持未来正版授权流程，不分发游戏资源。
+本版提供 Flutter 版本目录、搜索、筛选和选择版本；可下载并验证官方客户端 JAR，但不能安装完整游戏或启动。Rust 核心目前独立，下一阶段接入 UI。仅支持未来正版授权流程，不分发游戏资源。
 
 ## Android 构建
 进入 Actions → Preview CI → Run workflow；成功后下载 Cheems-Launcher-Android-preview 工件，解压获得 debug APK。
@@ -12,3 +12,6 @@ Rust 测试：cargo test --manifest-path core/Cargo.toml。
 
 ## 虚拟按键
 设置 → 虚拟按键编辑器：新增方框、自定义显示文字、键名或文字动作、拖动、大小与本地保存。实际游戏输入尚未接入。
+
+## 下载预览
+版本列表 → 点击版本 → 查看 Java 版本要求与文件大小 → 下载客户端 JAR。保存于应用私有目录。仅客户端，尚无资源/依赖安装、正版登录或启动。
