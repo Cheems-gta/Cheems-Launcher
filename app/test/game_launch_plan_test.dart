@@ -1,0 +1,57 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/game_launch_plan.dart';
+
+void main() {
+  test('verified data, portable libraries, instance isolation, auth gate', () async {
+    final root = await Directory.systemTemp.createTemp('cheems-launch-');
+    addTearDown(() => root.delete(recursive:true));
+    final jar = utf8.encode('synthetic client');
+    final library = utf8.encode('synthetic library');
+    final index = utf8.encode('{"objects":{}}');
+    String hash(List<int> b) => sha1.convert(b).toString();
+    Map<String,dynamic> artifact(String path) => {
+      'path':path, 'url':'https://libraries.minecraft.net/$path',
+      'sha1':hash(library), 'size':library.length,
+    };
+    final metadata = utf8.encode(jsonEncode({
+      'id':'1.21.1','mainClass':'net.minecraft.client.main.Main',
+      'javaVersion':{'majorVersion':21},
+      'downloads':{'client':{'url':'https://piston-data.mojang.com/client.jar',
+        'sha1':hash(jar),'size':jar.length}},
+      'assetIndex':{'id':'17','url':'https://piston-meta.mojang.com/index.json',
+        'sha1':hash(index),'size':index.length},
+      'libraries':[
+        {'name':'com.example:portable:1','downloads':{'artifact':artifact('com/example/portable.jar')}},
+        {'name':'org.lwjgl:lwjgl:3.3.3','downloads':{'artifact':artifact('org/lwjgl/lwjgl.jar')}},
+      ],
+      'arguments':{'game':['--username',r'${auth_player_name}','--uuid',r'${auth_uuid}',
+        '--accessToken',r'${auth_access_token}',
+        {'rules':[{'action':'allow','features':{'is_demo_user':true}}],'value':'--demo'}]},
+    }));
+    final v=GameVersion('1.21.1','release','2024-01-01',sha1:hash(metadata));
+    Future<void> write(String path,List<int> bytes) async {
+      final file=File(root.path + '/' + path);
+      await file.parent.create(recursive:true);
+      await file.writeAsBytes(bytes);
+    }
+    await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()));
+    await write('versions/1.21.1/1.21.1.json',metadata);
+    await write('versions/1.21.1/1.21.1.jar',jar);
+    await write('assets/indexes/17.json',index);
+    await write('libraries/com/example/portable.jar',library);
+    await write('libraries/org/lwjgl/lwjgl.jar',library);
+    final plan=await prepareAndroidLaunchPlan(v,root);
+    expect(plan.javaMajor,21);
+    expect(plan.portableClasspath.length,2);
+    expect(plan.portableClasspath.any((p)=>p.contains('/org/lwjgl/')),false);
+    expect(plan.gameDirectory,endsWith('/instances/1.21.1'));
+    expect(plan.gameArgumentTemplates,isNot(contains('--demo')));
+    expect(()=>plan.requireVerifiedSession(null),throwsA(isA<LaunchPlanFailure>()));
+    await write('versions/1.21.1/1.21.1.jar',[0]);
+    await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()));
+  });
+}

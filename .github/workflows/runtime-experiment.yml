@@ -29,6 +29,9 @@ jobs:
         run: |
           flutter pub get
           flutter test test/microsoft_auth_test.dart
+      - name: Test verified game launch preparation
+        working-directory: app
+        run: flutter test test/game_launch_plan_test.dart test/launch_preflight_test.dart
       - name: Compile original Java test program
         run: |
           for major in 8 17 21; do

@@ -40,3 +40,5 @@ CI 46150928165 (74726a2)：图形探针 javac、APK 构建、双 ABI 检查及 A
 CI 46152031137 (3fd5ee8) 全部通过；Java8/17/21 回归与真实 Android x86_64 LWJGL3.3.3 像素回读、交换缓冲成功。实际标记 CHEEMS_GL_OK，GL 4.0.0 MobileGlues 2.0.0，Renderer Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0。本轮在已有图形探针增加 GLSL150 编译链接、VBO/VAO、2x2 四色纹理、带深度附件的 FBO、深度遮挡绘制、四象限像素验证及 FBO 到真实窗口的 blit/回读；保留基本测试、原子发布完整结果、CI 严格检查高级标记。新代码尚待 CI 编译及运行，不代表完整 OpenGL 或 Minecraft 通过。
 
 CI 46153992964 (21b4df0) 全部通过，Android x86_64 实际 CHEEMS_GL_OK / Shader texture VBO VAO FBO depth verified，Java8/17/21 回归通过。进入第四阶段，新增独立 Dart OAuth authorization code + S256 PKCE、state/一次性回调校验、Xbox/XSTS/Minecraft token、正版 entitlement/profile 校验和 mock 测试；CI 增加账号测试。新代码待 CI；无真实注册 ID、浏览器入口、持久化或真实登录验证。
+
+CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实授权仍未接通。按用户要求开始第五阶段并行开发：新增 1.21.1 正版数据校验后的启动计划，Java21/固定入口检查、便携依赖 classpath、排除桌面 LWJGL、独立实例及资源路径、游戏参数模板和会话门槛；测试只使用合成文件，不执行游戏、不传真实凭据。新 CI 待验证。

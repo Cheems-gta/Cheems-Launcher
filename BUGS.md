@@ -40,3 +40,5 @@
 - 46152031137 已验证 Java/LWJGL 基础红绿清屏、回读、交换缓冲；MobileGlues 报告 GL4.0.0，实际底层为模拟器 SwiftShader GLES3.0。高级 shader/texture/depth/FBO 探针已添加但未验证。仍未验证完整 OpenGL3.2 核心功能、ARM64 GPU、真实游戏、授权或输入。
 
 - 46153992964 已通过高级图形管线，ARM64/真实游戏待验。账号模块未接 UI、无已审批 client ID、无安全持久化、无真实登录验证。保守 Java entitlement 判断可能拒绝合法订阅变体，后续经授权验证，绝不放宽为无所有权启动。
+
+- 46155683017 账号 mock 通过，不是实际微软登录。第五阶段启动计划未接入 UI/Native，尚需实际官方元数据测试、Android LWJGL classpath、JVM 参数、凭据安全传递和正版授权验证。尚未进入游戏。
