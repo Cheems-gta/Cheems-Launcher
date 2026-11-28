@@ -27,6 +27,10 @@ diagnose() {
     adb shell run-as "$pkg" id || true
     adb shell run-as "$pkg" ls -l cache || true
     adb shell run-as "$pkg" cat "cache/$marker_file" || true
+    if [[ "$mode" == graphics ]]; then
+      echo "Graphics JVM log:"
+      adb shell run-as "$pkg" cat cache/cheems-graphics-latestlog.txt 2>&1 | tail -250 || true
+    fi
     echo "Upstream JVM log:"
     adb shell run-as "$pkg" cat "/sdcard/Android/data/$pkg/files/latestlog.txt" 2>&1 | tail -200 || true
     echo "Upstream crash logs:"

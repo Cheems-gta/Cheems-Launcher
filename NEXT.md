@@ -33,3 +33,5 @@
 18. 第二阶段：验证 Java8/17/21 各自字节码级别在 Android 模拟器执行及双 ABI 归档检查，完成 ARM64 设备验证后才能标记第二阶段完成。再推进独立图形验证。保持正式界面不变。
 
 19. 第三阶段先验证固定 LWJGL 图形探针真实像素回读与交换缓冲。若失败，依阶段日志修复 Surface/GLFW/native 路径/renderer，不用 Android 原生 GLES 成功替代 Java OpenGL 验证；后续再测 shader/texture/GL3.2 功能与 ARM64。仍不发布 APK、不使用游戏或账号。
+
+20. 复验图形日志初始化修复后的原生 Surface、GLFW、Java21 和红绿像素回读；如果失败按实际阶段日志修复。不将 JVM 回归通过误报成图形通过。

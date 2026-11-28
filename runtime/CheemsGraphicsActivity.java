@@ -40,8 +40,17 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             Tools.iLwjglVersion = 333;
             Tools.lwjglNativesDir = Tools.DIR_DATA + "/lwjgl-3.3.3-natives/" +
                 Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
-            Logger.begin(new File(Tools.DIR_GAME_HOME, "latestlog.txt").getAbsolutePath());
+            // Native Logger.begin opens an existing file, like JavaGUILauncherActivity.
+            // Keep diagnostic output in the app-private cache, independent of external storage.
+            File log = new File(getCacheDir(), "cheems-graphics-latestlog.txt");
+            if (!log.exists() && !log.createNewFile())
+                throw new java.io.IOException("Cannot create graphics log");
+            if (!log.isFile() || !log.canWrite())
+                throw new java.io.IOException("Graphics log is not writable");
+            Logger.begin(log.getAbsolutePath());
+            Log.i("CheemsProbe", "Graphics stage: logger ready");
             JREUtils.setupBridgeWindow(holder.getSurface());
+            Log.i("CheemsProbe", "Graphics stage: Android surface attached");
             new Thread(this::runFixedGraphicsProbe, "CheemsGraphicsJVM").start();
         } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
     }

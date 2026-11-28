@@ -34,3 +34,5 @@
 - 46147379879 已验证 Java8/21 Android x86_64 和双 ABI APK；Java21 版本为 21.0.1-internal，需审查上游安全更新及再分发许可证。本轮 Java17/现代字节码回归尚待 CI；没有 ARM64 设备验证。
 
 - Java8/17/21 x86_64 已通过 46149732438。第三阶段图形实验尚待 CI；固定 MobileGlues renderer 在软件模拟环境及 ARM64 的兼容性未知。像素测试通过也不代表 Minecraft 渲染或完整 OpenGL 3.2 核心功能通过。
+
+- 46150928165：独立图形活动未预创建 native Logger.begin 所需日志文件，抛出 IOException 并在 Surface 桥接前终止。已修改创建应用私有日志及失败诊断，修复尚待 CI；OpenGL 未验证。
