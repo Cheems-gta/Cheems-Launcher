@@ -5,3 +5,5 @@ v0.1.0：Flutter UI、官方目录适配器、Rust 独立解析模块、两组�
 v0.1.1：新增移动端虚拟按键编辑器、任意文字标签与文本动作、拖动、缩放、增删及本地保存；增加布局序列化测试。源码已准备提交，CI/实机结果尚未确认。
 
 v0.1.2：加入版本详情、Java 要求、官方客户端 JAR 下载、进度、重复下载校验及失败清理。增加 mock HTTP 测试。现有接口未返回可核验的 CI 结果；本轮未执行 Flutter/Rust 测试或实机测试。
+
+CI 修复：运行 46132043170 的 Rust 测试成功；Android 在 Flutter 3.50.1 静态分析阶段因三个 material.dart 弃用 info 退出，未执行测试及 APK 构建。调整 flutter analyze --no-fatal-infos，保留 warning/error 阻断；新版构建结果待确认。
