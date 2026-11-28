@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'catalog.dart';
+import 'controls_editor.dart';
 
 void main() => runApp(const CheemsApp());
 class CheemsApp extends StatelessWidget {
@@ -64,7 +65,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       gradient: const LinearGradient(colors: [Color(0xff234b72), Color(0xff17263c)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Icon(Icons.terrain, size: 42, color: Color(0xffb8dbff)), const SizedBox(height: 16),
       const Text('你的方块世界', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8), const Text('Minecraft: Java Edition · 开发预览 0.1.0'), const SizedBox(height: 24),
+      const SizedBox(height: 8), const Text('Minecraft: Java Edition · 开发预览 0.1.1'), const SizedBox(height: 24),
       Text(selected == null ? '尚未选择游戏版本' : '已选择：${selected!.id}'), const SizedBox(height: 12),
       FilledButton.icon(onPressed: () => setState(() => page = 1), icon: const Icon(Icons.layers), label: const Text('选择版本')),
       const SizedBox(height: 8), const Text('游戏启动与正版登录尚未实现。') ])),
@@ -83,8 +84,9 @@ class _LauncherHomeState extends State<LauncherHome> {
         final v = list[i]; return Card(child: ListTile(leading: Icon(v.kind == 'release' ? Icons.inventory_2_outlined : Icons.science_outlined), title: Text(v.id), subtitle: Text(v.kind), trailing: selected?.id == v.id ? const Icon(Icons.check_circle) : const Icon(Icons.chevron_right), onTap: () => setState(() => selected = v)));
       }))]);
   }
-  Widget settings() => ListView(children: const [Text('关于 Cheems Launcher', style: TextStyle(fontSize: 24)), SizedBox(height: 16),
-    ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
-    ListTile(title: Text('当前阶段'), subtitle: Text('官方版本目录与界面；尚不能启动游戏')),
-    ListTile(title: Text('账号'), subtitle: Text('正版微软账号登录待开发'))]);
+  Widget settings() => ListView(children: [const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 24)), const SizedBox(height: 16),
+    const ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
+    const ListTile(title: Text('当前阶段'), subtitle: Text('官方版本目录与界面；尚不能启动游戏')),
+    const ListTile(title: Text('账号'), subtitle: Text('正版微软账号登录待开发')),
+    ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
 }

@@ -4,3 +4,5 @@
 - 后续模块：下载校验、版本实例、正版登录、Java 管理、启动参数生成、日志。
 - 桌面运行层：标准 Java 与 LWJGL；移动端需独立 JVM、图形和输入适配。
 - iOS/iPadOS：共享 target，独立布局测试；验证受支持的运行方式与签名，不承诺完整 Java 运行能力。
+
+- 虚拟按键：control_layout.dart 保存 Unicode 标签、键名/文本动作、相对位置及大小；controls_editor.dart 提供布局编辑及 SharedPreferences 本地存储。后续独立 input bridge 负责游戏内 key-down/key-up、文本输入、触控与多指；目前仅配置。
