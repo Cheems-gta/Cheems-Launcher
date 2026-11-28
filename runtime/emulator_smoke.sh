@@ -61,8 +61,9 @@ for attempt in $(seq 1 240); do
   if printf '%s\n' "$marker" | grep -Fxq "$expected" &&
      printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
-    if [[ "$mode" == graphics ]] && ! printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified"; then
-      echo "::error::Graphics readback not verified"; exit 1
+    if [[ "$mode" == graphics ]]; then
+      printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified" || { echo "::error::Basic graphics readback not verified"; exit 1; }
+      printf '%s\n' "$marker" | grep -Fxq "Shader texture VBO VAO FBO depth verified" || { echo "::error::Textured graphics pipeline not verified"; exit 1; }
     fi
     printf '%s\n' "$marker"
     {
@@ -72,7 +73,7 @@ for attempt in $(seq 1 240); do
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
   fi
-  if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed|Graphics probe failed' "$log"; then
+  if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed|Graphics probe failed|CHEEMS_GL_FAILED' "$log"; then
     echo "::error::The Android JVM invocation failed."
     exit 1
   fi

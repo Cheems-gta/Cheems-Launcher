@@ -35,3 +35,5 @@
 19. 第三阶段先验证固定 LWJGL 图形探针真实像素回读与交换缓冲。若失败，依阶段日志修复 Surface/GLFW/native 路径/renderer，不用 Android 原生 GLES 成功替代 Java OpenGL 验证；后续再测 shader/texture/GL3.2 功能与 ARM64。仍不发布 APK、不使用游戏或账号。
 
 20. 复验图形日志初始化修复后的原生 Surface、GLFW、Java21 和红绿像素回读；如果失败按实际阶段日志修复。不将 JVM 回归通过误报成图形通过。
+
+21. 复验高级图形管线探针：GLSL150 shader、纹理、VBO/VAO、FBO、深度测试及 blit 后实际像素。若失败按具体阶段修复。通过后进一步检查 ARM64 图形设备及正版启动集成，不以 SwiftShader 模拟器结果代替真机。
