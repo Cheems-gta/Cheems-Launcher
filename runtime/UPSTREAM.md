@@ -8,3 +8,5 @@ This workflow compiles and attempts a controlled Android API 34 x86_64 emulator 
 The emulator workflow detects accessible KVM and otherwise attempts software emulation with an explicit boot timeout. No skipped or timed-out test is counted as a pass.
 
 The fixed diagnostic now explicitly selects Java 8 in the isolated non-exported GUI process and skips AWT setup and user JVM flags for this fixed JAR only. Normal upstream activity code is not exposed. Targeted startup logging distinguishes native environment initialization, library loading, invocation and exit. This is JVM-only validation, not graphics or game validation.
+
+Java 21 diagnostic archives come from upstream download_jre21 release, pinned by SHA-256 in fetch_java21.sh. Both arm64-v8a and x86_64 archive bytes and APK native-library presence are checked. The CI runs fixed Java 8 and Java 21 probes on x86_64 only; no authentication or game assets. Release archive notices and source obligations still require review before redistribution.

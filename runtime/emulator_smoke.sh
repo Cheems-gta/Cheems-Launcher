@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Fresh CI emulator only; never authenticates or downloads Minecraft.
 set -euo pipefail
+major="${1:-8}"
+case "$major" in 8) version_regex='^Java (1\.8\.|8[.[:space:]])' ;; 21) version_regex='^Java 21[.[:space:]]' ;; *) exit 2 ;; esac
 pkg=win.cheems.runtimepreview.debug
 apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
-log="$RUNNER_TEMP/cheems-probe-logcat.txt"
+log="$RUNNER_TEMP/cheems-probe-logcat-$major.txt"
 logpid=""
 diagnose() {
   code=$?
@@ -33,26 +35,27 @@ test -s "$apk"
 adb wait-for-device
 adb shell input keyevent 82
 adb install -r "$apk"
+adb shell am force-stop "$pkg"
 adb shell pm clear "$pkg"
 adb shell run-as "$pkg" id
 adb logcat -c
 adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime:E libc:F DEBUG:V JREAuto:V UnpackPrep:V UnpackLwjgl:V DynamicLoader:V JREUtils:V jrelog:V jrelog-logcat:V JavaVersion:V JavaGUILauncher:V PojavCrashReport:V RENDER_LIBRARY:V LIBGL:V '*:S' > "$log" 2>&1 &
 logpid=$!
-adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true
+adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true --ei cheems.ci.major "$major"
 for attempt in $(seq 1 240); do
   marker="$(adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt 2>/dev/null | tr -d '\r' || true)"
   if printf '%s\n' "$marker" | grep -Fxq CHEEMS_JVM_OK &&
-     printf '%s\n' "$marker" | grep -Eq '^Java (1\.8\.|8[.[:space:]])' &&
+     printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     printf '%s\n' "$marker"
     {
-      echo '### Android x86_64 emulator Java 8 smoke test: PASS'
+      echo "### Android x86_64 emulator Java $major smoke test: PASS"
       echo 'The bundled fixed Java program wrote its result inside the app sandbox.'
       echo 'This does not establish Minecraft, OpenGL gameplay, ARM64 or authentication compatibility.'
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
   fi
-  if grep -Fq 'Java runtime invocation failed' "$log"; then
+  if grep -Eq 'Java runtime invocation failed|Java 21 installation failed|Fixed Java probe preparation failed' "$log"; then
     echo "::error::The Android JVM invocation failed."
     exit 1
   fi
@@ -62,5 +65,5 @@ for attempt in $(seq 1 240); do
   fi
   sleep 3
 done
-echo "::error::The embedded Android Java probe did not produce a verified Java 8 x86_64 result."
+echo "::error::The embedded Android Java probe did not produce a verified Java $major x86_64 result."
 exit 1

@@ -16,3 +16,5 @@
 - runtime-preview：Flutter AAR 嵌入固定上游 Android 原生宿主；单独 MethodChannel 仅传递固定探针请求/结果，独立 JVM 进程；不传递游戏账号或任意命令。正式 UI 不改动。
 
 - 运行层 CI 新增独立 Android API34 x86_64 模拟器 smoke test；仅 debug 实验宿主允许固定布尔探针请求，通过应用私有结果文件验证 JVM 实际执行；不传任意参数、账号或游戏文件。
+
+- Java21 实验：固定 ABI 归档，独立运行目录及安装完成标记；APK 双 64-bit ABI 静态检查、x86_64 模拟器 Java8/21 回归。与正式 UI、登录流程隔离。

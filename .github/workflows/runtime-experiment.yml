@@ -65,6 +65,8 @@ jobs:
           repo: AngelAuraMC/angelauramc-openjdk-build
           branch: buildjre8
           name: jre8-pojav
+      - name: Obtain pinned Java 21 archives for both 64-bit ABIs
+        run: bash runtime/fetch_java21.sh
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
@@ -81,6 +83,8 @@ jobs:
           gradle :app_pojavlauncher:assembleDebug --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify ARM64 and x86_64 APK contents
+        run: python3 runtime/check_apk_abis.py runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
       - name: Detect available emulator acceleration
         id: acceleration
         shell: bash
@@ -97,7 +101,7 @@ jobs:
             echo "disable=true" >> "$GITHUB_OUTPUT"
             echo "KVM unavailable; using bounded software-emulation fallback."
           fi
-      - name: Execute Java 8 inside Android emulator
+      - name: Execute Java 8 and Java 21 inside Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -108,5 +112,5 @@ jobs:
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash runtime/emulator_smoke.sh
+          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 21
       # No APK upload or release: third-party license and authentication review required.

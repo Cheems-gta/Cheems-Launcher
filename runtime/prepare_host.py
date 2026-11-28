@@ -99,13 +99,16 @@ s = replace_once(s, '            Runtime selectedRuntime;\n            if(select
                     Log.e("CheemsProbe", "Rejected unexpected probe arguments");
                     return;
                 }
-                String exact = MultiRTUtils.getExactJreName(8);
+                int major = getIntent().getIntExtra("cheems.fixedMajor", 8);
+                if (major != 8 && major != 21) throw new IllegalArgumentException("Unsupported probe version");
+                String exact = major == 21 ? "Cheems21" : MultiRTUtils.getExactJreName(8);
                 if (exact == null) {
                     Log.e("CheemsProbe", "No exact Java 8 runtime available in GUI process");
                     return;
                 }
                 selectedRuntime = MultiRTUtils.forceReread(exact);
-                Log.i("CheemsProbe", "Selected exact Java 8 runtime: " + exact);
+                if (selectedRuntime.javaVersion != major) throw new IllegalStateException("Wrong fixed probe runtime");
+                Log.i("CheemsProbe", "Selected exact Java " + major + " runtime: " + exact);
             } else if(selectedMod == null''')
 s = replace_once(s, '            Tools.getCacioJavaArgs(javaArgList,runtime.javaVersion == 8, this);',
 '''            boolean fixed = BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.fixedProbe", false);

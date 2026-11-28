@@ -21,6 +21,9 @@ import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 public final class CheemsActivity extends FlutterActivity {
     private static boolean componentsRequested;
     private boolean probeStarted;
+    private static boolean java21Requested;
+    private static volatile String java21Error;
+    private int probeMajor = 8;
     private final Handler probeHandler = new Handler(Looper.getMainLooper());
 
     // Only the unpublished debug experiment accepts this fixed smoke-test trigger.
@@ -28,6 +31,11 @@ public final class CheemsActivity extends FlutterActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
+            probeMajor = getIntent().getIntExtra("cheems.ci.major", 8);
+            if (probeMajor != 8 && probeMajor != 21) {
+                Log.e("CheemsProbe", "Unsupported fixed probe version");
+                return;
+            }
             final long deadline = SystemClock.uptimeMillis() + 600000;
             probeHandler.postDelayed(new Runnable() {
                 @Override public void run() {
@@ -76,6 +84,44 @@ public final class CheemsActivity extends FlutterActivity {
             });
     }
 
+    // Install only the bundled, hash-verified archive selected for the process ABI.
+    // The completion marker is published after extraction and postPrepare.
+    private String prepareJava21() throws Exception {
+        if (java21Error != null) throw new IllegalStateException(java21Error);
+        if (!android.os.Process.is64Bit()) throw new IllegalStateException("Java 21 preview requires a 64-bit process");
+        String abi = android.os.Build.SUPPORTED_64_BIT_ABIS[0];
+        if (!"arm64-v8a".equals(abi) && !"x86_64".equals(abi))
+            throw new IllegalStateException("Unsupported Java 21 ABI");
+        final String asset = "cheems-jre21/" + abi + ".tar.xz";
+        final String version;
+        try (InputStream input = getAssets().open("cheems-jre21/" + abi + ".sha256")) {
+            version = Tools.read(input).trim();
+        }
+        if (!version.matches("[0-9a-f]{64}")) throw new IllegalStateException("Invalid Java 21 archive digest");
+        final String name = "Cheems21";
+        if (version.equals(MultiRTUtils.readInternalRuntimeVersion(name))
+                && MultiRTUtils.forceReread(name).javaVersion == 21) return null;
+        if (!java21Requested) {
+            java21Requested = true;
+            new Thread(() -> {
+                try (InputStream input = getAssets().open(asset)) {
+                    MultiRTUtils.installRuntimeNamed(Tools.NATIVE_LIB_DIR, input, name);
+                    MultiRTUtils.forceReread(name);
+                    MultiRTUtils.postPrepare(name);
+                    if (MultiRTUtils.forceReread(name).javaVersion != 21)
+                        throw new IllegalStateException("Bundled runtime is not Java 21");
+                    File home = MultiRTUtils.getRuntimeHome(name);
+                    Files.write(new File(home, "pojav_version").toPath(), version.getBytes(StandardCharsets.UTF_8));
+                    Log.i("CheemsProbe", "Java 21 archive installed: " + abi);
+                } catch (Throwable t) {
+                    java21Error = "Java 21 installation failed: " + t.getClass().getSimpleName();
+                    Log.e("CheemsProbe", java21Error, t);
+                }
+            }, "CheemsJava21Install").start();
+        }
+        return "正在准备内置 Java 21";
+    }
+
     private String runProbe() throws Exception {
         if (probeStarted) return "Java 测试已经请求启动";
         if (!Tools.checkStorageRoot(this)) return "运行层存储目录尚未就绪";
@@ -94,7 +140,11 @@ public final class CheemsActivity extends FlutterActivity {
         if (!bundledVersion.equals(MultiRTUtils.readInternalRuntimeVersion("Internal"))) {
             return "正在安装内置 Java 8";
         }
-        String runtime = MultiRTUtils.getExactJreName(8);
+        if (probeMajor == 21) {
+            String pending = prepareJava21();
+            if (pending != null) return pending;
+        }
+        String runtime = probeMajor == 21 ? "Cheems21" : MultiRTUtils.getExactJreName(8);
         if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "caciocavallo/version").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3/version").isFile()
@@ -117,7 +167,8 @@ public final class CheemsActivity extends FlutterActivity {
         intent.putExtra("javaArgs", "-jar " + jar.getAbsolutePath() + " " + marker.getAbsolutePath());
         intent.putExtra("openLogOutput", true);
         intent.putExtra("cheems.fixedProbe", true);
-        Log.i("CheemsProbe", "Launching fixed test with Java 8 runtime " + runtime);
+        intent.putExtra("cheems.fixedMajor", probeMajor);
+        Log.i("CheemsProbe", "Launching fixed test with Java " + probeMajor + " runtime " + runtime);
         startActivity(intent);
         probeStarted = true;
         return "已请求执行固定 Java 测试程序；返回后检查结果";

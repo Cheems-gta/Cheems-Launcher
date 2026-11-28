@@ -28,3 +28,5 @@ CI 46138288437：原生 APK 再次构建成功（BUILD SUCCESSFUL，90 tasks）�
 CI 46138972495：APK 构建、软件模拟回退及安装成功；原生 JavaGUILauncherActivity 已出现在前台，但在限时内未产生预期 Java8/x86_64 标记。旧诊断只保留尾部系统日志，无法确认 JVM 失败的具体位置。修订：固定探针在原生进程显式选择 JRE8、仅该探针跳过 AWT 初始化及自定义 JVM 参数，保留 logcat 并记录 native JVM 阶段、应用私有结果及上游 latestlog/crash。新 CI 待验证，不声称已修复根因。
 
 46141380527 的 Android 测试在 getRuntimeHome("Internal") 抛出 Selected runtime is broken。固定上游在每个进程启动时异步安装 JRE，而 release 先于安装完成标记出现。本次改为启动器进程独占安装，postPrepare 完成后才发布版本标记，探针等待完整版本匹配。已对固定 SHA 实际执行 prepare_host.py（本地使用测试 POM 和占位 JAR 验证源码转换），bash -n runtime/emulator_smoke.sh 和 git diff --check 通过。Android 执行待 CI。
+
+CI 46143609918 (c43fff30) 实际输出 CHEEMS_JVM_OK / Java 1.8.0_482-internal / amd64，确认 Android API34 x86_64 模拟器内 JVM 执行成功。本轮扩展 Java21：固定上游 release 的 ARM64/x86_64 归档 SHA-256，独立安装到 Cheems21，检查 APK 中两个 ABI 和归档哈希，CI 分别从干净应用数据执行 Java8/21 固定探针。新代码尚未完成 CI 验证；静态 ABI 检查不能替代 ARM64 真机。
