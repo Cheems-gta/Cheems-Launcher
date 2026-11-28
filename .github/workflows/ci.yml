@@ -42,14 +42,37 @@ jobs:
           s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"', 1)
           if 'android:screenOrientation="sensorLandscape"' not in s:
               raise RuntimeError('Could not configure landscape activity')
+          s = s.replace('android:label="cheems_launcher"', 'android:label="Cheems Launcher"', 1)
           p.write_text(s)
           PY
       - run: flutter pub get
       # Keep warnings/errors fatal; informational deprecations must not block a preview.
       - run: flutter analyze --no-fatal-infos lib test
       - run: flutter test
-      - run: flutter build apk --debug
+      - name: Build versioned APK
+        run: flutter build apk --debug --dart-define=BUILD_SHA=$GITHUB_SHA
+      - name: Check packaged version and prepare identifiable APK
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)"
+          test -n "$VERSION"
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -F "versionName='$VERSION'"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > /tmp/cheems-manifest.txt
+          grep -E 'screenOrientation.*0x6([[:space:]]|$)' /tmp/cheems-manifest.txt
+          mkdir -p build/distribution
+          NAME="Cheems-Launcher-v$VERSION-${GITHUB_SHA:0:7}"
+          cp "$APK" "build/distribution/$NAME.apk"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "### $NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "Version and landscape manifest verified in packaged APK." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-Android-preview
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          name: ${{ steps.package.outputs.name }}
+          path: app/build/distribution/*.apk
+          if-no-files-found: error

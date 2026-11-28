@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'catalog.dart';
+import 'build_info.dart';
 import 'downloads.dart';
 import 'game_install.dart';
 
@@ -56,7 +57,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     final value = details;
     final p = progress;
     return PopScope(canPop: !downloading, child: Scaffold(
-      appBar: AppBar(title: Text(widget.version.id)),
+      appBar: AppBar(title: Text('游戏文件 · ${widget.version.id} · v$launcherVersion')),
       body: SafeArea(child:ListView(padding: const EdgeInsets.all(16), children: [
         Text(widget.version.id, style: Theme.of(context).textTheme.headlineMedium),
         Text(widget.version.kind),
@@ -71,7 +72,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
           const Text('下载 Android 预览所需的官方客户端、版本 JSON、资源索引、资源对象、通用 Java 库和日志配置。不会下载不兼容的桌面原生库。'),
           const SizedBox(height:12),
           FilledButton.icon(onPressed: downloading ? null : download,
-            icon: const Icon(Icons.download), label: Text(done ? '重新校验游戏数据' : '下载游戏文件')),
+            icon: const Icon(Icons.download), label: Text(done ? '重新校验游戏数据' : '下载客户端、资源与依赖')),
           if (downloading || p!=null) ...[
             const SizedBox(height:12),
             LinearProgressIndicator(value:p?.fraction),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'catalog.dart';
+import 'build_info.dart';
 import 'controls_editor.dart';
 import 'version_details_page.dart';
 
@@ -56,13 +57,13 @@ class _LauncherHomeState extends State<LauncherHome> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 600 || MediaQuery.orientationOf(context) == Orientation.landscape;
-    final body = SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: switch(page) {
+    final body = SafeArea(child: Padding(padding: EdgeInsets.all(wide ? 12 : 16), child: switch(page) {
       0 => home(), 1 => versions(), _ => settings(),
     }));
     const destinations = [NavigationDestination(icon: Icon(Icons.home_outlined), label: '主页'),
       NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
       NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
-    return Scaffold(resizeToAvoidBottomInset: false, appBar: AppBar(title: const Text('Cheems Launcher'), actions: [
+    return Scaffold(resizeToAvoidBottomInset: false, appBar: AppBar(title: const Text('Cheems Launcher · v$launcherVersion'), actions: [
       IconButton(onPressed: loading ? null : refresh, tooltip: '刷新版本', icon: const Icon(Icons.refresh))]),
       body: wide ? Row(children: [NavigationRail(selectedIndex: page, onDestinationSelected: (i) => setState(() => page = i),
         labelType: NavigationRailLabelType.all, destinations: const [
@@ -72,19 +73,58 @@ class _LauncherHomeState extends State<LauncherHome> {
       bottomNavigationBar: wide ? null : NavigationBar(selectedIndex: page, destinations: destinations, onDestinationSelected: (i) => setState(() => page = i)));
   }
   void openDetails(GameVersion version) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VersionDetailsPage(version: version)));
-  Widget home() => ListView(children: [
-    Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
-      gradient: const LinearGradient(colors: [Color(0xff234b72), Color(0xff17263c)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Icon(Icons.terrain, size: 42, color: Color(0xffb8dbff)), const SizedBox(height: 16),
-      const Text('你的方块世界', style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8), const Text('Minecraft: Java Edition · 开发预览 0.1.3'), const SizedBox(height: 24),
-      Text(selected == null ? '尚未选择游戏版本' : '已选择：${selected!.id}'), const SizedBox(height: 12),
-      FilledButton.icon(onPressed: () => setState(() => page = 1), icon: const Icon(Icons.layers), label: const Text('选择版本')),
-      if (selected != null) TextButton.icon(onPressed: () => openDetails(selected!), icon: const Icon(Icons.download), label: const Text('版本详情与游戏文件下载')),
-      const SizedBox(height: 8), const Text('游戏启动与正版登录尚未实现。') ])),
-    const SizedBox(height: 16), Card(child: ListTile(leading: const Icon(Icons.public), title: const Text('官方正式版'), subtitle: Text(catalog?.release ?? (loading ? '正在读取…' : '未获取')))),
-    Card(child: ListTile(leading: const Icon(Icons.science_outlined), title: const Text('官方快照版'), subtitle: Text(catalog?.snapshot ?? '未获取'))),
-    if (error != null) Text(error!), const SizedBox(height: 16), const Text('非官方项目，与 Mojang / Microsoft 无关联。')]);
+  GameVersion? get defaultVersion {
+    if (selected != null) return selected;
+    final current = catalog;
+    if (current == null) return null;
+    for (final version in current.versions) {
+      if (version.id == current.release) return version;
+    }
+    return null;
+  }
+  Widget home() {
+    final current = defaultVersion;
+    final primary = Card(
+      color: const Color(0xff203d56),
+      child: Padding(padding: const EdgeInsets.all(16), child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          const Text('MINECRAFT JAVA EDITION', style: TextStyle(fontSize: 12, letterSpacing: 1.2, color: Color(0xffa7d6ff))),
+          const SizedBox(height: 6),
+          const Text('游戏安装中心', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(current == null ? '请先选择游戏版本' : '当前版本：${current.id}'),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: current == null ? () => setState(() => page=1) : () { setState(() => selected=current); openDetails(current); },
+            icon: const Icon(Icons.download),
+            label: Text(current == null ? '选择要下载的版本' : '下载游戏文件'),
+          ),
+          TextButton.icon(onPressed: () => setState(() => page=1), icon: const Icon(Icons.layers_outlined), label: const Text('切换游戏版本')),
+        ],
+      )),
+    );
+    final summary = Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        const Text('安装内容', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        const Text('• 官方客户端与版本配置\n• 游戏纹理、音效等资源\n• 通用 Java 依赖库'),
+        const SizedBox(height: 8),
+        Text('最新正式版：${catalog?.release ?? (loading ? "加载中" : "未获取")}'),
+        if(error!=null) Text(error!),
+        const SizedBox(height: 8),
+        const Text('Java 运行层、图形渲染及正版登录尚未接入。下载数据后暂不能启动游戏。', style: TextStyle(fontSize: 12)),
+      ],
+    )));
+    return LayoutBuilder(builder: (context, limits) => ListView(children: [
+      if (limits.maxWidth >= 480)
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 6, child: primary), Expanded(flex: 5, child: summary),
+        ])
+      else ...[primary, summary],
+      const SizedBox(height: 8),
+      Text('v$launcherVersion · build $shortBuildSha · 非官方项目', style: const TextStyle(fontSize: 12)),
+    ]));
+  }
   Widget versions() {
     final list = catalog?.search(query, releasesOnly) ?? [];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -98,6 +138,8 @@ class _LauncherHomeState extends State<LauncherHome> {
       }))]);
   }
   Widget settings() => ListView(children: [const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 24)), const SizedBox(height: 16),
+    ListTile(title: const Text('构建版本'), subtitle: Text('v$launcherVersion · $shortBuildSha')),
+    ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
     const ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
     const ListTile(title: Text('当前阶段'), subtitle: Text('官方游戏文件下载；尚不能启动游戏')),
     const ListTile(title: Text('账号'), subtitle: Text('正版微软账号登录待开发')),
