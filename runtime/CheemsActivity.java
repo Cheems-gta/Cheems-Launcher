@@ -24,6 +24,7 @@ public final class CheemsActivity extends FlutterActivity {
     private static final java.util.Set<Integer> modernRequested = new java.util.HashSet<>();
     private static final java.util.concurrent.ConcurrentHashMap<Integer, String> modernErrors = new java.util.concurrent.ConcurrentHashMap<>();
     private int probeMajor = 8;
+    private boolean graphicsProbe;
     private final Handler probeHandler = new Handler(Looper.getMainLooper());
 
     // Only the unpublished debug experiment accepts this fixed smoke-test trigger.
@@ -31,7 +32,8 @@ public final class CheemsActivity extends FlutterActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
-            probeMajor = getIntent().getIntExtra("cheems.ci.major", 8);
+            graphicsProbe = getIntent().getBooleanExtra("cheems.ci.graphics", false);
+            probeMajor = graphicsProbe ? 21 : getIntent().getIntExtra("cheems.ci.major", 8);
             if (probeMajor != 8 && probeMajor != 17 && probeMajor != 21) {
                 Log.e("CheemsProbe", "Unsupported fixed probe version");
                 return;
@@ -151,6 +153,13 @@ public final class CheemsActivity extends FlutterActivity {
                 || !new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3/version").isFile()
                 || !new File(Tools.DIR_GAME_NEW, "launcher_profiles.json").isFile()) {
             return "Java 8 或运行时组件尚未就绪";
+        }
+        if (graphicsProbe) {
+            File marker = new File(getCacheDir(), "cheems-graphics-result.txt");
+            if (marker.exists() && !marker.delete()) throw new IllegalStateException("Cannot reset graphics result");
+            startActivity(new Intent(this, CheemsGraphicsActivity.class));
+            probeStarted = true;
+            return "已请求执行固定图形测试";
         }
         File jar = new File(getCacheDir(), "cheems-probe.jar");
         try (InputStream input = getAssets().open("cheems-probe-" + probeMajor + ".jar");

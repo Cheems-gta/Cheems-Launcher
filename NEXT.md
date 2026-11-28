@@ -31,3 +31,5 @@
 17. 验证 Java8 回归、Java21 真实执行和 APK 双 64-bit ABI 检查；之后 ARM64 真机、独立图形测试、输入桥、安全正版认证及真实游戏测试。首个可玩目标优先支持需要 Java21 的一个现代版本，不改变正式 UI。
 
 18. 第二阶段：验证 Java8/17/21 各自字节码级别在 Android 模拟器执行及双 ABI 归档检查，完成 ARM64 设备验证后才能标记第二阶段完成。再推进独立图形验证。保持正式界面不变。
+
+19. 第三阶段先验证固定 LWJGL 图形探针真实像素回读与交换缓冲。若失败，依阶段日志修复 Surface/GLFW/native 路径/renderer，不用 Android 原生 GLES 成功替代 Java OpenGL 验证；后续再测 shader/texture/GL3.2 功能与 ARM64。仍不发布 APK、不使用游戏或账号。

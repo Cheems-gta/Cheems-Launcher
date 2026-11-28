@@ -46,6 +46,11 @@ for activity in application.findall('activity'):
     activity.set(a+'exported','false')
     for intent in list(activity.findall('intent-filter')):
         activity.remove(intent)
+ET.SubElement(application, 'activity', {
+    a+'name':'.CheemsGraphicsActivity', a+'exported':'false',
+    a+'process':':cheems_graphics', a+'screenOrientation':'sensorLandscape',
+    a+'configChanges':'orientation|screenSize|keyboardHidden',
+})
 entry = ET.SubElement(application,'activity',{
     a+'name':'.CheemsActivity',a+'exported':'true',
     a+'screenOrientation':'sensorLandscape',
@@ -59,6 +64,8 @@ ET.SubElement(intent,'category',{a+'name':'android.intent.category.LAUNCHER'})
 ET.SubElement(application,'meta-data',{a+'name':'flutterEmbedding',a+'value':'2'})
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
 shutil.copyfile(source/'runtime/CheemsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsActivity.java')
+shutil.copyfile(source/'runtime/CheemsGraphicsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsGraphicsActivity.java')
+shutil.copyfile(source/'runtime/probe-build/cheems-graphics.jar',app/'src/main/assets/cheems-graphics.jar')
 for major in (8, 17, 21):
     filename = f'cheems-probe-{major}.jar'
     shutil.copyfile(source/'runtime/probe-build'/filename, app/'src/main/assets'/filename)

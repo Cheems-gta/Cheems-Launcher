@@ -2,10 +2,20 @@
 # Fresh CI emulator only; never authenticates or downloads Minecraft.
 set -euo pipefail
 major="${1:-8}"
+mode="${2:-jvm}"
+marker_file=cheems-jvm-result.txt
+expected=CHEEMS_JVM_OK
+extra=()
+if [[ "$mode" == graphics ]]; then
+  [[ "$major" == 21 ]]
+  marker_file=cheems-graphics-result.txt
+  expected=CHEEMS_GL_OK
+  extra=(--ez cheems.ci.graphics true)
+elif [[ "$mode" != jvm ]]; then exit 2; fi
 case "$major" in 8) version_regex='^Java (1\.8\.|8[.[:space:]])' ;; 17) version_regex='^Java 17[.[:space:]]' ;; 21) version_regex='^Java 21[.[:space:]]' ;; *) exit 2 ;; esac
 pkg=win.cheems.runtimepreview.debug
 apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
-log="$RUNNER_TEMP/cheems-probe-logcat-$major.txt"
+log="$RUNNER_TEMP/cheems-probe-logcat-$major-$mode.txt"
 logpid=""
 diagnose() {
   code=$?
@@ -16,7 +26,7 @@ diagnose() {
     echo "App-private access and result:"
     adb shell run-as "$pkg" id || true
     adb shell run-as "$pkg" ls -l cache || true
-    adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt || true
+    adb shell run-as "$pkg" cat "cache/$marker_file" || true
     echo "Upstream JVM log:"
     adb shell run-as "$pkg" cat "/sdcard/Android/data/$pkg/files/latestlog.txt" 2>&1 | tail -200 || true
     echo "Upstream crash logs:"
@@ -41,21 +51,24 @@ adb shell run-as "$pkg" id
 adb logcat -c
 adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime:E libc:F DEBUG:V JREAuto:V UnpackPrep:V UnpackLwjgl:V DynamicLoader:V JREUtils:V jrelog:V jrelog-logcat:V JavaVersion:V JavaGUILauncher:V PojavCrashReport:V RENDER_LIBRARY:V LIBGL:V '*:S' > "$log" 2>&1 &
 logpid=$!
-adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true --ei cheems.ci.major "$major"
+adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true --ei cheems.ci.major "$major" "${extra[@]}"
 for attempt in $(seq 1 240); do
-  marker="$(adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt 2>/dev/null | tr -d '\r' || true)"
-  if printf '%s\n' "$marker" | grep -Fxq CHEEMS_JVM_OK &&
+  marker="$(adb shell run-as "$pkg" cat "cache/$marker_file" 2>/dev/null | tr -d '\r' || true)"
+  if printf '%s\n' "$marker" | grep -Fxq "$expected" &&
      printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
+    if [[ "$mode" == graphics ]] && ! printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified"; then
+      echo "::error::Graphics readback not verified"; exit 1
+    fi
     printf '%s\n' "$marker"
     {
-      echo "### Android x86_64 emulator Java $major smoke test: PASS"
+      echo "### Android x86_64 emulator Java $major $mode smoke test: PASS"
       echo 'The bundled fixed Java program wrote its result inside the app sandbox.'
-      echo 'This does not establish Minecraft, OpenGL gameplay, ARM64 or authentication compatibility.'
+      echo 'This does not establish Minecraft gameplay, ARM64 or authentication compatibility.'
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
   fi
-  if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed' "$log"; then
+  if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed|Graphics probe failed' "$log"; then
     echo "::error::The Android JVM invocation failed."
     exit 1
   fi

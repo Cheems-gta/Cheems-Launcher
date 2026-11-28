@@ -58,6 +58,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
           path: runtime-host
+      - name: Compile original LWJGL graphics diagnostic
+        run: |
+          mkdir -p runtime/probe-build/graphics-classes
+          javac --release 21 -cp 'runtime-host/jre_lwjgl3glfw/lwjgl-3.3.3/libs/lwjgl-3.3.3/*' -d runtime/probe-build/graphics-classes runtime/GraphicsProbe.java
+          jar cf runtime/probe-build/cheems-graphics.jar -C runtime/probe-build/graphics-classes .
       - name: Obtain upstream Java 8 development runtime
         uses: dawidd6/action-download-artifact@v9
         with:
@@ -105,7 +110,7 @@ jobs:
             echo "disable=true" >> "$GITHUB_OUTPUT"
             echo "KVM unavailable; using bounded software-emulation fallback."
           fi
-      - name: Execute Java 8, 17 and 21 inside Android emulator
+      - name: Execute JVM regression and LWJGL graphics diagnostic
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -116,5 +121,5 @@ jobs:
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21
+          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21 && bash runtime/emulator_smoke.sh 21 graphics
       # No APK upload or release: third-party license and authentication review required.

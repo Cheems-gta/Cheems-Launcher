@@ -1,0 +1,80 @@
+package net.kdt.pojavlaunch;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.multirt.Runtime;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.JREUtils;
+import org.lwjgl.glfw.CallbackBridge;
+
+// Non-exported debug activity in its own process. Only a bundled original probe runs.
+public final class CheemsGraphicsActivity extends BaseActivity implements SurfaceHolder.Callback {
+    private boolean started;
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (!BuildConfig.DEBUG) { finish(); return; }
+        LauncherPreferences.loadPreferences(this);
+        SurfaceView view = new SurfaceView(this);
+        view.getHolder().addCallback(this);
+        setContentView(view);
+    }
+    @Override public void surfaceCreated(SurfaceHolder holder) {}
+    @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        if (started || width < 64 || height < 64 || !holder.getSurface().isValid()) return;
+        started = true;
+        try {
+            CallbackBridge.physicalWidth = CallbackBridge.windowWidth = width;
+            CallbackBridge.physicalHeight = CallbackBridge.windowHeight = height;
+            Tools.LOCAL_RENDERER = "opengles_mobileglues";
+            Tools.useSFPEW = false;
+            Tools.sLwjglVersion = "3.3.3";
+            Tools.iLwjglVersion = 333;
+            Tools.lwjglNativesDir = Tools.DIR_DATA + "/lwjgl-3.3.3-natives/" +
+                Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+            Logger.begin(new File(Tools.DIR_GAME_HOME, "latestlog.txt").getAbsolutePath());
+            JREUtils.setupBridgeWindow(holder.getSurface());
+            new Thread(this::runFixedGraphicsProbe, "CheemsGraphicsJVM").start();
+        } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
+    }
+    @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        // The diagnostic runs in a disposable isolated process; do not reuse a dead surface.
+        if (started) android.os.Process.killProcess(android.os.Process.myPid());
+    }
+    private void runFixedGraphicsProbe() {
+        try {
+            Runtime runtime = MultiRTUtils.forceReread("Cheems21");
+            if (runtime.javaVersion != 21) throw new IllegalStateException("Java 21 not ready");
+            File root = new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3");
+            File core = new File(root, "lwjgl.jar");
+            File merged = new File(root, "lwjgl-3.3.3-merged-modules.jar");
+            if (!core.isFile() || !merged.isFile() || !new File(Tools.lwjglNativesDir).isDirectory())
+                throw new IllegalStateException("LWJGL components not ready");
+            File jar = new File(getCacheDir(), "cheems-graphics.jar");
+            try (InputStream in = getAssets().open("cheems-graphics.jar");
+                 FileOutputStream out = new FileOutputStream(jar)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            }
+            File marker = new File(getCacheDir(), "cheems-graphics-result.txt");
+            if (marker.exists() && !marker.delete()) throw new IllegalStateException("Cannot reset graphics marker");
+            String cp = core.getAbsolutePath() + ":" + merged.getAbsolutePath() + ":" + jar.getAbsolutePath();
+            List<String> args = new ArrayList<>(Arrays.asList(
+                "-Djava.library.path=" + Tools.lwjglNativesDir + ":" + Tools.NATIVE_LIB_DIR,
+                "-Dorg.lwjgl.librarypath=" + Tools.lwjglNativesDir,
+                "-cp", cp, "GraphicsProbe", marker.getAbsolutePath()));
+            JREUtils.redirectAndPrintJRELog();
+            Log.i("CheemsProbe", "Graphics probe entering Java 21 with LWJGL 3.3.3 / MobileGlues");
+            JREUtils.launchJavaVM(this, runtime, null, args, "");
+        } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
+    }
+}

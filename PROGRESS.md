@@ -32,3 +32,5 @@ CI 46138972495：APK 构建、软件模拟回退及安装成功；原生 JavaGUI
 CI 46143609918 (c43fff30) 实际输出 CHEEMS_JVM_OK / Java 1.8.0_482-internal / amd64，确认 Android API34 x86_64 模拟器内 JVM 执行成功。本轮扩展 Java21：固定上游 release 的 ARM64/x86_64 归档 SHA-256，独立安装到 Cheems21，检查 APK 中两个 ABI 和归档哈希，CI 分别从干净应用数据执行 Java8/21 固定探针。新代码尚未完成 CI 验证；静态 ABI 检查不能替代 ARM64 真机。
 
 CI 46147379879 (fe04b0f) 全部通过：Android x86_64 实际执行 Java 1.8.0_482-internal 与 21.0.1-internal；APK ARM64 31 个库、x86_64 28 个库，Java21 双 ABI SHA256 校验通过。本轮新增 Java17 固定上游 SHA256 归档、复用现代 JRE 安装流程、Java8/17/21 各自 class-file target 的固定探针及 CI 回归。新改动尚未执行 CI；ARM64 真机未验证。
+
+CI 46149732438 (fd92f43) 成功，Android x86_64 实际执行对应字节码目标 Java8/17/21，版本分别 1.8.0_482、17.0.19、21.0.1；双 ABI APK 归档 SHA256 检查通过。ARM64 真机仍未验证。按用户要求开始第三阶段：新增独立非导出图形活动，原生 Surface、Java21/LWJGL3.3.3/MobileGlues 固定探针，真实 OpenGL 红绿清屏、像素回读、交换缓冲；CI 保留 JVM 回归。新图形代码尚未编译或执行验证。
