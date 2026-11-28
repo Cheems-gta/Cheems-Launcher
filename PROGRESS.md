@@ -42,3 +42,5 @@ CI 46152031137 (3fd5ee8) 全部通过；Java8/17/21 回归与真实 Android x86_
 CI 46153992964 (21b4df0) 全部通过，Android x86_64 实际 CHEEMS_GL_OK / Shader texture VBO VAO FBO depth verified，Java8/17/21 回归通过。进入第四阶段，新增独立 Dart OAuth authorization code + S256 PKCE、state/一次性回调校验、Xbox/XSTS/Minecraft token、正版 entitlement/profile 校验和 mock 测试；CI 增加账号测试。新代码待 CI；无真实注册 ID、浏览器入口、持久化或真实登录验证。
 
 CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实授权仍未接通。按用户要求开始第五阶段并行开发：新增 1.21.1 正版数据校验后的启动计划，Java21/固定入口检查、便携依赖 classpath、排除桌面 LWJGL、独立实例及资源路径、游戏参数模板和会话门槛；测试只使用合成文件，不执行游戏、不传真实凭据。新 CI 待验证。
+
+46158191487 已通过合成启动计划和模拟器图形回归。本轮实际读取 Mojang 官方目录和 1.21.1 JSON，SHA-1 dfd8a7b2515a97eeea2c32af7645bc7794911eec 与目录匹配。新增并行 official-install CI，以真实 GameInstaller 下载校验，再从磁盘生成启动计划，结束后删除下载文件。完整安装结果待 CI。

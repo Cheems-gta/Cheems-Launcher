@@ -6,6 +6,21 @@ on:
 permissions:
   contents: read
 jobs:
+  official-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install and verify official Minecraft 1.21.1 game data
+        working-directory: app
+        run: |
+          flutter pub get
+          dart run tool/verify_official_install.dart
   embedded-runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 100

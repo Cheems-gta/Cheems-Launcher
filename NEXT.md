@@ -41,3 +41,5 @@
 22. 第四阶段先验证账号模块 mock CI；再由授权开发者获得独立微软应用注册及 Minecraft API 审批，接入验证过的 HTTPS App Link、系统浏览器和 Android Keystore 安全会话，真实正版账号授权测试。尊重 Xbox/家庭限制，不借用 ID，不把模拟成功当真实登录。
 
 23. 第五阶段先验证启动计划单元测试，再通过官方实际 1.21.1 元数据和下载内容核对参数/依赖，衔接安全的 Android Native 游戏启动桥。真实微软应用审批、会话、ARM64 验证、许可证审查继续保留为发布阻塞；未获正版授权不启动实际 Minecraft。
+
+24. 检查 official-install 任务实际下载、逐文件校验与最终 classpath 结果；结合已有移动 LWJGL/JVM 准备 native 游戏入口。
