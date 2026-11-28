@@ -7,7 +7,7 @@ import 'package:cheems_launcher/game_install.dart';
 import 'package:cheems_launcher/game_launch_plan.dart';
 import 'package:http/http.dart' as http;
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   final catalog = await fetchCatalog();
   final version = catalog.versions.singleWhere((v) => v.id == '1.21.1');
   final root = await Directory.systemTemp.createTemp('cheems-official-');
@@ -28,6 +28,16 @@ Future<void> main() async {
         plan.portableClasspath.any((path) => path.contains('/org/lwjgl/')) ||
         plan.loggingConfig == null) {
       throw StateError('Official install produced an unexpected launch plan');
+    }
+    if (args.isNotEmpty) {
+      final destination = Directory(args.single);
+      await destination.create();
+      if (!await destination.list().isEmpty) throw StateError('Staging directory must be empty');
+      for (var i = 0; i < plan.portableClasspath.length; i++) {
+        final name = i == plan.portableClasspath.length - 1
+            ? 'client.jar' : "lib-${i.toString().padLeft(4, '0')}.jar";
+        await File(plan.portableClasspath[i]).copy('${destination.path}/$name');
+      }
     }
     stdout.writeln('Verified ${version.id} metadata ${version.sha1}, '
         'asset index ${plan.assetIndex}, ${plan.portableClasspath.length} classpath entries');

@@ -6,21 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  official-install:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Install and verify official Minecraft 1.21.1 game data
-        working-directory: app
-        run: |
-          flutter pub get
-          dart run tool/verify_official_install.dart
   embedded-runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 100
@@ -117,6 +102,9 @@ jobs:
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
       - name: Verify ARM64 and x86_64 APK contents
         run: python3 runtime/check_apk_abis.py runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+      - name: Verify official installation and stage Java classpath for the emulator
+        working-directory: app
+        run: dart run tool/verify_official_install.dart "$RUNNER_TEMP/cheems-classpath"
       - name: Detect available emulator acceleration
         id: acceleration
         shell: bash

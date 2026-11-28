@@ -74,11 +74,22 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             }
             File marker = new File(getCacheDir(), "cheems-graphics-result.txt");
             if (marker.exists() && !marker.delete()) throw new IllegalStateException("Cannot reset graphics marker");
-            String cp = MobileClasspath.for1211(root, java.util.Collections.singletonList(jar));
+            List<File> portable = new ArrayList<>();
+            portable.add(jar);
+            File staged = new File(getCacheDir(), "cheems-classpath");
+            if (staged.isDirectory()) {
+                File[] libraries = staged.listFiles((dir, name) -> name.matches("lib-[0-9]{4}\\.jar"));
+                if (libraries == null || libraries.length == 0) throw new java.io.IOException("Missing game libraries");
+                Arrays.sort(libraries);
+                portable.addAll(Arrays.asList(libraries));
+                portable.add(new File(staged, "client.jar"));
+            }
+            String cp = MobileClasspath.for1211(root, portable);
             List<String> args = new ArrayList<>(Arrays.asList(
                 "-Djava.library.path=" + Tools.lwjglNativesDir + ":" + Tools.NATIVE_LIB_DIR,
                 "-Dorg.lwjgl.librarypath=" + Tools.lwjglNativesDir,
-                "-cp", cp, "GraphicsProbe", marker.getAbsolutePath()));
+                "-cp", cp, "win.cheems.diagnostics.GraphicsProbe", marker.getAbsolutePath()));
+            if (staged.isDirectory()) args.add(new File(staged, "client.jar").getAbsolutePath());
             JREUtils.redirectAndPrintJRELog();
             Log.i("CheemsProbe", "Graphics probe entering Java 21 with LWJGL 3.3.3 / MobileGlues");
             JREUtils.launchJavaVM(this, runtime, null, args, "");

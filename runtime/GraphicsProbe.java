@@ -1,3 +1,5 @@
+package win.cheems.diagnostics;
+
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.file.Path;
@@ -28,12 +30,13 @@ public final class GraphicsProbe {
     }
 
     private static void run(String[] args) throws Exception {
-        if (args.length != 1) throw new IllegalArgumentException("Expected private result path");
+        if (args.length < 1 || args.length > 2) throw new IllegalArgumentException("Expected private result path");
         for (String module : new String[] {
                 "org.lwjgl.util.freetype.FreeType", "org.lwjgl.openal.AL10",
                 "org.lwjgl.stb.STBImage", "org.lwjgl.util.tinyfd.TinyFileDialogs"}) {
             Class.forName(module, false, GraphicsProbe.class.getClassLoader());
         }
+        if (args.length == 2) verifyClientEntry(Paths.get(args[1]));
         if (!GLFW.glfwInit()) throw new IllegalStateException("GLFW init failed");
         long window = 0;
         try {
@@ -61,6 +64,7 @@ public final class GraphicsProbe {
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
                 + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved";
             // Publish the complete result atomically, after all graphics assertions.
+            if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
             Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
             Files.write(temporary, result.getBytes(StandardCharsets.UTF_8));
@@ -73,6 +77,15 @@ public final class GraphicsProbe {
         }
     }
 
+
+    private static void verifyClientEntry(Path expectedJar) throws Exception {
+        Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, GraphicsProbe.class.getClassLoader());
+        Path source = Paths.get(entry.getProtectionDomain().getCodeSource().getLocation().toURI());
+        if (!Files.isSameFile(source, expectedJar)) throw new IllegalStateException("Unexpected client code source");
+        java.lang.reflect.Method main = entry.getMethod("main", String[].class);
+        if (!java.lang.reflect.Modifier.isStatic(main.getModifiers()) || main.getReturnType() != void.class)
+            throw new IllegalStateException("Unexpected client entry signature");
+    }
 
     private static int compileShader(int type, String source) {
         int shader = GL20.glCreateShader(type);

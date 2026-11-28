@@ -52,6 +52,12 @@ adb install -r "$apk"
 adb shell am force-stop "$pkg"
 adb shell pm clear "$pkg"
 adb shell run-as "$pkg" id
+if [[ "$mode" == graphics ]]; then
+  directory="$RUNNER_TEMP/cheems-classpath"
+  test -s "$directory/client.jar"
+  adb shell run-as "$pkg" mkdir -p cache/cheems-classpath
+  tar -C "$directory" -cf - . | adb exec-in run-as "$pkg" tar -C cache/cheems-classpath -xf -
+fi
 adb logcat -c
 adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime:E libc:F DEBUG:V JREAuto:V UnpackPrep:V UnpackLwjgl:V DynamicLoader:V JREUtils:V jrelog:V jrelog-logcat:V JavaVersion:V JavaGUILauncher:V PojavCrashReport:V RENDER_LIBRARY:V LIBGL:V '*:S' > "$log" 2>&1 &
 logpid=$!
@@ -62,6 +68,7 @@ for attempt in $(seq 1 240); do
      printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
+      grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
       grep -Fxq 'Mobile LWJGL modules resolved' <<< "$marker" || { echo "::error::Mobile modules missing"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified" || { echo "::error::Basic graphics readback not verified"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Shader texture VBO VAO FBO depth verified" || { echo "::error::Textured graphics pipeline not verified"; exit 1; }
