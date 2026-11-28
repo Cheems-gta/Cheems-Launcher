@@ -1,0 +1,79 @@
+name: Runtime integration compile experiment
+on:
+  push:
+    branches: [runtime-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  embedded-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Compile original Java test program
+        run: |
+          mkdir -p runtime/probe-build/classes
+          javac --release 8 -d runtime/probe-build/classes runtime/ProbeMain.java
+          jar cfe runtime/probe-build/cheems-probe.jar ProbeMain -C runtime/probe-build/classes .
+          java -jar runtime/probe-build/cheems-probe.jar "$RUNNER_TEMP/host-jvm-result.txt"
+          grep -Fx CHEEMS_JVM_OK "$RUNNER_TEMP/host-jvm-result.txt"
+      - name: Create Flutter module AAR
+        run: |
+          flutter create --template=module --org win.cheems --project-name cheems_launcher "$RUNNER_TEMP/cheems_ui"
+          cp -r app/lib/. "$RUNNER_TEMP/cheems_ui/lib/"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'cheems_ui/pubspec.yaml'
+          generated=p.read_text()
+          section=re.search(r'(?m)^  module:\n(?:    [^\n]*\n|\n)*',generated)
+          if not section:
+              raise RuntimeError('Missing generated Flutter module metadata')
+          p.write_text(Path('app/pubspec.yaml').read_text().rstrip()+'\n'+section.group(0))
+          PY
+          cd "$RUNNER_TEMP/cheems_ui"
+          flutter pub get
+          flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA"
+      - name: Checkout pinned upstream Android runtime
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: 9423d6054115767b56de7ed0b83ed18fc1eba3c2
+          submodules: recursive
+          persist-credentials: false
+          path: runtime-host
+      - name: Obtain upstream Java 8 development runtime
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: runtime-host/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: success
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+      - name: Prepare isolated runtime host
+        run: |
+          python3 runtime/prepare_host.py runtime-host "$RUNNER_TEMP/cheems_ui" .
+          cd runtime-host
+          ./scripts/languagelist_updater.sh
+      - name: Build embedded debug APK (compile only)
+        working-directory: runtime-host
+        run: |
+          gradle :app_pojavlauncher:assembleDebug
+          test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+          echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
+      # No APK upload or release: third-party license and authentication review required.

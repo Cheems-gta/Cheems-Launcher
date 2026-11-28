@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'catalog.dart';
 import 'launch_preflight.dart';
+import 'runtime_probe.dart';
 
 class LaunchPage extends StatefulWidget {
   final GameVersion version;
@@ -12,6 +13,20 @@ class LaunchPage extends StatefulWidget {
 class _LaunchPageState extends State<LaunchPage> {
   LocalGameStatus? result;
   bool checking=true;
+  bool probing=false;
+  String runtimeStatus='尚未验证真实 JVM';
+  Future<void> probe(bool run) async {
+    if(probing)return;
+    setState(()=>probing=true);
+    try {
+      final message=await (run?RuntimeProbe.run():RuntimeProbe.status());
+      if(mounted)setState(()=>runtimeStatus=message);
+    } catch(e) {
+      if(mounted)setState(()=>runtimeStatus='运行时测试失败：$e');
+    } finally {
+      if(mounted)setState(()=>probing=false);
+    }
+  }
   int checked=0,total=0;
   @override
   void initState(){super.initState();check();}
@@ -46,6 +61,15 @@ class _LaunchPageState extends State<LaunchPage> {
               title:Text(status.dataReady?'游戏数据完整':'游戏数据未就绪'),
               subtitle:Text(status.message)),
             if(status.total>0)Text('已校验 ${status.verified}/${status.total} 个文件'),
+          ],
+          if(embeddedRuntime)...[
+            const Divider(),
+            const Text('内嵌 JVM 实验 · 仅执行随包的固定测试程序，不登录、不启动游戏。'),
+            Text(runtimeStatus),
+            Wrap(spacing:8,children:[
+              OutlinedButton(onPressed:probing?null:()=>probe(false),child:const Text('查看 JVM 结果')),
+              FilledButton(onPressed:probing?null:()=>probe(true),child:const Text('执行 Java 测试')),
+            ]),
           ],
           const Divider(),
           const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('Java 运行环境'),subtitle:Text('Android JVM 尚未集成')),

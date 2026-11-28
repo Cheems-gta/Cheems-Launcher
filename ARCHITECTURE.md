@@ -12,3 +12,5 @@
 - v0.1.3 Android 游戏数据安装器：解析官方资源索引和库规则，下载并校验客户端、通用 Java 库、资源对象及日志配置，保留版本 JSON；资源按哈希去重，最多 8 个并发任务，校验后复用。Android ARM64 原型排除桌面 natives；运行时适配独立。移动端请求横屏，Android manifest 声明 sensorLandscape。
 
 - v0.1.5 launch_preflight.dart 校验本地版本 JSON、资源索引及所有 Android 数据计划文件；launch_page.dart 区分游戏数据完整与运行条件缺失，不调用未实现的 JVM。紧凑横屏固定操作区与本地版本选择持久化。
+
+- runtime-preview：Flutter AAR 嵌入固定上游 Android 原生宿主；单独 MethodChannel 仅传递固定探针请求/结果，独立 JVM 进程；不传递游戏账号或任意命令。正式 UI 不改动。
