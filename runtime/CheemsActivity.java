@@ -19,7 +19,7 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 
 public final class CheemsActivity extends FlutterActivity {
-    private boolean componentsRequested;
+    private static boolean componentsRequested;
     private boolean probeStarted;
     private final Handler probeHandler = new Handler(Looper.getMainLooper());
 
@@ -82,9 +82,17 @@ public final class CheemsActivity extends FlutterActivity {
         LauncherPreferences.loadPreferences(this);
         if (!componentsRequested) {
             componentsRequested = true;
+            AsyncAssetManager.unpackRuntime(getAssets());
             AsyncAssetManager.unpackComponents(this);
             AsyncAssetManager.unpackSingleFiles(this);
             return "正在准备运行时组件；准备完成后再次点击执行";
+        }
+        String bundledVersion;
+        try (InputStream version = getAssets().open("components/jre/version")) {
+            bundledVersion = Tools.read(version);
+        }
+        if (!bundledVersion.equals(MultiRTUtils.readInternalRuntimeVersion("Internal"))) {
+            return "正在安装内置 Java 8";
         }
         String runtime = MultiRTUtils.getExactJreName(8);
         if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()

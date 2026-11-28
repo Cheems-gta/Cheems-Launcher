@@ -52,6 +52,10 @@ for attempt in $(seq 1 240); do
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
   fi
+  if grep -Fq 'Java runtime invocation failed' "$log"; then
+    echo "::error::The Android JVM invocation failed."
+    exit 1
+  fi
   if (( attempt % 20 == 0 )); then
     echo "Probe poll $attempt; marker bytes: ${#marker}"
     tail -12 "$log" || true

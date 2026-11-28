@@ -70,6 +70,24 @@ def replace_once(text, old, new):
         raise RuntimeError('Unexpected upstream source: ' + old[:100])
     return text.replace(old, new, 1)
 
+# Only the launcher installs the shared JRE. A second process starting during
+# extraction must never delete and rebuild the runtime being selected.
+java_root = app / 'src/main/java/net/kdt/pojavlaunch'
+application_java = java_root / 'PojavApplication.java'
+application_java.write_text(replace_once(application_java.read_text(),
+    'AsyncAssetManager.unpackRuntime(getAssets());',
+    '// CheemsActivity starts the bundled runtime installation.'))
+
+# Publish the upstream version marker only after postPrepare succeeds.
+assets_java = java_root / 'tasks/AsyncAssetManager.java'
+assets_java.write_text(replace_once(assets_java.read_text(),
+    '                MultiRTUtils.postPrepare("Internal");',
+    '                // installRuntimeNamedBinpack completes postPrepare before publishing its marker.'))
+multi_java = java_root / 'multirt/MultiRTUtils.java'
+multi_java.write_text(replace_once(multi_java.read_text(),
+    '        File binpack_verfile =',
+    '        postPrepare(name);\n        File binpack_verfile ='))
+
 gui = app / 'src/main/java/net/kdt/pojavlaunch/JavaGUILauncherActivity.java'
 s = gui.read_text()
 s = replace_once(s, '            Runtime selectedRuntime;\n            if(selectedMod == null',
