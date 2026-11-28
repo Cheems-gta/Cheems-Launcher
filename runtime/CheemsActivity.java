@@ -108,6 +108,8 @@ public final class CheemsActivity extends FlutterActivity {
         Intent intent = new Intent(this, JavaGUILauncherActivity.class);
         intent.putExtra("javaArgs", "-jar " + jar.getAbsolutePath() + " " + marker.getAbsolutePath());
         intent.putExtra("openLogOutput", true);
+        intent.putExtra("cheems.fixedProbe", true);
+        Log.i("CheemsProbe", "Launching fixed test with Java 8 runtime " + runtime);
         startActivity(intent);
         probeStarted = true;
         return "已请求执行固定 Java 测试程序；返回后检查结果";

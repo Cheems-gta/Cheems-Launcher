@@ -6,3 +6,5 @@ Do not activate or publish the modified authentication implementation: the pinne
 This workflow compiles and attempts a controlled Android API 34 x86_64 emulator Java 8 smoke test. No experimental APK is uploaded or released. Only a fresh app-private marker produced by the fixed Java program counts as an emulator execution pass. The debug-only trigger accepts no user-supplied paths or arguments. A passing result is not evidence of ARM64, OpenGL gameplay, or Minecraft authentication. The stable main branch stays unchanged. Game-data paths and virtual key mappings are not yet connected to the embedded engine.
 
 The emulator workflow detects accessible KVM and otherwise attempts software emulation with an explicit boot timeout. No skipped or timed-out test is counted as a pass.
+
+The fixed diagnostic now explicitly selects Java 8 in the isolated non-exported GUI process and skips AWT setup and user JVM flags for this fixed JAR only. Normal upstream activity code is not exposed. Targeted startup logging distinguishes native environment initialization, library loading, invocation and exit. This is JVM-only validation, not graphics or game validation.

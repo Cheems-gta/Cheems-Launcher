@@ -24,3 +24,5 @@ v0.1.6-runtime 实验分支：固定 Amethyst 上游提交；Flutter AAR 内嵌�
 CI 46137227653 的 embedded-runtime 任务全部通过，包括最终原生 APK 构建。尚无设备 JVM 执行验证。下一阶段新增 API34 x86_64 模拟器安装、固定探针触发、沙箱标记/Java8/架构检查，失败自动输出日志；实验 APK 不上传。新模拟器任务未运行验证。
 
 CI 46138288437：原生 APK 再次构建成功（BUILD SUCCESSFUL，90 tasks）；KVM 检查退出 1，Android 模拟器测试被跳过，不能判断 JVM 执行是否成功。将 KVM 变为能力检测，缺失或不可访问时通过模拟器 action 的 disable-linux-hw-accel 启用软件模拟；延长启动和固定探针等待时间，仍要求真实 Java8/x86_64 沙箱标记。新一轮结果待确认。
+
+CI 46138972495：APK 构建、软件模拟回退及安装成功；原生 JavaGUILauncherActivity 已出现在前台，但在限时内未产生预期 Java8/x86_64 标记。旧诊断只保留尾部系统日志，无法确认 JVM 失败的具体位置。修订：固定探针在原生进程显式选择 JRE8、仅该探针跳过 AWT 初始化及自定义 JVM 参数，保留 logcat 并记录 native JVM 阶段、应用私有结果及上游 latestlog/crash。新 CI 待验证，不声称已修复根因。

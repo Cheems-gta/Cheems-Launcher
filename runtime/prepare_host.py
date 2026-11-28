@@ -60,3 +60,69 @@ ET.SubElement(application,'meta-data',{a+'name':'flutterEmbedding',a+'value':'2'
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
 shutil.copyfile(source/'runtime/CheemsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsActivity.java')
 shutil.copyfile(source/'runtime/probe-build/cheems-probe.jar',app/'src/main/assets/cheems-probe.jar')
+
+
+# Keep the upstream GUI path intact for normal calls, but explicitly select the
+# verified Java 8 runtime for the fixed, non-exported diagnostic activity.
+# The simple probe does not need AWT. This separates JVM boot from graphics.
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise RuntimeError('Unexpected upstream source: ' + old[:100])
+    return text.replace(old, new, 1)
+
+gui = app / 'src/main/java/net/kdt/pojavlaunch/JavaGUILauncherActivity.java'
+s = gui.read_text()
+s = replace_once(s, '            Runtime selectedRuntime;\n            if(selectedMod == null',
+'''            Runtime selectedRuntime;
+            if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.fixedProbe", false)) {
+                String expected = "-jar " + new File(getCacheDir(), "cheems-probe.jar").getAbsolutePath()
+                    + " " + new File(getCacheDir(), "cheems-jvm-result.txt").getAbsolutePath();
+                if (!expected.equals(javaArgs) || modFile != null) {
+                    Log.e("CheemsProbe", "Rejected unexpected probe arguments");
+                    return;
+                }
+                String exact = MultiRTUtils.getExactJreName(8);
+                if (exact == null) {
+                    Log.e("CheemsProbe", "No exact Java 8 runtime available in GUI process");
+                    return;
+                }
+                selectedRuntime = MultiRTUtils.forceReread(exact);
+                Log.i("CheemsProbe", "Selected exact Java 8 runtime: " + exact);
+            } else if(selectedMod == null''')
+s = replace_once(s, '            Tools.getCacioJavaArgs(javaArgList,runtime.javaVersion == 8, this);',
+'''            boolean fixed = BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.fixedProbe", false);
+            if (!fixed) Tools.getCacioJavaArgs(javaArgList,runtime.javaVersion == 8, this);
+            else Log.i("CheemsProbe", "Starting JVM-only probe without AWT initialization");''')
+s = replace_once(s, '            JREUtils.launchJavaVM(this, runtime,null,javaArgList, LauncherPreferences.PREF_CUSTOM_JAVA_ARGS);',
+'''            JREUtils.launchJavaVM(this, runtime,null,javaArgList, fixed ? "" : LauncherPreferences.PREF_CUSTOM_JAVA_ARGS);''')
+s = replace_once(s, '        } catch (Throwable th) {\n            Tools.showError(this, th, true);\n        }\n    }\n\n    public void toggleKeyboard',
+'''        } catch (Throwable th) {
+            Log.e("CheemsProbe", "Java runtime invocation failed", th);
+            Tools.showError(this, th, true);
+        }
+    }
+
+    public void toggleKeyboard''')
+gui.write_text(s)
+
+jre = app / 'src/main/java/net/kdt/pojavlaunch/utils/JREUtils.java'
+s = jre.read_text()
+# Preserve startup messages; this is an isolated debug checkout only.
+s = replace_once(s, '                    new ProcessBuilder().command("logcat", "-c").redirectErrorStream(true).start();',
+'                    // Keep startup logcat records for the CI probe.')
+s = replace_once(s, '        String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();',
+'''        Log.i("CheemsProbe", "JVM stage: resolve runtime");
+        String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();''')
+s = replace_once(s, '        setJavaEnvironment(activity, runtimeHome);',
+'''        Log.i("CheemsProbe", "JVM stage: configure environment");
+        setJavaEnvironment(activity, runtimeHome);
+        Log.i("CheemsProbe", "JVM stage: load graphics bridge");''')
+s = replace_once(s, '        initJavaRuntime(runtimeHome);',
+'''        Log.i("CheemsProbe", "JVM stage: load Java native libraries");
+        initJavaRuntime(runtimeHome);
+        Log.i("CheemsProbe", "JVM stage: native libraries loaded");''')
+s = replace_once(s, '        final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));',
+'''        Log.i("CheemsProbe", "JVM stage: invoke native launcher");
+        final int exitCode = VMLauncher.launchJVM(userArgs.toArray(new String[0]));
+        Log.i("CheemsProbe", "JVM stage: native launcher returned " + exitCode);''')
+jre.write_text(s)

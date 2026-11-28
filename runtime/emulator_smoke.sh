@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
-# Run only on a fresh CI emulator. No Microsoft account, game files or arbitrary JARs.
+# Fresh CI emulator only; never authenticates or downloads Minecraft.
 set -euo pipefail
 pkg=win.cheems.runtimepreview.debug
 apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+log="$RUNNER_TEMP/cheems-probe-logcat.txt"
+logpid=""
 diagnose() {
   code=$?
+  trap - EXIT
+  if [[ -n "$logpid" ]]; then kill "$logpid" 2>/dev/null || true; wait "$logpid" 2>/dev/null || true; fi
   if [[ $code != 0 ]]; then
-    echo "::group::Android JVM smoke test diagnostics"
-    adb shell dumpsys activity activities | tail -100 || true
-    adb logcat -d -t 1600 || true
+    echo "::group::Targeted JVM diagnostics"
+    echo "App-private access and result:"
+    adb shell run-as "$pkg" id || true
+    adb shell run-as "$pkg" ls -l cache || true
+    adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt || true
+    echo "Upstream JVM log:"
+    adb shell run-as "$pkg" cat "/sdcard/Android/data/$pkg/files/latestlog.txt" 2>&1 | tail -200 || true
+    echo "Upstream crash logs:"
+    adb shell run-as "$pkg" cat "/sdcard/Android/data/$pkg/files/latestcrash.txt" 2>&1 | tail -100 || true
+    adb shell run-as "$pkg" cat latestcrash.txt 2>&1 | tail -100 || true
+    echo "Captured app and JVM startup logs:"
+    if [[ -f "$log" ]]; then tail -350 "$log"; fi
+    adb logcat -b crash -d -t 100 || true
+    adb shell dumpsys activity activities | grep -E 'CheemsActivity|JavaGUILauncherActivity|mResumedActivity' | tail -30 || true
     echo "::endgroup::"
   fi
   exit "$code"
@@ -17,12 +32,13 @@ trap diagnose EXIT
 test -s "$apk"
 adb wait-for-device
 adb shell input keyevent 82
-adb logcat -c
 adb install -r "$apk"
 adb shell pm clear "$pkg"
+adb shell run-as "$pkg" id
+adb logcat -c
+adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime:E libc:F DEBUG:V JREAuto:V UnpackPrep:V UnpackLwjgl:V DynamicLoader:V JREUtils:V jrelog:V jrelog-logcat:V JavaVersion:V JavaGUILauncher:V PojavCrashReport:V RENDER_LIBRARY:V LIBGL:V '*:S' > "$log" 2>&1 &
+logpid=$!
 adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true
-# Result must be written by ProbeMain inside the embedded Android JVM, not the host JVM.
-# A successful build, process start or Flutter UI alone cannot satisfy this test.
 for attempt in $(seq 1 240); do
   marker="$(adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt 2>/dev/null | tr -d '\r' || true)"
   if printf '%s\n' "$marker" | grep -Fxq CHEEMS_JVM_OK &&
@@ -35,6 +51,10 @@ for attempt in $(seq 1 240); do
       echo 'This does not establish Minecraft, OpenGL gameplay, ARM64 or authentication compatibility.'
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
+  fi
+  if (( attempt % 20 == 0 )); then
+    echo "Probe poll $attempt; marker bytes: ${#marker}"
+    tail -12 "$log" || true
   fi
   sleep 3
 done
