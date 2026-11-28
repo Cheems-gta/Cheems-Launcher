@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'catalog.dart';
-import 'build_info.dart';
 import 'downloads.dart';
 import 'game_install.dart';
+import 'launch_page.dart';
 
 class VersionDetailsPage extends StatefulWidget {
   final GameVersion version;
@@ -56,36 +56,38 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
   Widget build(BuildContext context) {
     final value = details;
     final p = progress;
-    return PopScope(canPop: !downloading, child: Scaffold(
-      appBar: AppBar(title: Text('游戏文件 · ${widget.version.id} · v$launcherVersion')),
-      body: SafeArea(child:ListView(padding: const EdgeInsets.all(16), children: [
-        Text(widget.version.id, style: Theme.of(context).textTheme.headlineMedium),
-        Text(widget.version.kind),
-        const SizedBox(height: 8),
-        if (loading) const LinearProgressIndicator(),
-        if (value != null) ...[
-          Wrap(spacing:24,runSpacing:8,children:[
-            Text('Java 要求：${value.javaMajor?.toString() ?? '旧版未声明'}'),
-            Text('客户端：${mib(value.client.size)} MiB（不含资源与依赖）'),
-          ]),
-          const SizedBox(height:12),
-          const Text('下载 Android 预览所需的官方客户端、版本 JSON、资源索引、资源对象、通用 Java 库和日志配置。不会下载不兼容的桌面原生库。'),
-          const SizedBox(height:12),
-          FilledButton.icon(onPressed: downloading ? null : download,
-            icon: const Icon(Icons.download), label: Text(done ? '重新校验游戏数据' : '下载客户端、资源与依赖')),
-          if (downloading || p!=null) ...[
-            const SizedBox(height:12),
-            LinearProgressIndicator(value:p?.fraction),
-            if(p!=null) ...[
-              Text(p.stage),
-              if(p.total>0) Text('${p.completed}/${p.total} 文件 · ${mib(p.bytes)}/${mib(p.totalBytes)} MiB'),
+    return PopScope(canPop:!downloading,child:Scaffold(
+      appBar:AppBar(toolbarHeight:48,title:Text('游戏文件 · ${widget.version.id}')),
+      body:SafeArea(child:Column(children:[
+        Expanded(child:ListView(padding:const EdgeInsets.all(12),children:[
+          if(loading)const LinearProgressIndicator(),
+          if(value!=null)...[
+            Wrap(spacing:16,runSpacing:4,children:[
+              Text('Java：${value.javaMajor?.toString()??'未声明'}'),
+              Text('客户端：${mib(value.client.size)} MiB'),
+            ]),
+            const SizedBox(height:8),
+            const Text('下载客户端、资源索引、纹理音效、通用 Java 库及版本配置。'),
+            if(downloading||p!=null)...[
+              const SizedBox(height:8),
+              LinearProgressIndicator(value:p?.fraction),
+              if(p!=null)...[
+                Text(p.stage),
+                if(p.total>0)Text('${p.completed}/${p.total} 文件 · ${mib(p.bytes)}/${mib(p.totalBytes)} MiB'),
+              ],
             ],
+            if(done)const Text('数据下载校验完成，可以进行启动检查。'),
+            const Text('已校验文件可复用；游戏运行环境与正版登录尚未接入。'),
           ],
-          if (done) const ListTile(leading: Icon(Icons.verified), title: Text('游戏数据文件校验完成'), subtitle: Text('仍需 Android Java、图形及正版登录模块才能启动')),
-          const Text('建议使用 Wi-Fi。已校验文件会被复用；暂不支持后台下载。'),
-        ],
-        if (error != null) Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        if (error != null && value == null) TextButton(onPressed: loading ? null : load, child: const Text('重试')),
+          if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
+          if(error!=null&&value==null)TextButton(onPressed:loading?null:load,child:const Text('重试')),
+        ])),
+        Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,children:[
+          OutlinedButton.icon(onPressed:downloading||value==null?null:download,icon:const Icon(Icons.download),
+            label:Text(downloading?'下载中':done?'重新校验':'下载游戏')),
+          FilledButton.icon(onPressed:downloading?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+            builder:(_)=>LaunchPage(version:widget.version))),icon:const Icon(Icons.play_arrow),label:const Text('开始游戏')),
+        ])),
       ])),
     ));
   }

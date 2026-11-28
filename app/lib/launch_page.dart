@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'catalog.dart';
+import 'launch_preflight.dart';
+
+class LaunchPage extends StatefulWidget {
+  final GameVersion version;
+  const LaunchPage({super.key,required this.version});
+  @override
+  State<LaunchPage> createState()=>_LaunchPageState();
+}
+class _LaunchPageState extends State<LaunchPage> {
+  LocalGameStatus? result;
+  bool checking=true;
+  int checked=0,total=0;
+  @override
+  void initState(){super.initState();check();}
+  Future<void> check() async {
+    setState((){checking=true;result=null;checked=0;total=0;});
+    LocalGameStatus status;
+    try {
+      final root=await getApplicationSupportDirectory();
+      status=await inspectLocalGame(widget.version,root,onProgress:(n,t){
+        if(mounted)setState((){checked=n;total=t;});
+      });
+    } catch(e) {
+      status=LocalGameStatus(false,'无法读取本地游戏目录：$e');
+    }
+    if(!mounted)return;
+    setState((){checking=false;result=status;});
+  }
+  @override
+  Widget build(BuildContext context){
+    final status=result;
+    return Scaffold(
+      appBar:AppBar(toolbarHeight:48,title:Text('启动检查 · ${widget.version.id}')),
+      body:SafeArea(child:Column(children:[
+        Expanded(child:ListView(padding:const EdgeInsets.all(12),children:[
+          if(checking)...[
+            const Text('正在校验本地游戏文件…'),
+            LinearProgressIndicator(value:total>0?checked/total:null),
+            if(total>0)Text('$checked / $total 文件'),
+          ] else if(status!=null)...[
+            ListTile(dense:true,contentPadding:EdgeInsets.zero,
+              leading:Icon(status.dataReady?Icons.check_circle_outline:Icons.error_outline),
+              title:Text(status.dataReady?'游戏数据完整':'游戏数据未就绪'),
+              subtitle:Text(status.message)),
+            if(status.total>0)Text('已校验 ${status.verified}/${status.total} 个文件'),
+          ],
+          const Divider(),
+          const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('Java 运行环境'),subtitle:Text('Android JVM 尚未集成')),
+          const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('图形渲染与输入'),subtitle:Text('LWJGL / OpenGL 桥接尚未集成')),
+          const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('正版账号'),subtitle:Text('微软登录与游戏授权尚未集成')),
+        ])),
+        Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,children:[
+          OutlinedButton.icon(onPressed:checking?null:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back),label:const Text('返回下载')),
+          FilledButton.icon(onPressed:checking?null:check,icon:const Icon(Icons.refresh),label:const Text('重新检查')),
+        ])),
+      ])),
+    );
+  }
+}
