@@ -8,7 +8,7 @@ permissions:
 jobs:
   embedded-runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,4 +81,20 @@ jobs:
           gradle :app_pojavlauncher:assembleDebug --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
+      - name: Enable KVM for isolated Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Execute Java 8 inside Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash runtime/emulator_smoke.sh
       # No APK upload or release: third-party license and authentication review required.

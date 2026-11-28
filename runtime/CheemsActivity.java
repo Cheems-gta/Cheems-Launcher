@@ -2,6 +2,10 @@ package net.kdt.pojavlaunch;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -16,6 +20,37 @@ import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 
 public final class CheemsActivity extends FlutterActivity {
     private boolean componentsRequested;
+    private boolean probeStarted;
+    private final Handler probeHandler = new Handler(Looper.getMainLooper());
+
+    // Only the unpublished debug experiment accepts this fixed smoke-test trigger.
+    // No paths, credentials, commands or game/account arguments come from the intent.
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
+            final long deadline = SystemClock.uptimeMillis() + 180000;
+            probeHandler.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (isFinishing() || isDestroyed() || probeStarted) return;
+                    try {
+                        String status = runProbe();
+                        Log.i("CheemsProbe", status);
+                        if (probeStarted) return;
+                    } catch (Exception e) {
+                        Log.e("CheemsProbe", "Fixed Java probe preparation failed", e);
+                        return;
+                    }
+                    if (SystemClock.uptimeMillis() < deadline) probeHandler.postDelayed(this, 3000);
+                    else Log.e("CheemsProbe", "Timed out preparing fixed Java probe");
+                }
+            }, 1000);
+        }
+    }
+
+    @Override public void onDestroy() {
+        probeHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
 
     @Override public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
@@ -42,6 +77,7 @@ public final class CheemsActivity extends FlutterActivity {
     }
 
     private String runProbe() throws Exception {
+        if (probeStarted) return "Java 测试已经请求启动";
         if (!Tools.checkStorageRoot(this)) return "运行层存储目录尚未就绪";
         LauncherPreferences.loadPreferences(this);
         if (!componentsRequested) {
@@ -51,7 +87,10 @@ public final class CheemsActivity extends FlutterActivity {
             return "正在准备运行时组件；准备完成后再次点击执行";
         }
         String runtime = MultiRTUtils.getExactJreName(8);
-        if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()) {
+        if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()
+                || !new File(Tools.DIR_GAME_HOME, "caciocavallo/version").isFile()
+                || !new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3/version").isFile()
+                || !new File(Tools.DIR_GAME_NEW, "launcher_profiles.json").isFile()) {
             return "Java 8 或运行时组件尚未就绪";
         }
         File jar = new File(getCacheDir(), "cheems-probe.jar");
@@ -70,6 +109,7 @@ public final class CheemsActivity extends FlutterActivity {
         intent.putExtra("javaArgs", "-jar " + jar.getAbsolutePath() + " " + marker.getAbsolutePath());
         intent.putExtra("openLogOutput", true);
         startActivity(intent);
+        probeStarted = true;
         return "已请求执行固定 Java 测试程序；返回后检查结果";
     }
 }

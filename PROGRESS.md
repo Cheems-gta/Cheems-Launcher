@@ -20,3 +20,5 @@ v0.1.6-runtime 实验分支：固定 Amethyst 上游提交；Flutter AAR 内嵌�
 本地宿主验证：javac --release 8、jar cfe、java -jar 固定探针通过，输出 CHEEMS_JVM_OK / Java 21.0.12.1 / amd64；仅证明测试 JAR 可执行，不是 Android JVM。当前环境缺 Flutter/Gradle，完整 Android 构建与真机执行未验证。
 
 运行层 CI 46136110550：Java 探针、Flutter AAR、上游源码、移动 JRE8 下载、宿主准备均通过；最终构建因 MioLibPatcher 需要宿主 JDK8 而失败。普通 CI 46136110440 的 Rust/Flutter 测试通过，Android 构建因 Maven Central 429 失败。安装宿主 JDK8/17/21，明确工具链发现并开启 stacktrace；实验分支不再自动运行普通 APK 工作流。新结果待确认。
+
+CI 46137227653 的 embedded-runtime 任务全部通过，包括最终原生 APK 构建。尚无设备 JVM 执行验证。下一阶段新增 API34 x86_64 模拟器安装、固定探针触发、沙箱标记/Java8/架构检查，失败自动输出日志；实验 APK 不上传。新模拟器任务未运行验证。

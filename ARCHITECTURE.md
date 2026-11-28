@@ -14,3 +14,5 @@
 - v0.1.5 launch_preflight.dart 校验本地版本 JSON、资源索引及所有 Android 数据计划文件；launch_page.dart 区分游戏数据完整与运行条件缺失，不调用未实现的 JVM。紧凑横屏固定操作区与本地版本选择持久化。
 
 - runtime-preview：Flutter AAR 嵌入固定上游 Android 原生宿主；单独 MethodChannel 仅传递固定探针请求/结果，独立 JVM 进程；不传递游戏账号或任意命令。正式 UI 不改动。
+
+- 运行层 CI 新增独立 Android API34 x86_64 模拟器 smoke test；仅 debug 实验宿主允许固定布尔探针请求，通过应用私有结果文件验证 JVM 实际执行；不传任意参数、账号或游戏文件。
