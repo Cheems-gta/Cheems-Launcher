@@ -41,14 +41,15 @@ class VersionDetails {
   final String id, mainClass;
   final int? javaMajor;
   final ClientDownload client;
-  const VersionDetails(this.id, this.mainClass, this.javaMajor, this.client);
+  final List<int>? metadata;
+  const VersionDetails(this.id, this.mainClass, this.javaMajor, this.client, {this.metadata});
   factory VersionDetails.parse(List<int> bytes, String expectedId) {
     final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
     if (json['id'] != expectedId) throw const FormatException('Version ID mismatch');
     final downloads = json['downloads'] as Map<String, dynamic>;
     final java = json['javaVersion'] as Map<String, dynamic>?;
     return VersionDetails(expectedId, json['mainClass'] as String, java?['majorVersion'] as int?,
-      ClientDownload.fromJson(downloads['client'] as Map<String, dynamic>));
+      ClientDownload.fromJson(downloads['client'] as Map<String, dynamic>), metadata: List<int>.unmodifiable(bytes));
   }
 }
 class DownloadService {

@@ -8,3 +8,5 @@
 - 虚拟按键：control_layout.dart 保存 Unicode 标签、键名/文本动作、相对位置及大小；controls_editor.dart 提供布局编辑及 SharedPreferences 本地存储。后续独立 input bridge 负责游戏内 key-down/key-up、文本输入、触控与多指；目前仅配置。
 
 - v0.1.2 下载预览：Dart DownloadService 使用官方 HTTPS 目录中的 SHA-1 验证版本 JSON，再从官方允许域下载客户端 JAR；流式写入临时目录、长度及 SHA-1 验证后移入应用私有 versions 目录。当前仅支持客户端，不是完整实例；后续迁移到共享 Rust 核心。
+
+- v0.1.3 Android 游戏数据安装器：解析官方资源索引和库规则，下载并校验客户端、通用 Java 库、资源对象及日志配置，保留版本 JSON；资源按哈希去重，最多 8 个并发任务，校验后复用。Android ARM64 原型排除桌面 natives；运行时适配独立。移动端请求横屏，Android manifest 声明 sensorLandscape。

@@ -31,7 +31,7 @@ jobs:
           flutter create --platforms=android --project-name cheems_launcher --org win.cheems .
           rm -f test/widget_test.dart
           git restore lib/main.dart pubspec.yaml
-      - name: Allow HTTPS requests in release builds
+      - name: Configure network and landscape orientation
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -39,6 +39,9 @@ jobs:
           s = p.read_text()
           if 'android.permission.INTERNET' not in s:
               s = s.replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"', 1)
+          if 'android:screenOrientation="sensorLandscape"' not in s:
+              raise RuntimeError('Could not configure landscape activity')
           p.write_text(s)
           PY
       - run: flutter pub get
