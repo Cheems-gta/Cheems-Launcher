@@ -62,13 +62,28 @@ adb logcat -c
 adb logcat -b main -b system -b crash -v threadtime CheemsProbe:V AndroidRuntime:E libc:F DEBUG:V JREAuto:V UnpackPrep:V UnpackLwjgl:V DynamicLoader:V JREUtils:V jrelog:V jrelog-logcat:V JavaVersion:V JavaGUILauncher:V PojavCrashReport:V RENDER_LIBRARY:V LIBGL:V '*:S' > "$log" 2>&1 &
 logpid=$!
 adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true --ei cheems.ci.major "$major" "${extra[@]}"
+touch_sent=0
 for attempt in $(seq 1 240); do
+  if [[ "$mode" == graphics && "$touch_sent" == 0 ]]; then
+    ready="$(adb shell run-as "$pkg" cat cache/cheems-touch-ready.txt 2>/dev/null | tr -d '\r' || true)"
+    bounds="$(sed -n 's/.*Touch bounds: //p' "$log" | tail -1)"
+    if [[ "$ready" == READY && "$bounds" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ [0-9]+$ ]]; then
+      read -r ox oy w h <<< "$bounds"
+      if (( w > 64 && h > 64 )); then
+        # W and an unoccupied menu surface: real input down/up/cursor events.
+        adb shell input swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
+        adb shell input swipe "$((ox+w*50/100))" "$((oy+h*50/100))" "$((ox+w*60/100))" "$((oy+h*55/100))" 300
+        touch_sent=1
+      fi
+    fi
+  fi
   marker="$(adb shell run-as "$pkg" cat "cache/$marker_file" 2>/dev/null | tr -d '\r' || true)"
   if printf '%s\n' "$marker" | grep -Fxq "$expected" &&
      printf '%s\n' "$marker" | grep -Eq "$version_regex" &&
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
       grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
+      grep -Fxq 'Android touch key mouse cursor verified' <<< "$marker" || { echo "::error::Touch callback verification missing"; exit 1; }
       grep -Fxq 'Mobile LWJGL modules resolved' <<< "$marker" || { echo "::error::Mobile modules missing"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified" || { echo "::error::Basic graphics readback not verified"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Shader texture VBO VAO FBO depth verified" || { echo "::error::Textured graphics pipeline not verified"; exit 1; }

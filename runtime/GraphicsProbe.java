@@ -59,10 +59,11 @@ public final class GraphicsProbe {
             GLFW.glfwPollEvents();
             System.out.println("Graphics stage: basic clears and swaps verified");
             checkTexturedPipeline(window);
+            verifyTouchCallbacks(window, Paths.get(args[0]));
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified";
             // Publish the complete result atomically, after all graphics assertions.
             if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
@@ -77,6 +78,43 @@ public final class GraphicsProbe {
         }
     }
 
+
+    private static void verifyTouchCallbacks(long window, Path marker) throws Exception {
+        // Real MotionEvents are injected by adb into the Android overlay only.
+        // No diagnostic directly calls a GLFW input callback.
+        boolean[] events = new boolean[5];
+        org.lwjgl.glfw.GLFWKeyCallback key = org.lwjgl.glfw.GLFWKeyCallback.create((w,k,s,a,m) -> {
+            if (k == GLFW.GLFW_KEY_W && a == GLFW.GLFW_PRESS) events[0] = true;
+            if (k == GLFW.GLFW_KEY_W && a == GLFW.GLFW_RELEASE && events[0]) events[1] = true;
+        });
+        org.lwjgl.glfw.GLFWMouseButtonCallback mouse = org.lwjgl.glfw.GLFWMouseButtonCallback.create((w,b,a,m) -> {
+            if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT && a == GLFW.GLFW_PRESS) events[2] = true;
+            if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT && a == GLFW.GLFW_RELEASE && events[2]) events[3] = true;
+        });
+        org.lwjgl.glfw.GLFWCursorPosCallback cursor = org.lwjgl.glfw.GLFWCursorPosCallback.create((w,x,y) -> {
+            if (Double.isFinite(x) && Double.isFinite(y) && (x != 0 || y != 0)) events[4] = true;
+        });
+        GLFW.glfwShowWindow(window);
+        GLFW.glfwSetKeyCallback(window,key);
+        GLFW.glfwSetMouseButtonCallback(window,mouse);
+        GLFW.glfwSetCursorPosCallback(window,cursor);
+        GLFW.glfwPollEvents();
+        Files.writeString(marker.resolveSibling("cheems-touch-ready.txt"),"READY");
+        long deadline = System.nanoTime() + 120_000_000_000L;
+        try {
+            while (System.nanoTime() < deadline) {
+                GLFW.glfwPollEvents();
+                if (events[0] && events[1] && events[2] && events[3] && events[4]) return;
+                Thread.sleep(16);
+            }
+            throw new IllegalStateException("Touch callback timeout: " + java.util.Arrays.toString(events));
+        } finally {
+            GLFW.glfwSetKeyCallback(window,null);
+            GLFW.glfwSetMouseButtonCallback(window,null);
+            GLFW.glfwSetCursorPosCallback(window,null);
+            key.free();mouse.free();cursor.free();
+        }
+    }
 
     private static void verifyClientEntry(Path expectedJar) throws Exception {
         Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, GraphicsProbe.class.getClassLoader());

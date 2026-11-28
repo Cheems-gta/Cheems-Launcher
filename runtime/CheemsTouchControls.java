@@ -1,0 +1,132 @@
+package net.kdt.pojavlaunch;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.util.SparseArray;
+import android.view.MotionEvent;
+import android.view.View;
+import java.util.HashMap;
+import org.lwjgl.glfw.CallbackBridge;
+
+// First fixed-layout input overlay. Each finger owns its original action until release.
+// GLFW codes are used rather than Android key codes.
+final class CheemsTouchControls extends View {
+    private static final int LOOK = -1, MENU = -2, IGNORE = -3, LEFT = -10, RIGHT = -11;
+    private static final int W = 87, A = 65, S = 83, D = 68, SPACE = 32, E = 69, ESC = 256, SHIFT = 340;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final SparseArray<Finger> fingers = new SparseArray<>();
+    private final HashMap<Integer,Integer> holds = new HashMap<>();
+    private boolean lastGrab;
+    private final boolean diagnostic;
+    private static final class Button {
+        final int code; final String label; final float x,y;
+        Button(int code,String label,float x,float y) {
+            this.code=code; this.label=label; this.x=x; this.y=y;
+        }
+    }
+    private static final Button[] BUTTONS = {
+        new Button(W,"W",.15f,.58f), new Button(A,"A",.075f,.77f),
+        new Button(S,"S",.15f,.77f), new Button(D,"D",.225f,.77f),
+        new Button(SHIFT,"蹲",.075f,.94f), new Button(SPACE,"跳",.92f,.77f),
+        new Button(LEFT,"破坏",.92f,.43f), new Button(RIGHT,"放置",.80f,.77f),
+        new Button(E,"背包",.92f,.16f), new Button(ESC,"暂停",.08f,.10f)
+    };
+    private static final class Finger {
+        final int code; float x,y; boolean moved;
+        Finger(int code,float x,float y){this.code=code;this.x=x;this.y=y;}
+    }
+    CheemsTouchControls(Context context,boolean diagnostic){
+        super(context);this.diagnostic=diagnostic;setFocusable(true);
+    }
+    private boolean grabbed(){return CallbackBridge.isGrabbing();}
+    private float radius(){return Math.min(getWidth()*.043f,getHeight()*.075f);}
+    private RectF bounds(Button b){
+        float x=b.x*getWidth(),y=b.y*getHeight(),r=radius();
+        return new RectF(x-r,y-r,x+r,y+r);
+    }
+    @Override protected void onDraw(Canvas canvas){
+        super.onDraw(canvas);
+        boolean show=grabbed()||diagnostic;
+        for(Button b:BUTTONS){
+            if(!show && b.code!=ESC)continue;
+            RectF r=bounds(b);
+            paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
+            canvas.drawRoundRect(r,10,10,paint);
+            paint.setColor(Color.WHITE);paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(radius()*.72f);
+            canvas.drawText(b.label,r.centerX(),r.centerY()-(paint.ascent()+paint.descent())/2,paint);
+        }
+        postInvalidateDelayed(100);
+    }
+    private void emit(int code,boolean down){
+        if(code==LEFT||code==RIGHT)CallbackBridge.sendMouseButton(code==LEFT?0:1,down);
+        else if(code>=0)CallbackBridge.sendKeyPress(code,0,down);
+    }
+    private void hold(int code){
+        if(code<0&&code!=LEFT&&code!=RIGHT)return;
+        int count=holds.containsKey(code)?holds.get(code):0;
+        holds.put(code,count+1);if(count==0)emit(code,true);
+    }
+    private void release(int code){
+        Integer count=holds.get(code);if(count==null)return;
+        if(count<=1){holds.remove(code);emit(code,false);}else holds.put(code,count-1);
+    }
+    void releaseAll(){
+        for(int code:new java.util.ArrayList<>(holds.keySet()))emit(code,false);
+        holds.clear();fingers.clear();invalidate();
+    }
+    private boolean hasPointer(int code){
+        for(int i=0;i<fingers.size();i++)if(fingers.valueAt(i).code==code)return true;
+        return false;
+    }
+    private void cursor(float x,float y){
+        CallbackBridge.sendCursorPos(x*CallbackBridge.windowWidth/Math.max(1,getWidth()),
+            y*CallbackBridge.windowHeight/Math.max(1,getHeight()));
+    }
+    private void down(MotionEvent e,int i){
+        float x=e.getX(i),y=e.getY(i);int code=IGNORE;
+        for(Button b:BUTTONS){
+            if((grabbed()||diagnostic||b.code==ESC)&&bounds(b).contains(x,y)){code=b.code;break;}
+        }
+        if(code==IGNORE){
+            int mode=grabbed()?LOOK:MENU;
+            if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);hold(LEFT);}}
+        }
+        fingers.put(e.getPointerId(i),new Finger(code,x,y));hold(code);
+    }
+    private void move(MotionEvent e){
+        for(int i=0;i<e.getPointerCount();i++){
+            Finger f=fingers.get(e.getPointerId(i));if(f==null)continue;
+            float x=e.getX(i),y=e.getY(i);
+            if(f.code==LOOK){
+                float dx=(x-f.x)*CallbackBridge.windowWidth/Math.max(1,getWidth());
+                float dy=(y-f.y)*CallbackBridge.windowHeight/Math.max(1,getHeight());
+                CallbackBridge.deltaX=dx;CallbackBridge.deltaY=dy;
+                CallbackBridge.sendCursorPos(CallbackBridge.mouseX+dx,CallbackBridge.mouseY+dy);
+            }else if(f.code==MENU)cursor(x,y);
+            f.x=x;f.y=y;
+        }
+    }
+    private void up(int id){
+        Finger f=fingers.get(id);if(f==null)return;
+        if(f.code==MENU)release(LEFT);else release(f.code);
+        fingers.remove(id);
+    }
+    @Override public boolean onTouchEvent(MotionEvent e){
+        boolean now=grabbed();
+        if(now!=lastGrab){releaseAll();lastGrab=now;}
+        switch(e.getActionMasked()){
+            case MotionEvent.ACTION_DOWN:releaseAll();down(e,e.getActionIndex());break;
+            case MotionEvent.ACTION_POINTER_DOWN:down(e,e.getActionIndex());break;
+            case MotionEvent.ACTION_MOVE:move(e);break;
+            case MotionEvent.ACTION_POINTER_UP:
+            case MotionEvent.ACTION_UP:up(e.getPointerId(e.getActionIndex()));break;
+            case MotionEvent.ACTION_CANCEL:releaseAll();break;
+        }
+        invalidate();return true;
+    }
+    @Override protected void onDetachedFromWindow(){releaseAll();super.onDetachedFromWindow();}
+}

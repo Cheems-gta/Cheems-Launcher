@@ -20,13 +20,23 @@ import org.lwjgl.glfw.CallbackBridge;
 // Non-exported isolated JVM activity for the diagnostic and licensed game.
 public final class CheemsGraphicsActivity extends BaseActivity implements SurfaceHolder.Callback {
     private boolean started;
+    private CheemsTouchControls controls;
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (!BuildConfig.DEBUG) { finish(); return; }
         LauncherPreferences.loadPreferences(this);
         SurfaceView view = new SurfaceView(this);
         view.getHolder().addCallback(this);
-        setContentView(view);
+        boolean diagnostic = getIntent().getExtras() == null || getIntent().getExtras().getBinder("session") == null;
+        android.widget.FrameLayout layout = new android.widget.FrameLayout(this);
+        layout.addView(view, new android.widget.FrameLayout.LayoutParams(-1,-1));
+        controls = new CheemsTouchControls(this, diagnostic);
+        layout.addView(controls, new android.widget.FrameLayout.LayoutParams(-1,-1));
+        setContentView(layout);
+        if (diagnostic) controls.post(() -> {
+            int[] xy = new int[2]; controls.getLocationOnScreen(xy);
+            Log.i("CheemsProbe", "Touch bounds: " + xy[0] + " " + xy[1] + " " + controls.getWidth() + " " + controls.getHeight());
+        });
     }
     @Override public void surfaceCreated(SurfaceHolder holder) {}
     @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
@@ -51,11 +61,17 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             Logger.begin(log.getAbsolutePath());
             Log.i("CheemsProbe", "Graphics stage: logger ready");
             JREUtils.setupBridgeWindow(holder.getSurface());
+            CallbackBridge.nativeSetUseInputStackQueue(true);
             Log.i("CheemsProbe", "Graphics stage: Android surface attached");
             new Thread(this::runEmbeddedJvm, "CheemsGraphicsJVM").start();
         } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
     }
+    @Override protected void onPause() {
+        if (controls != null) controls.releaseAll();
+        super.onPause();
+    }
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        if (controls != null) controls.releaseAll();
         // The diagnostic runs in a disposable isolated process; do not reuse a dead surface.
         if (started) android.os.Process.killProcess(android.os.Process.myPid());
     }
