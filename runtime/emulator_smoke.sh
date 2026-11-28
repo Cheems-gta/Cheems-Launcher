@@ -2,7 +2,7 @@
 # Fresh CI emulator only; never authenticates or downloads Minecraft.
 set -euo pipefail
 major="${1:-8}"
-case "$major" in 8) version_regex='^Java (1\.8\.|8[.[:space:]])' ;; 21) version_regex='^Java 21[.[:space:]]' ;; *) exit 2 ;; esac
+case "$major" in 8) version_regex='^Java (1\.8\.|8[.[:space:]])' ;; 17) version_regex='^Java 17[.[:space:]]' ;; 21) version_regex='^Java 21[.[:space:]]' ;; *) exit 2 ;; esac
 pkg=win.cheems.runtimepreview.debug
 apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
 log="$RUNNER_TEMP/cheems-probe-logcat-$major.txt"
@@ -55,7 +55,7 @@ for attempt in $(seq 1 240); do
     } >> "$GITHUB_STEP_SUMMARY"
     exit 0
   fi
-  if grep -Eq 'Java runtime invocation failed|Java 21 installation failed|Fixed Java probe preparation failed' "$log"; then
+  if grep -Eq 'Java runtime invocation failed|Java (17|21) installation failed|Fixed Java probe preparation failed' "$log"; then
     echo "::error::The Android JVM invocation failed."
     exit 1
   fi

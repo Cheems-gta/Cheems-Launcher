@@ -30,3 +30,5 @@ CI 46138972495：APK 构建、软件模拟回退及安装成功；原生 JavaGUI
 46141380527 的 Android 测试在 getRuntimeHome("Internal") 抛出 Selected runtime is broken。固定上游在每个进程启动时异步安装 JRE，而 release 先于安装完成标记出现。本次改为启动器进程独占安装，postPrepare 完成后才发布版本标记，探针等待完整版本匹配。已对固定 SHA 实际执行 prepare_host.py（本地使用测试 POM 和占位 JAR 验证源码转换），bash -n runtime/emulator_smoke.sh 和 git diff --check 通过。Android 执行待 CI。
 
 CI 46143609918 (c43fff30) 实际输出 CHEEMS_JVM_OK / Java 1.8.0_482-internal / amd64，确认 Android API34 x86_64 模拟器内 JVM 执行成功。本轮扩展 Java21：固定上游 release 的 ARM64/x86_64 归档 SHA-256，独立安装到 Cheems21，检查 APK 中两个 ABI 和归档哈希，CI 分别从干净应用数据执行 Java8/21 固定探针。新代码尚未完成 CI 验证；静态 ABI 检查不能替代 ARM64 真机。
+
+CI 46147379879 (fe04b0f) 全部通过：Android x86_64 实际执行 Java 1.8.0_482-internal 与 21.0.1-internal；APK ARM64 31 个库、x86_64 28 个库，Java21 双 ABI SHA256 校验通过。本轮新增 Java17 固定上游 SHA256 归档、复用现代 JRE 安装流程、Java8/17/21 各自 class-file target 的固定探针及 CI 回归。新改动尚未执行 CI；ARM64 真机未验证。

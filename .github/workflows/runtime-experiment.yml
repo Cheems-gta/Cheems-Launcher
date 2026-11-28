@@ -26,11 +26,13 @@ jobs:
           channel: stable
       - name: Compile original Java test program
         run: |
-          mkdir -p runtime/probe-build/classes
-          javac --release 8 -d runtime/probe-build/classes runtime/ProbeMain.java
-          jar cfe runtime/probe-build/cheems-probe.jar ProbeMain -C runtime/probe-build/classes .
-          java -jar runtime/probe-build/cheems-probe.jar "$RUNNER_TEMP/host-jvm-result.txt"
-          grep -Fx CHEEMS_JVM_OK "$RUNNER_TEMP/host-jvm-result.txt"
+          for major in 8 17 21; do
+            mkdir -p "runtime/probe-build/classes-$major"
+            javac --release "$major" -d "runtime/probe-build/classes-$major" runtime/ProbeMain.java
+            jar cfe "runtime/probe-build/cheems-probe-$major.jar" ProbeMain -C "runtime/probe-build/classes-$major" .
+            java -jar "runtime/probe-build/cheems-probe-$major.jar" "$RUNNER_TEMP/host-jvm-result-$major.txt"
+            grep -Fx CHEEMS_JVM_OK "$RUNNER_TEMP/host-jvm-result-$major.txt"
+          done
       - name: Create Flutter module AAR
         run: |
           flutter create --template=module --org win.cheems --project-name cheems_launcher "$RUNNER_TEMP/cheems_ui"
@@ -65,6 +67,8 @@ jobs:
           repo: AngelAuraMC/angelauramc-openjdk-build
           branch: buildjre8
           name: jre8-pojav
+      - name: Obtain pinned Java 17 archives for both 64-bit ABIs
+        run: bash runtime/fetch_java17.sh
       - name: Obtain pinned Java 21 archives for both 64-bit ABIs
         run: bash runtime/fetch_java21.sh
       - uses: gradle/actions/setup-gradle@v4
@@ -101,7 +105,7 @@ jobs:
             echo "disable=true" >> "$GITHUB_OUTPUT"
             echo "KVM unavailable; using bounded software-emulation fallback."
           fi
-      - name: Execute Java 8 and Java 21 inside Android emulator
+      - name: Execute Java 8, 17 and 21 inside Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -112,5 +116,5 @@ jobs:
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 21
+          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21
       # No APK upload or release: third-party license and authentication review required.

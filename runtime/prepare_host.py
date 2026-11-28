@@ -59,7 +59,9 @@ ET.SubElement(intent,'category',{a+'name':'android.intent.category.LAUNCHER'})
 ET.SubElement(application,'meta-data',{a+'name':'flutterEmbedding',a+'value':'2'})
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
 shutil.copyfile(source/'runtime/CheemsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsActivity.java')
-shutil.copyfile(source/'runtime/probe-build/cheems-probe.jar',app/'src/main/assets/cheems-probe.jar')
+for major in (8, 17, 21):
+    filename = f'cheems-probe-{major}.jar'
+    shutil.copyfile(source/'runtime/probe-build'/filename, app/'src/main/assets'/filename)
 
 
 # Keep the upstream GUI path intact for normal calls, but explicitly select the
@@ -100,8 +102,8 @@ s = replace_once(s, '            Runtime selectedRuntime;\n            if(select
                     return;
                 }
                 int major = getIntent().getIntExtra("cheems.fixedMajor", 8);
-                if (major != 8 && major != 21) throw new IllegalArgumentException("Unsupported probe version");
-                String exact = major == 21 ? "Cheems21" : MultiRTUtils.getExactJreName(8);
+                if (major != 8 && major != 17 && major != 21) throw new IllegalArgumentException("Unsupported probe version");
+                String exact = major == 8 ? MultiRTUtils.getExactJreName(8) : "Cheems" + major;
                 if (exact == null) {
                     Log.e("CheemsProbe", "No exact Java 8 runtime available in GUI process");
                     return;

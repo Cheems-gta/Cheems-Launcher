@@ -21,8 +21,8 @@ import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 public final class CheemsActivity extends FlutterActivity {
     private static boolean componentsRequested;
     private boolean probeStarted;
-    private static boolean java21Requested;
-    private static volatile String java21Error;
+    private static final java.util.Set<Integer> modernRequested = new java.util.HashSet<>();
+    private static final java.util.concurrent.ConcurrentHashMap<Integer, String> modernErrors = new java.util.concurrent.ConcurrentHashMap<>();
     private int probeMajor = 8;
     private final Handler probeHandler = new Handler(Looper.getMainLooper());
 
@@ -32,7 +32,7 @@ public final class CheemsActivity extends FlutterActivity {
         super.onCreate(state);
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
             probeMajor = getIntent().getIntExtra("cheems.ci.major", 8);
-            if (probeMajor != 8 && probeMajor != 21) {
+            if (probeMajor != 8 && probeMajor != 17 && probeMajor != 21) {
                 Log.e("CheemsProbe", "Unsupported fixed probe version");
                 return;
             }
@@ -86,40 +86,41 @@ public final class CheemsActivity extends FlutterActivity {
 
     // Install only the bundled, hash-verified archive selected for the process ABI.
     // The completion marker is published after extraction and postPrepare.
-    private String prepareJava21() throws Exception {
-        if (java21Error != null) throw new IllegalStateException(java21Error);
-        if (!android.os.Process.is64Bit()) throw new IllegalStateException("Java 21 preview requires a 64-bit process");
+    private String prepareModernJava(final int major) throws Exception {
+        if (major != 17 && major != 21) throw new IllegalArgumentException("Unsupported runtime");
+        if (modernErrors.containsKey(major)) throw new IllegalStateException(modernErrors.get(major));
+        if (!android.os.Process.is64Bit()) throw new IllegalStateException("Modern Java preview requires a 64-bit process");
         String abi = android.os.Build.SUPPORTED_64_BIT_ABIS[0];
         if (!"arm64-v8a".equals(abi) && !"x86_64".equals(abi))
-            throw new IllegalStateException("Unsupported Java 21 ABI");
-        final String asset = "cheems-jre21/" + abi + ".tar.xz";
+            throw new IllegalStateException("Unsupported modern Java ABI");
+        final String asset = "cheems-jre" + major + "/" + abi + ".tar.xz";
         final String version;
-        try (InputStream input = getAssets().open("cheems-jre21/" + abi + ".sha256")) {
+        try (InputStream input = getAssets().open("cheems-jre" + major + "/" + abi + ".sha256")) {
             version = Tools.read(input).trim();
         }
-        if (!version.matches("[0-9a-f]{64}")) throw new IllegalStateException("Invalid Java 21 archive digest");
-        final String name = "Cheems21";
+        if (!version.matches("[0-9a-f]{64}")) throw new IllegalStateException("Invalid modern Java archive digest");
+        final String name = "Cheems" + major;
         if (version.equals(MultiRTUtils.readInternalRuntimeVersion(name))
-                && MultiRTUtils.forceReread(name).javaVersion == 21) return null;
-        if (!java21Requested) {
-            java21Requested = true;
+                && MultiRTUtils.forceReread(name).javaVersion == major) return null;
+        if (modernRequested.add(major)) {
             new Thread(() -> {
                 try (InputStream input = getAssets().open(asset)) {
                     MultiRTUtils.installRuntimeNamed(Tools.NATIVE_LIB_DIR, input, name);
                     MultiRTUtils.forceReread(name);
                     MultiRTUtils.postPrepare(name);
-                    if (MultiRTUtils.forceReread(name).javaVersion != 21)
-                        throw new IllegalStateException("Bundled runtime is not Java 21");
+                    if (MultiRTUtils.forceReread(name).javaVersion != major)
+                        throw new IllegalStateException("Bundled runtime has wrong Java major");
                     File home = MultiRTUtils.getRuntimeHome(name);
                     Files.write(new File(home, "pojav_version").toPath(), version.getBytes(StandardCharsets.UTF_8));
-                    Log.i("CheemsProbe", "Java 21 archive installed: " + abi);
+                    Log.i("CheemsProbe", "Java " + major + " archive installed: " + abi);
                 } catch (Throwable t) {
-                    java21Error = "Java 21 installation failed: " + t.getClass().getSimpleName();
-                    Log.e("CheemsProbe", java21Error, t);
+                    String error = "Java " + major + " installation failed: " + t.getClass().getSimpleName();
+                    modernErrors.put(major, error);
+                    Log.e("CheemsProbe", error, t);
                 }
-            }, "CheemsJava21Install").start();
+            }, "CheemsJava" + major + "Install").start();
         }
-        return "正在准备内置 Java 21";
+        return "正在准备内置 Java " + major;
     }
 
     private String runProbe() throws Exception {
@@ -140,11 +141,11 @@ public final class CheemsActivity extends FlutterActivity {
         if (!bundledVersion.equals(MultiRTUtils.readInternalRuntimeVersion("Internal"))) {
             return "正在安装内置 Java 8";
         }
-        if (probeMajor == 21) {
-            String pending = prepareJava21();
+        if (probeMajor != 8) {
+            String pending = prepareModernJava(probeMajor);
             if (pending != null) return pending;
         }
-        String runtime = probeMajor == 21 ? "Cheems21" : MultiRTUtils.getExactJreName(8);
+        String runtime = probeMajor == 8 ? MultiRTUtils.getExactJreName(8) : "Cheems" + probeMajor;
         if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "caciocavallo/version").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3/version").isFile()
@@ -152,7 +153,7 @@ public final class CheemsActivity extends FlutterActivity {
             return "Java 8 或运行时组件尚未就绪";
         }
         File jar = new File(getCacheDir(), "cheems-probe.jar");
-        try (InputStream input = getAssets().open("cheems-probe.jar");
+        try (InputStream input = getAssets().open("cheems-probe-" + probeMajor + ".jar");
              FileOutputStream output = new FileOutputStream(jar)) {
             byte[] buffer = new byte[8192];
             int n;
