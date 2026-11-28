@@ -38,3 +38,5 @@ CI 46149732438 (fd92f43) 成功，Android x86_64 实际执行对应字节码目�
 CI 46150928165 (74726a2)：图形探针 javac、APK 构建、双 ABI 检查及 Android Java8/17/21 回归均通过；原生图形活动 surfaceChanged 中 Logger.begin 抛出 IOException: No such file or directory，未执行 OpenGL。对照固定上游 JavaGUILauncherActivity 先创建日志文件的做法，改为显式创建并检查应用私有 cache 日志文件，再绑定 Surface，补充 CI 读取该日志。保留所有像素校验。新 CI 待验证。
 
 CI 46152031137 (3fd5ee8) 全部通过；Java8/17/21 回归与真实 Android x86_64 LWJGL3.3.3 像素回读、交换缓冲成功。实际标记 CHEEMS_GL_OK，GL 4.0.0 MobileGlues 2.0.0，Renderer Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0。本轮在已有图形探针增加 GLSL150 编译链接、VBO/VAO、2x2 四色纹理、带深度附件的 FBO、深度遮挡绘制、四象限像素验证及 FBO 到真实窗口的 blit/回读；保留基本测试、原子发布完整结果、CI 严格检查高级标记。新代码尚待 CI 编译及运行，不代表完整 OpenGL 或 Minecraft 通过。
+
+CI 46153992964 (21b4df0) 全部通过，Android x86_64 实际 CHEEMS_GL_OK / Shader texture VBO VAO FBO depth verified，Java8/17/21 回归通过。进入第四阶段，新增独立 Dart OAuth authorization code + S256 PKCE、state/一次性回调校验、Xbox/XSTS/Minecraft token、正版 entitlement/profile 校验和 mock 测试；CI 增加账号测试。新代码待 CI；无真实注册 ID、浏览器入口、持久化或真实登录验证。

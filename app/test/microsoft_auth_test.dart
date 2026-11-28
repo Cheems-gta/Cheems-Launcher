@@ -1,0 +1,88 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:cheems_launcher/microsoft_auth.dart';
+
+const id = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+final redirect = Uri.parse('https://example.invalid/oauth/callback');
+const routes = [
+  '/consumers/oauth2/v2.0/token', '/user/authenticate', '/xsts/authorize',
+  '/authentication/login_with_xbox', '/entitlements/mcstore', '/minecraft/profile',
+];
+Uri callback(OAuthAttempt a) => redirect.replace(queryParameters: {
+  'code':'synthetic_code','state':a.authorizationUri.queryParameters['state']!,
+});
+void main() {
+  test('registration is mandatory', () {
+    expect(() => MicrosoftAuth(client: MockClient((_) async => throw StateError('unexpected network')),
+      clientId: '', redirectUri: redirect), throwsA(isA<AuthFailure>()));
+  });
+  test('PKCE/state and full ordered entitlement/profile chain', () async {
+    final seen = <String>[];
+    late OAuthAttempt attempt;
+    final auth = MicrosoftAuth(clientId: id, redirectUri: redirect, client: MockClient((req) async {
+      seen.add(req.url.path);
+      expect(req.url.scheme, 'https');
+      final path = req.url.path;
+      if (path == routes[0]) {
+        final fields = req.bodyFields;
+        expect(fields['client_id'], id);
+        expect(fields.containsKey('client_secret'), false);
+        final challenge = base64Url.encode(sha256.convert(ascii.encode(fields['code_verifier']!)).bytes).replaceAll('=', '');
+        expect(challenge, attempt.authorizationUri.queryParameters['code_challenge']);
+        return http.Response('{"access_token":"synthetic_msa"}', 200);
+      }
+      if (path == routes[1] || path == routes[2]) {
+        return http.Response('{"Token":"synthetic_xbox","DisplayClaims":{"xui":[{"uhs":"123"}]}}', 200);
+      }
+      if (path == routes[3]) return http.Response('{"access_token":"synthetic_mc","expires_in":3600}', 200);
+      expect(req.headers['Authorization'] ?? req.headers['authorization'], 'Bearer synthetic_mc');
+      if (path == routes[4]) return http.Response('{"items":[{"name":"game_minecraft"}]}', 200);
+      return http.Response('{"id":"0123456789abcdef0123456789abcdef","name":"TestPlayer"}', 200);
+    }));
+    attempt = auth.begin();
+    final session = await auth.complete(attempt, callback(attempt));
+    expect(seen, routes);
+    expect(session.playerName, 'TestPlayer');
+    expect(session.accessTokenForLaunch(), 'synthetic_mc');
+    expect(session.toString(), isNot(contains('synthetic_mc')));
+    await expectLater(auth.complete(attempt, callback(attempt)), throwsA(isA<AuthFailure>()));
+    expect(seen, routes);
+  });
+  test('wrong state and callback origin rejected before network', () async {
+    final auth = MicrosoftAuth(clientId:id, redirectUri:redirect, client:MockClient((_) async => throw StateError('unexpected network')));
+    final a = auth.begin();
+    await expectLater(auth.complete(a, redirect.replace(queryParameters:{'code':'fake','state':'wrong'})),
+      throwsA(isA<AuthFailure>().having((e)=>e.reason,'reason','authorization_rejected')));
+    final b = auth.begin();
+    await expectLater(auth.complete(b, Uri.https('other.invalid',redirect.path,{'code':'fake','state':b.authorizationUri.queryParameters['state']!})),
+      throwsA(isA<AuthFailure>().having((e)=>e.reason,'reason','authorization_rejected')));
+  });
+  for (final scenario in ['no_ownership','xsts_denied','unapproved_app','redirect']) {
+    test('fail closed: $scenario', () async {
+      final seen = <String>[];
+      final auth = MicrosoftAuth(clientId:id, redirectUri:redirect, client:MockClient((req) async {
+        final p = req.url.path;
+        seen.add(p);
+        if (p == routes[0]) return http.Response('{"access_token":"synthetic_msa"}',200);
+        if (p == routes[1] || p == routes[2]) {
+          if (p == routes[2] && scenario == 'xsts_denied') return http.Response('{"error":"private_detail"}',401);
+          return http.Response('{"Token":"synthetic_xbox","DisplayClaims":{"xui":[{"uhs":"123"}]}}',200);
+        }
+        if (p == routes[3]) {
+          if (scenario == 'unapproved_app') return http.Response('{"error":"private_detail"}',403);
+          if (scenario == 'redirect') return http.Response('',302,headers:{'location':'https://other.invalid/'});
+          return http.Response('{"access_token":"synthetic_mc","expires_in":3600}',200);
+        }
+        if (p == routes[4]) return http.Response('{"items":[]}',200);
+        throw StateError('profile should not be fetched');
+      }));
+      final a = auth.begin();
+      await expectLater(auth.complete(a,callback(a)),
+        throwsA(isA<AuthFailure>().having((e)=>e.toString(),'redacted',isNot(contains('private_detail')))));
+      expect(seen, isNot(contains(routes[5])));
+    });
+  }
+}

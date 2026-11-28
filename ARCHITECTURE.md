@@ -24,3 +24,5 @@
 - 第三阶段：独立非导出 debug 图形进程，以原生 Surface 连接上游 GLFW，Java21 运行固定原创 LWJGL3.3.3 图形探针；使用真实 GL 像素回读标记作为初步验收，保持正式 UI 和账号路径隔离。
 
 - 第三阶段高级诊断：固定原始 GLSL150 shader、VBO/VAO、四象限纹理、带深度附件的 FBO、遮挡验证和真实窗口 blit；完整像素断言成功后才原子写入高级标记，CI 保留 JVM 和基础 GL 回归。
+
+- 第四阶段：独立 Dart 授权客户端，S256 PKCE/state、固定 HTTPS 服务链、拒绝未验证所有权和身份；会话目前只在内存，mock CI 与图形回归隔离，真实注册和 App Link/Keystore 作为后续阻塞。

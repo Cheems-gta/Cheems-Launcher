@@ -37,3 +37,5 @@
 20. 复验图形日志初始化修复后的原生 Surface、GLFW、Java21 和红绿像素回读；如果失败按实际阶段日志修复。不将 JVM 回归通过误报成图形通过。
 
 21. 复验高级图形管线探针：GLSL150 shader、纹理、VBO/VAO、FBO、深度测试及 blit 后实际像素。若失败按具体阶段修复。通过后进一步检查 ARM64 图形设备及正版启动集成，不以 SwiftShader 模拟器结果代替真机。
+
+22. 第四阶段先验证账号模块 mock CI；再由授权开发者获得独立微软应用注册及 Minecraft API 审批，接入验证过的 HTTPS App Link、系统浏览器和 Android Keystore 安全会话，真实正版账号授权测试。尊重 Xbox/家庭限制，不借用 ID，不把模拟成功当真实登录。

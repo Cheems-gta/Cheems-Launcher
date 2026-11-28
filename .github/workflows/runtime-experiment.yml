@@ -24,6 +24,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Test isolated authentication state and entitlement handling
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test test/microsoft_auth_test.dart
       - name: Compile original Java test program
         run: |
           for major in 8 17 21; do
