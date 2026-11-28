@@ -72,7 +72,7 @@ jobs:
       - name: Compile original LWJGL graphics diagnostic
         run: |
           mkdir -p runtime/probe-build/graphics-classes
-          javac --release 21 -cp 'runtime-host/jre_lwjgl3glfw/lwjgl-3.3.3/libs/lwjgl-3.3.3/*' -d runtime/probe-build/graphics-classes runtime/GraphicsProbe.java
+          javac --release 21 -cp 'runtime-host/jre_lwjgl3glfw/lwjgl-3.3.3/libs/lwjgl-3.3.3/*' -d runtime/probe-build/graphics-classes runtime/GraphicsProbe.java runtime/EmbeddedMain.java runtime/JvmArguments.java
           jar cf runtime/probe-build/cheems-graphics.jar -C runtime/probe-build/graphics-classes .
       - name: Obtain upstream Java 8 development runtime
         uses: dawidd6/action-download-artifact@v9

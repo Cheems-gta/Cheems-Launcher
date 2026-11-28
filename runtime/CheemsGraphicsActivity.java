@@ -1,6 +1,8 @@
 package net.kdt.pojavlaunch;
 
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
+import win.cheems.runtime.JvmArguments;
 import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -88,11 +90,25 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             List<String> args = new ArrayList<>(Arrays.asList(
                 "-Djava.library.path=" + Tools.lwjglNativesDir + ":" + Tools.NATIVE_LIB_DIR,
                 "-Dorg.lwjgl.librarypath=" + Tools.lwjglNativesDir,
-                "-cp", cp, "win.cheems.diagnostics.GraphicsProbe", marker.getAbsolutePath()));
-            if (staged.isDirectory()) args.add(new File(staged, "client.jar").getAbsolutePath());
-            JREUtils.redirectAndPrintJRELog();
-            Log.i("CheemsProbe", "Graphics probe entering Java 21 with LWJGL 3.3.3 / MobileGlues");
-            JREUtils.launchJavaVM(this, runtime, null, args, "");
+                "-cp", cp, "win.cheems.runtime.EmbeddedMain", "graphics"));
+            List<String> payload = new ArrayList<>();
+            payload.add(marker.getAbsolutePath());
+            if (staged.isDirectory()) payload.add(new File(staged, "client.jar").getAbsolutePath());
+            ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
+            try (ParcelFileDescriptor reader = pipe[0]) {
+                Thread writer = new Thread(() -> {
+                    try (ParcelFileDescriptor.AutoCloseOutputStream stream =
+                            new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
+                        JvmArguments.write(stream, payload);
+                    } catch (java.io.IOException failure) {
+                        Log.e("CheemsProbe", "Launch argument transfer failed");
+                    }
+                }, "CheemsLaunchArguments");
+                writer.start();
+                args.add(Integer.toString(reader.getFd()));
+                JREUtils.redirectAndPrintJRELog();
+                JREUtils.launchJavaVM(this, runtime, null, args, "");
+            }
         } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
     }
 }
