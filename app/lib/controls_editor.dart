@@ -49,20 +49,20 @@ class _ControlsEditorState extends State<ControlsEditor> {
     });
   }
   Future<void> edit(VirtualControl? original) async {
-    final label = TextEditingController(text: original?.label ?? '');
-    final action = TextEditingController(text: original?.action ?? '');
+    String label = original?.label ?? '';
+    String action = original?.action ?? '';
     String mode = original?.mode ?? 'key';
     double size = original?.size ?? 1;
     final result = await showDialog<VirtualControl>(context: context, builder: (ctx) =>
       StatefulBuilder(builder: (ctx, change) => AlertDialog(
         title: Text(original == null ? '新增虚拟按键' : '编辑虚拟按键'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: label, decoration: const InputDecoration(labelText: '方框文字（任意文字）')),
+          TextFormField(initialValue: label, onChanged: (value) => label = value, decoration: const InputDecoration(labelText: '方框文字（任意文字）')),
           const SizedBox(height: 12),
           DropdownButton<String>(value: mode, isExpanded: true,
             items: const [DropdownMenuItem(value:'key',child:Text('键盘按键')), DropdownMenuItem(value:'text',child:Text('输入文字'))],
             onChanged:(v) { if (v != null) change(() => mode=v); }),
-          TextField(controller:action, maxLines: mode == 'text' ? 3 : 1,
+          TextFormField(initialValue: action, onChanged: (value) => action = value, maxLines: mode == 'text' ? 3 : 1,
             decoration: InputDecoration(labelText: mode == 'key' ? '键名（如 W、SPACE、ESC）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
@@ -72,12 +72,10 @@ class _ControlsEditorState extends State<ControlsEditor> {
           TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
           FilledButton(onPressed:(){
             final base = original ?? VirtualControl(id:'custom-${DateTime.now().microsecondsSinceEpoch}-${counter++}', label:'',action:'');
-            Navigator.pop(ctx,base.copyWith(label:label.text, action:action.text,mode:mode,size:size));
+            Navigator.pop(ctx,base.copyWith(label:label, action:action,mode:mode,size:size));
           },child:const Text('确定'))
         ],
       )));
-    // Dialog exit animation may briefly retain its text fields.
-    WidgetsBinding.instance.addPostFrameCallback((_) { label.dispose(); action.dispose(); });
     if (!mounted || result == null) return;
     if (original != null) {
       replace(result);
