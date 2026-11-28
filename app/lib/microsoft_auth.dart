@@ -25,11 +25,13 @@ class OAuthAttempt {
 }
 
 class VerifiedSession {
+  final String clientId;
+  final String? xboxUserId;
   final String profileId;
   final String playerName;
   final String _accessToken;
   final DateTime expiresAt;
-  VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt);
+  VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt, this.clientId, this.xboxUserId);
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
   String accessTokenForLaunch() {
     if (isExpired) throw const AuthFailure('session_expired');
@@ -136,7 +138,9 @@ class MicrosoftAuth {
       throw const AuthFailure('invalid_minecraft_profile');
     }
     if (!DateTime.now().isBefore(expiration)) throw const AuthFailure('session_expired');
-    return VerifiedSession._(id, name, token, expiration);
+    final xid = xsts['DisplayClaims']['xui'][0]['xid'];
+    return VerifiedSession._(id, name, token, expiration, _clientId,
+        xid is String && RegExp(r'^[0-9]+$').hasMatch(xid) ? xid : null);
   }
 
   static String _requiredString(Map<String, dynamic> map, String key) {

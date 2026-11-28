@@ -51,7 +51,7 @@ Future<LocalGameStatus> inspectLocalGame(GameVersion version, Directory root, {
       checked++;
       if(checked%32==0 || checked==items.length) onProgress?.call(checked,items.length);
     }
-    return LocalGameStatus(true,'游戏数据已校验；仍缺 Android JVM、图形运行层及正版账号授权，无法启动。',verified:checked,total:items.length);
+    return LocalGameStatus(true,'游戏客户端、依赖库和资源文件校验通过。',verified:checked,total:items.length);
   } catch(e) {
     return LocalGameStatus(false,'启动检查失败：$e');
   }

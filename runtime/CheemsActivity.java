@@ -64,6 +64,29 @@ public final class CheemsActivity extends FlutterActivity {
 
     @Override public void configureFlutterEngine(FlutterEngine engine) {
         super.configureFlutterEngine(engine);
+        new MethodChannel(engine.getDartExecutor().getBinaryMessenger(), "win.cheems/game")
+            .setMethodCallHandler((call, result) -> {
+                try {
+                    if ("prepare".equals(call.method)) {
+                        result.success(prepareComponents(21));
+                    } else if ("launch".equals(call.method)) {
+                        java.util.List<String> args = call.argument("arguments");
+                        java.util.List<String> paths = call.argument("classpath");
+                        Number expiry = call.argument("expires");
+                        if (args == null || paths == null || expiry == null || expiry.longValue() <= System.currentTimeMillis())
+                            throw new IllegalStateException("Missing game session");
+                        Intent game = new Intent(this, CheemsGraphicsActivity.class);
+                        Bundle extras = new Bundle();
+                        extras.putBinder("session", new GameArgumentBinder(args, expiry.longValue()));
+                        extras.putStringArrayList("libraries", new java.util.ArrayList<>(paths));
+                        extras.putString("instance", call.<String>argument("instance"));
+                        extras.putString("logging", call.<String>argument("logging"));
+                        game.putExtras(extras);
+                        startActivity(game);
+                        result.success(null);
+                    } else result.notImplemented();
+                } catch (Exception failure) { result.error("GAME_LAUNCH", "游戏运行层未就绪", null); }
+            });
         new MethodChannel(engine.getDartExecutor().getBinaryMessenger(), "win.cheems/runtime_probe")
             .setMethodCallHandler((call, result) -> {
                 try {
@@ -125,8 +148,7 @@ public final class CheemsActivity extends FlutterActivity {
         return "正在准备内置 Java " + major;
     }
 
-    private String runProbe() throws Exception {
-        if (probeStarted) return "Java 测试已经请求启动";
+    private String prepareComponents(int major) throws Exception {
         if (!Tools.checkStorageRoot(this)) return "运行层存储目录尚未就绪";
         LauncherPreferences.loadPreferences(this);
         if (!componentsRequested) {
@@ -143,21 +165,36 @@ public final class CheemsActivity extends FlutterActivity {
         if (!bundledVersion.equals(MultiRTUtils.readInternalRuntimeVersion("Internal"))) {
             return "正在安装内置 Java 8";
         }
-        if (probeMajor != 8) {
-            String pending = prepareModernJava(probeMajor);
+        if (major != 8) {
+            String pending = prepareModernJava(major);
             if (pending != null) return pending;
         }
-        String runtime = probeMajor == 8 ? MultiRTUtils.getExactJreName(8) : "Cheems" + probeMajor;
+        String runtime = major == 8 ? MultiRTUtils.getExactJreName(8) : "Cheems" + major;
         if (runtime == null || !new File(Tools.DIR_DATA, "MioLibPatcher/MioLibPatcher.jar").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "caciocavallo/version").isFile()
                 || !new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3/version").isFile()
                 || !new File(Tools.DIR_GAME_NEW, "launcher_profiles.json").isFile()) {
             return "Java 8 或运行时组件尚未就绪";
         }
+        return null;
+    }
+
+    private String runProbe() throws Exception {
+        if (probeStarted) return "Java 测试已经请求启动";
+        String pending = prepareComponents(probeMajor);
+        if (pending != null) return pending;
+        String runtime = probeMajor == 8 ? MultiRTUtils.getExactJreName(8) : "Cheems" + probeMajor;
         if (graphicsProbe) {
             File marker = new File(getCacheDir(), "cheems-graphics-result.txt");
             if (marker.exists() && !marker.delete()) throw new IllegalStateException("Cannot reset graphics result");
-            startActivity(new Intent(this, CheemsGraphicsActivity.class));
+            java.util.List<String> values = new java.util.ArrayList<>();
+            values.add(marker.getAbsolutePath());
+            File clientJar = new File(getCacheDir(), "cheems-classpath/client.jar");
+            if (clientJar.isFile()) values.add(clientJar.getAbsolutePath());
+            Bundle diagnostics = new Bundle();
+            diagnostics.putBinder("probeArguments", new GameArgumentBinder(values,
+                    System.currentTimeMillis() + 600000));
+            startActivity(new Intent(this, CheemsGraphicsActivity.class).putExtras(diagnostics));
             probeStarted = true;
             return "已请求执行固定图形测试";
         }

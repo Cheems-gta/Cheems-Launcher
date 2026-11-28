@@ -45,6 +45,8 @@ void main() {
     attempt = auth.begin();
     final session = await auth.complete(attempt, callback(attempt));
     expect(seen, routes);
+    expect(session.clientId, id);
+    expect(session.xboxUserId, isNull);
     expect(session.playerName, 'TestPlayer');
     expect(session.accessTokenForLaunch(), 'synthetic_mc');
     expect(session.toString(), isNot(contains('synthetic_mc')));

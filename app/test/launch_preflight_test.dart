@@ -28,7 +28,7 @@ void main(){
     await write('versions/1.21/1.21.jar',jar);
     final ready=await inspectLocalGame(version,root);
     expect(ready.dataReady,true);
-    expect(ready.message,contains('无法启动'));
+    expect(ready.message,contains('校验通过'));
     await write('versions/1.21/1.21.jar',List.filled(jar.length,0));
     expect((await inspectLocalGame(version,root)).dataReady,false);
   });

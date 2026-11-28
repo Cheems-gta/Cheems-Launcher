@@ -2,7 +2,6 @@ package net.kdt.pojavlaunch;
 
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
-import win.cheems.runtime.JvmArguments;
 import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -18,7 +17,7 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import org.lwjgl.glfw.CallbackBridge;
 
-// Non-exported debug activity in its own process. Only a bundled original probe runs.
+// Non-exported isolated JVM activity for the diagnostic and licensed game.
 public final class CheemsGraphicsActivity extends BaseActivity implements SurfaceHolder.Callback {
     private boolean started;
     @Override protected void onCreate(Bundle state) {
@@ -53,14 +52,14 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             Log.i("CheemsProbe", "Graphics stage: logger ready");
             JREUtils.setupBridgeWindow(holder.getSurface());
             Log.i("CheemsProbe", "Graphics stage: Android surface attached");
-            new Thread(this::runFixedGraphicsProbe, "CheemsGraphicsJVM").start();
+            new Thread(this::runEmbeddedJvm, "CheemsGraphicsJVM").start();
         } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
     }
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
         // The diagnostic runs in a disposable isolated process; do not reuse a dead surface.
         if (started) android.os.Process.killProcess(android.os.Process.myPid());
     }
-    private void runFixedGraphicsProbe() {
+    private void runEmbeddedJvm() {
         try {
             Runtime runtime = MultiRTUtils.forceReread("Cheems21");
             if (runtime.javaVersion != 21) throw new IllegalStateException("Java 21 not ready");
@@ -79,7 +78,11 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             List<File> portable = new ArrayList<>();
             portable.add(jar);
             File staged = new File(getCacheDir(), "cheems-classpath");
-            if (staged.isDirectory()) {
+            Bundle extras = getIntent().getExtras();
+            boolean playing = extras != null && extras.getBinder("session") != null;
+            if (playing) {
+                for (String path : extras.getStringArrayList("libraries")) portable.add(new File(path));
+            } else if (staged.isDirectory()) {
                 File[] libraries = staged.listFiles((dir, name) -> name.matches("lib-[0-9]{4}\\.jar"));
                 if (libraries == null || libraries.length == 0) throw new java.io.IOException("Missing game libraries");
                 Arrays.sort(libraries);
@@ -90,25 +93,28 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             List<String> args = new ArrayList<>(Arrays.asList(
                 "-Djava.library.path=" + Tools.lwjglNativesDir + ":" + Tools.NATIVE_LIB_DIR,
                 "-Dorg.lwjgl.librarypath=" + Tools.lwjglNativesDir,
-                "-cp", cp, "win.cheems.runtime.EmbeddedMain", "graphics"));
-            List<String> payload = new ArrayList<>();
-            payload.add(marker.getAbsolutePath());
-            if (staged.isDirectory()) payload.add(new File(staged, "client.jar").getAbsolutePath());
-            ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
-            try (ParcelFileDescriptor reader = pipe[0]) {
-                Thread writer = new Thread(() -> {
-                    try (ParcelFileDescriptor.AutoCloseOutputStream stream =
-                            new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
-                        JvmArguments.write(stream, payload);
-                    } catch (java.io.IOException failure) {
-                        Log.e("CheemsProbe", "Launch argument transfer failed");
-                    }
-                }, "CheemsLaunchArguments");
-                writer.start();
-                args.add(Integer.toString(reader.getFd()));
+                "-cp", cp, "win.cheems.runtime.EmbeddedMain", playing ? "minecraft" : "graphics"));
+            File instance = null;
+            if (playing) {
+                instance = new File(extras.getString("instance"));
+                if (!instance.isDirectory() && !instance.mkdirs()) throw new java.io.IOException("Cannot create instance");
+                if (extras.getString("logging") != null)
+                    args.add(0, "-Dlog4j.configurationFile=" + new File(extras.getString("logging")).toURI());
+            } else {
                 JREUtils.redirectAndPrintJRELog();
-                JREUtils.launchJavaVM(this, runtime, null, args, "");
             }
-        } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
+            try (ParcelFileDescriptor reader = GameArgumentBinder.consume(
+                    extras.getBinder(playing ? "session" : "probeArguments"))) {
+                args.add(Integer.toString(reader.getFd()));
+                JREUtils.launchJavaVM(this, runtime, instance, args, "");
+            }
+        } catch (Throwable t) {
+            if (getIntent().hasExtra("session")) {
+                runOnUiThread(() -> {
+                    android.widget.Toast.makeText(this, "游戏启动失败", android.widget.Toast.LENGTH_LONG).show();
+                    finish();
+                });
+            } else Log.e("CheemsProbe", "Graphics probe failed", t);
+        }
     }
 }

@@ -37,6 +37,29 @@ class AndroidLaunchPlan {
     }
   }
 
+  List<String> argumentsFor(VerifiedSession session) {
+    requireVerifiedSession(session);
+    final fields = <String,String>{
+      'auth_player_name':session.playerName, 'auth_uuid':session.profileId,
+      'auth_access_token':session.accessTokenForLaunch(), 'clientid':session.clientId,
+      'version_name':version, 'version_type':'release', 'user_type':'msa',
+      'game_directory':gameDirectory, 'assets_root':assetsDirectory,
+      'assets_index_name':assetIndex, if (session.xboxUserId != null) 'auth_xuid':session.xboxUserId!,
+    };
+    final values = <String>[];
+    for (var i = 0; i < gameArgumentTemplates.length; i++) {
+      final template = gameArgumentTemplates[i];
+      if (template == '--xuid' && session.xboxUserId == null &&
+          i + 1 < gameArgumentTemplates.length && gameArgumentTemplates[i+1] == r'${auth_xuid}') {
+        i++;
+        continue;
+      }
+      values.add(template.replaceAllMapped(RegExp(r'\$\{([^}]+)\}'),
+          (m) => fields[m.group(1)] ?? (throw const LaunchPlanFailure('missing_argument'))));
+    }
+    return values;
+  }
+
   @override
   String toString() => 'AndroidLaunchPlan($version, Java $javaMajor, credentials excluded)';
 }

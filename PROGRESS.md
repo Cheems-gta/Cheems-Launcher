@@ -52,3 +52,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46183162081 已在 Android x86_64 验证官方 Main 来源和签名。现接入系统浏览器、限定 HTTPS 回调、现有 PKCE 与所有权校验、内存会话及退出入口。本地在固定上游源码分别运行 prepare_host.py，验证有配置和无配置的清单，git diff --check 通过；未执行真实账号登录或世界测试。
 
 46186523556 通过含浏览器插件的构建及安卓 x86_64 官方 Main 解析。新增 ART 到内嵌 Java 的匿名管道参数传递，图形测试现经同一入口调用。JVM 命令行仅含固定目标和描述符。宿主 Java 21 编译通过，用真实管道和替身 Main 验证空串、Unicode、含空格路径及 50KB 参数，截断、计数越界和尾随数据测试通过。Android 管道回归待 CI。
+
+46188615295 已验证 Android x86_64 管道、官方 Main 解析及图形回归。本轮接通启动页的已授权会话、1.21.1 数据复验、Java21 组件准备、独立游戏进程及固定 Minecraft main 调用。会话参数经仅同 UID 能消费一次的 Binder 和匿名管道传递；诊断走同一跨进程通道以便 CI 回归。本地使用 Android API 28 android.jar 编译 GameArgumentBinder、JvmArguments 通过，git diff --check 通过。新版尚待 CI、真实登录、ARM64 世界及触控验证。

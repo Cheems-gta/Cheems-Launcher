@@ -84,6 +84,7 @@ codec_dir = app / 'src/main/java/win/cheems/runtime'
 codec_dir.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(source/'runtime/JvmArguments.java', codec_dir/'JvmArguments.java')
 shutil.copyfile(source/'runtime/CheemsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsActivity.java')
+shutil.copyfile(source/'runtime/GameArgumentBinder.java',app/'src/main/java/net/kdt/pojavlaunch/GameArgumentBinder.java')
 shutil.copyfile(source/'runtime/MobileClasspath.java',app/'src/main/java/net/kdt/pojavlaunch/MobileClasspath.java')
 shutil.copyfile(source/'runtime/CheemsGraphicsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsGraphicsActivity.java')
 shutil.copyfile(source/'runtime/probe-build/cheems-graphics.jar',app/'src/main/assets/cheems-graphics.jar')
