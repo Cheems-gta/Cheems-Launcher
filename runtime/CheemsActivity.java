@@ -28,7 +28,7 @@ public final class CheemsActivity extends FlutterActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
-            final long deadline = SystemClock.uptimeMillis() + 180000;
+            final long deadline = SystemClock.uptimeMillis() + 600000;
             probeHandler.postDelayed(new Runnable() {
                 @Override public void run() {
                     if (isFinishing() || isDestroyed() || probeStarted) return;

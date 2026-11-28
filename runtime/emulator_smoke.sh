@@ -23,7 +23,7 @@ adb shell pm clear "$pkg"
 adb shell am start -W -n "$pkg/net.kdt.pojavlaunch.CheemsActivity" --ez cheems.ci.probe true
 # Result must be written by ProbeMain inside the embedded Android JVM, not the host JVM.
 # A successful build, process start or Flutter UI alone cannot satisfy this test.
-for attempt in $(seq 1 90); do
+for attempt in $(seq 1 240); do
   marker="$(adb shell run-as "$pkg" cat cache/cheems-jvm-result.txt 2>/dev/null | tr -d '\r' || true)"
   if printf '%s\n' "$marker" | grep -Fxq CHEEMS_JVM_OK &&
      printf '%s\n' "$marker" | grep -Eq '^Java (1\.8\.|8[.[:space:]])' &&
