@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'catalog.dart';
+import 'browser_sign_in.dart';
+import 'microsoft_auth.dart';
 import 'launch_preflight.dart';
 import 'runtime_probe.dart';
 
@@ -27,6 +29,26 @@ class _LaunchPageState extends State<LaunchPage> {
       if(mounted)setState(()=>probing=false);
     }
   }
+  bool signingIn = false;
+  String accountMessage = '使用拥有 Java 版的微软账号登录';
+  Future<void> changeAccount() async {
+    if (signingIn) return;
+    if (BrowserSignIn.session != null) {
+      setState(() { BrowserSignIn.signOut(); accountMessage = '已退出启动器账号'; });
+      return;
+    }
+    setState(() => signingIn = true);
+    try {
+      await BrowserSignIn.signIn();
+    } on AuthFailure catch (failure) {
+      accountMessage = '授权未完成（${failure.reason}）';
+    } catch (_) {
+      accountMessage = '登录已取消或未完成，可以重试';
+    } finally {
+      if (mounted) setState(() => signingIn = false);
+    }
+  }
+
   int checked=0,total=0;
   @override
   void initState(){super.initState();check();}
@@ -74,7 +96,14 @@ class _LaunchPageState extends State<LaunchPage> {
           const Divider(),
           const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('Java 运行环境'),subtitle:Text('Android JVM 尚未集成')),
           const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('图形渲染与输入'),subtitle:Text('LWJGL / OpenGL 桥接尚未集成')),
-          const ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:Icon(Icons.pending_outlined),title:Text('正版账号'),subtitle:Text('微软登录与游戏授权尚未集成')),
+          ListTile(dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.account_circle_outlined),
+            title:const Text('正版账号'),
+            subtitle:Text(embeddedRuntime && BrowserSignIn.available
+                ? BrowserSignIn.session?.playerName ?? accountMessage : '此版本尚未配置微软登录'),
+            trailing:embeddedRuntime && BrowserSignIn.available ? TextButton(
+              onPressed:signingIn ? null : changeAccount,
+              child:Text(signingIn ? '正在授权' : BrowserSignIn.session == null ? '登录' : '退出'),
+            ) : null),
         ])),
         Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,children:[
           OutlinedButton.icon(onPressed:checking?null:()=>Navigator.pop(context),icon:const Icon(Icons.arrow_back),label:const Text('返回下载')),

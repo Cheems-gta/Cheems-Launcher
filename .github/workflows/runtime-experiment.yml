@@ -9,6 +9,9 @@ jobs:
   embedded-runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    env:
+      CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
+      CHEEMS_AUTH_HOST: ${{ vars.CHEEMS_AUTH_HOST }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +60,7 @@ jobs:
           PY
           cd "$RUNNER_TEMP/cheems_ui"
           flutter pub get
-          flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA"
+          flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA" --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID" --dart-define=CHEEMS_AUTH_HOST="$CHEEMS_AUTH_HOST"
       - name: Checkout pinned upstream Android runtime
         uses: actions/checkout@v4
         with:

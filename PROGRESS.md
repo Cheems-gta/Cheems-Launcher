@@ -48,3 +48,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46170471505 的官方 1.21.1 安装、asset index 17 和 41 项 classpath 校验通过，模拟器 GL 回归通过。对照官方元数据与上游 JAR，原图形路径仅有 core 和 merged，缺四个单独模块。本轮将移动模块组装接入真实图形 JVM 调用，并让模拟器解析四个模块的代表类。本地主机 Java 21 编译 GraphicsProbe 和 MobileClasspath、真实上游 JAR 类解析及缺文件拒绝测试通过；bash -n、Python 语法与 git diff --check 通过。模拟器新版待验。
 
 46176458830 已在 Android x86_64 解析移动 LWJGL 模块。现将官方安装任务与模拟器放到同一 runner，只把启动计划中校验过的 JAR 按原顺序暂存到模拟器私有缓存。Java 21 加载官方 Main、检查代码来源和 public static void main(String[]) 签名，不调用游戏入口。本机用真实且通过 SHA-1 校验的客户端和库复现默认包签名冲突，诊断程序迁入独立包后相同 Java 21 检查通过。bash -n、工作流 YAML 解析、git diff --check 通过。安卓执行待 CI。
+
+46183162081 已在 Android x86_64 验证官方 Main 来源和签名。现接入系统浏览器、限定 HTTPS 回调、现有 PKCE 与所有权校验、内存会话及退出入口。本地在固定上游源码分别运行 prepare_host.py，验证有配置和无配置的清单，git diff --check 通过；未执行真实账号登录或世界测试。

@@ -47,3 +47,5 @@
 25. 确认移动类路径在模拟器产生 Mobile LWJGL modules resolved 和图形回读标记。将同一组装函数接入已校验的 41 项游戏类路径，验证 Java21 能解析官方 Main 入口，再接授权会话和触屏。
 
 26. 核对 Android JVM 的 Official 1.21.1 client main resolved 和图形标记。随后接入正式授权回调、会话与游戏活动；该类加载测试不调用 main，也不验证进世界。
+
+27. 核实浏览器插件的 Flutter AAR、原生 APK 集成和回归测试。把已授权会话及已校验的实际游戏计划接入非导出的游戏活动，逐项检查 token 传递及日志。再验证 ARM64 世界和触屏。

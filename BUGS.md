@@ -48,3 +48,5 @@
 此前两份图形 JAR 未覆盖 FreeType、OpenAL、STB 和 TinyFD；已补入 1.21.1 移动类路径。类解析验证不覆盖这些模块各自的 native 初始化、ARM64 设备或启动世界。
 
 官方签名客户端的混淆类使用默认包。无签名诊断主类处于默认包时，解析 Main 的方法会触发 signer information does not match；独立命名空间已在宿主复验通过。
+
+登录需要已注册的公开 client ID、相应回调域名和签名匹配的 App Links；当前未验证真人登录。会话随进程结束清除。
