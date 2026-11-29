@@ -123,6 +123,20 @@ multi_java.write_text(replace_once(multi_java.read_text(),
 
 gui = app / 'src/main/java/net/kdt/pojavlaunch/JavaGUILauncherActivity.java'
 s = gui.read_text()
+# The fixed probe can only start one JVM per Android process. An Activity
+# recreation (e.g. rotation) otherwise launches two JREMainThread threads.
+s = replace_once(s, '    private AWTCanvasView mTextureView;',
+'''    private static final java.util.concurrent.atomic.AtomicBoolean CHEEMS_FIXED_JVM_STARTED =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    private AWTCanvasView mTextureView;''')
+s = replace_once(s, '    private void startModInstaller(File modFile, String javaArgs) {\n        new Thread(() -> {',
+'''    private void startModInstaller(File modFile, String javaArgs) {
+        if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.fixedProbe", false)
+                && !CHEEMS_FIXED_JVM_STARTED.compareAndSet(false, true)) {
+            Log.i("CheemsProbe", "Ignored duplicate fixed JVM start in the same process");
+            return;
+        }
+        new Thread(() -> {''')
 s = replace_once(s, '            Runtime selectedRuntime;\n            if(selectedMod == null',
 '''            Runtime selectedRuntime;
             if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.fixedProbe", false)) {

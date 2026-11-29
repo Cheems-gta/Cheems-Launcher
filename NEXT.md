@@ -73,3 +73,5 @@
 38. 复验新 Dart 布局测试及 Custom layout key callback verified；再接快捷物品栏和聊天输入，保留摇杆/直接触屏/多指回归，真实账号、ARM64、稳定性验收不跳过。
 
 39. 复验修复后的 Dart 布局测试、APK 和 Custom layout key callback verified；如还有编译错误按真实日志修复，之后再开发热栏/IME。
+
+40. 验证固定 Java8/17/21 每进程单次启动与全部图形/触控/布局回归；若仍失败按实际 JVM 日志定位，不跳过测试。之后热栏与 IME。

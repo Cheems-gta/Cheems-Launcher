@@ -74,3 +74,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46212838695 (47f57ea) CI success，虚拟摇杆方向/归中、合成多指与直接点击标记全部通过。此轮连接 Flutter 已保存布局到游戏 Activity，通过 bounded JSON 传递并校验键名/坐标/尺寸，编辑预览按 native 相同中心坐标与半径绘制，固定摇杆与旧 v1 WASD 迁移；文本保留不执行，未支持的旧键不进入运行布局。新增 Dart 迁移测试及合成自定义 Q 按键位置的实际 GLFW 回调验收。尚待 CI，真实账号启动与布局完整跨层实测仍未完成。
 
 46214995505 (215ba8a) 账号 mock 7 项通过；Flutter 布局测试编译在 control_layout.dart 第9行失败，字符串尾部被代码生成时的替换字符串语义截断，后续 APK/模拟器均未运行。此次改用直接 ASCII code-unit 校验，保持 WASD 排除及特殊键白名单，补充合法/非法键名回归。已核对实际提交源码；本地环境无 Flutter/Dart，完整编译和模拟器验证待 CI。
+
+46215566495 (a7cd8c0) 账号7项、启动/布局6项单测（含4项新布局测试）、Flutter AAR、APK、双ABI静态与官方安装均成功。模拟器 Java8 未产生结果；同一 PID 4811 内线程 4881/4898 重复进入 JLI_Launch，随后 ExitActivity，未运行后续图形和布局回调。对照固定上游 JavaGUILauncherActivity，onCreate 每次调用 startModInstaller，无单次启动保护；界面重建是可能触发原因，尚未直接证实。本轮对固定 debug probe 加进程级 AtomicBoolean CAS，在创建线程前拒绝重复请求，保留游戏/图形/布局测试与原有授权条件。不在同一进程重试 JVM，失败由 CI 如实报错。新 CI 待验证。
