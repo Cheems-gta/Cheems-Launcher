@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'control_layout.dart';
@@ -8,7 +9,7 @@ class ControlsEditor extends StatefulWidget {
   State<ControlsEditor> createState() => _ControlsEditorState();
 }
 class _ControlsEditorState extends State<ControlsEditor> {
-  static const storageKey = 'virtual_controls_v1';
+  static const storageKey = controlStorageKey;
   List<VirtualControl> controls = defaultControls();
   String? selected;
   bool loading = true, saving = false, dirty = false;
@@ -19,8 +20,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(storageKey);
-      final loaded = raw == null ? defaultControls() : decodeLayout(raw);
+      final loaded = loadControlLayout(prefs.getString(storageKey), prefs.getString(legacyControlStorageKey));
       if (!mounted) return;
       setState(() { controls = loaded; loading = false; });
     } catch (_) {
@@ -32,6 +32,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
     setState(() => saving = true);
     final snapshot = encodeLayout(controls);
     try {
+      encodeRuntimeLayout(controls);
       final prefs = await SharedPreferences.getInstance();
       if (!await prefs.setString(storageKey, snapshot)) throw StateError('Save failed');
       if (!mounted) return;
@@ -52,6 +53,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
     String label = original?.label ?? '';
     String action = original?.action ?? '';
     String mode = original?.mode ?? 'key';
+    String? invalid;
     double size = original?.size ?? 1;
     final result = await showDialog<VirtualControl>(context: context, builder: (ctx) =>
       StatefulBuilder(builder: (ctx, change) => AlertDialog(
@@ -63,14 +65,21 @@ class _ControlsEditorState extends State<ControlsEditor> {
             items: const [DropdownMenuItem(value:'key',child:Text('键盘按键')), DropdownMenuItem(value:'text',child:Text('输入文字'))],
             onChanged:(v) { if (v != null) change(() => mode=v); }),
           TextFormField(initialValue: action, onChanged: (value) => action = value, maxLines: mode == 'text' ? 3 : 1,
-            decoration: InputDecoration(labelText: mode == 'key' ? '键名（如 W、SPACE、ESC）' : '要输入的任意文字')),
+            decoration: InputDecoration(labelText: mode == 'key' ? '键名（如 SPACE、ESC、MOUSE_LEFT）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
-          const Text('当前仅保存动作配置，不会向游戏发送按键。'),
+          const Text('摇杆固定负责 WASD；文字动作暂仅保存，键盘和鼠标动作在运行层生效。'),
+          if(invalid!=null) Text(invalid!,style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
         ])),
         actions: [
           TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
           FilledButton(onPressed:(){
+            if(label.length>48 || (mode=='key' && !supportedControlKey(action))) {
+              change(()=>invalid='标签最多48字；请输入支持的按键，WASD 由摇杆负责。');return;
+            }
+            if(original==null && controls.length>=48){
+              change(()=>invalid='最多添加48个自定义按键。');return;
+            }
             final base = original ?? VirtualControl(id:'custom-${DateTime.now().microsecondsSinceEpoch}-${counter++}', label:'',action:'');
             Navigator.pop(ctx,base.copyWith(label:label, action:action,mode:mode,size:size));
           },child:const Text('确定'))
@@ -92,24 +101,29 @@ class _ControlsEditorState extends State<ControlsEditor> {
         TextButton.icon(onPressed:loading||saving?null:save,icon:const Icon(Icons.save_outlined),label:Text(dirty?'保存*':'保存')),
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
-        const Text('拖动方框移动位置，点击选中，双击编辑。布局按相对坐标保存。'),
+        const Text('拖动方框调整位置，双击编辑。左侧摇杆固定；布局在下次启动游戏时生效。'),
         if(warning!=null) Text(warning!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
         const SizedBox(height:12),
         Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:900),child:AspectRatio(aspectRatio:16/9,child:
           LayoutBuilder(builder:(context,limits){
             final w=limits.maxWidth,h=limits.maxHeight;
+            final r=math.min(w*.043,h*.075);
+            final stick=math.min(w*.09,h*.18);
             return Container(clipBehavior:Clip.hardEdge,decoration:BoxDecoration(color:const Color(0xff19283b),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white24)),
               child:Stack(children:[
                 const Center(child:Icon(Icons.add,size:26,color:Colors.white24)),
+                Positioned(left:w*.15-stick,top:h*.75-stick,width:stick*2,height:stick*2,
+                  child:Container(decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white12,border:Border.all(color:Colors.white54)),
+                    child:Center(child:Container(width:stick*.68,height:stick*.68,decoration:const BoxDecoration(shape:BoxShape.circle,color:Colors.white54))))),
                 for(final c in controls)
-                  Positioned(key:ValueKey(c.id),left:c.x*(w-w*.14*c.size),top:c.y*(h-h*.24*c.size),width:w*.14*c.size,height:h*.24*c.size,
+                  Positioned(key:ValueKey(c.id),left:(c.x*w).clamp(r*c.size,w-r*c.size).toDouble()-r*c.size,top:(c.y*h).clamp(r*c.size,h-r*c.size).toDouble()-r*c.size,width:r*2*c.size,height:r*2*c.size,
                     child:GestureDetector(
                       onTap:()=>setState(()=>selected=c.id),
                       onDoubleTap:(){setState(()=>selected=c.id);edit(c);},
                       onPanStart:(_)=>setState(()=>selected=c.id),
                       onPanUpdate:(d){
                         final latest=controls.firstWhere((item)=>item.id==c.id);
-                        replace(latest.copyWith(x:latest.x+d.delta.dx/(w-w*.14*c.size),y:latest.y+d.delta.dy/(h-h*.24*c.size)));
+                        replace(latest.copyWith(x:latest.x+d.delta.dx/w,y:latest.y+d.delta.dy/h));
                       },
                       child:Container(alignment:Alignment.center,padding:const EdgeInsets.all(2),
                         decoration:BoxDecoration(color:const Color(0xff47617c).withAlpha(185),borderRadius:BorderRadius.circular(4),
@@ -131,7 +145,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
         ]),
         if(current!=null) Padding(padding:const EdgeInsets.only(top:12),child:Text('选中：${current.label} · ${current.mode=='text'?'文本':'键盘'} · ${current.action}')),
         const SizedBox(height:16),
-        const Text('编辑预览：尚未接入 Minecraft 运行层。按键和任意文字动作目前只作为配置保存。'),
+        const Text('游戏内加载已保存的键盘和鼠标布局；文字动作暂未接入。不要将按键放在摇杆上。'),
         if(dirty) const Text('布局有未保存修改，请点击右上角保存。'),
       ])),
     );

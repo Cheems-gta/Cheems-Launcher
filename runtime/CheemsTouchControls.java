@@ -26,16 +26,60 @@ final class CheemsTouchControls extends View {
     private static final int[] MOVE_KEYS = {87,68,83,65};
     private final boolean diagnostic;
     private static final class Button {
-        final int code; final String label; final float x,y;
+        final int code; final String label; final float x,y,size;
         Button(int code,String label,float x,float y) {
-            this.code=code; this.label=label; this.x=x; this.y=y;
+            this(code,label,x,y,1);
+        }
+        Button(int code,String label,float x,float y,float size) {
+            this.code=code; this.label=label; this.x=x; this.y=y; this.size=size;
         }
     }
-    private static final Button[] BUTTONS = {
+    private static final Button[] DEFAULT_BUTTONS = {
         new Button(SHIFT,"蹲",.30f,.88f), new Button(SPACE,"跳",.92f,.77f),
         new Button(LEFT,"破坏",.92f,.43f), new Button(RIGHT,"放置",.80f,.77f),
         new Button(E,"背包",.92f,.16f), new Button(ESC,"暂停",.08f,.10f)
     };
+    private Button[] buttons=DEFAULT_BUTTONS;
+    static void validateLayout(String raw) { parseLayout(raw); }
+    private static int keyCode(String key) {
+        switch(key) {
+            case "SPACE":return SPACE;
+            case "ESC":case "ESCAPE":return ESC;
+            case "SHIFT":return SHIFT;
+            case "CTRL":return 341;
+            case "ALT":return 342;
+            case "TAB":return 258;
+            case "ENTER":return 257;
+            case "BACKSPACE":return 259;
+            case "MOUSE_LEFT":return LEFT;
+            case "MOUSE_RIGHT":return RIGHT;
+            default:
+                if(key.matches("[A-Z0-9]") && !"WASD".contains(key))return key.charAt(0);
+                throw new IllegalArgumentException("Unsupported control key");
+        }
+    }
+    private static Button[] parseLayout(String raw) {
+        if(raw==null||raw.length()>24000)throw new IllegalArgumentException("Invalid layout");
+        try {
+            org.json.JSONArray items=new org.json.JSONArray(raw);
+            if(items.length()>48)throw new IllegalArgumentException("Too many controls");
+            Button[] parsed=new Button[items.length()];
+            for(int i=0;i<items.length();i++){
+                org.json.JSONObject item=items.getJSONObject(i);
+                if(!"key".equals(item.getString("mode")))throw new IllegalArgumentException("Unsupported control mode");
+                String label=item.getString("label");
+                double x=item.getDouble("x"),y=item.getDouble("y"),size=item.getDouble("size");
+                if(label.length()>48||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(size)
+                    ||x<0||x>1||y<0||y>1||size<.65||size>1.6)throw new IllegalArgumentException("Invalid control bounds");
+                parsed[i]=new Button(keyCode(item.getString("action")),label,(float)x,(float)y,(float)size);
+            }
+            return parsed;
+        } catch(org.json.JSONException ex){throw new IllegalArgumentException("Invalid control layout",ex);}
+    }
+    void applyLayout(String raw){
+        Button[] parsed=parseLayout(raw);
+        releaseAll();buttons=parsed;invalidate();
+    }
     private static final class Finger {
         final int code; float x,y; boolean moved;
         Finger(int code,float x,float y){this.code=code;this.x=x;this.y=y;}
@@ -77,7 +121,9 @@ final class CheemsTouchControls extends View {
     }
     private void resetStick(){setStickMask(0);stickX=stickY=0;}
     private RectF bounds(Button b){
-        float x=b.x*getWidth(),y=b.y*getHeight(),r=radius();
+        float r=radius()*b.size;
+        float x=Math.max(r,Math.min(getWidth()-r,b.x*getWidth()));
+        float y=Math.max(r,Math.min(getHeight()-r,b.y*getHeight()));
         return new RectF(x-r,y-r,x+r,y+r);
     }
     @Override protected void onDraw(Canvas canvas){
@@ -92,13 +138,14 @@ final class CheemsTouchControls extends View {
             paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
             canvas.drawCircle(cx+stickX*r*.64f,cy+stickY*r*.64f,r*.34f,paint);
         }
-        for(Button b:BUTTONS){
+        for(Button b:buttons){
             if(!show)continue;
             RectF r=bounds(b);
             paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
             canvas.drawRoundRect(r,10,10,paint);
             paint.setColor(Color.WHITE);paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(radius()*.72f);
+            paint.setTextSize(radius()*.72f*b.size);
+            if(paint.measureText(b.label)>r.width()*.9f)paint.setTextSize(paint.getTextSize()*r.width()*.9f/paint.measureText(b.label));
             canvas.drawText(b.label,r.centerX(),r.centerY()-(paint.ascent()+paint.descent())/2,paint);
         }
         postInvalidateDelayed(100);
@@ -138,7 +185,8 @@ final class CheemsTouchControls extends View {
             if(!hasPointer(STICK)){code=STICK;updateStick(x,y);}
             else {fingers.put(e.getPointerId(i),new Finger(IGNORE,x,y));return;}
         }else{
-            for(Button b:BUTTONS){
+            for(int bi=buttons.length-1;bi>=0;bi--){
+                Button b=buttons[bi];
                 if(show&&bounds(b).contains(x,y)){code=b.code;break;}
             }
             if(code==IGNORE){

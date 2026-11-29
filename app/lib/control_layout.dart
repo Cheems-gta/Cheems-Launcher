@@ -1,5 +1,13 @@
 import 'dart:convert';
 
+const controlStorageKey = 'virtual_controls_v2';
+const legacyControlStorageKey = 'virtual_controls_v1';
+const movementKeys = {'W','A','S','D'};
+const specialControlKeys = {'SPACE','ESC','ESCAPE','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT'};
+bool supportedControlKey(String action) {
+  final key = action.trim().toUpperCase();
+  return !movementKeys.contains(key) && (specialControlKeys.contains(key) || RegExp(r'^[A-Z0-9]
+
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 class VirtualControl {
   final String id, label, action, mode;
@@ -21,11 +29,38 @@ String encodeLayout(List<VirtualControl> controls) => jsonEncode(controls.map((c
 List<VirtualControl> decodeLayout(String source) => (jsonDecode(source) as List)
   .map((j) => VirtualControl.fromJson(j as Map<String, dynamic>)).toList();
 List<VirtualControl> defaultControls() => [
-  const VirtualControl(id:'w', label:'W', action:'W', x:.15, y:.48),
-  const VirtualControl(id:'a', label:'A', action:'A', x:.01, y:.78),
-  const VirtualControl(id:'s', label:'S', action:'S', x:.15, y:.78),
-  const VirtualControl(id:'d', label:'D', action:'D', x:.29, y:.78),
-  const VirtualControl(id:'jump', label:'跳跃', action:'SPACE', x:.95, y:.78),
-  const VirtualControl(id:'inventory', label:'背包', action:'E', x:.95, y:.05),
-  const VirtualControl(id:'chat', label:'聊天', action:'T', x:.65, y:.05),
+  const VirtualControl(id:'sneak', label:'蹲', action:'SHIFT', x:.30, y:.88),
+  const VirtualControl(id:'jump', label:'跳跃', action:'SPACE', x:.92, y:.77),
+  const VirtualControl(id:'attack', label:'破坏', action:'MOUSE_LEFT', x:.92, y:.43),
+  const VirtualControl(id:'use', label:'放置', action:'MOUSE_RIGHT', x:.80, y:.77),
+  const VirtualControl(id:'inventory', label:'背包', action:'E', x:.92, y:.16),
+  const VirtualControl(id:'pause', label:'暂停', action:'ESC', x:.08, y:.10),
+  const VirtualControl(id:'chat', label:'聊天', action:'T', x:.70, y:.10),
 ];
+
+// v1 positions were relative to the remaining rectangle, not its center.
+List<VirtualControl> migrateLegacyLayout(List<VirtualControl> old) {
+  final result = old.where((c) => c.mode != 'key' || !movementKeys.contains(c.action.trim().toUpperCase()))
+    .map((c) => c.copyWith(x: .07*c.size+c.x*(1-.14*c.size),
+      y: .12*c.size+c.y*(1-.24*c.size))).toList();
+  for (final control in defaultControls()) {
+    if (!result.any((c) => c.id == control.id || (c.mode == 'key' && c.action.trim().toUpperCase() == control.action))) {
+      result.add(control);
+    }
+  }
+  return result;
+}
+
+List<VirtualControl> loadControlLayout(String? current, String? legacy) =>
+  current != null ? decodeLayout(current) : legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
+
+String encodeRuntimeLayout(List<VirtualControl> controls) {
+  final active = controls.where((c) => c.mode == 'key' && supportedControlKey(c.action)).toList();
+  if (active.length > 48) throw const FormatException('Too many active controls');
+  for (final c in active) {
+    if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite) {
+      throw const FormatException('Invalid control');
+    }
+  }
+  return encodeLayout(active.map((c) => c.copyWith(action:c.action.trim().toUpperCase())).toList());
+}

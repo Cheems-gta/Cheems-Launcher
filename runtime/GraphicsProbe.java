@@ -64,7 +64,7 @@ public final class GraphicsProbe {
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified\nSynthetic Android multi-touch movement look jump cancel verified\nVirtual joystick diagonal cardinal neutral verified";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified\nSynthetic Android multi-touch movement look jump cancel verified\nVirtual joystick diagonal cardinal neutral verified\nCustom layout key callback verified";
             // Publish the complete result atomically, after all graphics assertions.
             if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
@@ -131,8 +131,8 @@ public final class GraphicsProbe {
     private static void verifyMultiTouchCallbacks(long window, Path marker) throws Exception {
         // The Android UI dispatches a fixed sequence of multi-pointer MotionEvents.
         // Assertions are made only from the embedded JVM's actual GLFW callbacks.
-        int[] counts = new int[10]; // W, space, D, A, S down/up
-        boolean[] held = new boolean[5];
+        int[] counts = new int[12]; // W, space, D, A, S, Q down/up
+        boolean[] held = new boolean[6];
         boolean[] checks = new boolean[5]; // jump+W, look+W+jump, space release, W+D, neutral before finger lift
         boolean[] invalid = {false};
         double[] last = {Double.NaN, Double.NaN};
@@ -141,7 +141,7 @@ public final class GraphicsProbe {
             if (a != GLFW.GLFW_PRESS && a != GLFW.GLFW_RELEASE) return;
             boolean down = a == GLFW.GLFW_PRESS;
             int index = k==GLFW.GLFW_KEY_W?0:k==GLFW.GLFW_KEY_SPACE?1:
-                k==GLFW.GLFW_KEY_D?2:k==GLFW.GLFW_KEY_A?3:k==GLFW.GLFW_KEY_S?4:-1;
+                k==GLFW.GLFW_KEY_D?2:k==GLFW.GLFW_KEY_A?3:k==GLFW.GLFW_KEY_S?4:k==GLFW.GLFW_KEY_Q?5:-1;
             if(index<0)return;
             if(held[index]==down)invalid[0]=true;
             counts[index*2+(down?0:1)]++;
@@ -172,8 +172,8 @@ public final class GraphicsProbe {
             while (System.nanoTime()<deadline) {
                 GLFW.glfwPollEvents();
                 if (Files.isRegularFile(marker.resolveSibling("cheems-multitouch-dispatched.txt")) &&
-                    java.util.Arrays.equals(counts,new int[]{2,2,1,1,1,1,1,1,1,1}) &&
-                    !held[0] && !held[1] && !held[2] && !held[3] && !held[4] &&
+                    java.util.Arrays.equals(counts,new int[]{2,2,1,1,1,1,1,1,1,1,1,1}) &&
+                    !held[0] && !held[1] && !held[2] && !held[3] && !held[4] && !held[5] &&
                     !invalid[0] && checks[0] && checks[1] && checks[2] && checks[3] && checks[4] && lookMoves[0]>=1) {
                     System.out.println("Graphics stage: multi-pointer GLFW movement, jump, look and cancel verified");
                     return;

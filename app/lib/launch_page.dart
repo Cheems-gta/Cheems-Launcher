@@ -7,6 +7,8 @@ import 'browser_sign_in.dart';
 import 'microsoft_auth.dart';
 import 'launch_preflight.dart';
 import 'runtime_probe.dart';
+import 'control_layout.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LaunchPage extends StatefulWidget {
   final GameVersion version;
@@ -70,10 +72,13 @@ class _LaunchPageState extends State<LaunchPage> {
         await Future<void>.delayed(const Duration(seconds:1));
       }
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final prefs = await SharedPreferences.getInstance();
+      final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       final session = BrowserSignIn.session;
       if (session == null) throw const LaunchPlanFailure('请重新登录');
       await channel.invokeMethod<void>('launch', {
-        'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
+        'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
         'arguments':plan.argumentsFor(session), 'expires':session.expiresAt.millisecondsSinceEpoch,
       });
       launchMessage = '';

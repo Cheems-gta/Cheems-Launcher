@@ -81,6 +81,9 @@ public final class CheemsActivity extends FlutterActivity {
                         extras.putStringArrayList("libraries", new java.util.ArrayList<>(paths));
                         extras.putString("instance", call.<String>argument("instance"));
                         extras.putString("logging", call.<String>argument("logging"));
+                        String layout = call.argument("controls");
+                        CheemsTouchControls.validateLayout(layout);
+                        extras.putString("controls", layout);
                         game.putExtras(extras);
                         startActivity(game);
                         result.success(null);

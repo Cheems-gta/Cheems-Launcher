@@ -70,3 +70,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46207706669 (bba0d74) CI success，日志真实标记 Synthetic Android multi-touch movement look jump cancel verified；仍是合成多指事件。按用户要求将固定 WASD 按键替换为左侧八方向圆形虚拟摇杆，中心死区带滞回、方向变化只发送差异按键、松手/取消/失焦归中释放；保留其他键与无指针直接触摸。ADB 单指测试改为从摇杆中心上拖，合成多指测试额外检查 W+D、D 释放、A/S、归中及重复/相反方向冲突。新版 CI 尚未验证。真实游戏、ARM64 及自定义布局仍待验收。
 
 46209858415 (5922708) APK、官方安装、Java8/17/21、高级 GL 成功；触控阶段未注入 ADB 摇杆手势，mCurrentFocus 始终为 Application Not Responding: com.google.android.apps.nexuslauncher，JVM 五项回调全 false。新增仅 CI 且确认 qemu 的精确 HOME ANR 有限恢复（最多两次 force-stop 指定桌面进程），等待真正游戏窗口焦点，连续失焦 45 秒明确报环境阻塞。不会关闭全局 ANR、不会处理游戏自身 ANR，不变更摇杆或通过标准。新 CI 待验证。
+
+46212838695 (47f57ea) CI success，虚拟摇杆方向/归中、合成多指与直接点击标记全部通过。此轮连接 Flutter 已保存布局到游戏 Activity，通过 bounded JSON 传递并校验键名/坐标/尺寸，编辑预览按 native 相同中心坐标与半径绘制，固定摇杆与旧 v1 WASD 迁移；文本保留不执行，未支持的旧键不进入运行布局。新增 Dart 迁移测试及合成自定义 Q 按键位置的实际 GLFW 回调验收。尚待 CI，真实账号启动与布局完整跨层实测仍未完成。

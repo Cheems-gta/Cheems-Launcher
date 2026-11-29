@@ -31,6 +31,12 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
         android.widget.FrameLayout layout = new android.widget.FrameLayout(this);
         layout.addView(view, new android.widget.FrameLayout.LayoutParams(-1,-1));
         controls = new CheemsTouchControls(this, diagnostic);
+        if (!diagnostic) {
+            try { controls.applyLayout(getIntent().getStringExtra("controls")); }
+            catch (IllegalArgumentException invalid) {
+                android.widget.Toast.makeText(this,"虚拟按键布局无效",android.widget.Toast.LENGTH_LONG).show();finish();return;
+            }
+        }
         layout.addView(controls, new android.widget.FrameLayout.LayoutParams(-1,-1));
         setContentView(layout);
         if (diagnostic) {

@@ -72,6 +72,12 @@ final class CheemsMultiTouchDiagnostic {
                 case 13: stickDx=0;stickDy=.72f;send(MotionEvent.ACTION_MOVE, 0, 1, .48f, .45f);break;
                 case 14: stickDy=0;send(MotionEvent.ACTION_MOVE, 0, 1, .48f, .45f);break;
                 case 15: send(MotionEvent.ACTION_UP, 0, 1, .48f, .45f);break;
+                case 16:
+                    // Same JSON parser and overlay as the saved game layout.
+                    controls.applyLayout("[{\"id\":\"custom\",\"label\":\"Q\",\"action\":\"Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1.5}]");
+                    downTime=SystemClock.uptimeMillis();
+                    customTap(MotionEvent.ACTION_DOWN);break;
+                case 17: customTap(MotionEvent.ACTION_UP);break;
                 default:
                     Files.write(new File(cache,"cheems-multitouch-dispatched.txt").toPath(),
                         "DISPATCHED".getBytes(StandardCharsets.US_ASCII));
@@ -83,6 +89,16 @@ final class CheemsMultiTouchDiagnostic {
             controls.releaseAll();
             android.util.Log.e("CheemsProbe","Multi-touch diagnostic failed",e);
         }
+    }
+
+    private void customTap(int action) {
+        MotionEvent event=MotionEvent.obtain(downTime,SystemClock.uptimeMillis(),action,
+            controls.getLeft()+controls.getWidth()*.70f,
+            controls.getTop()+controls.getHeight()*.24f,0);
+        event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        try {
+            if(!root.dispatchTouchEvent(event))throw new IllegalStateException("Custom layout tap rejected");
+        } finally {event.recycle();}
     }
 
     private void send(int action, int index, int count, float lookX, float lookY) {
