@@ -38,6 +38,7 @@ diagnose() {
     adb shell run-as "$pkg" cat latestcrash.txt 2>&1 | tail -100 || true
     echo "Captured app and JVM startup logs:"
     if [[ -f "$log" ]]; then tail -350 "$log"; fi
+    adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|ImmersiveModeConfirmation' | head -30 || true
     adb logcat -b crash -d -t 100 || true
     adb shell dumpsys activity activities | grep -E 'CheemsActivity|JavaGUILauncherActivity|mResumedActivity' | tail -30 || true
     echo "::endgroup::"
@@ -52,6 +53,25 @@ adb install -r "$apk"
 adb shell am force-stop "$pkg"
 adb shell pm clear "$pkg"
 adb shell run-as "$pkg" id
+# Fresh disposable CI emulator only. A first-use Android immersive-mode
+# education window stole touch focus in run 46204147330. Confirm the
+# emulator's tutorial before opening the game; do not alter app behavior.
+if [[ "$mode" == graphics ]]; then
+  adb shell settings --user current put secure immersive_mode_confirmations confirmed
+  confirmation="$(adb shell settings --user current get secure immersive_mode_confirmations | tr -d '\r')"
+  [[ "$confirmation" == confirmed ]] || { echo "::error::Could not initialize emulator immersive tutorial state"; exit 1; }
+fi
+
+game_has_focus() {
+  local focus
+  focus="$(adb shell dumpsys window | tr -d '\r' | grep 'mCurrentFocus=' | tail -1 || true)"
+  if [[ "$focus" == *"$pkg/net.kdt.pojavlaunch.CheemsGraphicsActivity"* ]]; then
+    return 0
+  fi
+  echo "Waiting for game window focus: $focus"
+  return 1
+}
+
 if [[ "$mode" == graphics ]]; then
   directory="$RUNNER_TEMP/cheems-classpath"
   test -s "$directory/client.jar"
@@ -68,7 +88,7 @@ menu_retry_at=0
 for attempt in $(seq 1 240); do
   if [[ "$mode" == graphics && "$touch_sent" == 0 ]]; then
     ready="$(adb shell run-as "$pkg" cat cache/cheems-touch-ready.txt 2>/dev/null | tr -d '\r' || true)"
-    if [[ "$ready" == READY ]]; then
+    if [[ "$ready" == READY ]] && game_has_focus; then
       bounds="$(adb exec-out run-as "$pkg" cat cache/cheems-touch-bounds.txt | tr -d '\r')"
       read -r ox oy w h <<< "$bounds"
       if ! [[ "$bounds" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ [0-9]+$ ]] || (( w <= 64 || h <= 64 )); then
@@ -83,7 +103,7 @@ for attempt in $(seq 1 240); do
   fi
   if [[ "$mode" == graphics && "$touch_sent" == 1 ]] && (( menu_attempts < 3 && SECONDS >= menu_retry_at )); then
     key_ack="$(adb exec-out run-as "$pkg" cat cache/cheems-touch-key.txt 2>/dev/null | tr -d '\r' || true)"
-    if [[ "$key_ack" == KEY_OK ]]; then
+    if [[ "$key_ack" == KEY_OK ]] && game_has_focus; then
       menu_attempts=$((menu_attempts+1))
       echo "W acknowledged by embedded GLFW; injecting menu gesture $menu_attempts"
       # Use a clear central area and allow separate Android input dispatch cycles.
