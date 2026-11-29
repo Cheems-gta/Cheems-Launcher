@@ -85,3 +85,5 @@
 44. 候选通过 CI 后，使用同一 APK 对应的 assetlinks.json，在配置的回调主机发布到 /.well-known/assetlinks.json，并验证 ARM64 手机上实际链接回跳。结合相同候选的归档摘要执行世界和触控验收。
 
 45. 核对模拟器输出的 Installed APK SHA-256，真机验收对归档 APK 执行 bash runtime/verify_installed_apk.sh <APK> 并附输出，随后验证正版登录、世界和触控。
+
+46. 真机若出现「游戏启动失败」，只取 CheemsGame 固定阶段日志进行初步定位；继续核对安装包摘要和游戏内操作证据。

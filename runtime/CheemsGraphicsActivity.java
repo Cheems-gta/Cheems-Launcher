@@ -96,6 +96,9 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
         if (started) android.os.Process.killProcess(android.os.Process.myPid());
     }
     private void runEmbeddedJvm() {
+        Bundle extras = getIntent().getExtras();
+        boolean playing = extras != null && extras.getBinder("session") != null;
+        String stage = "runtime preparation";
         try {
             Runtime runtime = MultiRTUtils.forceReread("Cheems21");
             if (runtime.javaVersion != 21) throw new IllegalStateException("Java 21 not ready");
@@ -114,8 +117,7 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             List<File> portable = new ArrayList<>();
             portable.add(jar);
             File staged = new File(getCacheDir(), "cheems-classpath");
-            Bundle extras = getIntent().getExtras();
-            boolean playing = extras != null && extras.getBinder("session") != null;
+            stage = "classpath preparation";
             if (playing) {
                 for (String path : extras.getStringArrayList("libraries")) portable.add(new File(path));
             } else if (staged.isDirectory()) {
@@ -132,6 +134,7 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
                 "-cp", cp, "win.cheems.runtime.EmbeddedMain", playing ? "minecraft" : "graphics"));
             File instance = null;
             if (playing) {
+                stage = "game directory preparation";
                 instance = new File(extras.getString("instance"));
                 if (!instance.isDirectory() && !instance.mkdirs()) throw new java.io.IOException("Cannot create instance");
                 if (extras.getString("logging") != null)
@@ -139,13 +142,18 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             } else {
                 JREUtils.redirectAndPrintJRELog();
             }
+            stage = "session handoff";
             try (ParcelFileDescriptor reader = GameArgumentBinder.consume(
                     extras.getBinder(playing ? "session" : "probeArguments"))) {
                 args.add(Integer.toString(reader.getFd()));
+                stage = "JVM launch";
+                if (playing) Log.i("CheemsGame", "Game session handoff complete; starting JVM");
                 JREUtils.launchJavaVM(this, runtime, instance, args, "");
             }
         } catch (Throwable t) {
-            if (getIntent().hasExtra("session")) {
+            if (playing) {
+                // Exception details can include game arguments. Only report a fixed stage.
+                Log.e("CheemsGame", "Game start failed during " + stage);
                 runOnUiThread(() -> {
                     android.widget.Toast.makeText(this, "游戏启动失败", android.widget.Toast.LENGTH_LONG).show();
                     finish();
