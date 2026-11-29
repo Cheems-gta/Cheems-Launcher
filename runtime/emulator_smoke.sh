@@ -62,13 +62,35 @@ if [[ "$mode" == graphics ]]; then
   [[ "$confirmation" == confirmed ]] || { echo "::error::Could not initialize emulator immersive tutorial state"; exit 1; }
 fi
 
+home_recovery_attempts=0
+focus_wait_since=0
 game_has_focus() {
-  local focus
+  local focus qemu
   focus="$(adb shell dumpsys window | tr -d '\r' | grep 'mCurrentFocus=' | tail -1 || true)"
   if [[ "$focus" == *"$pkg/net.kdt.pojavlaunch.CheemsGraphicsActivity"* ]]; then
+    focus_wait_since=0
     return 0
   fi
+  if (( focus_wait_since == 0 )); then focus_wait_since=$SECONDS; fi
+  # Only recover the exact unrelated HOME ANR observed on disposable CI
+  # emulators. Never dismiss an ANR from the application under test.
+  if [[ "$focus" == *"Application Not Responding: com.google.android.apps.nexuslauncher"* ]] &&
+     (( home_recovery_attempts < 2 )); then
+    qemu="$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
+    if [[ "$qemu" != 1 ]]; then
+      qemu="$(adb shell getprop ro.boot.qemu | tr -d '\r')"
+    fi
+    if [[ "$qemu" == 1 && "${CI:-}" == true ]]; then
+      home_recovery_attempts=$((home_recovery_attempts+1))
+      echo "::warning::Unrelated emulator HOME ANR blocked game focus; recovering HOME (attempt $home_recovery_attempts)"
+      adb shell am force-stop --user current com.google.android.apps.nexuslauncher || true
+    fi
+  fi
   echo "Waiting for game window focus: $focus"
+  if (( SECONDS-focus_wait_since >= 45 )); then
+    echo "::error::Emulator game-window focus unavailable; input test not executed"
+    exit 1
+  fi
   return 1
 }
 
