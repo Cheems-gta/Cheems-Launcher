@@ -173,9 +173,9 @@ jobs:
       - name: Verify the signed APK certificate after emulator tests
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
-          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
-          "$signer" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signers.txt"
-          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signers.txt")"
+          signer_jar="$(find "$ANDROID_HOME/build-tools" -name apksigner.jar | sort -V | tail -1)"
+          test -s "$signer_jar"
+          actual="$(java --class-path "$signer_jar" runtime/ApkSignerFingerprint.java "$apk")"
           expected="$(cat "$RUNNER_TEMP/device-cert.sha256")"
           if [[ ! "$actual" =~ ^[[:xdigit:]]{64}$ || "${actual,,}" != "$expected" ]]; then
             echo "::error::APK signer fingerprint does not match the generated certificate (expected $expected, got $actual)"

@@ -92,3 +92,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 46236436897 (003bdd35) 编译与 x86_64 回归通过，四次安装均匹配摘要，图形与热栏通过。将候选 APK 的单次签名和验签纳入普通 CI，可在 Minecraft API 审核期间验证签名与安装流程。工作流 YAML 解析、各 run 段 bash -n 及 git diff --check 通过，新 CI 尚待结果。
 
 46246769491 模拟器通过，APK 证书匹配失败。改为直接设置固定上游的 customDebug 签名配置，验签失败时输出预期和实际的公开证书指纹。本地确认上游配置匹配、Python 和 YAML 可解析、工作流 Bash 语法通过；待 CI 验证真实 APK。
+
+46250013806 模拟器四次安装摘要一致、图形回归通过。验签命令成功返回，但脚本未从其文本输出中读到指纹。改用 Android SDK apksig 的 ApkVerifier 直接校验 APK 并对唯一签名证书计算摘要。YAML、bash -n 和 git diff --check 通过，编译及真实 APK 验证待 CI。
