@@ -32,6 +32,30 @@ s = s.replace('versionName getVersionName()', 'versionName "0.1.6-runtime"')
 s = s.replace('versionCode 10000000', 'versionCode 7')
 s = s.replace('"Amethyst (Debug)"', '"Cheems Runtime Experiment"')
 s += "\ndependencies { debugImplementation '" + coordinate + "' }\n"
+# The CI signer must explicitly replace the upstream customDebug configuration.
+upstream_debug_signer = """        customDebug {
+            storeFile file("debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }"""
+ci_debug_signer = """        customDebug {
+            def ciStore = System.getenv("CHEEMS_APK_SIGNING_STORE")
+            if (ciStore != null) {
+                storeFile file(ciStore)
+                storeType "PKCS12"
+                storePassword System.getenv("CHEEMS_APK_SIGNING_PASSWORD")
+                keyAlias "cheems-device"
+                keyPassword System.getenv("CHEEMS_APK_SIGNING_PASSWORD")
+            } else {
+                storeFile file("debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }"""
+assert s.count(upstream_debug_signer) == 1
+s = s.replace(upstream_debug_signer, ci_debug_signer)
 gradle.write_text(s)
 manifest = app / 'src/main/AndroidManifest.xml'
 ET.register_namespace('android','http://schemas.android.com/apk/res/android')

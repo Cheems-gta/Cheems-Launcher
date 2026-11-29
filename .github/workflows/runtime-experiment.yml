@@ -130,10 +130,11 @@ jobs:
           pass="$(openssl rand -hex 32)"
           echo "::add-mask::$pass"
           keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
-          signing=(-Pandroid.injected.signing.store.file="$key" -Pandroid.injected.signing.store.password="$pass" -Pandroid.injected.signing.key.alias=cheems-device -Pandroid.injected.signing.key.password="$pass")
-          keytool -exportcert -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
+          export CHEEMS_APK_SIGNING_STORE="$key"
+          export CHEEMS_APK_SIGNING_PASSWORD="$pass"
+          keytool -exportcert -storetype PKCS12 -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
           gradle -q javaToolchains
-          gradle :app_pojavlauncher:assembleDebug "${signing[@]}" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
+          gradle :app_pojavlauncher:assembleDebug --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
       - name: Verify ARM64 and x86_64 APK contents
@@ -175,7 +176,11 @@ jobs:
           signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signers.txt"
           actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signers.txt")"
-          test "$actual" = "$(cat "$RUNNER_TEMP/device-cert.sha256")"
+          expected="$(cat "$RUNNER_TEMP/device-cert.sha256")"
+          if [[ ! "$actual" =~ ^[[:xdigit:]]{64}$ || "${actual,,}" != "$expected" ]]; then
+            echo "::error::APK signer fingerprint does not match the generated certificate (expected $expected, got $actual)"
+            exit 1
+          fi
           printf '%s\n' "$actual" > "$RUNNER_TEMP/verified-device-cert.sha256"
       - name: Package device candidate with its verified signing certificate
         if: inputs.device_candidate
