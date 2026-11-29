@@ -15,6 +15,7 @@ void main() {
     expect(items.any((c)=>movementKeys.contains(c.action)),false);
     expect(items.any((c)=>c.action=='MOUSE_LEFT'),true);
     expect(items.any((c)=>c.action=='SPACE'),true);
+    expect(items.map((c)=>c.action),containsAll(['SCROLL_UP','SCROLL_DOWN']));
   });
   test('legacy migration preserves custom key and saved text without WASD', () {
     final old=[

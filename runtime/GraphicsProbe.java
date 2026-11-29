@@ -64,7 +64,7 @@ public final class GraphicsProbe {
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified\nSynthetic Android multi-touch movement look jump cancel verified\nVirtual joystick diagonal cardinal neutral verified\nCustom layout key callback verified";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified\nSynthetic Android multi-touch movement look jump cancel verified\nVirtual joystick diagonal cardinal neutral verified\nCustom layout key callback verified\nHotbar scroll callbacks verified";
             // Publish the complete result atomically, after all graphics assertions.
             if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
@@ -131,6 +131,10 @@ public final class GraphicsProbe {
     private static void verifyMultiTouchCallbacks(long window, Path marker) throws Exception {
         // The Android UI dispatches a fixed sequence of multi-pointer MotionEvents.
         // Assertions are made only from the embedded JVM's actual GLFW callbacks.
+        java.util.List<Double> scrollEvents = new java.util.ArrayList<>();
+        org.lwjgl.glfw.GLFWScrollCallback scroll = org.lwjgl.glfw.GLFWScrollCallback.create((w,x,y) -> {
+            scrollEvents.add(x == 0 ? y : Double.NaN);
+        });
         int[] counts = new int[12]; // W, space, D, A, S, Q down/up
         boolean[] held = new boolean[6];
         boolean[] checks = new boolean[5]; // jump+W, look+W+jump, space release, W+D, neutral before finger lift
@@ -164,6 +168,7 @@ public final class GraphicsProbe {
         });
         GLFW.glfwSetKeyCallback(window,key);
         GLFW.glfwSetCursorPosCallback(window,cursor);
+        GLFW.glfwSetScrollCallback(window,scroll);
         try {
             GLFW.glfwSetInputMode(window,GLFW.GLFW_CURSOR,GLFW.GLFW_CURSOR_DISABLED);
             GLFW.glfwPollEvents();
@@ -174,6 +179,7 @@ public final class GraphicsProbe {
                 if (Files.isRegularFile(marker.resolveSibling("cheems-multitouch-dispatched.txt")) &&
                     java.util.Arrays.equals(counts,new int[]{2,2,1,1,1,1,1,1,1,1,1,1}) &&
                     !held[0] && !held[1] && !held[2] && !held[3] && !held[4] && !held[5] &&
+                    scrollEvents.equals(java.util.Arrays.asList(1.0,-1.0)) &&
                     !invalid[0] && checks[0] && checks[1] && checks[2] && checks[3] && checks[4] && lookMoves[0]>=1) {
                     System.out.println("Graphics stage: multi-pointer GLFW movement, jump, look and cancel verified");
                     return;
@@ -182,12 +188,13 @@ public final class GraphicsProbe {
             }
             throw new IllegalStateException("Multi-touch callback timeout: counts="+
                 java.util.Arrays.toString(counts)+" overlap="+java.util.Arrays.toString(checks)+
-                " lookMoves="+lookMoves[0]+" held="+java.util.Arrays.toString(held));
+                " scroll="+scrollEvents+" lookMoves="+lookMoves[0]+" held="+java.util.Arrays.toString(held));
         } finally {
             GLFW.glfwSetInputMode(window,GLFW.GLFW_CURSOR,GLFW.GLFW_CURSOR_HIDDEN);
             GLFW.glfwSetKeyCallback(window,null);
             GLFW.glfwSetCursorPosCallback(window,null);
-            key.free();cursor.free();
+            GLFW.glfwSetScrollCallback(window,null);
+            scroll.free();key.free();cursor.free();
         }
     }
 

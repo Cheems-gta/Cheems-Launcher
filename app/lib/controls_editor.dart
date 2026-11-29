@@ -65,7 +65,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
             items: const [DropdownMenuItem(value:'key',child:Text('键盘按键')), DropdownMenuItem(value:'text',child:Text('输入文字'))],
             onChanged:(v) { if (v != null) change(() => mode=v); }),
           TextFormField(initialValue: action, onChanged: (value) => action = value, maxLines: mode == 'text' ? 3 : 1,
-            decoration: InputDecoration(labelText: mode == 'key' ? '键名（如 SPACE、ESC、MOUSE_LEFT）' : '要输入的任意文字')),
+            decoration: InputDecoration(labelText: mode == 'key' ? '键名（热栏用 SCROLL_UP 或 SCROLL_DOWN）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
           const Text('摇杆固定负责 WASD；文字动作暂仅保存，键盘和鼠标动作在运行层生效。'),

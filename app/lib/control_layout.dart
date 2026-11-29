@@ -3,7 +3,7 @@ import 'dart:convert';
 const controlStorageKey = 'virtual_controls_v2';
 const legacyControlStorageKey = 'virtual_controls_v1';
 const movementKeys = {'W','A','S','D'};
-const specialControlKeys = {'SPACE','ESC','ESCAPE','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT'};
+const specialControlKeys = {'SPACE','ESC','ESCAPE','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT','SCROLL_UP','SCROLL_DOWN'};
 bool supportedControlKey(String action) {
   final key = action.trim().toUpperCase();
   if (movementKeys.contains(key)) return false;
@@ -40,6 +40,8 @@ List<VirtualControl> defaultControls() => [
   const VirtualControl(id:'use', label:'放置', action:'MOUSE_RIGHT', x:.80, y:.77),
   const VirtualControl(id:'inventory', label:'背包', action:'E', x:.92, y:.16),
   const VirtualControl(id:'pause', label:'暂停', action:'ESC', x:.08, y:.10),
+  const VirtualControl(id:'previousSlot', label:'上一格', action:'SCROLL_UP', x:.43, y:.82),
+  const VirtualControl(id:'nextSlot', label:'下一格', action:'SCROLL_DOWN', x:.57, y:.82),
   const VirtualControl(id:'chat', label:'聊天', action:'T', x:.70, y:.10),
 ];
 

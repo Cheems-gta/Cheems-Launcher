@@ -76,8 +76,17 @@ final class CheemsMultiTouchDiagnostic {
                     // Same JSON parser and overlay as the saved game layout.
                     controls.applyLayout("[{\"id\":\"custom\",\"label\":\"Q\",\"action\":\"Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1.5}]");
                     downTime=SystemClock.uptimeMillis();
-                    customTap(MotionEvent.ACTION_DOWN);break;
-                case 17: customTap(MotionEvent.ACTION_UP);break;
+                    customTap(MotionEvent.ACTION_DOWN,.70f);break;
+                case 17: customTap(MotionEvent.ACTION_UP,.70f);break;
+                case 18:
+                    controls.applyLayout("[{\"label\":\"+\",\"action\":\"SCROLL_UP\",\"mode\":\"key\",\"x\":0.4,\"y\":0.24,\"size\":1},{\"label\":\"-\",\"action\":\"SCROLL_DOWN\",\"mode\":\"key\",\"x\":0.6,\"y\":0.24,\"size\":1}]");
+                    downTime=SystemClock.uptimeMillis();
+                    customTap(MotionEvent.ACTION_DOWN,.40f);break;
+                case 19: customTap(MotionEvent.ACTION_UP,.40f);break;
+                case 20:
+                    downTime=SystemClock.uptimeMillis();
+                    customTap(MotionEvent.ACTION_DOWN,.60f);break;
+                case 21: customTap(MotionEvent.ACTION_UP,.60f);break;
                 default:
                     Files.write(new File(cache,"cheems-multitouch-dispatched.txt").toPath(),
                         "DISPATCHED".getBytes(StandardCharsets.US_ASCII));
@@ -91,9 +100,9 @@ final class CheemsMultiTouchDiagnostic {
         }
     }
 
-    private void customTap(int action) {
+    private void customTap(int action,float x) {
         MotionEvent event=MotionEvent.obtain(downTime,SystemClock.uptimeMillis(),action,
-            controls.getLeft()+controls.getWidth()*.70f,
+            controls.getLeft()+controls.getWidth()*x,
             controls.getTop()+controls.getHeight()*.24f,0);
         event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
         try {

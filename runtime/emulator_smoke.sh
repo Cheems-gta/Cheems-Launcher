@@ -142,6 +142,7 @@ for attempt in $(seq 1 240); do
     if [[ "$mode" == graphics ]]; then
       grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
       grep -Fxq 'Custom layout key callback verified' <<< "$marker" || { echo "::error::Custom layout verification missing"; exit 1; }
+      grep -Fxq 'Hotbar scroll callbacks verified' <<< "$marker" || { echo "::error::Hotbar scroll verification missing"; exit 1; }
       grep -Fxq 'Virtual joystick diagonal cardinal neutral verified' <<< "$marker" || { echo "::error::Joystick verification missing"; exit 1; }
       grep -Fxq 'Synthetic Android multi-touch movement look jump cancel verified' <<< "$marker" || { echo "::error::Multi-touch callback verification missing"; exit 1; }
       grep -Fxq 'Direct touch hidden cursor mode verified' <<< "$marker" || { echo "::error::Direct touch mode missing"; exit 1; }

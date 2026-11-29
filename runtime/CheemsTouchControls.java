@@ -16,6 +16,7 @@ import org.lwjgl.glfw.CallbackBridge;
 // GLFW codes are used rather than Android key codes.
 final class CheemsTouchControls extends View {
     private static final int LOOK = -1, MENU = -2, IGNORE = -3, STICK = -4, LEFT = -10, RIGHT = -11;
+    private static final int SCROLL_UP = -12, SCROLL_DOWN = -13;
     private static final int W = 87, A = 65, S = 83, D = 68, SPACE = 32, E = 69, ESC = 256, SHIFT = 340;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SparseArray<Finger> fingers = new SparseArray<>();
@@ -43,6 +44,8 @@ final class CheemsTouchControls extends View {
     static void validateLayout(String raw) { parseLayout(raw); }
     private static int keyCode(String key) {
         switch(key) {
+            case "SCROLL_UP":return SCROLL_UP;
+            case "SCROLL_DOWN":return SCROLL_DOWN;
             case "SPACE":return SPACE;
             case "ESC":case "ESCAPE":return ESC;
             case "SHIFT":return SHIFT;
@@ -195,7 +198,10 @@ final class CheemsTouchControls extends View {
             }
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
-        fingers.put(e.getPointerId(i),new Finger(code,x,y));hold(code);
+        fingers.put(e.getPointerId(i),new Finger(code,x,y));
+        if(code==SCROLL_UP || code==SCROLL_DOWN) {
+            CallbackBridge.sendScroll(0,code==SCROLL_UP ? 1 : -1);
+        } else hold(code);
     }
     private void move(MotionEvent e){
         for(int i=0;i<e.getPointerCount();i++){
