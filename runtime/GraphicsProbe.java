@@ -63,7 +63,7 @@ public final class GraphicsProbe {
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified";
             // Publish the complete result atomically, after all graphics assertions.
             if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
@@ -88,14 +88,14 @@ public final class GraphicsProbe {
             if (k == GLFW.GLFW_KEY_W && a == GLFW.GLFW_RELEASE && events[0]) events[1] = true;
         });
         org.lwjgl.glfw.GLFWMouseButtonCallback mouse = org.lwjgl.glfw.GLFWMouseButtonCallback.create((w,b,a,m) -> {
-            if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT && a == GLFW.GLFW_PRESS) events[2] = true;
+            if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT && a == GLFW.GLFW_PRESS && events[4]) events[2] = true;
             if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT && a == GLFW.GLFW_RELEASE && events[2]) events[3] = true;
         });
         org.lwjgl.glfw.GLFWCursorPosCallback cursor = org.lwjgl.glfw.GLFWCursorPosCallback.create((w,x,y) -> {
             if (Double.isFinite(x) && Double.isFinite(y) && (x != 0 || y != 0)) events[4] = true;
         });
         GLFW.glfwShowWindow(window);
-        GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+        GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);
         GLFW.glfwSetKeyCallback(window,key);
         GLFW.glfwSetMouseButtonCallback(window,mouse);
         GLFW.glfwSetCursorPosCallback(window,cursor);
@@ -111,7 +111,11 @@ public final class GraphicsProbe {
                     Files.writeString(marker.resolveSibling("cheems-touch-key.txt"),"KEY_OK");
                     System.out.println("Graphics stage: W press and release received");
                 }
-                if (events[0] && events[1] && events[2] && events[3] && events[4]) return;
+                if (events[0] && events[1] && events[2] && events[3] && events[4]) {
+                    if (GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) != GLFW.GLFW_CURSOR_HIDDEN)
+                        throw new IllegalStateException("Direct touch cursor mode changed");
+                    return;
+                }
                 Thread.sleep(16);
             }
             throw new IllegalStateException("Touch callback timeout: " + java.util.Arrays.toString(events));

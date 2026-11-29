@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.SparseArray;
 import android.view.MotionEvent;
+import android.view.PointerIcon;
 import android.view.View;
 import java.util.HashMap;
 import org.lwjgl.glfw.CallbackBridge;
@@ -40,6 +41,11 @@ final class CheemsTouchControls extends View {
     }
     CheemsTouchControls(Context context,boolean diagnostic){
         super(context);this.diagnostic=diagnostic;setFocusable(true);
+        // No visible desktop pointer: taps target the actual game surface coordinates.
+        setPointerIcon(PointerIcon.getSystemIcon(context, PointerIcon.TYPE_NULL));
+    }
+    @Override public PointerIcon onResolvePointerIcon(MotionEvent event, int pointerIndex) {
+        return PointerIcon.getSystemIcon(getContext(), PointerIcon.TYPE_NULL);
     }
     private boolean grabbed(){return CallbackBridge.isGrabbing();}
     private float radius(){return Math.min(getWidth()*.043f,getHeight()*.075f);}
@@ -51,7 +57,7 @@ final class CheemsTouchControls extends View {
         super.onDraw(canvas);
         boolean show=grabbed()||diagnostic;
         for(Button b:BUTTONS){
-            if(!show && b.code!=ESC)continue;
+            if(!show)continue;
             RectF r=bounds(b);
             paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
             canvas.drawRoundRect(r,10,10,paint);
@@ -83,13 +89,15 @@ final class CheemsTouchControls extends View {
         return false;
     }
     private void cursor(float x,float y){
-        CallbackBridge.sendCursorPos(x*CallbackBridge.windowWidth/Math.max(1,getWidth()),
-            y*CallbackBridge.windowHeight/Math.max(1,getHeight()));
+        // Absolute direct-touch position, not an offset from a persistent pointer.
+        float nx=Math.max(0,Math.min(1,x/Math.max(1,getWidth())));
+        float ny=Math.max(0,Math.min(1,y/Math.max(1,getHeight())));
+        CallbackBridge.sendCursorPos(nx*CallbackBridge.windowWidth,ny*CallbackBridge.windowHeight);
     }
     private void down(MotionEvent e,int i){
         float x=e.getX(i),y=e.getY(i);int code=IGNORE;
         for(Button b:BUTTONS){
-            if((grabbed()||diagnostic||b.code==ESC)&&bounds(b).contains(x,y)){code=b.code;break;}
+            if((grabbed()||diagnostic)&&bounds(b).contains(x,y)){code=b.code;break;}
         }
         if(code==IGNORE){
             int mode=grabbed()?LOOK:MENU;
@@ -111,8 +119,11 @@ final class CheemsTouchControls extends View {
             f.x=x;f.y=y;
         }
     }
-    private void up(int id){
+    private void up(MotionEvent e,int index){
+        int id=e.getPointerId(index);
         Finger f=fingers.get(id);if(f==null)return;
+        // Release at the actual lifted finger position for inventory dragging.
+        if(f.code==MENU)cursor(e.getX(index),e.getY(index));
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==MENU)release(LEFT);else release(f.code);
         fingers.remove(id);
@@ -127,7 +138,7 @@ final class CheemsTouchControls extends View {
             case MotionEvent.ACTION_POINTER_DOWN:down(e,e.getActionIndex());break;
             case MotionEvent.ACTION_MOVE:move(e);break;
             case MotionEvent.ACTION_POINTER_UP:
-            case MotionEvent.ACTION_UP:up(e.getPointerId(e.getActionIndex()));break;
+            case MotionEvent.ACTION_UP:up(e,e.getActionIndex());break;
             case MotionEvent.ACTION_CANCEL:releaseAll();break;
         }
         invalidate();return true;

@@ -100,6 +100,7 @@ for attempt in $(seq 1 240); do
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
       grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
+      grep -Fxq 'Direct touch hidden cursor mode verified' <<< "$marker" || { echo "::error::Direct touch mode missing"; exit 1; }
       grep -Fxq 'Android touch key mouse cursor verified' <<< "$marker" || { echo "::error::Touch callback verification missing"; exit 1; }
       grep -Fxq 'Mobile LWJGL modules resolved' <<< "$marker" || { echo "::error::Mobile modules missing"; exit 1; }
       printf '%s\n' "$marker" | grep -Fxq "Pixel red and green verified" || { echo "::error::Basic graphics readback not verified"; exit 1; }
