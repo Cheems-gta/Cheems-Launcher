@@ -80,3 +80,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资源校验，记录时模拟器步骤仍在执行。给默认触控布局增加可移动的上一格和下一格，通过 Android 触摸按下发送一次 GLFW 滚轮事件，已有 v2 布局仍按保存内容加载。诊断对两次触摸的真实 GLFW 回调方向、顺序和数量作断言。本地使用 Java 21 编译器及固定上游 LWJGL jar 编译 GraphicsProbe、EmbeddedMain、JvmArguments 成功，bash -n runtime/emulator_smoke.sh 与 git diff --check 通过。新增模拟器断言及世界内换格仍待验证。
 
 46221583757 (f0c1574) 通过 x86_64 模拟器回归，日志中两个 OAuth 构建变量为空。该构建因此隐藏登录入口。第七步添加手动真机候选任务，要求已配置的 OAuth 应用，使用单次独立测试签名，模拟器通过后核对 APK 实际签名并保存测试包、提交、运行号和 SHA-256。本地 YAML 解析、全部 run 步骤 bash -n 与 git diff --check 通过；真机与候选构建待执行。
+
+46223293800 首次运行的授权与启动准备单测通过，Flutter AAR 在 Maven Central 下载 Kotlin BOM 时返回 HTTP 429，尚未进入 APK 构建。已重新运行该提交，并为后续构建添加仅在 Gradle 明确报告 HTTP 429 时生效的有限退避重试。新提交的 CI 与 ARM64 真机仍待验证。

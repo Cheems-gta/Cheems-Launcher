@@ -73,7 +73,20 @@ jobs:
           PY
           cd "$RUNNER_TEMP/cheems_ui"
           flutter pub get
-          flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA" --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID" --dart-define=CHEEMS_AUTH_HOST="$CHEEMS_AUTH_HOST"
+          build_log="$RUNNER_TEMP/cheems-aar.log"
+          for attempt in 1 2 3; do
+            if flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA" --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID" --dart-define=CHEEMS_AUTH_HOST="$CHEEMS_AUTH_HOST" > "$build_log" 2>&1; then
+              cat "$build_log"
+              break
+            else
+              status=$?
+            fi
+            cat "$build_log"
+            if (( attempt == 3 )) || ! grep -Fq 'Received status code 429 from server' "$build_log"; then
+              exit "$status"
+            fi
+            sleep $((30 * attempt))
+          done
       - name: Checkout pinned upstream Android runtime
         uses: actions/checkout@v4
         with:
