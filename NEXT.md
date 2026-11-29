@@ -77,3 +77,5 @@
 40. 验证固定 Java8/17/21 每进程单次启动与全部图形/触控/布局回归；若仍失败按实际 JVM 日志定位，不跳过测试。之后热栏与 IME。
 
 41. 核对 46220439044 的最终模拟器日志与后续热栏提交的 Hotbar scroll callbacks verified 断言，优先修复首个失败步骤。之后验证真实授权的 ARM64 单人世界、移动、破坏、放置与换格，并核对实际安装包摘要及提交。
+
+42. 配置已获准的微软 public client ID 及回调域名后，在 runtime-preview 手动运行 device_candidate。按 build.txt 的实际证书指纹关联该包的 HTTPS 回调，使用同一 APK 在 ARM64 验证应用链接、登录、进入世界、移动、换格、破坏和放置，并核对 SHA256SUMS。

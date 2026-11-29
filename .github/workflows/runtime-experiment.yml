@@ -3,6 +3,11 @@ on:
   push:
     branches: [runtime-preview]
   workflow_dispatch:
+    inputs:
+      device_candidate:
+        description: Build and retain the exact signed APK for supervised ARM64 testing
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -16,6 +21,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check device candidate configuration
+        if: inputs.device_candidate
+        run: |
+          test "$GITHUB_REF" = refs/heads/runtime-preview
+          if [[ -z "$CHEEMS_MICROSOFT_CLIENT_ID" || -z "$CHEEMS_AUTH_HOST" ]]; then
+            echo "::error::Configure the approved public client ID and registered callback host for device sign-in."
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,9 +111,21 @@ jobs:
           ./scripts/languagelist_updater.sh
       - name: Build embedded debug APK (compile only)
         working-directory: runtime-host
+        env:
+          DEVICE_CANDIDATE: ${{ inputs.device_candidate }}
         run: |
+          signing=()
+          if [[ "$DEVICE_CANDIDATE" == true ]]; then
+            umask 077
+            key="$RUNNER_TEMP/device-test.p12"
+            pass="$(openssl rand -hex 32)"
+            echo "::add-mask::$pass"
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
+            signing=(-Pandroid.injected.signing.store.file="$key" -Pandroid.injected.signing.store.password="$pass" -Pandroid.injected.signing.key.alias=cheems-device -Pandroid.injected.signing.key.password="$pass")
+            keytool -exportcert -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
+          fi
           gradle -q javaToolchains
-          gradle :app_pojavlauncher:assembleDebug --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
+          gradle :app_pojavlauncher:assembleDebug "${signing[@]}" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           echo "APK compiled; device JVM execution, licensing and authentication not yet verified." >> "$GITHUB_STEP_SUMMARY"
       - name: Verify ARM64 and x86_64 APK contents
@@ -136,4 +161,27 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21 && bash runtime/emulator_smoke.sh 21 graphics
-      # No APK upload or release: third-party license and authentication review required.
+      - name: Bind device candidate to its tested APK and signer
+        if: inputs.device_candidate
+        run: |
+          apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$signer" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signers.txt"
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signers.txt")"
+          test "$actual" = "$(cat "$RUNNER_TEMP/device-cert.sha256")"
+          mkdir device-candidate
+          cp "$apk" "device-candidate/Cheems-Launcher-$GITHUB_SHA.apk"
+          cd device-candidate
+          sha256sum *.apk > SHA256SUMS
+          echo "commit=$GITHUB_SHA" > build.txt
+          echo "run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT" >> build.txt
+          echo "package=win.cheems.runtimepreview.debug" >> build.txt
+          echo "certificate_sha256=$actual" >> build.txt
+          cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: inputs.device_candidate
+        with:
+          name: arm64-device-test-${{ github.sha }}-${{ github.run_attempt }}
+          path: device-candidate/
+          if-no-files-found: error
+          retention-days: 7

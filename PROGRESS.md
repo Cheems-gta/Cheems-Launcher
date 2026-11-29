@@ -78,3 +78,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46215566495 (a7cd8c0) 账号7项、启动/布局6项单测（含4项新布局测试）、Flutter AAR、APK、双ABI静态与官方安装均成功。模拟器 Java8 未产生结果；同一 PID 4811 内线程 4881/4898 重复进入 JLI_Launch，随后 ExitActivity，未运行后续图形和布局回调。对照固定上游 JavaGUILauncherActivity，onCreate 每次调用 startModInstaller，无单次启动保护；界面重建是可能触发原因，尚未直接证实。本轮对固定 debug probe 加进程级 AtomicBoolean CAS，在创建线程前拒绝重复请求，保留游戏/图形/布局测试与原有授权条件。不在同一进程重试 JVM，失败由 CI 如实报错。新 CI 待验证。
 
 a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资源校验，记录时模拟器步骤仍在执行。给默认触控布局增加可移动的上一格和下一格，通过 Android 触摸按下发送一次 GLFW 滚轮事件，已有 v2 布局仍按保存内容加载。诊断对两次触摸的真实 GLFW 回调方向、顺序和数量作断言。本地使用 Java 21 编译器及固定上游 LWJGL jar 编译 GraphicsProbe、EmbeddedMain、JvmArguments 成功，bash -n runtime/emulator_smoke.sh 与 git diff --check 通过。新增模拟器断言及世界内换格仍待验证。
+
+46221583757 (f0c1574) 通过 x86_64 模拟器回归，日志中两个 OAuth 构建变量为空。该构建因此隐藏登录入口。第七步添加手动真机候选任务，要求已配置的 OAuth 应用，使用单次独立测试签名，模拟器通过后核对 APK 实际签名并保存测试包、提交、运行号和 SHA-256。本地 YAML 解析、全部 run 步骤 bash -n 与 git diff --check 通过；真机与候选构建待执行。
