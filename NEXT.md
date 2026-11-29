@@ -81,3 +81,5 @@
 42. 配置已获准的微软 public client ID 及回调域名后，在 runtime-preview 手动运行 device_candidate。按 build.txt 的实际证书指纹关联该包的 HTTPS 回调，使用同一 APK 在 ARM64 验证应用链接、登录、进入世界、移动、换格、破坏和放置，并核对 SHA256SUMS。
 
 43. 核对 46223293800 第二次运行及后续提交的 AAR、APK 和模拟器结果；有明确的剩余错误则继续定位。真机候选仍需有效应用注册和验收设备。
+
+44. 候选通过 CI 后，使用同一 APK 对应的 assetlinks.json，在配置的回调主机发布到 /.well-known/assetlinks.json，并验证 ARM64 手机上实际链接回跳。结合相同候选的归档摘要执行世界和触控验收。

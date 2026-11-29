@@ -190,6 +190,27 @@ jobs:
           echo "run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT" >> build.txt
           echo "package=win.cheems.runtimepreview.debug" >> build.txt
           echo "certificate_sha256=$actual" >> build.txt
+          echo "callback_url=https://$CHEEMS_AUTH_HOST/oauth/callback" >> build.txt
+          python3 - "$actual" <<'PYTHON'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          digest = sys.argv[1]
+          if not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
+              raise SystemExit("Expected the APK signing certificate SHA-256")
+          fingerprint = ":".join(digest[i:i + 2].upper() for i in range(0, len(digest), 2))
+          statement = {
+              "relation": ["delegate_permission/common.handle_all_urls"],
+              "target": {
+                  "namespace": "android_app",
+                  "package_name": "win.cheems.runtimepreview.debug",
+                  "sha256_cert_fingerprints": [fingerprint],
+              },
+          }
+          Path("assetlinks.json").write_text(json.dumps([statement], indent=2) + "\n")
+          PYTHON
           cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: inputs.device_candidate
