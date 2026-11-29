@@ -124,19 +124,14 @@ jobs:
           ./scripts/languagelist_updater.sh
       - name: Build embedded debug APK (compile only)
         working-directory: runtime-host
-        env:
-          DEVICE_CANDIDATE: ${{ inputs.device_candidate }}
         run: |
-          signing=()
-          if [[ "$DEVICE_CANDIDATE" == true ]]; then
-            umask 077
-            key="$RUNNER_TEMP/device-test.p12"
-            pass="$(openssl rand -hex 32)"
-            echo "::add-mask::$pass"
-            keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
-            signing=(-Pandroid.injected.signing.store.file="$key" -Pandroid.injected.signing.store.password="$pass" -Pandroid.injected.signing.key.alias=cheems-device -Pandroid.injected.signing.key.password="$pass")
-            keytool -exportcert -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
-          fi
+          umask 077
+          key="$RUNNER_TEMP/device-test.p12"
+          pass="$(openssl rand -hex 32)"
+          echo "::add-mask::$pass"
+          keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
+          signing=(-Pandroid.injected.signing.store.file="$key" -Pandroid.injected.signing.store.password="$pass" -Pandroid.injected.signing.key.alias=cheems-device -Pandroid.injected.signing.key.password="$pass")
+          keytool -exportcert -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
           gradle -q javaToolchains
           gradle :app_pojavlauncher:assembleDebug "${signing[@]}" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64
           test -s app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
@@ -174,14 +169,19 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21 && bash runtime/emulator_smoke.sh 21 graphics
-      - name: Bind device candidate to its tested APK and signer
-        if: inputs.device_candidate
+      - name: Verify the signed APK certificate after emulator tests
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$signer" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signers.txt"
           actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signers.txt")"
           test "$actual" = "$(cat "$RUNNER_TEMP/device-cert.sha256")"
+          printf '%s\n' "$actual" > "$RUNNER_TEMP/verified-device-cert.sha256"
+      - name: Package device candidate with its verified signing certificate
+        if: inputs.device_candidate
+        run: |
+          apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
+          actual="$(cat "$RUNNER_TEMP/verified-device-cert.sha256")"
           mkdir device-candidate
           cp "$apk" "device-candidate/Cheems-Launcher-$GITHUB_SHA.apk"
           cd device-candidate
