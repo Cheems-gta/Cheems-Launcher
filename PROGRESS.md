@@ -72,3 +72,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46209858415 (5922708) APK、官方安装、Java8/17/21、高级 GL 成功；触控阶段未注入 ADB 摇杆手势，mCurrentFocus 始终为 Application Not Responding: com.google.android.apps.nexuslauncher，JVM 五项回调全 false。新增仅 CI 且确认 qemu 的精确 HOME ANR 有限恢复（最多两次 force-stop 指定桌面进程），等待真正游戏窗口焦点，连续失焦 45 秒明确报环境阻塞。不会关闭全局 ANR、不会处理游戏自身 ANR，不变更摇杆或通过标准。新 CI 待验证。
 
 46212838695 (47f57ea) CI success，虚拟摇杆方向/归中、合成多指与直接点击标记全部通过。此轮连接 Flutter 已保存布局到游戏 Activity，通过 bounded JSON 传递并校验键名/坐标/尺寸，编辑预览按 native 相同中心坐标与半径绘制，固定摇杆与旧 v1 WASD 迁移；文本保留不执行，未支持的旧键不进入运行布局。新增 Dart 迁移测试及合成自定义 Q 按键位置的实际 GLFW 回调验收。尚待 CI，真实账号启动与布局完整跨层实测仍未完成。
+
+46214995505 (215ba8a) 账号 mock 7 项通过；Flutter 布局测试编译在 control_layout.dart 第9行失败，字符串尾部被代码生成时的替换字符串语义截断，后续 APK/模拟器均未运行。此次改用直接 ASCII code-unit 校验，保持 WASD 排除及特殊键白名单，补充合法/非法键名回归。已核对实际提交源码；本地环境无 Flutter/Dart，完整编译和模拟器验证待 CI。

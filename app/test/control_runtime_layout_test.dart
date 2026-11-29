@@ -2,6 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../lib/control_layout.dart';
 
 void main() {
+  test('key validator matches native supported ASCII keys', () {
+    for (final key in ['q', ' Z ', '0', '9', 'SPACE', 'MOUSE_LEFT', 'ESCAPE']) {
+      expect(supportedControlKey(key), true, reason: key);
+    }
+    for (final key in ['W', 'a', 'S', ' d ', '', 'QQ', 'F12', '中文', 'Q!', 'é']) {
+      expect(supportedControlKey(key), false, reason: key);
+    }
+  });
   test('default layout keeps joystick movement separate', () {
     final items=decodeLayout(encodeRuntimeLayout(defaultControls()));
     expect(items.any((c)=>movementKeys.contains(c.action)),false);

@@ -71,3 +71,5 @@
 37. 验证 CI HOME ANR 恢复后真实 ADB 摇杆上拖、直接点击和合成多指/方向/回中所有回调；若环境仍阻塞，区分未注入与实际输入失败。通过后自定义布局、热栏和 IME。
 
 38. 复验新 Dart 布局测试及 Custom layout key callback verified；再接快捷物品栏和聊天输入，保留摇杆/直接触屏/多指回归，真实账号、ARM64、稳定性验收不跳过。
+
+39. 复验修复后的 Dart 布局测试、APK 和 Custom layout key callback verified；如还有编译错误按真实日志修复，之后再开发热栏/IME。

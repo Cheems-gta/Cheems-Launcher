@@ -6,7 +6,12 @@ const movementKeys = {'W','A','S','D'};
 const specialControlKeys = {'SPACE','ESC','ESCAPE','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT'};
 bool supportedControlKey(String action) {
   final key = action.trim().toUpperCase();
-  return !movementKeys.contains(key) && (specialControlKeys.contains(key) || RegExp(r'^[A-Z0-9]
+  if (movementKeys.contains(key)) return false;
+  if (specialControlKeys.contains(key)) return true;
+  if (key.length != 1) return false;
+  final code = key.codeUnitAt(0);
+  return (code >= 65 && code <= 90) || (code >= 48 && code <= 57);
+}
 
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 class VirtualControl {
