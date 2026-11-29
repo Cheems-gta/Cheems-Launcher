@@ -50,6 +50,7 @@ test -s "$apk"
 adb wait-for-device
 adb shell input keyevent 82
 adb install -r "$apk"
+bash "$(dirname "${BASH_SOURCE[0]}")/verify_installed_apk.sh" "$apk"
 adb shell am force-stop "$pkg"
 adb shell pm clear "$pkg"
 adb shell run-as "$pkg" id
