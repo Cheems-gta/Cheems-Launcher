@@ -95,8 +95,8 @@ for attempt in $(seq 1 240); do
         echo "::error::Invalid touch overlay bounds: $bounds"
         exit 1
       fi
-      echo "Injecting Android W gesture into overlay ($bounds)"
-      adb shell input touchscreen swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
+      echo "Injecting upward virtual joystick gesture into overlay ($bounds)"
+      adb shell input touchscreen swipe "$((ox+w*15/100))" "$((oy+h*75/100))" "$((ox+w*15/100))" "$((oy+h*63/100))" 300
       touch_sent=1
       touch_deadline=$((SECONDS+190))
     fi
@@ -119,6 +119,7 @@ for attempt in $(seq 1 240); do
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
       grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
+      grep -Fxq 'Virtual joystick diagonal cardinal neutral verified' <<< "$marker" || { echo "::error::Joystick verification missing"; exit 1; }
       grep -Fxq 'Synthetic Android multi-touch movement look jump cancel verified' <<< "$marker" || { echo "::error::Multi-touch callback verification missing"; exit 1; }
       grep -Fxq 'Direct touch hidden cursor mode verified' <<< "$marker" || { echo "::error::Direct touch mode missing"; exit 1; }
       grep -Fxq 'Android touch key mouse cursor verified' <<< "$marker" || { echo "::error::Touch callback verification missing"; exit 1; }

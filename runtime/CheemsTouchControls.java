@@ -15,12 +15,15 @@ import org.lwjgl.glfw.CallbackBridge;
 // First fixed-layout input overlay. Each finger owns its original action until release.
 // GLFW codes are used rather than Android key codes.
 final class CheemsTouchControls extends View {
-    private static final int LOOK = -1, MENU = -2, IGNORE = -3, LEFT = -10, RIGHT = -11;
+    private static final int LOOK = -1, MENU = -2, IGNORE = -3, STICK = -4, LEFT = -10, RIGHT = -11;
     private static final int W = 87, A = 65, S = 83, D = 68, SPACE = 32, E = 69, ESC = 256, SHIFT = 340;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SparseArray<Finger> fingers = new SparseArray<>();
     private final HashMap<Integer,Integer> holds = new HashMap<>();
     private boolean lastGrab;
+    private int stickMask;
+    private float stickX, stickY;
+    private static final int[] MOVE_KEYS = {87,68,83,65};
     private final boolean diagnostic;
     private static final class Button {
         final int code; final String label; final float x,y;
@@ -29,9 +32,7 @@ final class CheemsTouchControls extends View {
         }
     }
     private static final Button[] BUTTONS = {
-        new Button(W,"W",.15f,.58f), new Button(A,"A",.075f,.77f),
-        new Button(S,"S",.15f,.77f), new Button(D,"D",.225f,.77f),
-        new Button(SHIFT,"蹲",.075f,.94f), new Button(SPACE,"跳",.92f,.77f),
+        new Button(SHIFT,"蹲",.30f,.88f), new Button(SPACE,"跳",.92f,.77f),
         new Button(LEFT,"破坏",.92f,.43f), new Button(RIGHT,"放置",.80f,.77f),
         new Button(E,"背包",.92f,.16f), new Button(ESC,"暂停",.08f,.10f)
     };
@@ -49,6 +50,32 @@ final class CheemsTouchControls extends View {
     }
     private boolean grabbed(){return CallbackBridge.isGrabbing();}
     private float radius(){return Math.min(getWidth()*.043f,getHeight()*.075f);}
+    // Fixed circular joystick; dimensions are shared with the diagnostic.
+    float joystickCenterX(){return getWidth()*.15f;}
+    float joystickCenterY(){return getHeight()*.75f;}
+    float joystickRadius(){return Math.min(getWidth()*.09f,getHeight()*.18f);}
+    private void updateStick(float x,float y){
+        float r=joystickRadius();
+        if(r<=0){resetStick();return;}
+        float dx=(x-joystickCenterX())/r,dy=(y-joystickCenterY())/r;
+        double length=Math.hypot(dx,dy);
+        float scale=(float)Math.max(1,length);
+        stickX=dx/scale;stickY=dy/scale;
+        int mask=0;
+        // Hysteresis near the center prevents repeated press/release jitter.
+        if(length >= (stickMask==0?.24:.17)){
+            int octant=Math.floorMod((int)Math.round(Math.atan2(dx,-dy)/(Math.PI/4)),8);
+            final int[] sectors={1,3,2,6,4,12,8,9};
+            mask=sectors[octant];
+        }
+        setStickMask(mask);
+    }
+    private void setStickMask(int next){
+        for(int i=0;i<MOVE_KEYS.length;i++)if((stickMask&(1<<i))!=0&&(next&(1<<i))==0)release(MOVE_KEYS[i]);
+        for(int i=0;i<MOVE_KEYS.length;i++)if((stickMask&(1<<i))==0&&(next&(1<<i))!=0)hold(MOVE_KEYS[i]);
+        stickMask=next;
+    }
+    private void resetStick(){setStickMask(0);stickX=stickY=0;}
     private RectF bounds(Button b){
         float x=b.x*getWidth(),y=b.y*getHeight(),r=radius();
         return new RectF(x-r,y-r,x+r,y+r);
@@ -56,6 +83,15 @@ final class CheemsTouchControls extends View {
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
         boolean show=grabbed()||diagnostic;
+        if(show){
+            float cx=joystickCenterX(),cy=joystickCenterY(),r=joystickRadius();
+            paint.setStyle(Paint.Style.FILL);paint.setColor(0x66334455);
+            canvas.drawCircle(cx,cy,r,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,r*.025f));
+            paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,r,paint);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
+            canvas.drawCircle(cx+stickX*r*.64f,cy+stickY*r*.64f,r*.34f,paint);
+        }
         for(Button b:BUTTONS){
             if(!show)continue;
             RectF r=bounds(b);
@@ -81,6 +117,7 @@ final class CheemsTouchControls extends View {
         if(count<=1){holds.remove(code);emit(code,false);}else holds.put(code,count-1);
     }
     void releaseAll(){
+        resetStick();
         for(int code:new java.util.ArrayList<>(holds.keySet()))emit(code,false);
         holds.clear();fingers.clear();invalidate();
     }
@@ -96,12 +133,18 @@ final class CheemsTouchControls extends View {
     }
     private void down(MotionEvent e,int i){
         float x=e.getX(i),y=e.getY(i);int code=IGNORE;
-        for(Button b:BUTTONS){
-            if((grabbed()||diagnostic)&&bounds(b).contains(x,y)){code=b.code;break;}
-        }
-        if(code==IGNORE){
-            int mode=grabbed()?LOOK:MENU;
-            if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);hold(LEFT);}}
+        boolean show=grabbed()||diagnostic;
+        if(show && Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
+            if(!hasPointer(STICK)){code=STICK;updateStick(x,y);}
+            else {fingers.put(e.getPointerId(i),new Finger(IGNORE,x,y));return;}
+        }else{
+            for(Button b:BUTTONS){
+                if(show&&bounds(b).contains(x,y)){code=b.code;break;}
+            }
+            if(code==IGNORE){
+                int mode=grabbed()?LOOK:MENU;
+                if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);hold(LEFT);}}
+            }
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
         fingers.put(e.getPointerId(i),new Finger(code,x,y));hold(code);
@@ -110,7 +153,8 @@ final class CheemsTouchControls extends View {
         for(int i=0;i<e.getPointerCount();i++){
             Finger f=fingers.get(e.getPointerId(i));if(f==null)continue;
             float x=e.getX(i),y=e.getY(i);
-            if(f.code==LOOK){
+            if(f.code==STICK){updateStick(x,y);}
+            else if(f.code==LOOK){
                 float dx=(x-f.x)*CallbackBridge.windowWidth/Math.max(1,getWidth());
                 float dy=(y-f.y)*CallbackBridge.windowHeight/Math.max(1,getHeight());
                 CallbackBridge.deltaX=dx;CallbackBridge.deltaY=dy;
@@ -125,7 +169,8 @@ final class CheemsTouchControls extends View {
         // Release at the actual lifted finger position for inventory dragging.
         if(f.code==MENU)cursor(e.getX(index),e.getY(index));
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
-        if(f.code==MENU)release(LEFT);else release(f.code);
+        if(f.code==STICK)resetStick();
+        else if(f.code==MENU)release(LEFT);else release(f.code);
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){

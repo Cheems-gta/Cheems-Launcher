@@ -66,3 +66,5 @@ CI 46155683017 (b776bb1) 账号 mock 测试和 JVM/图形回归通过，真实�
 46204147330 (589a53c) W down/up 已通过，随后三次菜单注入时 mCurrentFocus=ImmersiveModeConfirmation，mFocusedApp 仍为 CheemsGraphicsActivity，确认 Android 全屏教程抢占输入。46204288548 (0f19f8a) APK、官方安装、Java8/17/21 和高级 GL 均通过，但五项触控回调全 false，未记录覆盖层手势；该轮无直接焦点证据。仅在一次性 CI 模拟器图形测试前预确认 immersive_mode_confirmations，并检查实际游戏窗口焦点后注入 W/菜单手势，失败输出焦点诊断。不修改无指针交互、不减少验收条件。新 CI 待验证。
 
 46205854573 (069fe4c) 成功：模拟器确认全屏教程后，真实 ADB W 和直接触摸回调、隐藏 cursor 模式、高级 GL、官方 Main 解析、Java8/17/21 回归均通过。第六阶段第二轮新增 debug-only 固定 Android 多指 MotionEvent 序列，经真实 View hierarchy dispatchTouchEvent，在嵌入 JVM 中检查 W 持续、Space 与 W 重叠、抓取视角移动、Space 先释放、W 释放及第二次 W CANCEL 清理。保留 ADB 单指测试，新增失焦释放。新 CI 尚未执行验证；多指是合成 Android 事件而非外部真实手指/OS 注入，不能视作 ARM64 实机或 Minecraft 游戏验收。
+
+46207706669 (bba0d74) CI success，日志真实标记 Synthetic Android multi-touch movement look jump cancel verified；仍是合成多指事件。按用户要求将固定 WASD 按键替换为左侧八方向圆形虚拟摇杆，中心死区带滞回、方向变化只发送差异按键、松手/取消/失焦归中释放；保留其他键与无指针直接触摸。ADB 单指测试改为从摇杆中心上拖，合成多指测试额外检查 W+D、D 释放、A/S、归中及重复/相反方向冲突。新版 CI 尚未验证。真实游戏、ARM64 及自定义布局仍待验收。

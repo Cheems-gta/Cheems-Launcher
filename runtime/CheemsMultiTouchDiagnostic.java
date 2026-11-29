@@ -18,6 +18,7 @@ final class CheemsMultiTouchDiagnostic {
     private final long deadline;
     private long downTime;
     private int step;
+    private float stickDx=0,stickDy=-.72f;
 
     CheemsMultiTouchDiagnostic(FrameLayout root, CheemsTouchControls controls, File cache) {
         this.root = root;
@@ -51,17 +52,26 @@ final class CheemsMultiTouchDiagnostic {
                     send(MotionEvent.ACTION_DOWN, 0, 1, .48f, .45f);
                     break;
                 case 1: send(MotionEvent.ACTION_POINTER_DOWN, 1, 2, .48f, .45f); break;
-                case 2: send(MotionEvent.ACTION_MOVE, 0, 2, .54f, .49f); break;
+                case 2: stickDx=.55f;stickDy=-.55f;send(MotionEvent.ACTION_MOVE, 0, 2, .54f, .49f); break;
                 case 3: send(MotionEvent.ACTION_POINTER_DOWN, 2, 3, .54f, .49f); break;
                 case 4: send(MotionEvent.ACTION_MOVE, 0, 3, .61f, .54f); break;
                 case 5: send(MotionEvent.ACTION_POINTER_UP, 2, 3, .61f, .54f); break;
                 case 6: send(MotionEvent.ACTION_POINTER_UP, 1, 2, .61f, .54f); break;
-                case 7: send(MotionEvent.ACTION_UP, 0, 1, .61f, .54f); break;
-                case 8:
+                case 7: stickDx=0;stickDy=-.72f;send(MotionEvent.ACTION_MOVE, 0, 1, .61f, .54f); break;
+                case 8: send(MotionEvent.ACTION_UP, 0, 1, .61f, .54f); break;
+                case 9:
                     downTime = SystemClock.uptimeMillis();
                     send(MotionEvent.ACTION_DOWN, 0, 1, .48f, .45f);
                     break;
-                case 9: send(MotionEvent.ACTION_CANCEL, 0, 1, .48f, .45f); break;
+                case 10: send(MotionEvent.ACTION_CANCEL, 0, 1, .48f, .45f); break;
+                case 11:
+                    downTime=SystemClock.uptimeMillis();
+                    stickDx=0;stickDy=0;
+                    send(MotionEvent.ACTION_DOWN, 0, 1, .48f, .45f);break;
+                case 12: stickDx=-.72f;send(MotionEvent.ACTION_MOVE, 0, 1, .48f, .45f);break;
+                case 13: stickDx=0;stickDy=.72f;send(MotionEvent.ACTION_MOVE, 0, 1, .48f, .45f);break;
+                case 14: stickDy=0;send(MotionEvent.ACTION_MOVE, 0, 1, .48f, .45f);break;
+                case 15: send(MotionEvent.ACTION_UP, 0, 1, .48f, .45f);break;
                 default:
                     Files.write(new File(cache,"cheems-multitouch-dispatched.txt").toPath(),
                         "DISPATCHED".getBytes(StandardCharsets.US_ASCII));
@@ -78,8 +88,8 @@ final class CheemsMultiTouchDiagnostic {
     private void send(int action, int index, int count, float lookX, float lookY) {
         MotionEvent.PointerProperties[] properties = new MotionEvent.PointerProperties[count];
         MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[count];
-        float[] xs = {.15f,lookX,.92f};
-        float[] ys = {.58f,lookY,.77f};
+        float[] xs = {(controls.joystickCenterX()+stickDx*controls.joystickRadius())/controls.getWidth(),lookX,.92f};
+        float[] ys = {(controls.joystickCenterY()+stickDy*controls.joystickRadius())/controls.getHeight(),lookY,.77f};
         for (int i=0;i<count;i++) {
             properties[i] = new MotionEvent.PointerProperties();
             properties[i].id = 3+i*4; // Distinct, non-sequential pointer IDs.
