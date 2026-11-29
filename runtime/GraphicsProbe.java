@@ -60,10 +60,11 @@ public final class GraphicsProbe {
             System.out.println("Graphics stage: basic clears and swaps verified");
             checkTexturedPipeline(window);
             verifyTouchCallbacks(window, Paths.get(args[0]));
+            verifyMultiTouchCallbacks(window, Paths.get(args[0]));
             String result = "CHEEMS_GL_OK\nJava " + System.getProperty("java.version") + "\n"
                 + System.getProperty("os.arch") + "\nGL " + version.replace('\n', ' ')
                 + "\nRenderer " + renderer.replace('\n', ' ') + "\nPixel red and green verified"
-                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified";
+                + "\nShader texture VBO VAO FBO depth verified\nMobile LWJGL modules resolved\nAndroid touch key mouse cursor verified\nDirect touch hidden cursor mode verified\nSynthetic Android multi-touch movement look jump cancel verified";
             // Publish the complete result atomically, after all graphics assertions.
             if (args.length == 2) result += "\nOfficial 1.21.1 client main resolved";
             Path target = Paths.get(args[0]);
@@ -124,6 +125,65 @@ public final class GraphicsProbe {
             GLFW.glfwSetMouseButtonCallback(window,null);
             GLFW.glfwSetCursorPosCallback(window,null);
             key.free();mouse.free();cursor.free();
+        }
+    }
+
+    private static void verifyMultiTouchCallbacks(long window, Path marker) throws Exception {
+        // The Android UI dispatches a fixed sequence of multi-pointer MotionEvents.
+        // Assertions are made only from the embedded JVM's actual GLFW callbacks.
+        int[] counts = new int[4]; // W down/up, space down/up
+        boolean[] held = new boolean[2];
+        boolean[] checks = new boolean[3]; // jump while W held, look while both held, space released first
+        double[] last = {Double.NaN, Double.NaN};
+        int[] lookMoves = {0};
+        org.lwjgl.glfw.GLFWKeyCallback key = org.lwjgl.glfw.GLFWKeyCallback.create((w,k,s,a,m) -> {
+            if (a != GLFW.GLFW_PRESS && a != GLFW.GLFW_RELEASE) return;
+            boolean down = a == GLFW.GLFW_PRESS;
+            if (k == GLFW.GLFW_KEY_W) {
+                counts[down?0:1]++;
+                held[0]=down;
+            } else if (k == GLFW.GLFW_KEY_SPACE) {
+                counts[down?2:3]++;
+                held[1]=down;
+                if (down && held[0]) checks[0]=true;
+                if (!down && held[0]) checks[2]=true;
+            }
+        });
+        org.lwjgl.glfw.GLFWCursorPosCallback cursor = org.lwjgl.glfw.GLFWCursorPosCallback.create((w,x,y) -> {
+            if (!Double.isFinite(x) || !Double.isFinite(y)) return;
+            if (held[0]) {
+                if (Double.isFinite(last[0]) && Math.abs(x-last[0])+Math.abs(y-last[1])>1) {
+                    lookMoves[0]++;
+                    if (held[1]) checks[1]=true;
+                }
+                last[0]=x; last[1]=y;
+            }
+        });
+        GLFW.glfwSetKeyCallback(window,key);
+        GLFW.glfwSetCursorPosCallback(window,cursor);
+        try {
+            GLFW.glfwSetInputMode(window,GLFW.GLFW_CURSOR,GLFW.GLFW_CURSOR_DISABLED);
+            GLFW.glfwPollEvents();
+            Files.writeString(marker.resolveSibling("cheems-multitouch-request.txt"),"REQUEST");
+            long deadline=System.nanoTime()+60_000_000_000L;
+            while (System.nanoTime()<deadline) {
+                GLFW.glfwPollEvents();
+                if (Files.isRegularFile(marker.resolveSibling("cheems-multitouch-dispatched.txt")) &&
+                    counts[0]==2 && counts[1]==2 && counts[2]==1 && counts[3]==1 &&
+                    !held[0] && !held[1] && checks[0] && checks[1] && checks[2] && lookMoves[0]>=1) {
+                    System.out.println("Graphics stage: multi-pointer GLFW movement, jump, look and cancel verified");
+                    return;
+                }
+                Thread.sleep(16);
+            }
+            throw new IllegalStateException("Multi-touch callback timeout: counts="+
+                java.util.Arrays.toString(counts)+" overlap="+java.util.Arrays.toString(checks)+
+                " lookMoves="+lookMoves[0]+" held="+java.util.Arrays.toString(held));
+        } finally {
+            GLFW.glfwSetInputMode(window,GLFW.GLFW_CURSOR,GLFW.GLFW_CURSOR_HIDDEN);
+            GLFW.glfwSetKeyCallback(window,null);
+            GLFW.glfwSetCursorPosCallback(window,null);
+            key.free();cursor.free();
         }
     }
 

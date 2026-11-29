@@ -33,6 +33,10 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
         controls = new CheemsTouchControls(this, diagnostic);
         layout.addView(controls, new android.widget.FrameLayout.LayoutParams(-1,-1));
         setContentView(layout);
+        if (diagnostic) {
+            CheemsMultiTouchDiagnostic touch = new CheemsMultiTouchDiagnostic(layout, controls, getCacheDir());
+            layout.post(touch::awaitRequest);
+        }
         if (diagnostic) controls.post(() -> {
             int[] xy = new int[2]; controls.getLocationOnScreen(xy);
             String bounds = xy[0] + " " + xy[1] + " " + controls.getWidth() + " " + controls.getHeight();
@@ -71,6 +75,10 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
             Log.i("CheemsProbe", "Graphics stage: Android surface attached");
             new Thread(this::runEmbeddedJvm, "CheemsGraphicsJVM").start();
         } catch (Throwable t) { Log.e("CheemsProbe", "Graphics probe failed", t); }
+    }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused && controls != null) controls.releaseAll();
     }
     @Override protected void onPause() {
         if (controls != null) controls.releaseAll();

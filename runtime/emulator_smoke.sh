@@ -98,18 +98,17 @@ for attempt in $(seq 1 240); do
       echo "Injecting Android W gesture into overlay ($bounds)"
       adb shell input touchscreen swipe "$((ox+w*15/100))" "$((oy+h*58/100))" "$((ox+w*15/100))" "$((oy+h*58/100))" 300
       touch_sent=1
-      touch_deadline=$((SECONDS+125))
+      touch_deadline=$((SECONDS+190))
     fi
   fi
   if [[ "$mode" == graphics && "$touch_sent" == 1 ]] && (( menu_attempts < 3 && SECONDS >= menu_retry_at )); then
     key_ack="$(adb exec-out run-as "$pkg" cat cache/cheems-touch-key.txt 2>/dev/null | tr -d '\r' || true)"
-    if [[ "$key_ack" == KEY_OK ]] && game_has_focus; then
+    multi_request="$(adb exec-out run-as "$pkg" cat cache/cheems-multitouch-request.txt 2>/dev/null | tr -d '\r' || true)"
+    if [[ "$key_ack" == KEY_OK && "$multi_request" != REQUEST ]] && game_has_focus; then
       menu_attempts=$((menu_attempts+1))
       echo "W acknowledged by embedded GLFW; injecting menu gesture $menu_attempts"
       # Use a clear central area and allow separate Android input dispatch cycles.
       adb shell input touchscreen tap "$((ox+w*45/100))" "$((oy+h*35/100))"
-      sleep 1
-      adb shell input touchscreen swipe "$((ox+w*45/100))" "$((oy+h*35/100))" "$((ox+w*60/100))" "$((oy+h*45/100))" 500
       menu_retry_at=$((SECONDS+8))
       adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4 || true
     fi
@@ -120,6 +119,7 @@ for attempt in $(seq 1 240); do
      printf '%s\n' "$marker" | grep -Eq '^(amd64|x86_64)$'; then
     if [[ "$mode" == graphics ]]; then
       grep -Fxq 'Official 1.21.1 client main resolved' <<< "$marker" || { echo "::error::Client entry missing"; exit 1; }
+      grep -Fxq 'Synthetic Android multi-touch movement look jump cancel verified' <<< "$marker" || { echo "::error::Multi-touch callback verification missing"; exit 1; }
       grep -Fxq 'Direct touch hidden cursor mode verified' <<< "$marker" || { echo "::error::Direct touch mode missing"; exit 1; }
       grep -Fxq 'Android touch key mouse cursor verified' <<< "$marker" || { echo "::error::Touch callback verification missing"; exit 1; }
       grep -Fxq 'Mobile LWJGL modules resolved' <<< "$marker" || { echo "::error::Mobile modules missing"; exit 1; }

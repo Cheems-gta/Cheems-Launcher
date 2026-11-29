@@ -88,6 +88,7 @@ shutil.copyfile(source/'runtime/GameArgumentBinder.java',app/'src/main/java/net/
 shutil.copyfile(source/'runtime/MobileClasspath.java',app/'src/main/java/net/kdt/pojavlaunch/MobileClasspath.java')
 shutil.copyfile(source/'runtime/CheemsGraphicsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsGraphicsActivity.java')
 shutil.copyfile(source/'runtime/CheemsTouchControls.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsTouchControls.java')
+shutil.copyfile(source/'runtime/CheemsMultiTouchDiagnostic.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsMultiTouchDiagnostic.java')
 shutil.copyfile(source/'runtime/probe-build/cheems-graphics.jar',app/'src/main/assets/cheems-graphics.jar')
 for major in (8, 17, 21):
     filename = f'cheems-probe-{major}.jar'
