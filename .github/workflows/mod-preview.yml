@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/mod-preview.yml'
       - 'app/lib/mod_center.dart'
+      - 'app/lib/main.dart'
+      - 'app/lib/launcher_scenery.dart'
+      - 'app/pubspec.yaml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -55,7 +58,7 @@ jobs:
           PY
       - run: flutter pub get
       - name: Analyze Mod download center
-        run: flutter analyze --no-fatal-infos lib/mod_center.dart lib/main.dart
+        run: flutter analyze --no-fatal-infos lib/mod_center.dart lib/main.dart lib/launcher_scenery.dart
       - name: Build standalone Mod preview (no embedded JVM or Microsoft client configuration)
         run: flutter build apk --debug --dart-define=CHEEMS_EMBEDDED_RUNTIME=false --dart-define=BUILD_SHA="$GITHUB_SHA"
       - name: Verify and package preview APK
