@@ -1,0 +1,82 @@
+name: Mod Center Android Preview
+on:
+  push:
+    branches: [runtime-preview]
+    paths:
+      - '.github/workflows/mod-preview.yml'
+      - 'app/lib/mod_center.dart'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mod-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate isolated Android preview shell
+        run: |
+          flutter create --platforms=android --project-name cheems_launcher --org win.cheems .
+          rm -f test/widget_test.dart
+          git restore lib/main.dart pubspec.yaml
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          if 'android.permission.INTERNET' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
+          s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"', 1)
+          s = s.replace('android:label="cheems_launcher"', 'android:label="Cheems Mod Preview"', 1)
+          if 'android:screenOrientation="sensorLandscape"' not in s:
+              raise RuntimeError('Landscape configuration missing')
+          p.write_text(s)
+          files = [p for p in [Path('android/app/build.gradle.kts'), Path('android/app/build.gradle')] if p.exists()]
+          if len(files) != 1:
+              raise RuntimeError('Expected one Gradle app build script')
+          p = files[0]
+          s = p.read_text()
+          s, count = re.subn(r'(applicationId\s*(?:=\s*)?)["\'][^"\']+["\']', r'\g<1>"win.cheems.modpreview"', s, count=1)
+          if count != 1:
+              raise RuntimeError('Preview package ID not set')
+          p.write_text(s)
+          PY
+      - run: flutter pub get
+      - name: Analyze Mod download center
+        run: flutter analyze --no-fatal-infos lib/mod_center.dart lib/main.dart
+      - name: Build standalone Mod preview (no embedded JVM or Microsoft client configuration)
+        run: flutter build apk --debug --dart-define=CHEEMS_EMBEDDED_RUNTIME=false --dart-define=BUILD_SHA="$GITHUB_SHA"
+      - name: Verify and package preview APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$AAPT" dump badging "$APK" > /tmp/mod-preview-badging.txt
+          grep -F "package: name='win.cheems.modpreview'" /tmp/mod-preview-badging.txt
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > /tmp/mod-preview-manifest.txt
+          grep -E 'screenOrientation.*0x6([[:space:]]|$)' /tmp/mod-preview-manifest.txt
+          mkdir -p build/mod-preview
+          cp "$APK" "build/mod-preview/Cheems-Mod-Preview-${GITHUB_SHA:0:7}.apk"
+          cd build/mod-preview
+          sha256sum *.apk > SHA256SUMS
+          echo 'Standalone Mod download preview only; no Microsoft login or game runtime.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Mod-Preview-${{ github.sha }}
+          path: app/build/mod-preview/
+          if-no-files-found: error
+          retention-days: 7
