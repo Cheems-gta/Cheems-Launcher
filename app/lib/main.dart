@@ -7,6 +7,7 @@ import 'build_info.dart';
 import 'controls_editor.dart';
 import 'version_details_page.dart';
 import 'launch_page.dart';
+import 'mod_center.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,6 +78,20 @@ class _LauncherHomeState extends State<LauncherHome> {
     selectVersion(version);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LaunchPage(version: version)));
   }
+  void navigateTo(int index) {
+    if (index != 2) {
+      setState(() => page = index);
+      return;
+    }
+    final version = defaultVersion;
+    if (version == null) {
+      setState(() => page = 1);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先选择游戏版本')));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ModCenter(gameVersion: version.id)));
+  }
   @override
   Widget build(BuildContext context) {
     final size=MediaQuery.sizeOf(context);
@@ -85,6 +100,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     final body=Padding(padding:EdgeInsets.all(compact?8:12),child:switch(page){0=>home(),1=>versions(),_=>settings()});
     const destinations = [NavigationDestination(icon: Icon(Icons.home_outlined), label: '主页'),
       NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
+      NavigationDestination(icon: Icon(Icons.extension_outlined), label: 'Mod'),
       NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
     return Scaffold(
       appBar:AppBar(toolbarHeight:compact?42:56,
@@ -94,7 +110,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         SizedBox(width:compact?64:88,child:ListView(padding:const EdgeInsets.symmetric(vertical:4),children:[
           for(var i=0;i<destinations.length;i++)
             Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:InkWell(
-              borderRadius:BorderRadius.circular(10),onTap:()=>setState(()=>page=i),
+              borderRadius:BorderRadius.circular(10),onTap:()=>navigateTo(i),
               child:Container(padding:const EdgeInsets.symmetric(vertical:7),
                 decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),
                   color:page==i?Theme.of(context).colorScheme.secondaryContainer:Colors.transparent),
@@ -105,7 +121,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         ])),
         const VerticalDivider(width:1),Expanded(child:body),
       ]):body),
-      bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:(i)=>setState(()=>page=i)));
+      bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:navigateTo));
   }
   GameVersion? get defaultVersion {
     if (selected != null) return selected;
