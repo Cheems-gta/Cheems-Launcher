@@ -1,4 +1,4 @@
-name: Runtime integration compile experiment
+name: Cheems Launcher Android Runtime (full candidate when requested)
 on:
   push:
     branches: [runtime-preview]
@@ -21,6 +21,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Explain the build type
+        run: |
+          if [[ "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}" == true ]]; then
+            echo 'Full ARM64 candidate: stable signer, website and Android auto-verification required.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Internal runtime diagnostics only. A successful check is not an installable candidate. Do not download the separate Mod UI preview for sign-in testing.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check device candidate configuration
         env:
           CHEEMS_HAS_SIGNER: ${{ secrets.CHEEMS_SIGNING_P12_B64 != '' && secrets.CHEEMS_SIGNING_PASSWORD != '' }}

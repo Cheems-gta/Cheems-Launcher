@@ -1,4 +1,4 @@
-name: Mod Center Android Preview
+name: Mod UI diagnostics (not playable, no Microsoft login)
 on:
   push:
     branches: [runtime-preview]
@@ -76,10 +76,12 @@ jobs:
           cp "$APK" "build/mod-preview/Cheems-Mod-Preview-${GITHUB_SHA:0:7}.apk"
           cd build/mod-preview
           sha256sum *.apk > SHA256SUMS
-          echo 'Standalone Mod download preview only; no Microsoft login or game runtime.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+          echo 'UI diagnostics ONLY. No Microsoft sign-in, no JVM, no gameplay. Do not use for ARM64 device acceptance.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload explicitly requested UI-only preview
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[mod-preview] '))
+        uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Mod-Preview-${{ github.sha }}
+          name: UI-ONLY-NO-LOGIN-NO-GAME-${{ github.sha }}
           path: app/build/mod-preview/
           if-no-files-found: error
           retention-days: 7
