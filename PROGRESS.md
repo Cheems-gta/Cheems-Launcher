@@ -100,3 +100,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 2026-12-01：用户确认 GitHub 的 Client ID 已从租户 ID 修正为截图中的应用程序（客户端）ID，回调主机已配置为独立 Pages 站点，微软移动/桌面应用 HTTPS redirect 已保存。具体批准 ID 和在线授权仍待验证。GitHub 默认分支 main 不含 runtime-experiment.yml（API 404），手机/桌面均无 Run workflow 按钮。仅在 runtime-preview 的现有 push 工作流增加显式 [device-candidate] 提交标题前缀作为手动候选的等价触发；三个候选门槛统一，保留非空配置检查、模拟器回归、APK 签名核验及候选归档。普通提交仍不归档候选。此提交按用户授权请求构建；本轮未实际编译或验证登录，需 CI 完成。
 
 46602506150 (c167395) 配置候选构建成功，签名/模拟器回归通过，归档 15464683698。用户已部署对应 Pages assetlinks 文件并在 ARM64 手机实际收到 java_ownership_not_verified；此错误仅在 Microsoft/Xbox/XSTS/Minecraft 令牌服务成功且权益响应未符合白名单检查后出现，未完成有效会话。用户报告浏览器自动选中未购买游戏的账号，无法切换。依据 Microsoft OAuth 文档加入 prompt=select_account，每次显式选择账号，新增请求参数断言，所有权失败提示明确提示选已购买账号；不改变权益/身份/PKCE/家庭政策校验。新候选 CI 尚待验证；每次候选签名独立，更新后需重新部署同次关联文件；不要未经备份卸载现有 APK。首个实际游戏版本仍仅 1.21.1。
+
+46616385838 (ad65d4f) 候选 CI 成功。用户明确希望点击登录后显示微软官方登录页面，并报告仍无法登录，未提供新的失败码或确认已安装该次候选/更新签名关联。按 Microsoft 官方 OAuth 文档将 prompt=select_account 改为 prompt=login，要求交互式重新认证；同步更新参数断言。仍使用系统浏览器与官方 HTTPS 页面，保持 PKCE/state、正版权益与家庭安全校验。新 CI、网站签名、真机回跳及权益尚未验收。
