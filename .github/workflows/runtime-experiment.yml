@@ -130,6 +130,8 @@ jobs:
         with:
           validate-wrappers: false
           gradle-version: '9.6.1'
+      - name: Test installed APK verification (match, transport retry, mismatch)
+        run: bash runtime/test_verify_installed_apk.sh
       - name: Test app-link association matcher
         run: python3 -m unittest discover -s runtime -p test_verify_app_links.py
       - name: Prepare isolated runtime host
