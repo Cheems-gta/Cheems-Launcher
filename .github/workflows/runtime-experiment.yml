@@ -25,6 +25,8 @@ jobs:
         run: |
           if [[ "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}" == true ]]; then
             echo 'Full ARM64 candidate: stable signer, website and Android auto-verification required.' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-test] ') }}" == true ]]; then
+            echo 'Explicit temporary-signed full runtime test APK; NOT a release or automatic-login-verified candidate. A matching website association is required before login testing.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Internal runtime diagnostics only. A successful check is not an installable candidate. Do not download the separate Mod UI preview for sign-in testing.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -42,6 +44,12 @@ jobs:
             echo "::error::Configure the approved public client ID and registered callback host for device sign-in."
             exit 1
           fi
+      - name: Check temporary device test configuration
+        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-test] ')
+        run: |
+          test "$GITHUB_REF" = refs/heads/runtime-preview
+          test -n "$CHEEMS_MICROSOFT_CLIENT_ID"
+          test -n "$CHEEMS_AUTH_HOST"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -245,8 +253,10 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$actual" > "$RUNNER_TEMP/verified-device-cert.sha256"
-      - name: Package device candidate with its verified signing certificate
-        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
+      - name: Package explicitly requested runtime APK with its verified signing certificate
+        if: (inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-test] '))
+        env:
+          CHEEMS_STABLE_CANDIDATE: "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}"
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           actual="$(cat "$RUNNER_TEMP/verified-device-cert.sha256")"
@@ -279,13 +289,19 @@ jobs:
           }
           Path("assetlinks.json").write_text(json.dumps([statement], indent=2) + "\n")
           PYTHON
-          cmp assetlinks.json ../app-link-association/assetlinks.json
-          python3 ../runtime/verify_app_links.py check assetlinks.json "$CHEEMS_AUTH_HOST"
+          if [[ "$CHEEMS_STABLE_CANDIDATE" == true ]]; then
+            cmp assetlinks.json ../app-link-association/assetlinks.json
+            python3 ../runtime/verify_app_links.py check assetlinks.json "$CHEEMS_AUTH_HOST"
+            echo "signing=stable; automatic_app_links=verified_on_emulator" >> build.txt
+          else
+            echo "signing=temporary; automatic_app_links=not_verified" >> build.txt
+            echo 'Not a release. Before testing login, deploy this APK certificate association to the registered host. Back up data before replacing an APK signed with a different key.' > TEST-ONLY.txt
+          fi
           cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
+        if: (inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-test] '))
         with:
-          name: arm64-device-test-${{ github.sha }}-${{ github.run_attempt }}
+          name: ${{ (inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))) && 'arm64-device-test' || 'FULL-RUNTIME-TEMP-SIGNER-TEST-ONLY' }}-${{ github.sha }}-${{ github.run_attempt }}
           path: device-candidate/
           if-no-files-found: error
           retention-days: 7
