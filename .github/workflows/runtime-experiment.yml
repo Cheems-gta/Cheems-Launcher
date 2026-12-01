@@ -117,19 +117,67 @@ jobs:
         with:
           validate-wrappers: false
           gradle-version: '9.6.1'
+      - name: Test app-link association matcher
+        run: python3 -m unittest discover -s runtime -p test_verify_app_links.py
       - name: Prepare isolated runtime host
         run: |
           python3 runtime/prepare_host.py runtime-host "$RUNNER_TEMP/cheems_ui" .
           cd runtime-host
           ./scripts/languagelist_updater.sh
+      - name: Prepare public app-link association for stable device signing
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
+        env:
+          CHEEMS_SIGNING_P12_B64: ${{ secrets.CHEEMS_SIGNING_P12_B64 }}
+          CHEEMS_SIGNING_PASSWORD: ${{ secrets.CHEEMS_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -z "$CHEEMS_SIGNING_P12_B64" || -z "$CHEEMS_SIGNING_PASSWORD" ]]; then
+            echo "::error::Device candidates require the maintainer's stable signing key in GitHub Actions secrets."
+            exit 1
+          fi
+          key="$(mktemp "$RUNNER_TEMP/cheems-association.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$CHEEMS_SIGNING_P12_B64" | base64 --decode > "$key"
+          keytool -exportcert -storetype PKCS12 -keystore "$key" -alias cheems-device -storepass:env CHEEMS_SIGNING_PASSWORD > "$RUNNER_TEMP/cheems-public-cert.der"
+          mkdir -p app-link-association
+          python3 runtime/verify_app_links.py prepare "$RUNNER_TEMP/cheems-public-cert.der" app-link-association/assetlinks.json
+          rm -f "$RUNNER_TEMP/cheems-public-cert.der"
+      - name: Publish public association only (never the signing key)
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-link-association-${{ github.sha }}-${{ github.run_attempt }}
+          path: app-link-association/assetlinks.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify publicly deployed App Links before device candidate
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
+        run: python3 runtime/verify_app_links.py check app-link-association/assetlinks.json "$CHEEMS_AUTH_HOST"
       - name: Build embedded debug APK (compile only)
         working-directory: runtime-host
+        env:
+          CHEEMS_STABLE_CANDIDATE: "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}"
+          CHEEMS_SIGNING_P12_B64: ${{ secrets.CHEEMS_SIGNING_P12_B64 }}
+          CHEEMS_SIGNING_PASSWORD: ${{ secrets.CHEEMS_SIGNING_PASSWORD }}
         run: |
           umask 077
           key="$RUNNER_TEMP/device-test.p12"
-          pass="$(openssl rand -hex 32)"
+          trap 'rm -f "$key"' EXIT
+          if [[ "$CHEEMS_STABLE_CANDIDATE" == true ]]; then
+            if [[ -z "$CHEEMS_SIGNING_P12_B64" || -z "$CHEEMS_SIGNING_PASSWORD" ]]; then
+              echo "::error::Stable signing secrets are missing."
+              exit 1
+            fi
+            printf '%s' "$CHEEMS_SIGNING_P12_B64" | base64 --decode > "$key"
+            pass="$CHEEMS_SIGNING_PASSWORD"
+          else
+            pass="$(openssl rand -hex 32)"
+            echo "::add-mask::$pass"
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
+          fi
+          unset CHEEMS_SIGNING_P12_B64 CHEEMS_SIGNING_PASSWORD
           echo "::add-mask::$pass"
-          keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias cheems-device -keyalg RSA -keysize 3072 -validity 365 -dname "CN=Cheems ARM64 device test" -storepass "$pass"
           export CHEEMS_APK_SIGNING_STORE="$key"
           export CHEEMS_APK_SIGNING_PASSWORD="$pass"
           keytool -exportcert -storetype PKCS12 -keystore "$key" -alias cheems-device -storepass "$pass" | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/device-cert.sha256"
@@ -216,6 +264,8 @@ jobs:
           }
           Path("assetlinks.json").write_text(json.dumps([statement], indent=2) + "\n")
           PYTHON
+          cmp assetlinks.json ../app-link-association/assetlinks.json
+          python3 ../runtime/verify_app_links.py check assetlinks.json "$CHEEMS_AUTH_HOST"
           cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
