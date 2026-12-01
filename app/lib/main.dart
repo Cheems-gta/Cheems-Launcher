@@ -231,14 +231,14 @@ class _LauncherHomeState extends State<LauncherHome> {
     if(!BrowserSignIn.available) { notify('此版本尚未配置微软登录'); return; }
     setState(()=>signingIn=true);
     try {
-      await BrowserSignIn.signIn();
+      await BrowserSignIn.signIn(context);
       if(mounted) notify('正版账号验证成功');
     } on AuthFailure catch(e) {
       if(mounted) notify(e.reason=='java_ownership_not_verified'
           ? '未确认 Java 版所有权，请使用已购买游戏的账号。'
           : '授权未完成（${e.reason}）');
     } catch(_) {
-      if(mounted) notify('微软登录已取消或回跳未完成。');
+      if(mounted) notify('微软设备码登录已取消或未完成。');
     } finally {
       if(mounted) setState(()=>signingIn=false);
     }
@@ -259,7 +259,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         const SizedBox(height:8),
         Wrap(spacing:6,runSpacing:4,children:[
           OutlinedButton.icon(onPressed:editProfile,icon:const Icon(Icons.person_outline,size:17),label:Text(profileName.isEmpty?'离线登录':'编辑档案')),
-          OutlinedButton.icon(onPressed:signingIn?null:changeMicrosoftAccount,icon:const Icon(Icons.account_circle_outlined,size:17),label:Text(signingIn?'正在授权':online!=null?'退出微软账号':'微软登录')),
+          OutlinedButton.icon(onPressed:signingIn?null:changeMicrosoftAccount,icon:const Icon(Icons.account_circle_outlined,size:17),label:Text(signingIn?'正在授权':online!=null?'退出微软账号':'微软设备码登录')),
         ]),
         const Text('本地档案不授予游戏所有权；实际启动仍需正版授权。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
       ]),

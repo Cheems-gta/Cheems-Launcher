@@ -15,6 +15,54 @@ Uri callback(OAuthAttempt a) => redirect.replace(queryParameters: {
   'code':'synthetic_code','state':a.authorizationUri.queryParameters['state']!,
 });
 void main() {
+  test('device authorization waits for approval and preserves ownership gate', () async {
+    var polls = 0;
+    final seen = <String>[];
+    final auth = MicrosoftAuth(clientId: id, client: MockClient((req) async {
+      final path = req.url.path;
+      seen.add(path);
+      if (path.endsWith('/devicecode')) {
+        expect(req.bodyFields['client_id'], id);
+        return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}',200);
+      }
+      if (path == routes[0]) {
+        expect(req.bodyFields['grant_type'], 'urn:ietf:params:oauth:grant-type:device_code');
+        expect(req.bodyFields['device_code'], 'synthetic_device');
+        expect(req.bodyFields.containsKey('redirect_uri'), false);
+        expect(req.bodyFields.containsKey('client_secret'), false);
+        if (++polls == 1) return http.Response('{"error":"authorization_pending"}',400);
+        return http.Response('{"access_token":"synthetic_msa"}',200);
+      }
+      if (path == routes[1] || path == routes[2]) {
+        return http.Response('{"Token":"synthetic_xbox","DisplayClaims":{"xui":[{"uhs":"123"}]}}',200);
+      }
+      if (path == routes[3]) return http.Response('{"access_token":"synthetic_mc","expires_in":3600}',200);
+      if (path == routes[4]) return http.Response('{"items":[{"name":"game_minecraft"}]}',200);
+      return http.Response('{"id":"0123456789abcdef0123456789abcdef","name":"TestPlayer"}',200);
+    }));
+    final attempt = await auth.beginDevice();
+    expect(attempt.userCode,'TEST-CODE');
+    expect(attempt.toString(),isNot(contains('synthetic_device')));
+    final session = await auth.completeDevice(attempt, cancelled: () => false);
+    expect(session.playerName,'TestPlayer');
+    expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], ...routes]);
+    await expectLater(auth.completeDevice(attempt,cancelled:()=>false),throwsA(isA<AuthFailure>()));
+  });
+  test('device authorization rejects foreign verification hosts', () async {
+    final auth=MicrosoftAuth(clientId:id,client:MockClient((_) async =>
+      http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://evil.invalid/link","expires_in":60,"interval":1}',200)));
+    await expectLater(auth.beginDevice(),throwsA(isA<AuthFailure>()));
+  });
+  test('cancelled device authorization does not poll', () async {
+    var calls=0;
+    final auth=MicrosoftAuth(clientId:id,client:MockClient((_) async {
+      calls++;
+      return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}',200);
+    }));
+    final attempt=await auth.beginDevice();
+    await expectLater(auth.completeDevice(attempt,cancelled:()=>true),throwsA(isA<AuthFailure>()));
+    expect(calls,1);
+  });
   test('registration is mandatory', () {
     expect(() => MicrosoftAuth(client: MockClient((_) async => throw StateError('unexpected network')),
       clientId: '', redirectUri: redirect), throwsA(isA<AuthFailure>()));

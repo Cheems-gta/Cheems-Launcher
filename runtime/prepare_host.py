@@ -84,23 +84,10 @@ entry = ET.SubElement(application,'activity',{
     a+'configChanges':'orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode',
     a+'hardwareAccelerated':'true',a+'windowSoftInputMode':'adjustResize',
 })
-auth_host = os.environ.get('CHEEMS_AUTH_HOST', '')
 client_id = os.environ.get('CHEEMS_MICROSOFT_CLIENT_ID', '')
-if auth_host or client_id:
-    if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}', auth_host):
-        raise ValueError('Set CHEEMS_AUTH_HOST to the registered HTTPS callback hostname')
-    if not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', client_id):
-        raise ValueError('Set CHEEMS_MICROSOFT_CLIENT_ID to the registered public client ID')
-    entry.set(a+'taskAffinity', '')
-    callback = ET.SubElement(application, 'activity', {
-        a+'name':'com.linusu.flutter_web_auth_2.CallbackActivity',
-        a+'exported':'true', a+'taskAffinity':'',
-    })
-    link = ET.SubElement(callback, 'intent-filter', {a+'autoVerify':'true'})
-    ET.SubElement(link, 'action', {a+'name':'android.intent.action.VIEW'})
-    for category in ('DEFAULT', 'BROWSABLE'):
-        ET.SubElement(link, 'category', {a+'name':'android.intent.category.' + category})
-    ET.SubElement(link, 'data', {a+'scheme':'https', a+'host':auth_host, a+'path':'/oauth/callback'})
+if client_id and not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', client_id):
+    raise ValueError('Set CHEEMS_MICROSOFT_CLIENT_ID to the registered public client ID')
+# Device authorization does not register an exported OAuth callback activity.
 intent=ET.SubElement(entry,'intent-filter')
 ET.SubElement(intent,'action',{a+'name':'android.intent.action.MAIN'})
 ET.SubElement(intent,'category',{a+'name':'android.intent.category.LAUNCHER'})

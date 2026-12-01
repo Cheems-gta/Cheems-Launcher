@@ -1,13 +1,16 @@
-import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import 'microsoft_auth.dart';
 
+/// Kept the public class name so the existing launch/session gate is unchanged.
+/// No browser callback, app-link association or redirect host is used.
 class BrowserSignIn {
   static const _id = String.fromEnvironment('CHEEMS_MICROSOFT_CLIENT_ID');
-  static const _host = String.fromEnvironment('CHEEMS_AUTH_HOST');
-  static const available = _id != '' && _host != '';
+  static const available = _id != '';
   static VerifiedSession? _session;
-  static bool _inProgress=false;
+  static bool _inProgress = false;
 
   static VerifiedSession? get session {
     if (_session?.isExpired == true) _session = null;
@@ -16,24 +19,109 @@ class BrowserSignIn {
 
   static void signOut() => _session = null;
 
-  static Future<void> signIn() async {
-    if(!available) throw const AuthFailure('application_registration_required');
-    if(_inProgress) throw const AuthFailure('authorization_in_progress');
-    _inProgress=true;
+  static Future<void> signIn(BuildContext context) async {
+    if (!available) throw const AuthFailure('application_registration_required');
+    if (_inProgress) throw const AuthFailure('authorization_in_progress');
+    _inProgress = true;
     final client = http.Client();
     try {
-      final redirect = Uri.https(_host, '/oauth/callback');
-      final auth = MicrosoftAuth(client: client, clientId: _id, redirectUri: redirect);
-      final attempt = auth.begin();
-      final response = await FlutterWebAuth2.authenticate(
-        url: attempt.authorizationUri.toString(),
-        callbackUrlScheme: 'https',
-        options: FlutterWebAuth2Options(useWebview: false, httpsHost: redirect.host, httpsPath: redirect.path),
+      final auth = MicrosoftAuth(client: client, clientId: _id);
+      final session = await showDialog<VerifiedSession>(
+        context: context, barrierDismissible: false,
+        builder: (_) => _DeviceLoginDialog(auth: auth),
       );
-      _session = await auth.complete(attempt, Uri.parse(response));
+      if (session == null) throw const AuthFailure('authorization_cancelled');
+      _session = session;
     } finally {
       client.close();
-      _inProgress=false;
+      _inProgress = false;
     }
+  }
+}
+
+class _DeviceLoginDialog extends StatefulWidget {
+  final MicrosoftAuth auth;
+  const _DeviceLoginDialog({required this.auth});
+  @override
+  State<_DeviceLoginDialog> createState() => _DeviceLoginDialogState();
+}
+
+class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
+  DeviceAuthorization? attempt;
+  bool cancelled = false;
+  String? error, browserError;
+  @override
+  void initState() {
+    super.initState();
+    run();
+  }
+
+  Future<void> run() async {
+    try {
+      final code = await widget.auth.beginDevice();
+      if (!mounted || cancelled) return;
+      setState(() => attempt = code);
+      final session = await widget.auth.completeDevice(code,
+        cancelled: () => cancelled || !mounted);
+      if (mounted && !cancelled) Navigator.of(context).pop(session);
+    } on AuthFailure catch (e) {
+      if (mounted && !cancelled) setState(() => error = e.reason);
+    } catch (_) {
+      if (mounted && !cancelled) setState(() => error = 'device_login_failed');
+    }
+  }
+
+  Future<void> openMicrosoft() async {
+    final uri = attempt?.verificationUri;
+    if (uri == null) return;
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    if (mounted) setState(() => browserError = '无法打开浏览器，请手动访问上方微软网址。');
+  }
+
+  @override
+  void dispose() {
+    cancelled = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final code = attempt;
+    return AlertDialog(
+      title: const Text('微软设备码登录'),
+      content: SingleChildScrollView(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (error != null) Text('授权未完成（$error）。关闭后可重新尝试。')
+          else if (code == null) const Row(children: [
+            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 12), Expanded(child: Text('正在向微软请求设备码…')),
+          ])
+          else ...[
+            const Text('仅在你本人发起的登录中，前往微软官网输入此码。请勿分享设备码。'),
+            const SizedBox(height: 8),
+            SelectableText(code.userCode, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            SelectableText(code.verificationUri.toString()),
+            Wrap(spacing: 8, children: [
+              TextButton.icon(onPressed: () => Clipboard.setData(ClipboardData(text: code.userCode)),
+                icon: const Icon(Icons.copy), label: const Text('复制设备码')),
+              FilledButton.icon(onPressed: openMicrosoft,
+                icon: const Icon(Icons.open_in_browser), label: const Text('打开微软官网')),
+            ]),
+            if (browserError != null) Text(browserError!),
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(),
+            const Text('完成微软授权后手动回到启动器即可。正在自动等待授权与正版验证…'),
+          ],
+        ],
+      )),
+      actions: [TextButton(onPressed: () {
+        cancelled = true;
+        Navigator.of(context).pop();
+      }, child: Text(error == null ? '取消' : '关闭'))],
+    );
   }
 }

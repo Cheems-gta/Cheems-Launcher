@@ -16,7 +16,6 @@ jobs:
     timeout-minutes: 100
     env:
       CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
-      CHEEMS_AUTH_HOST: ${{ vars.CHEEMS_AUTH_HOST }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +23,9 @@ jobs:
       - name: Explain the build type
         run: |
           if [[ "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}" == true ]]; then
-            echo 'Full ARM64 candidate: stable signer, website and Android auto-verification required.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Full ARM64 candidate: stable signer and approved device-code public client required.' >> "$GITHUB_STEP_SUMMARY"
           elif [[ "${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-test] ') }}" == true ]]; then
-            echo 'Explicit temporary-signed full runtime test APK; NOT a release or automatic-login-verified candidate. A matching website association is required before login testing.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Explicit temporary-signed full runtime test APK; NOT a release or automatic-login-verified candidate. Device-code sign-in does not depend on website association.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Internal runtime diagnostics only. A successful check is not an installable candidate. Do not download the separate Mod UI preview for sign-in testing.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -40,8 +39,8 @@ jobs:
             echo "::error::One-time maintainer stable signing setup is required (see runtime/AUTH.md)."
             exit 1
           fi
-          if [[ -z "$CHEEMS_MICROSOFT_CLIENT_ID" || -z "$CHEEMS_AUTH_HOST" ]]; then
-            echo "::error::Configure the approved public client ID and registered callback host for device sign-in."
+          if [[ -z "$CHEEMS_MICROSOFT_CLIENT_ID" ]]; then
+            echo "::error::Configure the approved public client ID with device-code flow enabled."
             exit 1
           fi
       - name: Check temporary device test configuration
@@ -49,7 +48,6 @@ jobs:
         run: |
           test "$GITHUB_REF" = refs/heads/runtime-preview
           test -n "$CHEEMS_MICROSOFT_CLIENT_ID"
-          test -n "$CHEEMS_AUTH_HOST"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -96,7 +94,7 @@ jobs:
           flutter pub get
           build_log="$RUNNER_TEMP/cheems-aar.log"
           for attempt in 1 2 3; do
-            if flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA" --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID" --dart-define=CHEEMS_AUTH_HOST="$CHEEMS_AUTH_HOST" > "$build_log" 2>&1; then
+            if flutter build aar --no-profile --no-release --dart-define=CHEEMS_EMBEDDED_RUNTIME=true --dart-define=BUILD_SHA="$GITHUB_SHA" --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID" > "$build_log" 2>&1; then
               cat "$build_log"
               break
             else
@@ -140,43 +138,11 @@ jobs:
           gradle-version: '9.6.1'
       - name: Test installed APK verification (match, transport retry, mismatch)
         run: bash runtime/test_verify_installed_apk.sh
-      - name: Test app-link association matcher
-        run: python3 -m unittest discover -s runtime -p test_verify_app_links.py
       - name: Prepare isolated runtime host
         run: |
           python3 runtime/prepare_host.py runtime-host "$RUNNER_TEMP/cheems_ui" .
           cd runtime-host
           ./scripts/languagelist_updater.sh
-      - name: Prepare public app-link association for stable device signing
-        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
-        env:
-          CHEEMS_SIGNING_P12_B64: ${{ secrets.CHEEMS_SIGNING_P12_B64 }}
-          CHEEMS_SIGNING_PASSWORD: ${{ secrets.CHEEMS_SIGNING_PASSWORD }}
-        run: |
-          set -euo pipefail
-          umask 077
-          if [[ -z "$CHEEMS_SIGNING_P12_B64" || -z "$CHEEMS_SIGNING_PASSWORD" ]]; then
-            echo "::error::Device candidates require the maintainer's stable signing key in GitHub Actions secrets."
-            exit 1
-          fi
-          key="$(mktemp "$RUNNER_TEMP/cheems-association.XXXXXX")"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$CHEEMS_SIGNING_P12_B64" | base64 --decode > "$key"
-          keytool -exportcert -storetype PKCS12 -keystore "$key" -alias cheems-device -storepass:env CHEEMS_SIGNING_PASSWORD > "$RUNNER_TEMP/cheems-public-cert.der"
-          mkdir -p app-link-association
-          python3 runtime/verify_app_links.py prepare "$RUNNER_TEMP/cheems-public-cert.der" app-link-association/assetlinks.json
-          rm -f "$RUNNER_TEMP/cheems-public-cert.der"
-      - name: Publish public association only (never the signing key)
-        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-link-association-${{ github.sha }}-${{ github.run_attempt }}
-          path: app-link-association/assetlinks.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Verify publicly deployed App Links before device candidate
-        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
-        run: python3 runtime/verify_app_links.py check app-link-association/assetlinks.json "$CHEEMS_AUTH_HOST"
       - name: Build embedded debug APK (compile only)
         working-directory: runtime-host
         env:
@@ -240,7 +206,7 @@ jobs:
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash runtime/emulator_suite.sh "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}"
+          script: bash runtime/emulator_suite.sh "false"
       - name: Verify the signed APK certificate after emulator tests
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
@@ -268,34 +234,12 @@ jobs:
           echo "run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT" >> build.txt
           echo "package=win.cheems.runtimepreview.debug" >> build.txt
           echo "certificate_sha256=$actual" >> build.txt
-          echo "callback_url=https://$CHEEMS_AUTH_HOST/oauth/callback" >> build.txt
-          python3 - "$actual" <<'PYTHON'
-          import json
-          import re
-          import sys
-          from pathlib import Path
-
-          digest = sys.argv[1]
-          if not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
-              raise SystemExit("Expected the APK signing certificate SHA-256")
-          fingerprint = ":".join(digest[i:i + 2].upper() for i in range(0, len(digest), 2))
-          statement = {
-              "relation": ["delegate_permission/common.handle_all_urls"],
-              "target": {
-                  "namespace": "android_app",
-                  "package_name": "win.cheems.runtimepreview.debug",
-                  "sha256_cert_fingerprints": [fingerprint],
-              },
-          }
-          Path("assetlinks.json").write_text(json.dumps([statement], indent=2) + "\n")
-          PYTHON
+          echo "authentication=microsoft_device_code; live_sign_in=not_verified" >> build.txt
           if [[ "$CHEEMS_STABLE_CANDIDATE" == true ]]; then
-            cmp assetlinks.json ../app-link-association/assetlinks.json
-            python3 ../runtime/verify_app_links.py check assetlinks.json "$CHEEMS_AUTH_HOST"
-            echo "signing=stable; automatic_app_links=verified_on_emulator" >> build.txt
+            echo "signing=stable" >> build.txt
           else
-            echo "signing=temporary; automatic_app_links=not_verified" >> build.txt
-            echo 'Not a release. Before testing login, deploy this APK certificate association to the registered host. Back up data before replacing an APK signed with a different key.' > TEST-ONLY.txt
+            echo "signing=temporary" >> build.txt
+            echo 'Not a release. Back up data before replacing an APK signed with a different key. Device-code login still requires an approved public client and live account testing.' > TEST-ONLY.txt
           fi
           cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4

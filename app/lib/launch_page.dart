@@ -43,7 +43,7 @@ class _LaunchPageState extends State<LaunchPage> {
     }
     setState(() => signingIn = true);
     try {
-      await BrowserSignIn.signIn();
+      await BrowserSignIn.signIn(context);
     } on AuthFailure catch (failure) {
       accountMessage = failure.reason == 'java_ownership_not_verified'
           ? '当前账号的 Java 版所有权未获验证，请点击登录选择购买游戏的微软账号。'
