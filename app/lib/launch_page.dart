@@ -114,9 +114,9 @@ class _LaunchPageState extends State<LaunchPage> {
   Widget build(BuildContext context){
     final status=result;
     return Scaffold(
-      appBar:AppBar(toolbarHeight:48,title:Text('启动检查 · ${widget.version.id}')),
-      body:SafeArea(child:Column(children:[
-        Expanded(child:ListView(padding:const EdgeInsets.all(12),children:[
+      appBar:AppBar(toolbarHeight:42,title:Text('启动检查 · ${widget.version.id}')),
+      body:SafeArea(top:false,child:Column(children:[
+        Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:16,vertical:6),children:[
           if(checking)...[
             const Text('正在校验本地游戏文件…'),
             LinearProgressIndicator(value:total>0?checked/total:null),

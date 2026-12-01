@@ -19,6 +19,13 @@ Future<void> main() async {
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight,
     ]);
+    if (Platform.isAndroid) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark, systemNavigationBarIconBrightness: Brightness.dark,
+      ));
+    }
   }
   runApp(const CheemsApp());
 }
@@ -178,21 +185,21 @@ class _LauncherHomeState extends State<LauncherHome> {
     final size=MediaQuery.sizeOf(context);
     final wide=size.width>=600 || size.width>size.height;
     final compact=wide && size.height<430;
-    final body=Padding(padding:EdgeInsets.all(compact?8:12),child:switch(page){0=>home(),1=>versions(),_=>settings()});
+    final body=Padding(padding:EdgeInsets.symmetric(horizontal:compact?6:12,vertical:compact?4:10),child:switch(page){0=>home(),1=>versions(),_=>settings()});
     const destinations = [NavigationDestination(icon: Icon(Icons.home_outlined), label: '主页'),
       NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
       NavigationDestination(icon: Icon(Icons.extension_outlined), label: 'Mod'),
       NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
     return Scaffold(
-      appBar:AppBar(toolbarHeight:compact?42:56,
+      appBar:AppBar(toolbarHeight:compact?38:52,
         title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Text('Cheems Launcher',style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))]),
         actions:[IconButton(onPressed:()=>setState(()=>page=3),tooltip:'外观设置',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
       body:SafeArea(top:false,child:wide?Row(children:[
-        SizedBox(width:compact?72:96,child:ListView(padding:const EdgeInsets.symmetric(vertical:4),children:[
+        SizedBox(width:compact?64:86,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
           for(var i=0;i<destinations.length;i++)
             Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:InkWell(
               borderRadius:BorderRadius.circular(10),onTap:()=>navigateTo(i),
-              child:Container(padding:const EdgeInsets.symmetric(vertical:7),
+              child:Container(padding:EdgeInsets.symmetric(vertical:compact?5:8),
                 decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),
                   color:page==i?Theme.of(context).colorScheme.secondaryContainer:Colors.transparent),
                 child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -222,7 +229,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           const CircleAvatar(backgroundColor:Color(0xffdceee3),foregroundColor:Color(0xff32694d),child:Icon(Icons.person_outline)),
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(online ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w700)),
+            Text(online ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
             Text(online!=null?'微软账号':profileName.isEmpty?'选择登录方式':'本地离线档案',style:const TextStyle(fontSize:12)),
           ])),
         ]),
@@ -238,21 +245,21 @@ class _LauncherHomeState extends State<LauncherHome> {
   Widget home() {
     final current=defaultVersion;
     return Column(children:[
-      Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
+      Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
         LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath),
         LayoutBuilder(builder:(context,limits) {
           final hero=Padding(padding:const EdgeInsets.all(12),child:Column(
             mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
               const Text('MINECRAFT / JAVA EDITION',style:TextStyle(fontSize:11,letterSpacing:1.2,fontWeight:FontWeight.w700,color:Color(0xff32694d))),
               const SizedBox(height:4),
-              const Text('开启你的世界',style:TextStyle(fontSize:28,height:1.1,fontWeight:FontWeight.w800,color:Color(0xff173f33))),
+              const Text('开启你的世界',style:TextStyle(fontSize:30,height:1.1,fontWeight:FontWeight.w800,color:Color(0xff173f33))),
               const SizedBox(height:8),
               Text(current==null?'选择游戏版本':'${current.id}  ·  ${current.kind=="release"?"正式版":current.kind}',style:const TextStyle(fontSize:17,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
               const SizedBox(height:6),
               TextButton.icon(onPressed:()=>setState(()=>page=3),icon:const Icon(Icons.wallpaper_outlined,size:16),label:const Text('更换背景')),
             ]));
           final heroCard=Card(color:Colors.white.withValues(alpha:0.86),child:hero);
-          return ListView(padding:const EdgeInsets.all(12),children:[
+          return ListView(padding:const EdgeInsets.all(6),children:[
             if(limits.maxWidth>=470)Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(flex:6,child:heroCard),Expanded(flex:5,child:accountPanel(current))])
             else ...[heroCard,accountPanel(current)],
             if(loading)const LinearProgressIndicator(),
@@ -260,7 +267,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           ]);
         }),
       ]))),
-      const SizedBox(height:6),
+      const SizedBox(height:4),
       LayoutBuilder(builder:(context,limits)=>Wrap(alignment:WrapAlignment.end,spacing:8,runSpacing:4,children:[
         OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
         OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),

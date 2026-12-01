@@ -31,6 +31,15 @@ public final class CheemsActivity extends FlutterActivity {
     // No paths, credentials, commands or game/account arguments come from the intent.
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // Let landscape occupy the cutout area; Flutter SafeArea protects controls.
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = android.os.Build.VERSION.SDK_INT >= 30
+                ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xfff5f9f7));
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
             graphicsProbe = getIntent().getBooleanExtra("cheems.ci.graphics", false);
             probeMajor = graphicsProbe ? 21 : getIntent().getIntExtra("cheems.ci.major", 8);

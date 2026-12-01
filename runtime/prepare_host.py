@@ -65,6 +65,8 @@ root = tree.getroot()
 a = '{http://schemas.android.com/apk/res/android}'
 application = root.find('application')
 assert application is not None
+# Replace inherited upstream display label, retaining upstream attribution in source.
+application.set(a+'label', 'Cheems Launcher')
 for activity in application.findall('activity'):
     # No upstream account/game entry or other external activity is exposed.
     activity.set(a+'exported','false')
@@ -78,7 +80,7 @@ ET.SubElement(application, 'activity', {
 entry = ET.SubElement(application,'activity',{
     a+'name':'.CheemsActivity',a+'exported':'true',
     a+'screenOrientation':'sensorLandscape',
-    a+'theme':'@android:style/Theme.Material.NoActionBar',
+    a+'theme':'@style/CheemsLauncherWindow',
     a+'configChanges':'orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode',
     a+'hardwareAccelerated':'true',a+'windowSoftInputMode':'adjustResize',
 })
@@ -104,6 +106,20 @@ ET.SubElement(intent,'action',{a+'name':'android.intent.action.MAIN'})
 ET.SubElement(intent,'category',{a+'name':'android.intent.category.LAUNCHER'})
 ET.SubElement(application,'meta-data',{a+'name':'flutterEmbedding',a+'value':'2'})
 tree.write(manifest,encoding='utf-8',xml_declaration=True)
+# Match the existing Flutter light palette while the native window is visible.
+values = app / 'src/main/res/values'
+values.mkdir(parents=True, exist_ok=True)
+(values / 'cheems_launcher_window.xml').write_text("""<resources>
+    <style name="CheemsLauncherWindow" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F9F7</item>
+        <item name="android:statusBarColor">#F5F9F7</item>
+        <item name="android:navigationBarColor">#F5F9F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
+""")
 codec_dir = app / 'src/main/java/win/cheems/runtime'
 codec_dir.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(source/'runtime/JvmArguments.java', codec_dir/'JvmArguments.java')
