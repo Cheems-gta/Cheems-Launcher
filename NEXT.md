@@ -95,3 +95,5 @@
 49. CI 确认签名 API 返回的指纹与本次构建证书一致。ARM64 正版授权、单人世界及触控验收仍待实际运行。
 
 50. 根据用户提供的审核通过邮件，解除等待审核这一外部前置；确认获准 AppID 与注册的 HTTPS /oauth/callback，配置 CHEEMS_MICROSOFT_CLIENT_ID、CHEEMS_AUTH_HOST 后手动运行 device_candidate。候选 CI 通过后，将该 APK 的 assetlinks.json 发布到实际回调主机，验证同一 APK 的正版授权、ARM64 世界、输入与稳定性。未配置变量不构建授权候选，不使用其他应用 ID 或绕过所有权。
+
+51. 检查显式 [device-candidate] 提交触发的 runtime-preview CI，确认两项变量已设置、签名与模拟器回归成功及 arm64-device-test 归档。使用同次归档的 assetlinks.json 更新 Pages 站点，再验证 Android App Links 和正版账户/实际单人世界。若实际正确客户端 ID 未获白名单，按 Mojang 官方申请流程修正，不绕过授权。

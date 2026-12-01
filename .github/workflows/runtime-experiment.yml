@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check device candidate configuration
-        if: inputs.device_candidate
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
         run: |
           test "$GITHUB_REF" = refs/heads/runtime-preview
           if [[ -z "$CHEEMS_MICROSOFT_CLIENT_ID" || -z "$CHEEMS_AUTH_HOST" ]]; then
@@ -183,7 +183,7 @@ jobs:
           fi
           printf '%s\n' "$actual" > "$RUNNER_TEMP/verified-device-cert.sha256"
       - name: Package device candidate with its verified signing certificate
-        if: inputs.device_candidate
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           actual="$(cat "$RUNNER_TEMP/verified-device-cert.sha256")"
@@ -218,7 +218,7 @@ jobs:
           PYTHON
           cat build.txt SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: inputs.device_candidate
+        if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
         with:
           name: arm64-device-test-${{ github.sha }}-${{ github.run_attempt }}
           path: device-candidate/
