@@ -104,3 +104,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 46616385838 (ad65d4f) 候选 CI 成功。用户明确希望点击登录后显示微软官方登录页面，并报告仍无法登录，未提供新的失败码或确认已安装该次候选/更新签名关联。按 Microsoft 官方 OAuth 文档将 prompt=select_account 改为 prompt=login，要求交互式重新认证；同步更新参数断言。仍使用系统浏览器与官方 HTTPS 页面，保持 PKCE/state、正版权益与家庭安全校验。新 CI、网站签名、真机回跳及权益尚未验收。
 
 2026-12-01 用户截图显示 Android 默认打开已开启但已验证链接为 0，实际回调落入 Pages fallback。当前 manifest 已有 autoVerify，临时签名每次不同是已确认的设计缺陷，线上文件未能从本会话访问，尚未证明具体失败原因。本轮候选强制由维护者私密 GitHub Actions secrets 提供持久 PKCS12 签名（alias cheems-device），发布仅含公钥指纹的独立归档，要求线上 HTTPS 200 JSON、无重定向且指纹/包名匹配；最终实际 APK 验签后的文件与预检一致才允许归档。普通诊断仍临时签名。未配置 secrets，不宣称新候选或真机验证成功；新增合成单测待 CI。
+
+46622129401 (02cdbab) 普通诊断 CI 成功，两个关联 matcher 单测、OAuth 模拟、双 ABI、四次相同 APK 摘要、JVM 8/17/21、图形、自定义布局与热栏通过；固定签名、线上域名检查及候选归档均跳过。新增候选专用的全新 API34 模拟器 App Links 验收：安装实际 APK，轮询 pm get-app-links 的 verified 状态，不调用人工批准/强制验证命令，再以无包名的系统 URI resolver 确认 CallbackActivity。成功 marker 为 CHEEMS_AUTOMATIC_APP_LINK_VERIFIED。另提供维护者本地一次性签名设置脚本，使用 GitHub CLI 安全写 secrets，拒绝覆盖既有签名；不生成或传输私钥于聊天。尚未运行新脚本或候选，缺维护者 secrets 配置。

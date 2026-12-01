@@ -103,3 +103,5 @@
 53. 验证 prompt=login 候选 CI，发布同次签名关联后再测试。用户若仍失败，需要当前 APK 构建号、是否显示官方登录页面、返回启动器后的固定错误提示（不收集账号密码、验证码或授权回调 URL）。不将重新认证参数视为所有权问题已解决。
 
 54. 维护者一次性在安全环境生成/保管独立 PKCS12 密钥并配置 CHEEMS_SIGNING_P12_B64、CHEEMS_SIGNING_PASSWORD（Actions secrets，非 Variables），别名 cheems-device；不要通过聊天发送密钥。显式候选构建发布公钥关联归档，首次仅需维护者部署；验证匹配后重跑候选。最终以全新安装的 Android 自动验证域名、未人工批准时实际 OAuth 回跳为验收，保留正版及家庭限制。现有临时签名的安装包不能直接被新签名覆盖，迁移前备份数据。
+
+55. 维护者在可信本地终端（gh 已授权、JDK keytool、openssl）执行 bash runtime/setup_stable_signing.sh，一次性安全备份私钥；如已有 secrets 则不要运行该生成脚本。配置后触发显式候选并发布独立公开关联文件，重新构建。候选必须出现 CHEEMS_AUTOMATIC_APP_LINK_VERIFIED 才可归档；仍须 ARM64 实际登录和 1.21.1 世界。普通 CI 跳过自动链接验收。

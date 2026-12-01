@@ -217,7 +217,11 @@ jobs:
           emulator-boot-timeout: 1500
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21 && bash runtime/emulator_smoke.sh 21 graphics
+          script: |
+            if [[ "${{ inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] ')) }}" == true ]]; then
+              bash runtime/emulator_app_links.sh
+            fi
+            bash runtime/emulator_smoke.sh 8 && bash runtime/emulator_smoke.sh 17 && bash runtime/emulator_smoke.sh 21 && bash runtime/emulator_smoke.sh 21 graphics
       - name: Verify the signed APK certificate after emulator tests
         run: |
           apk=runtime-host/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
