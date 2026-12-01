@@ -94,3 +94,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 46246769491 模拟器通过，APK 证书匹配失败。改为直接设置固定上游的 customDebug 签名配置，验签失败时输出预期和实际的公开证书指纹。本地确认上游配置匹配、Python 和 YAML 可解析、工作流 Bash 语法通过；待 CI 验证真实 APK。
 
 46250013806 模拟器四次安装摘要一致、图形回归通过。验签命令成功返回，但脚本未从其文本输出中读到指纹。改用 Android SDK apksig 的 ApkVerifier 直接校验 APK 并对唯一签名证书计算摘要。YAML、bash -n 和 git diff --check 通过，编译及真实 APK 验证待 CI。
+
+2026-12-01：用户提供标题 AppID Review Complete (11.30.2026) 的 Mojang Enforcement 审核邮件截图，正文表明本批申请满足要求并获准加入 allow list。记录为用户报告审核通过，尚未通过真实服务验证具体 client ID。最新运行 46531235072 (1a5cab3f) 成功，签名校验、双 ABI 静态检查、四次模拟器 APK 摘要、图形、自定义布局、热栏和官方 Main 解析通过；日志中 CHEEMS_MICROSOFT_CLIENT_ID 与 CHEEMS_AUTH_HOST 为空，device_candidate 未选中，无可授权的归档候选。下一步由用户配置已获准的公开 client ID 和实际注册 HTTPS 回调主机，手动候选构建，再部署对应证书的 assetlinks.json。此轮仅记录验收状态，不修改运行代码，不宣称真实登录或游戏通过。

@@ -93,3 +93,5 @@
 48. 检查签名修复后的 CI，确认模拟器实际安装的 APK 通过生成证书指纹校验。
 
 49. CI 确认签名 API 返回的指纹与本次构建证书一致。ARM64 正版授权、单人世界及触控验收仍待实际运行。
+
+50. 根据用户提供的审核通过邮件，解除等待审核这一外部前置；确认获准 AppID 与注册的 HTTPS /oauth/callback，配置 CHEEMS_MICROSOFT_CLIENT_ID、CHEEMS_AUTH_HOST 后手动运行 device_candidate。候选 CI 通过后，将该 APK 的 assetlinks.json 发布到实际回调主机，验证同一 APK 的正版授权、ARM64 世界、输入与稳定性。未配置变量不构建授权候选，不使用其他应用 ID 或绕过所有权。
