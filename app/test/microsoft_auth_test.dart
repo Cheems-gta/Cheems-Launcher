@@ -43,6 +43,7 @@ void main() {
       return http.Response('{"id":"0123456789abcdef0123456789abcdef","name":"TestPlayer"}', 200);
     }));
     attempt = auth.begin();
+    expect(attempt.authorizationUri.queryParameters['prompt'], 'select_account');
     final session = await auth.complete(attempt, callback(attempt));
     expect(seen, routes);
     expect(session.clientId, id);

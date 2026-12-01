@@ -77,6 +77,7 @@ class MicrosoftAuth {
     return OAuthAttempt._(_authorize.replace(queryParameters: {
       'client_id': _clientId, 'response_type': 'code', 'response_mode': 'query',
       'redirect_uri': _redirect.toString(), 'scope': _scope, 'state': state,
+      'prompt': 'select_account',
       'code_challenge': challenge, 'code_challenge_method': 'S256',
     }), state, verifier, DateTime.now().add(const Duration(minutes: 10)), _owner);
   }

@@ -97,3 +97,5 @@
 50. 根据用户提供的审核通过邮件，解除等待审核这一外部前置；确认获准 AppID 与注册的 HTTPS /oauth/callback，配置 CHEEMS_MICROSOFT_CLIENT_ID、CHEEMS_AUTH_HOST 后手动运行 device_candidate。候选 CI 通过后，将该 APK 的 assetlinks.json 发布到实际回调主机，验证同一 APK 的正版授权、ARM64 世界、输入与稳定性。未配置变量不构建授权候选，不使用其他应用 ID 或绕过所有权。
 
 51. 检查显式 [device-candidate] 提交触发的 runtime-preview CI，确认两项变量已设置、签名与模拟器回归成功及 arm64-device-test 归档。使用同次归档的 assetlinks.json 更新 Pages 站点，再验证 Android App Links 和正版账户/实际单人世界。若实际正确客户端 ID 未获白名单，按 Mojang 官方申请流程修正，不绕过授权。
+
+52. 验证账号选择参数的测试与新版候选归档；使用该次 APK 签名更新回调站点，安全备份旧数据后安装新版。让用户自行在微软官方页面选择已购买 Java 版的账号，再验证权益/玩家资料及 1.21.1 实际世界；如果仍失败需区分真实权益响应与当前保守匹配，不放宽验证或收集账号凭据。

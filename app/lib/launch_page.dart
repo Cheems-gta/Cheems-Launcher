@@ -45,7 +45,9 @@ class _LaunchPageState extends State<LaunchPage> {
     try {
       await BrowserSignIn.signIn();
     } on AuthFailure catch (failure) {
-      accountMessage = '授权未完成（${failure.reason}）';
+      accountMessage = failure.reason == 'java_ownership_not_verified'
+          ? '当前账号的 Java 版所有权未获验证，请点击登录选择购买游戏的微软账号。'
+          : '授权未完成（${failure.reason}）';
     } catch (_) {
       accountMessage = '登录已取消或未完成，可以重试';
     } finally {
