@@ -22,9 +22,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Check device candidate configuration
+        env:
+          CHEEMS_HAS_SIGNER: ${{ secrets.CHEEMS_SIGNING_P12_B64 != '' && secrets.CHEEMS_SIGNING_PASSWORD != '' }}
         if: inputs.device_candidate || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[device-candidate] '))
         run: |
           test "$GITHUB_REF" = refs/heads/runtime-preview
+          if [[ "$CHEEMS_HAS_SIGNER" != true ]]; then
+            echo "::error::One-time maintainer stable signing setup is required (see runtime/AUTH.md)."
+            exit 1
+          fi
           if [[ -z "$CHEEMS_MICROSOFT_CLIENT_ID" || -z "$CHEEMS_AUTH_HOST" ]]; then
             echo "::error::Configure the approved public client ID and registered callback host for device sign-in."
             exit 1
@@ -47,7 +53,7 @@ jobs:
           flutter test test/microsoft_auth_test.dart
       - name: Test verified game launch preparation
         working-directory: app
-        run: flutter test test/game_launch_plan_test.dart test/launch_preflight_test.dart test/control_runtime_layout_test.dart
+        run: flutter test test/game_launch_plan_test.dart test/launch_preflight_test.dart test/control_runtime_layout_test.dart test/game_install_test.dart test/downloads_test.dart
       - name: Compile original Java test program
         run: |
           for major in 8 17 21; do

@@ -7,6 +7,7 @@ class BrowserSignIn {
   static const _host = String.fromEnvironment('CHEEMS_AUTH_HOST');
   static const available = _id != '' && _host != '';
   static VerifiedSession? _session;
+  static bool _inProgress=false;
 
   static VerifiedSession? get session {
     if (_session?.isExpired == true) _session = null;
@@ -16,6 +17,9 @@ class BrowserSignIn {
   static void signOut() => _session = null;
 
   static Future<void> signIn() async {
+    if(!available) throw const AuthFailure('application_registration_required');
+    if(_inProgress) throw const AuthFailure('authorization_in_progress');
+    _inProgress=true;
     final client = http.Client();
     try {
       final redirect = Uri.https(_host, '/oauth/callback');
@@ -29,6 +33,7 @@ class BrowserSignIn {
       _session = await auth.complete(attempt, Uri.parse(response));
     } finally {
       client.close();
+      _inProgress=false;
     }
   }
 }

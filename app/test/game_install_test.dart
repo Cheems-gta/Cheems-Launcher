@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -63,6 +64,46 @@ void main(){
     expect(requests,4);
     await installer.install(details,root,onProgress:(_){});
     expect(requests,4);
+  });
+  test('free worker starts assets before a slow client finishes',() async {
+    final root=await Directory.systemTemp.createTemp('cheems-pool-');
+    addTearDown(()=>root.delete(recursive:true));
+    final release=Completer<void>();
+    var assetStarted=false;
+    final mock=MockClient((req) async {
+      if(req.url.toString()==clientUrl) {
+        await release.future;
+        return http.Response.bytes(clientBytes,200);
+      }
+      if(req.url.toString()==libUrl) return http.Response.bytes(libraryBytes,200);
+      if(req.url.toString()==indexUrl) return http.Response.bytes(indexBytes,200);
+      assetStarted=true;
+      if(!release.isCompleted) release.complete();
+      return http.Response.bytes(assetBytes,200);
+    });
+    addTearDown(mock.close);
+    await GameInstaller(mock,concurrency:2).install(VersionDetails.parse(metadata,'1.21'),root,onProgress:(_){}).timeout(const Duration(seconds:10));
+    expect(assetStarted,true);
+  });
+  test('temporary HTTP failure retries and counts only completed bytes',() async {
+    final root=await Directory.systemTemp.createTemp('cheems-retry-');
+    addTearDown(()=>root.delete(recursive:true));
+    var tries=0;
+    final mock=MockClient((req) async {
+      if(req.url.toString()==clientUrl) {
+        tries++;
+        return tries==1 ? http.Response('',503) : http.Response.bytes(clientBytes,200);
+      }
+      if(req.url.toString()==libUrl) return http.Response.bytes(libraryBytes,200);
+      if(req.url.toString()==indexUrl) return http.Response.bytes(indexBytes,200);
+      return http.Response.bytes(assetBytes,200);
+    });
+    addTearDown(mock.close);
+    InstallProgress? progress;
+    await GameInstaller(mock).install(VersionDetails.parse(metadata,'1.21'),root,onProgress:(p)=>progress=p);
+    expect(tries,2);
+    expect(progress!.bytes,clientBytes.length+libraryBytes.length+assetBytes.length);
+    expect(progress!.completed,3);
   });
   test('corrupt game asset blocks completion',() async {
     final root=await Directory.systemTemp.createTemp('cheems-corrupt-');

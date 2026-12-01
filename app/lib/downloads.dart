@@ -99,13 +99,16 @@ class DownloadService {
       final output = part.openWrite();
       sink = output;
       var received = 0;
+      var buffered = 0;
       await for (final chunk in response.stream.timeout(const Duration(seconds: 30))) {
         received += chunk.length;
         if (received > details.client.size) throw const FormatException('Client size exceeds expected length');
         output.add(chunk);
-        await output.flush();
+        buffered += chunk.length;
+        if (buffered >= 256 * 1024) { await output.flush(); buffered = 0; }
         onProgress?.call(received, details.client.size);
       }
+      await output.flush();
       await output.close();
       sink = null;
       if (!await verified(part, details.client)) throw const FormatException('Client integrity check failed');

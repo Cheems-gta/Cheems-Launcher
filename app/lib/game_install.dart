@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'downloads.dart';
@@ -124,9 +124,25 @@ class InstallProgress {
 
 class GameInstaller {
   final http.Client client;
-  GameInstaller(this.client);
+  final int concurrency;
+  GameInstaller(this.client, {this.concurrency=12}) {
+    if(concurrency<1 || concurrency>16) throw ArgumentError.value(concurrency,'concurrency');
+  }
 
   Future<File> _download(GameFile item, Directory root, void Function(int) update) async {
+    for(var attempt=0;;attempt++) {
+      var reported=0;
+      try {
+        return await _downloadOnce(item,root,(n){reported+=n;update(n);});
+      } catch(e) {
+        update(-reported);
+        final retryable=e is SocketException || e is TimeoutException || e is http.ClientException || e is _TransientDownload;
+        if(!retryable || attempt>=2) rethrow;
+        await Future<void>.delayed(Duration(milliseconds:400*(1<<attempt)));
+      }
+    }
+  }
+  Future<File> _downloadOnce(GameFile item, Directory root, void Function(int) update) async {
     final file = File('${root.path}/${safeInstallPath(item.path)}');
     await file.parent.create(recursive:true);
     if (await file.exists() && await file.length() == item.size &&
@@ -141,17 +157,28 @@ class GameInstaller {
       final uri = trustedUri(item.uri.toString(), {...metadataHosts,...libraryHosts,...assetHosts});
       final request = http.Request('GET',uri)..followRedirects=false;
       final response = await client.send(request).timeout(const Duration(seconds:30));
-      if(response.statusCode != 200) throw HttpException('HTTP ${response.statusCode}',uri:uri);
+      if(response.statusCode != 200) {
+        // Cancel the response rather than leaving an unconsumed connection.
+        final subscription=response.stream.listen((_) {});
+        await subscription.cancel();
+        if(response.statusCode==408 || response.statusCode==429 || response.statusCode>=500 && response.statusCode<=599) {
+          throw _TransientDownload(response.statusCode);
+        }
+        throw HttpException('HTTP ${response.statusCode}',uri:uri);
+      }
       final out = part.openWrite();
       sink=out;
       var bytes=0;
+      var buffered=0;
       await for(final chunk in response.stream.timeout(const Duration(seconds:45))) {
         bytes+=chunk.length;
         if(bytes>item.size) throw const FormatException('Downloaded size exceeds manifest');
         out.add(chunk);
-        await out.flush();
+        buffered+=chunk.length;
+        if(buffered>=256*1024) { await out.flush(); buffered=0; }
         update(chunk.length);
       }
+      await out.flush();
       await out.close();
       sink=null;
       if(bytes!=item.size || (await sha1.bind(part.openRead()).first).toString()!=item.hash) {
@@ -189,14 +216,26 @@ class GameInstaller {
       }
     }
     report(force:true);
-    // Small bounded batches avoid spawning thousands of simultaneous requests.
-    for(var offset=0;offset<items.length;offset+=8) {
-      await Future.wait(items.sublist(offset,math.min(offset+8,items.length)).map((item) async {
-        await _download(item,root,(n){bytes+=n;report();});
-        completed++;
-        report(force:completed==items.length);
-      }));
+    // Continuous bounded pool: a slow large file cannot hold up free workers.
+    // Once a worker fails, stop assigning new work but await all active workers.
+    var next=0;
+    Object? failure;
+    StackTrace? failureStack;
+    Future<void> worker() async {
+      while(failure==null && next<items.length) {
+        final item=items[next++];
+        try {
+          await _download(item,root,(n){bytes+=n;report();});
+          completed++;
+          report(force:completed==items.length);
+        } catch(e,stack) {
+          failure ??= e;
+          failureStack ??= stack;
+        }
+      }
     }
+    await Future.wait(List.generate(concurrency,(_)=>worker()));
+    if(failure!=null) Error.throwWithStackTrace(failure!,failureStack!);
     final folder=Directory('${root.path}/versions/$id');
     await folder.create(recursive:true);
     final staging=await folder.createTemp('.metadata-');
@@ -209,4 +248,10 @@ class GameInstaller {
     } finally { await staging.delete(recursive:true); }
     onProgress(InstallProgress('游戏数据文件校验完成',items.length,items.length,totalBytes,totalBytes));
   }
+}
+
+class _TransientDownload implements Exception {
+  final int status;
+  const _TransientDownload(this.status);
+  @override String toString()=> 'Temporary download HTTP $status';
 }

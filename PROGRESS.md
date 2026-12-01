@@ -108,3 +108,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 46622129401 (02cdbab) 普通诊断 CI 成功，两个关联 matcher 单测、OAuth 模拟、双 ABI、四次相同 APK 摘要、JVM 8/17/21、图形、自定义布局与热栏通过；固定签名、线上域名检查及候选归档均跳过。新增候选专用的全新 API34 模拟器 App Links 验收：安装实际 APK，轮询 pm get-app-links 的 verified 状态，不调用人工批准/强制验证命令，再以无包名的系统 URI resolver 确认 CallbackActivity。成功 marker 为 CHEEMS_AUTOMATIC_APP_LINK_VERIFIED。另提供维护者本地一次性签名设置脚本，使用 GitHub CLI 安全写 secrets，拒绝覆盖既有签名；不生成或传输私钥于聊天。尚未运行新脚本或候选，缺维护者 secrets 配置。
 
 46626495870 (e813ad0) 失败于模拟器 runner 将多行 script 的 if 独立执行，/usr/bin/sh 报 expecting fi。改为单行调用独立 bash emulator_suite.sh，保留候选自动链接检查及全部 JVM/图形回归。用户要求扩大横屏 UI、去黑边而不改配色：原生 Flutter Activity 使用现有浅绿窗口主题、允许横屏 cutout 区域，Flutter Android edge-to-edge 与 SafeArea 保护内容，缩小首页导航栏及外边距、增大主标题，启动检查减少重复顶部 inset，系统应用名称改为 Cheems Launcher。配色及功能未改；新 CI 和真实截图未验证，签名 secrets 仍需维护者配置。
+
+46629519519 (3dd971c) 普通运行层 CI 成功；签名配置与候选均未执行。用户要求保持 UI 配色并优化登录与下载。首页微软按钮直接调用官方浏览器授权，不再依赖选择版本/进入启动检查；防并发授权。安装器从固定 8 文件批次改为默认 12 个持续 worker（上限16），网络临时错误最多重试2次，进度回滚失败尝试，256 KiB 缓冲减少逐 chunk flush；仍校验官方 HTTPS、长度与 SHA1、复用已校验文件，不更改服务器或授权。新增慢客户端不阻塞其他 worker、临时 HTTP 重试的 mock 回归，并纳入 runtime CI；所有新测试及真实吞吐尚待验证。固定签名仍需要维护者配置 GitHub Secrets，候选前置提前报错，不能声称已修复真实回跳。
