@@ -26,12 +26,13 @@ class BrowserSignIn {
     final client = http.Client();
     try {
       final auth = MicrosoftAuth(client: client, clientId: _id);
-      final session = await showDialog<VerifiedSession>(
+      final result = await showDialog<Object>(
         context: context, barrierDismissible: false,
         builder: (_) => _DeviceLoginDialog(auth: auth),
       );
-      if (session == null) throw const AuthFailure('authorization_cancelled');
-      _session = session;
+      if (result is AuthFailure) throw result;
+      if (result is! VerifiedSession) throw const AuthFailure('authorization_cancelled');
+      _session = result;
     } finally {
       client.close();
       _inProgress = false;
@@ -57,17 +58,21 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   }
 
   Future<void> run() async {
+    var stage = 'device_code';
     try {
       final code = await widget.auth.beginDevice();
       if (!mounted || cancelled) return;
       setState(() => attempt = code);
+      stage = 'device_token';
       final session = await widget.auth.completeDevice(code,
+        onStage: (value) => stage = value,
         cancelled: () => cancelled || !mounted);
+      stage = 'session';
       if (mounted && !cancelled) Navigator.of(context).pop(session);
     } on AuthFailure catch (e) {
       if (mounted && !cancelled) setState(() => error = e.reason);
     } catch (_) {
-      if (mounted && !cancelled) setState(() => error = 'device_login_failed');
+      if (mounted && !cancelled) setState(() => error = '${stage}_unexpected_error');
     }
   }
 
@@ -129,7 +134,7 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
       )),
       actions: [TextButton(onPressed: () {
         cancelled = true;
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(error == null ? null : AuthFailure(error!));
       }, child: Text(error == null ? '取消' : '关闭'))],
     );
   }

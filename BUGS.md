@@ -122,3 +122,5 @@
 - 真机报告 device_token_network_or_response_error，确认失败发生在令牌请求或响应读取阶段，具体网络原因尚未确认。新版对这一阶段的连接异常及超时重试；持续失败时显示分类提示。真机复测待完成。
 
 截图缺少 XErr，尚无法判断本次 Xbox 401 的具体账号或应用原因。
+
+录屏显示微软网页成功，随后 App 为 device_login_failed，关闭错误框又误报 authorization_cancelled；未取得原始异常。

@@ -44,7 +44,9 @@ void main() {
     final attempt = await auth.beginDevice();
     expect(attempt.userCode,'TEST-CODE');
     expect(attempt.toString(),isNot(contains('synthetic_device')));
-    final session = await auth.completeDevice(attempt, cancelled: () => false);
+    final stages = <String>[];
+    final session = await auth.completeDevice(attempt, cancelled: () => false, onStage: stages.add);
+    expect(stages, ['xbox', 'xsts', 'minecraft', 'ownership', 'profile']);
     expect(session.playerName,'TestPlayer');
     expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], routes[0], ...routes]);
     await expectLater(auth.completeDevice(attempt,cancelled:()=>false),throwsA(isA<AuthFailure>()));

@@ -149,6 +149,7 @@ class MicrosoftAuth {
 
   Future<VerifiedSession> completeDevice(DeviceAuthorization attempt, {
     required bool Function() cancelled,
+    void Function(String)? onStage,
   }) async {
     if (!identical(attempt._owner, _owner) || attempt._used) {
       throw const AuthFailure('authorization_expired_or_used');
@@ -178,6 +179,9 @@ class MicrosoftAuth {
           throw const AuthFailure('device_token_connection_error');
         }
         continue;
+      } on Exception {
+        if (cancelled()) throw const AuthFailure('authorization_cancelled');
+        throw const AuthFailure('device_token_request_failed');
       }
       consecutiveFailures = 0;
       if (cancelled()) throw const AuthFailure('authorization_cancelled');
@@ -194,7 +198,7 @@ class MicrosoftAuth {
         throw const AuthFailure('invalid_device_token_response');
       }
       if (response.statusCode == 200) {
-        final session = await _finish(data);
+        final session = await _finish(data, onStage: onStage);
         if (cancelled()) throw const AuthFailure('authorization_cancelled');
         return session;
       }
@@ -244,18 +248,21 @@ class MicrosoftAuth {
     return reason;
   }
 
-  Future<VerifiedSession> _finish(Map<String, dynamic> msa) async {
+  Future<VerifiedSession> _finish(Map<String, dynamic> msa, {void Function(String)? onStage}) async {
+    onStage?.call('xbox');
     final xbox = await _request(Uri.https('user.auth.xboxlive.com', '/user/authenticate'), 'xbox', json: {
       'Properties': {'AuthMethod': 'RPS', 'SiteName': 'user.auth.xboxlive.com',
         'RpsTicket': 'd=' + _requiredString(msa, 'access_token')},
       'RelyingParty': 'http://auth.xboxlive.com', 'TokenType': 'JWT',
     });
+    onStage?.call('xsts');
     final xsts = await _request(Uri.https('xsts.auth.xboxlive.com', '/xsts/authorize'), 'xsts', json: {
       'Properties': {'SandboxId': 'RETAIL', 'UserTokens': [_requiredString(xbox, 'Token')]},
       'RelyingParty': 'rp://api.minecraftservices.com/', 'TokenType': 'JWT',
     });
     final hash = _userHash(xsts);
     if (hash != _userHash(xbox)) throw const AuthFailure('xbox_identity_mismatch');
+    onStage?.call('minecraft');
     final mc = await _request(Uri.https('api.minecraftservices.com', '/authentication/login_with_xbox'), 'minecraft', json: {
       'identityToken': 'XBL3.0 x=' + hash + ';' + _requiredString(xsts, 'Token'),
     });
@@ -265,6 +272,7 @@ class MicrosoftAuth {
       throw const AuthFailure('invalid_token_expiration');
     }
     final expiration = DateTime.now().add(Duration(seconds: expires));
+    onStage?.call('ownership');
     final ownership = await _request(Uri.https('api.minecraftservices.com', '/entitlements/mcstore'), 'ownership', bearer: token);
     final items = ownership['items'];
     // Conservative first-release gate. Unknown entitlement variants fail closed.
@@ -272,6 +280,7 @@ class MicrosoftAuth {
         (item['name'] == 'product_minecraft' || item['name'] == 'game_minecraft'))) {
       throw const AuthFailure('java_ownership_not_verified');
     }
+    onStage?.call('profile');
     final profile = await _request(Uri.https('api.minecraftservices.com', '/minecraft/profile'), 'profile', bearer: token);
     final id = _requiredString(profile, 'id');
     final name = _requiredString(profile, 'name');
@@ -332,7 +341,8 @@ class MicrosoftAuth {
             // Keep the HTTP status when the service returns non-JSON.
           }
           if (data != null && stage == 'device_code') throw AuthFailure(_deviceError(reason, data));
-          final xerr = data?['XErr'];
+          final raw = data?['XErr'] ?? response.headers['x-err'];
+          final xerr = raw is String && RegExp(r'^[0-9]{1,10}$').hasMatch(raw) ? int.tryParse(raw) : raw;
           if (xerr is int && xerr > 0 && xerr <= 4294967295) {
             throw AuthFailure('xsts_401_$xerr');
           }
