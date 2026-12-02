@@ -39,7 +39,7 @@ class CheemsApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff397b60)),
       scaffoldBackgroundColor: const Color(0xfff5f9f7),
       cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.all(4)),
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff5f9f7), surfaceTintColor: Colors.transparent)),
+      appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0)),
     home: const LauncherHome());
 }
 class LauncherHome extends StatefulWidget {
@@ -192,25 +192,31 @@ class _LauncherHomeState extends State<LauncherHome> {
       NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
       NavigationDestination(icon: Icon(Icons.extension_outlined), label: 'Mod'),
       NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
+    final toolbarHeight = compact ? 38.0 : 52.0;
     return Scaffold(
-      appBar:AppBar(toolbarHeight:compact?38:52,
+      extendBodyBehindAppBar: true,
+      appBar:AppBar(toolbarHeight:toolbarHeight,
+        flexibleSpace: ColoredBox(color: Colors.white.withValues(alpha:.42)),
         title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Text('Cheems Launcher',style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))]),
         actions:[IconButton(onPressed:()=>setState(()=>page=3),tooltip:'外观设置',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
-      body:SafeArea(top:false,child:wide?Row(children:[
-        SizedBox(width:compact?64:86,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
+      body: Stack(fit: StackFit.expand, children: [
+        RepaintBoundary(child: LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath)),
+        SafeArea(child:wide?Row(children:[
+        SizedBox(width:compact?58:72,child:GlassPanel(radius:0,opacity:.46,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
           for(var i=0;i<destinations.length;i++)
             Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:InkWell(
               borderRadius:BorderRadius.circular(10),onTap:()=>navigateTo(i),
               child:Container(padding:EdgeInsets.symmetric(vertical:compact?5:8),
                 decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),
-                  color:page==i?Theme.of(context).colorScheme.secondaryContainer:Colors.transparent),
+                  color:page==i?Theme.of(context).colorScheme.secondaryContainer.withValues(alpha:.82):Colors.transparent),
                 child:Column(mainAxisSize:MainAxisSize.min,children:[
                   destinations[i].icon,Text(destinations[i].label,style:const TextStyle(fontSize:12)),
                 ])),
             )),
-        ])),
-        const VerticalDivider(width:1),Expanded(child:body),
-      ]):body),
+        ]))),
+        Expanded(child:page==0?body:GlassPanel(radius:12,opacity:.76,child:body)),
+      ]):page==0?body:GlassPanel(radius:12,opacity:.76,child:body)),
+      ]),
       bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:navigateTo));
   }
   GameVersion? get defaultVersion {
@@ -245,8 +251,8 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
   Widget accountPanel(GameVersion? current) {
     final online = BrowserSignIn.session?.playerName;
-    return Card(color: Colors.white.withValues(alpha:0.94),child:Padding(
-      padding:const EdgeInsets.all(12),
+    return GlassPanel(opacity:.65,child:Padding(
+      padding:const EdgeInsets.all(10),
       child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
           const CircleAvatar(backgroundColor:Color(0xffdceee3),foregroundColor:Color(0xff32694d),child:Icon(Icons.person_outline)),
@@ -268,35 +274,38 @@ class _LauncherHomeState extends State<LauncherHome> {
   Widget home() {
     final current=defaultVersion;
     return Column(children:[
-      Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Stack(fit:StackFit.expand,children:[
-        LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath),
-        LayoutBuilder(builder:(context,limits) {
-          final hero=Padding(padding:const EdgeInsets.all(12),child:Column(
-            mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-              const Text('MINECRAFT / JAVA EDITION',style:TextStyle(fontSize:11,letterSpacing:1.2,fontWeight:FontWeight.w700,color:Color(0xff32694d))),
-              const SizedBox(height:4),
-              const Text('开启你的世界',style:TextStyle(fontSize:30,height:1.1,fontWeight:FontWeight.w800,color:Color(0xff173f33))),
-              const SizedBox(height:8),
-              Text(current==null?'选择游戏版本':'${current.id}  ·  ${current.kind=="release"?"正式版":current.kind}',style:const TextStyle(fontSize:17,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
-              const SizedBox(height:6),
-              TextButton.icon(onPressed:()=>setState(()=>page=3),icon:const Icon(Icons.wallpaper_outlined,size:16),label:const Text('更换背景')),
-            ]));
-          final heroCard=Card(color:Colors.white.withValues(alpha:0.86),child:hero);
-          return ListView(padding:const EdgeInsets.all(6),children:[
-            if(limits.maxWidth>=470)Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(flex:6,child:heroCard),Expanded(flex:5,child:accountPanel(current))])
-            else ...[heroCard,accountPanel(current)],
+      Expanded(child: LayoutBuilder(builder:(context,limits) {
+        final roomy = limits.maxWidth >= 530;
+        final hero=GlassPanel(opacity:.42,child:Padding(
+          padding:const EdgeInsets.all(12),child:Column(
+          mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+            const Text('MINECRAFT / JAVA EDITION',style:TextStyle(fontSize:10,letterSpacing:.8,fontWeight:FontWeight.w700,color:Color(0xff244d40))),
+            const SizedBox(height:4),
+            Text('开启你的世界',style:TextStyle(fontSize:roomy?23:25,height:1.15,fontWeight:FontWeight.w800,color:const Color(0xff173f33))),
+            const SizedBox(height:6),
+            Text(current==null?'选择游戏版本':'${current.id} · ${current.kind=="release"?"正式版":current.kind}',style:const TextStyle(fontSize:14,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
             if(loading)const LinearProgressIndicator(),
-            if(error!=null)Card(child:Padding(padding:const EdgeInsets.all(8),child:Text(error!))),
-          ]);
-        }),
-      ]))),
+            if(error!=null)Text(error!,style:const TextStyle(fontSize:12)),
+            TextButton.icon(onPressed:()=>setState(()=>page=3),icon:const Icon(Icons.wallpaper_outlined,size:16),label:const Text('更换背景')),
+          ])));
+        return ListView(padding:const EdgeInsets.all(4),children:[
+          if(roomy) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            SizedBox(width:limits.maxWidth*.30,child:hero),
+            const Spacer(),
+            SizedBox(width:limits.maxWidth*.35,child:accountPanel(current)),
+          ]) else ...[hero,const SizedBox(height:8),accountPanel(current)],
+        ]);
+      })),
       const SizedBox(height:4),
-      LayoutBuilder(builder:(context,limits)=>Wrap(alignment:WrapAlignment.end,spacing:8,runSpacing:4,children:[
-        OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
-        OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
-        OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('Mod')),
-        FilledButton.icon(onPressed:current==null?null:()=>openLaunch(current),icon:const Icon(Icons.play_arrow),label:const Text('开始游戏')),
-      ])),
+      Align(alignment:Alignment.centerRight,child:GlassPanel(opacity:.57,radius:14,child:Padding(
+        padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
+        child:Wrap(alignment:WrapAlignment.end,spacing:8,runSpacing:4,children:[
+          OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
+          OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
+          OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('Mod')),
+          FilledButton.icon(onPressed:current==null?null:()=>openLaunch(current),icon:const Icon(Icons.play_arrow),label:const Text('开始游戏')),
+        ]),
+      ))),
     ]);
   }
   Widget versions() {
@@ -325,7 +334,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
     Wrap(spacing:8,runSpacing:6,children:[
-      for(final option in const [('meadow','晴日草地'),('coast','海边微风'),('sunrise','暖阳山谷')])
+      for(final option in const [('meadow','开阔草原'),('coast','蔚蓝海岸'),('sunrise','暖阳山谷')])
         ChoiceChip(label:Text(option.$2),selected:scenery==option.$1,onSelected:pickingWallpaper?null:(_)=>changeScenery(option.$1)),
       if(wallpaperPath!=null)ChoiceChip(label:const Text('我的图片'),selected:scenery=='custom',onSelected:pickingWallpaper?null:(_)=>changeScenery('custom')),
       OutlinedButton.icon(onPressed:pickingWallpaper?null:pickWallpaper,icon:const Icon(Icons.add_photo_alternate_outlined),label:Text(pickingWallpaper?'正在导入':'从相册选择')),
