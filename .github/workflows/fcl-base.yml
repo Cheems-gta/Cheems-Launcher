@@ -1,0 +1,67 @@
+name: Cheems FCL open-source base (developer test)
+on:
+  push:
+    branches: [fcl-base-preview]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OAUTH_API_KEY: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
+      CURSE_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require our own public Microsoft app ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$OAUTH_API_KEY" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]
+          [[ "$OAUTH_API_KEY" != 00000000-0000-0000-0000-000000000000 ]]
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/FoldCraftLauncher
+          ref: 0f94228eb3167dfe179c9ac8dbb094666a548f72
+          path: fcl-upstream
+          submodules: recursive
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare isolated GPL upstream base
+        run: python3 fcl-base/prepare.py fcl-upstream
+      - name: Build FCL ARM64 with its existing authentication and runtime core
+        working-directory: fcl-upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew assemblefordebug -Darch=arm64 --no-daemon
+      - name: Verify APK identity and archive source references
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p fcl-test
+          mapfile -t apks < <(find fcl-upstream/FCL/build/outputs/apk/fordebug -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools_dir/apksigner" verify "$apk"
+          "$tools_dir/aapt" dump badging "$apk" > "$RUNNER_TEMP/fcl-badging.txt"
+          grep -F "package: name='win.cheems.fclbase.debug'" "$RUNNER_TEMP/fcl-badging.txt"
+          grep -F "'arm64-v8a'" "$RUNNER_TEMP/fcl-badging.txt"
+          cp "$apk" fcl-test/Cheems-FCL-Base-ARM64-TEST.apk
+          cp fcl-upstream/LICENSE fcl-test/LICENSE
+          cp fcl-base/prepare.py fcl-test/
+          cp .github/workflows/fcl-base.yml fcl-test/
+          printf '%s\n' "Upstream: https://github.com/FCL-Team/FoldCraftLauncher/tree/0f94228eb3167dfe179c9ac8dbb094666a548f72" "GPL-3.0; corresponding upstream source and submodules at pinned revision; build recipe and modifications included. Integration source: https://github.com/Cheems-gta/Cheems-Launcher/tree/$GITHUB_SHA/fcl-base" "Temporary Android debug signature; Microsoft device login and real gameplay NOT yet verified. Uses Cheems's own configured public client ID. Initial game launch requires successful Microsoft auth. Existing Cheems app remains installed separately." > fcl-test/TEST-ONLY.txt
+          (cd fcl-test && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FCL-BASE-ARM64-TEST-${{ github.sha }}-${{ github.run_attempt }}
+          path: fcl-test/
+          if-no-files-found: error
+          retention-days: 7

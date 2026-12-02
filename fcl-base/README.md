@@ -1,0 +1,7 @@
+# FCL-derived developer baseline
+
+This independent integration branch uses the actual Fold Craft Launcher (GPL-3.0), pinned at 0f94228eb3167dfe179c9ac8dbb094666a548f72, rather than rewriting the Microsoft protocol, downloader, or native game runtime. The upstream source, including its recorded submodules, is available at https://github.com/FCL-Team/FoldCraftLauncher/tree/0f94228eb3167dfe179c9ac8dbb094666a548f72. The build recipe and all local modifications are in this directory and .github/workflows/fcl-base.yml. Preserve upstream license and credits; distribute modified binaries only with corresponding source access and GPL obligations satisfied.
+
+Uses our existing repository public client ID from CHEEMS_MICROSOFT_CLIENT_ID, not FCL's app identity or credentials. This developer package has a separate app ID and a temporary debug signing key, so it does not replace the existing launcher. The original FCL UI is retained for the first test, not the Cheems Flutter glass UI. Initial game launch requires Microsoft authentication, and explicit rejected authentication is not converted into an offline launch. Verified offline singleplayer, original branding, and UI migration are subsequent milestones.
+
+CI: build ARM64 from the pinned checkout with JDK 17 and upstream assemblefordebug, verify APK identity, ABI and signature, then retain test archive. Real Microsoft login and ARM64 gameplay are not verified by compilation. No client secrets or account tokens are supplied to CI.
