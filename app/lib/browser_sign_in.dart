@@ -70,6 +70,23 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   DeviceAuthorization? attempt;
   bool cancelled = false;
   String? error, browserError, supportReference;
+  String stage = 'device_code';
+  static const stages = <String, String>{
+    'device_code': '申请微软设备码',
+    'device_token': '等待微软授权及令牌',
+    'xbox': 'Xbox Live 身份认证',
+    'xsts': 'Xbox 游戏服务授权',
+    'minecraft': '获取 Minecraft 令牌',
+    'ownership': '验证 Java 版所有权',
+    'profile': '读取 Minecraft 玩家档案',
+    'session': '建立游戏会话',
+  };
+
+  void updateStage(String value) {
+    if (mounted && !cancelled && stages.containsKey(value)) {
+      setState(() => stage = value);
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -77,16 +94,14 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   }
 
   Future<void> run() async {
-    var stage = 'device_code';
     try {
       final code = await widget.auth.beginDevice();
       if (!mounted || cancelled) return;
-      setState(() => attempt = code);
-      stage = 'device_token';
+      setState(() { attempt = code; stage = 'device_token'; });
       final session = await widget.auth.completeDevice(code,
-        onStage: (value) => stage = value,
+        onStage: updateStage,
         cancelled: () => cancelled || !mounted);
-      stage = 'session';
+      updateStage('session');
       if (mounted && !cancelled) Navigator.of(context).pop(session);
     } on AuthFailure catch (e) {
       if (mounted && !cancelled) setState(() {
@@ -116,11 +131,16 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   @override
   Widget build(BuildContext context) {
     final code = attempt;
+    final stageIndex = stages.keys.toList().indexOf(stage);
+    final stageLabel = stages[stage]!;
     final errorMessage = switch (error) {
       'xsts_http_401' => 'Xbox 拒绝授权，未提供具体原因（xsts_http_401）。微软网页授权已完成。',
       'xsts_401_2148916233' => '该微软账号还没有 Xbox 玩家档案。请先在 Xbox 官网创建玩家代号，再回来登录。',
       'xsts_401_2148916238' => 'Xbox 要求家庭授权。请让家庭组织者在微软家庭设置中检查此账号的 Xbox 访问权限，再重新登录。',
       'xsts_401_2148916235' => 'Xbox 服务在该账号所在地区不可用（2148916235）。',
+      'minecraft_http_403' => 'Minecraft 服务拒绝授权（minecraft_http_403）。请维护者核对应用审核与当前客户端 ID。',
+      'profile_http_404' => 'Minecraft 玩家档案不存在（profile_http_404）。请在官方 Minecraft 网站检查正版游戏与玩家档案。',
+      'java_ownership_not_verified' => '暂未确认 Java 版所有权（java_ownership_not_verified）。请检查已购买的账号。',
       'device_token_timeout' => '向微软获取令牌多次超时。请检查网络后重新登录。',
       'device_token_connection_error' => '多次连接微软令牌服务失败。请检查网络后重新登录。',
       final reason? => '授权未完成（$reason）。关闭后可重新尝试。',
@@ -132,14 +152,28 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text('阶段 ${stageIndex + 1}/${stages.length}：$stageLabel',
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
           if (errorMessage != null) ...[
             Text(errorMessage),
+            SelectableText('错误码：$error'),
             if (supportReference != null) SelectableText('Xbox 请求编号：$supportReference'),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => Clipboard.setData(ClipboardData(
+                text: ['stage=$stage', 'error=$error', if (supportReference != null) 'ms-cv=$supportReference'].join('\n'))),
+              icon: const Icon(Icons.copy), label: const Text('复制诊断信息（不含令牌或设备码）')),
           ]
           else if (code == null) const Row(children: [
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 12), Expanded(child: Text('正在向微软请求设备码…')),
           ])
+          else if (stage != 'device_token') ...[
+            LinearProgressIndicator(value: (stageIndex + 1) / stages.length),
+            const SizedBox(height: 8),
+            const Text('微软已返回令牌，正在完成游戏认证。无需再次输入设备码。'),
+          ]
           else ...[
             const Text('仅在你本人发起的登录中，前往微软官网输入此码。请勿分享设备码。'),
             const SizedBox(height: 8),

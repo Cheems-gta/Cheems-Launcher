@@ -356,7 +356,12 @@ class MicrosoftAuth {
       if (response.statusCode != 200) {
         // Never include provider bodies, callback URLs, tokens or codes.
         final reason = stage + '_http_' + response.statusCode.toString();
-        if (stage == 'device_code' || ((stage == 'xbox' || stage == 'xsts') && response.statusCode == 401)) {
+        final xboxDenied = (stage == 'xbox' || stage == 'xsts') && response.statusCode == 401;
+        final vector = xboxDenied ? response.headers['ms-cv'] : null;
+        final supportReference = vector != null && vector.length <= 128 &&
+            RegExp(r'^(?:[A-Za-z0-9+/]{16}|[A-Za-z0-9+/]{22})(?:\.[0-9]+)+!?$').hasMatch(vector)
+            ? vector : null;
+        if (stage == 'device_code' || xboxDenied) {
           Map<String, dynamic>? data;
           try {
             final decoded = jsonDecode(response.body);
@@ -370,19 +375,12 @@ class MicrosoftAuth {
               final code = raw is String && RegExp(r'^[0-9]{1,10}$').hasMatch(raw)
                   ? int.tryParse(raw) : raw;
               if (code is int && code > 0 && code <= 0xffffffff) {
-                throw AuthFailure('${stage}_401_$code');
+                throw AuthFailure('${stage}_401_$code', correlationVector: supportReference);
               }
             }
           }
         }
-        if (stage == 'xsts' && response.statusCode == 401) {
-          final vector = response.headers['ms-cv'];
-          // Accept only the documented correlation vector shape, never an arbitrary header.
-          final valid = vector != null && vector.length <= 128 &&
-              RegExp(r'^(?:[A-Za-z0-9+/]{16}|[A-Za-z0-9+/]{22})(?:\.[0-9]+)+!?$').hasMatch(vector);
-          throw AuthFailure(reason, correlationVector: valid ? vector : null);
-        }
-        throw AuthFailure(reason);
+        throw AuthFailure(reason, correlationVector: supportReference);
       }
       final data = jsonDecode(response.body);
       if (data is! Map<String, dynamic>) throw const AuthFailure('invalid_service_response');
