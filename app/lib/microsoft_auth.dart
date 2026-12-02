@@ -8,7 +8,8 @@ import 'package:http/retry.dart';
 
 class AuthFailure implements Exception {
   final String reason;
-  const AuthFailure(this.reason);
+  final String? correlationVector;
+  const AuthFailure(this.reason, {this.correlationVector});
   @override
   String toString() => 'AuthFailure: $reason';
 }
@@ -335,6 +336,9 @@ class MicrosoftAuth {
       final request = http.Request(form != null || json != null ? 'POST' : 'GET', uri);
       request.followRedirects = false;
       request.headers['Accept'] = 'application/json';
+      if (stage == 'xbox' || stage == 'xsts') {
+        request.headers['x-xbl-contract-version'] = '1';
+      }
       if (bearer != null) request.headers['Authorization'] = 'Bearer $bearer';
       if (form != null) {
         request.bodyFields = form;
@@ -361,11 +365,22 @@ class MicrosoftAuth {
             // Keep the HTTP status when the service returns non-JSON.
           }
           if (data != null && stage == 'device_code') throw AuthFailure(_deviceError(reason, data));
-          final raw = data?['XErr'] ?? response.headers['x-err'];
-          final xerr = raw is String && RegExp(r'^[0-9]{1,10}$').hasMatch(raw) ? int.tryParse(raw) : raw;
-          if (xerr is int && xerr > 0 && xerr <= 4294967295) {
-            throw AuthFailure('${stage}_401_$xerr');
+          if (stage == 'xbox' || stage == 'xsts') {
+            for (final raw in [data?['XErr'], response.headers['x-err']]) {
+              final code = raw is String && RegExp(r'^[0-9]{1,10}$').hasMatch(raw)
+                  ? int.tryParse(raw) : raw;
+              if (code is int && code > 0 && code <= 0xffffffff) {
+                throw AuthFailure('${stage}_401_$code');
+              }
+            }
           }
+        }
+        if (stage == 'xsts' && response.statusCode == 401) {
+          final vector = response.headers['ms-cv'];
+          // Accept only the documented correlation vector shape, never an arbitrary header.
+          final valid = vector != null && vector.length <= 128 &&
+              RegExp(r'^(?:[A-Za-z0-9+/]{16}|[A-Za-z0-9+/]{22})(?:\.[0-9]+)+!?$').hasMatch(vector);
+          throw AuthFailure(reason, correlationVector: valid ? vector : null);
         }
         throw AuthFailure(reason);
       }

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/browser_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cheems_launcher/game_launch_plan.dart';
 import 'package:cheems_launcher/microsoft_auth.dart';
 
@@ -53,13 +55,24 @@ void main() {
     expect(plan.gameDirectory,endsWith('/instances/1.21.1'));
     expect(plan.gameArgumentTemplates,isNot(contains('--demo')));
     expect(()=>plan.requireVerifiedSession(null),throwsA(isA<LaunchPlanFailure>()));
-    final profile = OfflineGameProfile.restore('0123456789abcdef0123456789abcdef:TestPlayer')!;
+    SharedPreferences.setMockInitialValues({
+      'verified_offline_profile_v1': '0123456789abcdef0123456789abcdef:TestPlayer',
+      'launcher_local_profile': 'OtherName',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    BrowserSignIn.switchToOffline(prefs);
+    expect(BrowserSignIn.session, isNull);
+    final profile = BrowserSignIn.offlineProfile(prefs)!;
+    expect(profile.playerName, 'TestPlayer');
     expect(plan.argumentsForOffline(profile), [
       '--username','TestPlayer','--uuid',profile.profileId,'--accessToken','0',
       '--userType','legacy','--disableMultiplayer','--disableChat',
     ]);
     expect(OfflineGameProfile.restore(profile.encode())?.playerName,profile.playerName);
     expect(OfflineGameProfile.restore('TestPlayer'),isNull);
+    await BrowserSignIn.signOut(prefs);
+    expect(BrowserSignIn.offlineProfile(prefs), isNull);
+    expect(() => BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
     await write('versions/1.21.1/1.21.1.jar',[0]);
     await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()));
   });

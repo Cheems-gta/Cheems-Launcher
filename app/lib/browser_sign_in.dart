@@ -20,6 +20,13 @@ class BrowserSignIn {
   static OfflineGameProfile? offlineProfile(SharedPreferences preferences) =>
       OfflineGameProfile.restore(preferences.getString(_offlineProfileKey));
 
+  static void switchToOffline(SharedPreferences preferences) {
+    if (offlineProfile(preferences) == null) {
+      throw const AuthFailure('verified_offline_profile_required');
+    }
+    _session = null;
+  }
+
   static Future<void> signOut(SharedPreferences preferences) async {
     if (!await preferences.remove(_offlineProfileKey)) {
       throw const AuthFailure('offline_profile_remove_failed');
@@ -62,7 +69,7 @@ class _DeviceLoginDialog extends StatefulWidget {
 class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   DeviceAuthorization? attempt;
   bool cancelled = false;
-  String? error, browserError;
+  String? error, browserError, supportReference;
   @override
   void initState() {
     super.initState();
@@ -82,7 +89,10 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
       stage = 'session';
       if (mounted && !cancelled) Navigator.of(context).pop(session);
     } on AuthFailure catch (e) {
-      if (mounted && !cancelled) setState(() => error = e.reason);
+      if (mounted && !cancelled) setState(() {
+        error = e.reason;
+        supportReference = e.correlationVector;
+      });
     } catch (_) {
       if (mounted && !cancelled) setState(() => error = '${stage}_unexpected_error');
     }
@@ -107,6 +117,7 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   Widget build(BuildContext context) {
     final code = attempt;
     final errorMessage = switch (error) {
+      'xsts_http_401' => 'Xbox 拒绝授权，未提供具体原因（xsts_http_401）。微软网页授权已完成。',
       'xsts_401_2148916233' => '该微软账号还没有 Xbox 玩家档案。请先在 Xbox 官网创建玩家代号，再回来登录。',
       'xsts_401_2148916238' => 'Xbox 要求家庭授权。请让家庭组织者在微软家庭设置中检查此账号的 Xbox 访问权限，再重新登录。',
       'xsts_401_2148916235' => 'Xbox 服务在该账号所在地区不可用（2148916235）。',
@@ -121,7 +132,10 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (errorMessage != null) Text(errorMessage)
+          if (errorMessage != null) ...[
+            Text(errorMessage),
+            if (supportReference != null) SelectableText('Xbox 请求编号：$supportReference'),
+          ]
           else if (code == null) const Row(children: [
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 12), Expanded(child: Text('正在向微软请求设备码…')),
@@ -146,7 +160,7 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
       )),
       actions: [TextButton(onPressed: () {
         cancelled = true;
-        Navigator.of(context).pop(error == null ? null : AuthFailure(error!));
+        Navigator.of(context).pop(error == null ? null : AuthFailure(error!, correlationVector: supportReference));
       }, child: Text(error == null ? '取消' : '关闭'))],
     );
   }

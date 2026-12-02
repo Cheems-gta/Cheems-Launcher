@@ -5,6 +5,7 @@ import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/downloads.dart';
 import 'package:cheems_launcher/game_install.dart';
 import 'package:cheems_launcher/game_launch_plan.dart';
+import 'package:cheems_launcher/microsoft_auth.dart';
 import 'package:http/http.dart' as http;
 
 Future<void> main(List<String> args) async {
@@ -28,6 +29,13 @@ Future<void> main(List<String> args) async {
         plan.portableClasspath.any((path) => path.contains('/org/lwjgl/')) ||
         plan.loggingConfig == null) {
       throw StateError('Official install produced an unexpected launch plan');
+    }
+    final fixture = OfflineGameProfile.restore('0123456789abcdef0123456789abcdef:TestPlayer')!;
+    final offlineArgs = plan.argumentsForOffline(fixture);
+    if (offlineArgs.contains('--demo') || !offlineArgs.contains('--disableMultiplayer') ||
+        !offlineArgs.contains('--disableChat') || !offlineArgs.contains(fixture.profileId) ||
+        offlineArgs.any((value) => value.contains(r'${'))) {
+      throw StateError('Official metadata produced an invalid offline singleplayer launch plan');
     }
     if (args.isNotEmpty) {
       final destination = Directory(args.single);

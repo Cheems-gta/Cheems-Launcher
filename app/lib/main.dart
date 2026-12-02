@@ -118,7 +118,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     final value = await showDialog<String>(context: context, builder: (ctx) {
       final form = GlobalKey<FormState>();
       return AlertDialog(
-        title: const Text('离线登录 · 本地档案'),
+        title: const Text('编辑本地昵称'),
         content: Form(key: form, child: TextFormField(
           initialValue: candidate, maxLength: 16, autofocus: true,
           decoration: const InputDecoration(labelText:'用户名', helperText:'3–16 位字母、数字或下划线'),
@@ -127,7 +127,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         )),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
-          if (profileName.isNotEmpty) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('退出档案')),
+          if (profileName.isNotEmpty) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('清除昵称')),
           FilledButton(onPressed: () { if (form.currentState?.validate() == true) Navigator.pop(ctx, candidate); }, child: const Text('保存')),
         ],
       );
@@ -233,11 +233,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     if(!BrowserSignIn.available) { notify('此版本尚未配置微软登录'); return; }
     setState(()=>signingIn=true);
     try {
-      if (BrowserSignIn.session != null || offlineGameProfile != null) {
-        await BrowserSignIn.signOut(await SharedPreferences.getInstance());
-        if (mounted) setState(() => offlineGameProfile = null);
-        return;
-      }
       await BrowserSignIn.signIn(context);
       await refreshOfflineGameProfile();
       if(mounted) notify('正版账号验证成功');
@@ -251,6 +246,24 @@ class _LauncherHomeState extends State<LauncherHome> {
       if(mounted) setState(()=>signingIn=false);
     }
   }
+  Future<void> changeCachedAccount({required bool forget}) async {
+    if (signingIn) return;
+    setState(() => signingIn = true);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (forget) {
+        await BrowserSignIn.signOut(preferences);
+      } else {
+        BrowserSignIn.switchToOffline(preferences);
+      }
+      await refreshOfflineGameProfile();
+    } catch (_) {
+      if (mounted) notify('无法读取或更新离线账号档案');
+    } finally {
+      if (mounted) setState(() => signingIn = false);
+    }
+  }
+
   Future<void> refreshOfflineGameProfile() async {
     final preferences = await SharedPreferences.getInstance();
     if (mounted) setState(() => offlineGameProfile = BrowserSignIn.offlineProfile(preferences));
@@ -267,13 +280,22 @@ class _LauncherHomeState extends State<LauncherHome> {
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(online ?? offline ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':offline!=null?'离线单人游戏':profileName.isEmpty?'选择登录方式':'本地离线档案',style:const TextStyle(fontSize:12)),
+            Text(online!=null?'微软账号':offline!=null?'离线单人游戏':profileName.isEmpty?'选择登录方式':'本地昵称',style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
         Wrap(spacing:6,runSpacing:4,children:[
-          OutlinedButton.icon(onPressed:editProfile,icon:const Icon(Icons.person_outline,size:17),label:Text(profileName.isEmpty?'离线登录':'编辑档案')),
-          OutlinedButton.icon(onPressed:signingIn?null:changeMicrosoftAccount,icon:const Icon(Icons.account_circle_outlined,size:17),label:Text(signingIn?'正在授权':online!=null||offline!=null?'退出微软账号':'微软设备码登录')),
+          if (online == null)
+            OutlinedButton.icon(onPressed:signingIn ? null : changeMicrosoftAccount,
+              icon:const Icon(Icons.account_circle_outlined,size:17),
+              label:Text(signingIn ? '正在授权' : '微软设备码登录')),
+          if (online != null && offline != null)
+            OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
+              icon:const Icon(Icons.wifi_off,size:17),label:const Text('切换到离线单人')),
+          if (online != null || offline != null)
+            TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
+              child:const Text('退出微软账号')),
+
         ]),
         if (online == null && offline == null)
           const Text('完成一次正版验证后，即可离线玩单人游戏。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
@@ -350,7 +372,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     ]),
     const SizedBox(height:8),
     SizedBox(height:100,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath))),
-    ListTile(leading:const Icon(Icons.person_outline),title:const Text('本地离线档案'),subtitle:Text(profileName.isEmpty?'尚未创建':profileName),onTap:editProfile),
+    ListTile(leading:const Icon(Icons.person_outline),title:const Text('本地昵称'),subtitle:Text(profileName.isEmpty?'尚未创建':profileName),onTap:editProfile),
     const Divider(),
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
     ListTile(title: const Text('构建版本'), subtitle: Text('v$launcherVersion · $shortBuildSha')),

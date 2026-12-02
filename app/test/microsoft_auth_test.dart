@@ -21,6 +21,8 @@ void main() {
     final auth = MicrosoftAuth(clientId: id, client: MockClient((req) async {
       final path = req.url.path;
       seen.add(path);
+      expect(req.headers['x-xbl-contract-version'],
+          (path == routes[1] || path == routes[2]) ? '1' : isNull);
       if (path.endsWith('/devicecode')) {
         expect(req.bodyFields['client_id'], id);
         return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}',200);
@@ -153,7 +155,7 @@ void main() {
     await expectLater(auth.complete(b, Uri.https('other.invalid',redirect.path,{'code':'fake','state':b.authorizationUri.queryParameters['state']!})),
       throwsA(isA<AuthFailure>().having((e)=>e.reason,'reason','authorization_rejected')));
   });
-  for (final scenario in ['no_ownership','xsts_denied','xsts_profile','unapproved_app','redirect']) {
+  for (final scenario in ['no_ownership','xsts_denied','xsts_profile','xsts_header','unapproved_app','redirect']) {
     test('fail closed: $scenario', () async {
       final seen = <String>[];
       final auth = MicrosoftAuth(clientId:id, redirectUri:redirect, client:MockClient((req) async {
@@ -161,8 +163,11 @@ void main() {
         seen.add(p);
         if (p == routes[0]) return http.Response('{"access_token":"synthetic_msa"}',200);
         if (p == routes[1] || p == routes[2]) {
+          if (p == routes[2] && scenario == 'xsts_header') {
+            return http.Response('{"XErr":0}', 401, headers: {'x-err':'2148916233'});
+          }
           if (p == routes[2] && scenario == 'xsts_profile') return http.Response('{"XErr":2148916233,"Message":"private_detail"}',401);
-          if (p == routes[2] && scenario == 'xsts_denied') return http.Response('{"error":"private_detail"}',401);
+          if (p == routes[2] && scenario == 'xsts_denied') return http.Response('{"error":"private_detail"}',401,headers:{'ms-cv':'ABCDEFGHIJKLMNOP.1.2'});
           return http.Response('{"Token":"synthetic_xbox","DisplayClaims":{"xui":[{"uhs":"123"}]}}',200);
         }
         if (p == routes[3]) {
@@ -175,7 +180,9 @@ void main() {
       }));
       final a = auth.begin();
       await expectLater(auth.complete(a,callback(a)),
-        throwsA(isA<AuthFailure>().having((e)=>e.reason,'safe reason', scenario == 'xsts_profile' ? equals('xsts_401_2148916233') : isNot(contains('private_detail')))));
+        throwsA(isA<AuthFailure>().having((e)=>e.reason,'safe reason', (scenario == 'xsts_profile' || scenario == 'xsts_header') ? equals('xsts_401_2148916233') : isNot(contains('private_detail')))
+            .having((e) => e.correlationVector, 'support reference',
+                scenario == 'xsts_denied' ? 'ABCDEFGHIJKLMNOP.1.2' : isNull)));
       expect(seen, isNot(contains(routes[5])));
     });
   }
