@@ -130,3 +130,5 @@ a4e2db6 的运行 46220439044 已完成编译、双 ABI 静态检查和官方资
 aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两次请求的 x-xbl-contract-version，并在没有数字子码时保留格式有效的 Xbox MS-CV。首页已验证账号可切换为完整离线单人，重开后重新授权不必先删除缓存。git diff --check 通过，自动化测试、打包及真机结果另行核对。
 
 2026-12-02：FCL/HMCL 对照分析后开始阶段1，最新已知真机错误为 XSTS HTTP 401，发生在权益校验前；15bf48df 的 CI 46882050053 已成功并有临时 APK，但真实登录从未成功。改造设备码弹窗显示实际认证阶段，取得微软令牌后不再展示设备码；错误码与经严格格式校验的 Xbox 请求编号可复制，不包括令牌、设备码或服务器正文。Xbox 和 XSTS 的 401 即使有数字子码仍保留有效请求编号。新增无效编号拒绝、Xbox 401 及拒绝后不继续请求的 mock 断言。保持应用 ID、权限、所有权及家庭限制、主界面与运行层不变。未更改权益名称规则；新测试与 APK 待 CI，真实拒绝根因尚不确定。
+
+2026-12-02 用户报告 f130876 阶段 device_token / device_token_request_failed，源代码对应 _pollDeviceToken 的非 TimeoutException、非 http.ClientException 的 Exception 分支，未证实 TLS 或网络为真实原因。针对 Dart IO 原始 SocketException/HttpException 与 502/503/504 添加有界退避重试，TLS 异常单独提示且拒绝继续，不改证书验证，格式错误单独分类。测试覆盖 socket/gateway 后恢复及 TLS 不重试；Flutter 测试与实际 APK 尚待 CI。官方协议字段保持不变，不更改 UI 主界面、所有权和家庭授权门槛。

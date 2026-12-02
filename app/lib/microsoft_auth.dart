@@ -1,6 +1,7 @@
 // Official public-client authentication; interactive UI uses device authorization.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -183,25 +184,35 @@ class MicrosoftAuth {
       http.Response response;
       try {
         response = await _pollDeviceToken(attempt);
-      } on TimeoutException {
+      } on Exception catch (e) {
         if (cancelled()) throw const AuthFailure('authorization_cancelled');
-        if (++consecutiveFailures == 3) {
-          throw const AuthFailure('device_token_timeout');
+        // Do not retry or bypass TLS validation failures; never expose raw exceptions.
+        if (e is TlsException) {
+          throw const AuthFailure('device_token_tls_error');
         }
-        continue;
-      } on http.ClientException {
-        if (cancelled()) throw const AuthFailure('authorization_cancelled');
-        if (++consecutiveFailures == 3) {
-          throw const AuthFailure('device_token_connection_error');
+        final String reason;
+        if (e is TimeoutException) {
+          reason = 'device_token_timeout';
+        } else if (e is SocketException || e is HttpException || e is http.ClientException) {
+          reason = 'device_token_connection_error';
+        } else if (e is FormatException) {
+          throw const AuthFailure('invalid_device_token_response');
+        } else {
+          throw const AuthFailure('device_token_request_failed');
         }
+        if (++consecutiveFailures >= 3) throw AuthFailure(reason);
         continue;
-      } on Exception {
-        if (cancelled()) throw const AuthFailure('authorization_cancelled');
-        throw const AuthFailure('device_token_request_failed');
       }
-      consecutiveFailures = 0;
       if (cancelled()) throw const AuthFailure('authorization_cancelled');
       if (!DateTime.now().isBefore(attempt.expiresAt)) break;
+      // A transient gateway failure is not an OAuth rejection.
+      if (const {502, 503, 504}.contains(response.statusCode)) {
+        if (++consecutiveFailures >= 3) {
+          throw AuthFailure('device_token_http_${response.statusCode}');
+        }
+        continue;
+      }
+      consecutiveFailures = 0;
       if (response.statusCode != 200 && response.statusCode != 400) {
         throw AuthFailure('device_token_http_' + response.statusCode.toString());
       }

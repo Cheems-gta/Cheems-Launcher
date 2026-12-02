@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -84,6 +85,42 @@ void main() {
     expect(polls, 3);
   });
 
+  for (final scenario in ['socket', 'gateway']) {
+    test('device token retry recovers from $scenario before polling approval', () async {
+      var polls = 0;
+      final auth = MicrosoftAuth(clientId: id, client: MockClient((req) async {
+        final p = req.url.path;
+        if (p.endsWith('/devicecode')) {
+          return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}',200);
+        }
+        expect(p, routes[0]);
+        if (++polls == 1) {
+          if (scenario == 'socket') throw const SocketException('private transport detail');
+          return http.Response('',503);
+        }
+        return http.Response('{"error":"authorization_declined"}',400);
+      }));
+      final attempt = await auth.beginDevice();
+      await expectLater(auth.completeDevice(attempt, cancelled: () => false),
+          throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason', 'authorization_declined')));
+      expect(polls, 2);
+    });
+  }
+  test('device token TLS failure is classified without retry or private details', () async {
+    var polls = 0;
+    final auth = MicrosoftAuth(clientId: id, client: MockClient((req) async {
+      if (req.url.path.endsWith('/devicecode')) {
+        return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}',200);
+      }
+      expect(req.url.path, routes[0]);
+      polls++;
+      throw const HandshakeException('private certificate detail');
+    }));
+    final attempt = await auth.beginDevice();
+    await expectLater(auth.completeDevice(attempt, cancelled: () => false),
+        throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason', 'device_token_tls_error')));
+    expect(polls, 1);
+  });
   test('failed request for a device code keeps the status and safe error number', () async {
     final auth = MicrosoftAuth(clientId: id, client: MockClient((_) async =>
       http.Response('{"error_codes":[700016],"error_description":"sensitive server details"}', 400)));
