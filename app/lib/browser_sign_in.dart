@@ -89,13 +89,19 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   @override
   Widget build(BuildContext context) {
     final code = attempt;
+    final errorMessage = switch (error) {
+      'device_token_timeout' => '向微软获取令牌多次超时。请检查网络后重新登录。',
+      'device_token_connection_error' => '多次连接微软令牌服务失败。请检查网络后重新登录。',
+      final reason? => '授权未完成（$reason）。关闭后可重新尝试。',
+      null => null,
+    };
     return AlertDialog(
       title: const Text('微软设备码登录'),
       content: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (error != null) Text('授权未完成（$error）。关闭后可重新尝试。')
+          if (errorMessage != null) Text(errorMessage)
           else if (code == null) const Row(children: [
             SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 12), Expanded(child: Text('正在向微软请求设备码…')),

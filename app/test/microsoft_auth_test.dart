@@ -15,7 +15,7 @@ Uri callback(OAuthAttempt a) => redirect.replace(queryParameters: {
   'code':'synthetic_code','state':a.authorizationUri.queryParameters['state']!,
 });
 void main() {
-  test('device authorization waits for approval and preserves ownership gate', () async {
+  test('device authorization recovers from a dropped poll and waits for approval', () async {
     var polls = 0;
     final seen = <String>[];
     final auth = MicrosoftAuth(clientId: id, client: MockClient((req) async {
@@ -30,7 +30,8 @@ void main() {
         expect(req.bodyFields['device_code'], 'synthetic_device');
         expect(req.bodyFields.containsKey('redirect_uri'), false);
         expect(req.bodyFields.containsKey('client_secret'), false);
-        if (++polls == 1) return http.Response('{"error":"authorization_pending"}',400);
+        if (++polls == 1) throw http.ClientException('simulated connection loss');
+        if (polls == 2) return http.Response('{"error":"authorization_pending"}',400);
         return http.Response('{"access_token":"synthetic_msa"}',200);
       }
       if (path == routes[1] || path == routes[2]) {
@@ -45,7 +46,7 @@ void main() {
     expect(attempt.toString(),isNot(contains('synthetic_device')));
     final session = await auth.completeDevice(attempt, cancelled: () => false);
     expect(session.playerName,'TestPlayer');
-    expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], ...routes]);
+    expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], routes[0], ...routes]);
     await expectLater(auth.completeDevice(attempt,cancelled:()=>false),throwsA(isA<AuthFailure>()));
   });
   test('device authorization rejection exposes only the numeric Microsoft error', () async {
@@ -59,6 +60,23 @@ void main() {
     await expectLater(auth.completeDevice(attempt, cancelled: () => false),
       throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason',
         'device_token_rejected (AADSTS7000218)')));
+  });
+
+  test('device authorization reports persistent transport failures safely', () async {
+    var polls = 0;
+    final auth = MicrosoftAuth(clientId: id, client: MockClient((request) async {
+      if (request.url.path.endsWith('/devicecode')) {
+        return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}', 200);
+      }
+      expect(request.url.path, routes[0]);
+      polls++;
+      throw http.ClientException('sensitive transport details');
+    }));
+    final attempt = await auth.beginDevice();
+    await expectLater(auth.completeDevice(attempt, cancelled: () => false),
+      throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason',
+        'device_token_connection_error')));
+    expect(polls, 3);
   });
 
   test('failed request for a device code keeps the status and safe error number', () async {

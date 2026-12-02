@@ -1,4 +1,5 @@
 // Official public-client authentication; interactive UI uses device authorization.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
@@ -154,25 +155,31 @@ class MicrosoftAuth {
     }
     attempt._used = true;
     var interval = attempt.interval;
+    var consecutiveFailures = 0;
     while (DateTime.now().isBefore(attempt.expiresAt)) {
       if (cancelled()) throw const AuthFailure('authorization_cancelled');
-      await Future<void>.delayed(interval);
+      final remaining = attempt.expiresAt.difference(DateTime.now());
+      final delay = interval * (1 << consecutiveFailures);
+      await Future<void>.delayed(delay < remaining ? delay : remaining);
       if (cancelled()) throw const AuthFailure('authorization_cancelled');
       if (!DateTime.now().isBefore(attempt.expiresAt)) break;
       http.Response response;
       try {
-        final request = http.Request('POST', _token)
-          ..followRedirects = false
-          ..headers['Accept'] = 'application/json'
-          ..bodyFields = {
-            'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
-            'client_id': _clientId, 'device_code': attempt._deviceCode,
-          };
-        response = await _client.send(request).then(http.Response.fromStream)
-            .timeout(const Duration(seconds: 30));
-      } catch (_) {
-        throw const AuthFailure('device_token_network_or_response_error');
+        response = await _pollDeviceToken(attempt);
+      } on TimeoutException {
+        if (cancelled()) throw const AuthFailure('authorization_cancelled');
+        if (++consecutiveFailures == 3) {
+          throw const AuthFailure('device_token_timeout');
+        }
+        continue;
+      } on http.ClientException {
+        if (cancelled()) throw const AuthFailure('authorization_cancelled');
+        if (++consecutiveFailures == 3) {
+          throw const AuthFailure('device_token_connection_error');
+        }
+        continue;
       }
+      consecutiveFailures = 0;
       if (cancelled()) throw const AuthFailure('authorization_cancelled');
       if (!DateTime.now().isBefore(attempt.expiresAt)) break;
       if (response.statusCode != 200 && response.statusCode != 400) {
@@ -206,6 +213,24 @@ class MicrosoftAuth {
       }
     }
     throw const AuthFailure('authorization_expired');
+  }
+
+  Future<http.Response> _pollDeviceToken(DeviceAuthorization attempt) {
+    final abort = Completer<void>();
+    final request = http.AbortableRequest('POST', _token, abortTrigger: abort.future)
+      ..followRedirects = false
+      ..headers['Accept'] = 'application/json'
+      ..bodyFields = {
+        'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
+        'client_id': _clientId, 'device_code': attempt._deviceCode,
+      };
+    return _client.send(request).then(http.Response.fromStream).timeout(
+      const Duration(seconds: 30),
+      onTimeout: () {
+        abort.complete();
+        throw TimeoutException('Microsoft device token request timed out');
+      },
+    );
   }
 
   static String _deviceError(String reason, Map<String, dynamic> data) {
