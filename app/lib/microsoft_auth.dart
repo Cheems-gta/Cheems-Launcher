@@ -202,10 +202,21 @@ class MicrosoftAuth {
         case 'expired_token':
           throw const AuthFailure('authorization_expired');
         default:
-          throw const AuthFailure('device_token_rejected');
+          throw AuthFailure(_deviceError('device_token_rejected', data));
       }
     }
     throw const AuthFailure('authorization_expired');
+  }
+
+  static String _deviceError(String reason, Map<String, dynamic> data) {
+    final codes = data['error_codes'];
+    if (codes is List && codes.isNotEmpty) {
+      final code = codes.first;
+      if (code is int && code > 0 && code <= 99999999) {
+        return '$reason (AADSTS$code)';
+      }
+    }
+    return reason;
   }
 
   Future<VerifiedSession> _finish(Map<String, dynamic> msa) async {
@@ -286,7 +297,18 @@ class MicrosoftAuth {
           .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
         // Never include provider bodies, callback URLs, tokens or codes.
-        throw AuthFailure(stage + '_http_' + response.statusCode.toString());
+        final reason = stage + '_http_' + response.statusCode.toString();
+        if (stage == 'device_code') {
+          Map<String, dynamic>? data;
+          try {
+            final decoded = jsonDecode(response.body);
+            if (decoded is Map<String, dynamic>) data = decoded;
+          } on FormatException {
+            // Keep the HTTP status when the service returns non-JSON.
+          }
+          if (data != null) throw AuthFailure(_deviceError(reason, data));
+        }
+        throw AuthFailure(reason);
       }
       final data = jsonDecode(response.body);
       if (data is! Map<String, dynamic>) throw const AuthFailure('invalid_service_response');

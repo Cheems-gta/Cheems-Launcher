@@ -48,6 +48,27 @@ void main() {
     expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], ...routes]);
     await expectLater(auth.completeDevice(attempt,cancelled:()=>false),throwsA(isA<AuthFailure>()));
   });
+  test('device authorization rejection exposes only the numeric Microsoft error', () async {
+    final auth = MicrosoftAuth(clientId: id, client: MockClient((request) async {
+      if (request.url.path.endsWith('/devicecode')) {
+        return http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://www.microsoft.com/link","expires_in":60,"interval":1}', 200);
+      }
+      return http.Response('{"error":"invalid_client","error_codes":[7000218],"error_description":"sensitive server details"}', 400);
+    }));
+    final attempt = await auth.beginDevice();
+    await expectLater(auth.completeDevice(attempt, cancelled: () => false),
+      throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason',
+        'device_token_rejected (AADSTS7000218)')));
+  });
+
+  test('failed request for a device code keeps the status and safe error number', () async {
+    final auth = MicrosoftAuth(clientId: id, client: MockClient((_) async =>
+      http.Response('{"error_codes":[700016],"error_description":"sensitive server details"}', 400)));
+    await expectLater(auth.beginDevice(),
+      throwsA(isA<AuthFailure>().having((e) => e.reason, 'reason',
+        'device_code_http_400 (AADSTS700016)')));
+  });
+
   test('device authorization rejects foreign verification hosts', () async {
     final auth=MicrosoftAuth(clientId:id,client:MockClient((_) async =>
       http.Response('{"device_code":"synthetic_device","user_code":"TEST-CODE","verification_uri":"https://evil.invalid/link","expires_in":60,"interval":1}',200)));
