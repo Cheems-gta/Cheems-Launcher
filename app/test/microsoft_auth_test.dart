@@ -48,6 +48,7 @@ void main() {
     final session = await auth.completeDevice(attempt, cancelled: () => false, onStage: stages.add);
     expect(stages, ['xbox', 'xsts', 'minecraft', 'ownership', 'profile']);
     expect(session.playerName,'TestPlayer');
+    expect(session.offlineProfile.encode(), '0123456789abcdef0123456789abcdef:TestPlayer');
     expect(seen, ['/consumers/oauth2/v2.0/devicecode', routes[0], routes[0], ...routes]);
     await expectLater(auth.completeDevice(attempt,cancelled:()=>false),throwsA(isA<AuthFailure>()));
   });

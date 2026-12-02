@@ -4,12 +4,12 @@ import 'package:path_provider/path_provider.dart';
 import 'catalog.dart';
 import 'downloads.dart';
 import 'game_install.dart';
-import 'launch_page.dart';
 import 'start_game_button.dart';
 
 class VersionDetailsPage extends StatefulWidget {
   final GameVersion version;
-  const VersionDetailsPage({super.key, required this.version});
+  final VoidCallback? onAccountChanged;
+  const VersionDetailsPage({super.key, required this.version, this.onAccountChanged});
   @override
   State<VersionDetailsPage> createState() => _VersionDetailsPageState();
 }
@@ -77,7 +77,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                 if(p.total>0)Text('${p.completed}/${p.total} 文件 · ${mib(p.bytes)}/${mib(p.totalBytes)} MiB'),
               ],
             ],
-            if(done)const Text('数据下载校验完成，可以进行启动检查。'),
+            if(done)const Text('游戏文件已就绪，可以开始游戏。'),
             const Text('已校验的游戏文件可以复用。'),
           ],
           if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
@@ -86,9 +86,8 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,children:[
           OutlinedButton.icon(onPressed:downloading||value==null?null:download,icon:const Icon(Icons.download),
             label:Text(downloading?'下载中':done?'重新校验':'下载游戏')),
-          StartGameButton(version: downloading ? null : widget.version),
-          OutlinedButton.icon(onPressed:downloading?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-            builder:(_)=>LaunchPage(version:widget.version))),icon:const Icon(Icons.play_arrow),label:const Text('启动检查')),
+          StartGameButton(version: downloading ? null : widget.version,
+            onAccountChanged: widget.onAccountChanged),
         ])),
       ])),
     ));

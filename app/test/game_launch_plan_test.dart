@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/game_launch_plan.dart';
+import 'package:cheems_launcher/microsoft_auth.dart';
 
 void main() {
   test('verified data, portable libraries, instance isolation, auth gate', () async {
@@ -29,7 +30,8 @@ void main() {
         {'name':'org.lwjgl:lwjgl:3.3.3','downloads':{'artifact':artifact('org/lwjgl/lwjgl.jar')}},
       ],
       'arguments':{'game':['--username',r'${auth_player_name}','--uuid',r'${auth_uuid}',
-        '--accessToken',r'${auth_access_token}',
+        '--accessToken',r'${auth_access_token}','--xuid',r'${auth_xuid}',
+        '--userType',r'${user_type}',
         {'rules':[{'action':'allow','features':{'is_demo_user':true}}],'value':'--demo'}]},
     }));
     final v=GameVersion('1.21.1','release','2024-01-01',sha1:hash(metadata));
@@ -51,6 +53,13 @@ void main() {
     expect(plan.gameDirectory,endsWith('/instances/1.21.1'));
     expect(plan.gameArgumentTemplates,isNot(contains('--demo')));
     expect(()=>plan.requireVerifiedSession(null),throwsA(isA<LaunchPlanFailure>()));
+    final profile = OfflineGameProfile.restore('0123456789abcdef0123456789abcdef:TestPlayer')!;
+    expect(plan.argumentsForOffline(profile), [
+      '--username','TestPlayer','--uuid',profile.profileId,'--accessToken','0',
+      '--userType','legacy','--disableMultiplayer','--disableChat',
+    ]);
+    expect(OfflineGameProfile.restore(profile.encode())?.playerName,profile.playerName);
+    expect(OfflineGameProfile.restore('TestPlayer'),isNull);
     await write('versions/1.21.1/1.21.1.jar',[0]);
     await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()));
   });

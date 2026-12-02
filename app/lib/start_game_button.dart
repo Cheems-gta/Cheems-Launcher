@@ -10,12 +10,14 @@ import 'control_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> launchMinecraft(GameVersion version, bool Function() active,
-    ValueChanged<String> progress) async {
+    ValueChanged<String> progress, {OfflineGameProfile? offlineProfile}) async {
   const channel = MethodChannel('win.cheems/game');
   final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory());
   final deadline = DateTime.now().add(const Duration(minutes:10));
   while (active()) {
-    if (BrowserSignIn.session == null) throw const LaunchPlanFailure('请重新登录');
+    if (offlineProfile == null && BrowserSignIn.session == null) {
+      throw const LaunchPlanFailure('请重新登录');
+    }
     final pending = await channel.invokeMethod<String>('prepare');
     if (!active()) return;
     if (pending == null) break;
@@ -28,10 +30,14 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
   if (!active()) return;
   final session = BrowserSignIn.session;
-  if (session == null) throw const LaunchPlanFailure('请重新登录');
+  if (offlineProfile == null && session == null) {
+    throw const LaunchPlanFailure('请重新登录');
+  }
   await channel.invokeMethod<void>('launch', {
     'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
-    'arguments':plan.argumentsFor(session), 'expires':session.expiresAt.millisecondsSinceEpoch,
+    'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
+    'expires': (offlineProfile == null ? session!.expiresAt :
+        DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
   });
 }
 
@@ -54,14 +60,17 @@ class _StartGameButtonState extends State<StartGameButton> {
     try {
       if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
       if (version.id != '1.21.1') throw const LaunchPlanFailure('请选择 1.21.1 正式版');
-      if (BrowserSignIn.session == null) {
+      final preferences = await SharedPreferences.getInstance();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
+      if (BrowserSignIn.session == null && offlineProfile == null) {
         await BrowserSignIn.signIn(context);
         if (!mounted) return;
         widget.onAccountChanged?.call();
       }
       setState(() => progress = '校验游戏文件');
       await launchMinecraft(version, () => mounted && ModalRoute.of(context)?.isCurrent == true,
-          (value) => setState(() => progress = value));
+          (value) => setState(() => progress = value), offlineProfile: offlineProfile);
     } on LaunchPlanFailure catch (e) {
       message(e.reason == 'game_data_not_verified' ? '请先下载完整的 1.21.1 游戏文件' : e.reason);
     } on AuthFailure catch (e) {

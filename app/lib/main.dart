@@ -59,6 +59,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   bool loading = true;
   String? savedVersionId;
   String profileName = '';
+  OfflineGameProfile? offlineGameProfile;
   String scenery = 'meadow';
   String? wallpaperPath;
   bool pickingWallpaper = false;
@@ -75,6 +76,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (!mounted) return;
       setState(() {
         profileName = p.getString('launcher_local_profile') ?? '';
+        offlineGameProfile = BrowserSignIn.offlineProfile(p);
         wallpaperPath = exists ? file.path : null;
         scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
       });
@@ -163,7 +165,8 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
   void openDetails(GameVersion version) {
     selectVersion(version);
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VersionDetailsPage(version: version)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+      VersionDetailsPage(version: version, onAccountChanged: refreshOfflineGameProfile)));
   }
   void navigateTo(int index) {
     if (index != 2) {
@@ -219,7 +222,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   GameVersion? get defaultVersion {
     if (selected != null) return selected;
     final current = catalog;
-    if (current == null) return null;
+    if (current == null) return embeddedRuntime ? runtimeVersion : null;
     for (final version in current.versions) {
       if (version.id == (embeddedRuntime ? '1.21.1' : current.release)) return version;
     }
@@ -227,14 +230,16 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
   Future<void> changeMicrosoftAccount() async {
     if(signingIn) return;
-    if(BrowserSignIn.session!=null) {
-      setState(()=>BrowserSignIn.signOut());
-      return;
-    }
     if(!BrowserSignIn.available) { notify('此版本尚未配置微软登录'); return; }
     setState(()=>signingIn=true);
     try {
+      if (BrowserSignIn.session != null || offlineGameProfile != null) {
+        await BrowserSignIn.signOut(await SharedPreferences.getInstance());
+        if (mounted) setState(() => offlineGameProfile = null);
+        return;
+      }
       await BrowserSignIn.signIn(context);
+      await refreshOfflineGameProfile();
       if(mounted) notify('正版账号验证成功');
     } on AuthFailure catch(e) {
       if(mounted) notify(e.reason=='java_ownership_not_verified'
@@ -246,8 +251,14 @@ class _LauncherHomeState extends State<LauncherHome> {
       if(mounted) setState(()=>signingIn=false);
     }
   }
-  Widget accountPanel(GameVersion? current) {
+  Future<void> refreshOfflineGameProfile() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (mounted) setState(() => offlineGameProfile = BrowserSignIn.offlineProfile(preferences));
+  }
+
+  Widget accountPanel() {
     final online = BrowserSignIn.session?.playerName;
+    final offline = offlineGameProfile?.playerName;
     return GlassPanel(opacity:.65,child:Padding(
       padding:const EdgeInsets.all(10),
       child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -255,16 +266,17 @@ class _LauncherHomeState extends State<LauncherHome> {
           const CircleAvatar(backgroundColor:Color(0xffdceee3),foregroundColor:Color(0xff32694d),child:Icon(Icons.person_outline)),
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(online ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':profileName.isEmpty?'选择登录方式':'本地离线档案',style:const TextStyle(fontSize:12)),
+            Text(online ?? offline ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
+            Text(online!=null?'微软账号':offline!=null?'离线单人游戏':profileName.isEmpty?'选择登录方式':'本地离线档案',style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
         Wrap(spacing:6,runSpacing:4,children:[
           OutlinedButton.icon(onPressed:editProfile,icon:const Icon(Icons.person_outline,size:17),label:Text(profileName.isEmpty?'离线登录':'编辑档案')),
-          OutlinedButton.icon(onPressed:signingIn?null:changeMicrosoftAccount,icon:const Icon(Icons.account_circle_outlined,size:17),label:Text(signingIn?'正在授权':online!=null?'退出微软账号':'微软设备码登录')),
+          OutlinedButton.icon(onPressed:signingIn?null:changeMicrosoftAccount,icon:const Icon(Icons.account_circle_outlined,size:17),label:Text(signingIn?'正在授权':online!=null||offline!=null?'退出微软账号':'微软设备码登录')),
         ]),
-        const Text('本地档案不授予游戏所有权；实际启动仍需正版授权。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
+        if (online == null && offline == null)
+          const Text('完成一次正版验证后，即可离线玩单人游戏。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
       ]),
     ));
   }
@@ -289,8 +301,8 @@ class _LauncherHomeState extends State<LauncherHome> {
           if(roomy) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
             SizedBox(width:limits.maxWidth*.30,child:hero),
             const Spacer(),
-            SizedBox(width:limits.maxWidth*.35,child:accountPanel(current)),
-          ]) else ...[hero,const SizedBox(height:8),accountPanel(current)],
+            SizedBox(width:limits.maxWidth*.35,child:accountPanel()),
+          ]) else ...[hero,const SizedBox(height:8),accountPanel()],
         ]);
       })),
       const SizedBox(height:4),
@@ -300,7 +312,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
           OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
           OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('Mod')),
-          StartGameButton(version: current, onAccountChanged: () => setState(() {})),
+          StartGameButton(version: current, onAccountChanged: refreshOfflineGameProfile),
         ]),
       ))),
     ]);

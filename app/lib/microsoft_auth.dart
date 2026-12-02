@@ -39,6 +39,19 @@ class DeviceAuthorization {
   String toString() => 'DeviceAuthorization(redacted)';
 }
 
+class OfflineGameProfile {
+  final String profileId, playerName;
+  const OfflineGameProfile._(this.profileId, this.playerName);
+
+  static OfflineGameProfile? restore(String? value) {
+    final match = RegExp(r'^([0-9a-fA-F]{32}):([A-Za-z0-9_]{1,16})$')
+        .firstMatch(value ?? '');
+    return match == null ? null : OfflineGameProfile._(match[1]!, match[2]!);
+  }
+
+  String encode() => '$profileId:$playerName';
+}
+
 class VerifiedSession {
   final String clientId;
   final String? xboxUserId;
@@ -48,6 +61,7 @@ class VerifiedSession {
   final DateTime expiresAt;
   VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt, this.clientId, this.xboxUserId);
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
+  OfflineGameProfile get offlineProfile => OfflineGameProfile._(profileId, playerName);
   String accessTokenForLaunch() {
     if (isExpired) throw const AuthFailure('session_expired');
     return _accessToken;

@@ -39,17 +39,31 @@ class AndroidLaunchPlan {
 
   List<String> argumentsFor(VerifiedSession session) {
     requireVerifiedSession(session);
+    return _resolveArguments(session.offlineProfile,
+        accessToken: session.accessTokenForLaunch(), clientId: session.clientId,
+        xboxUserId: session.xboxUserId);
+  }
+
+  List<String> argumentsForOffline(OfflineGameProfile profile) => [
+    ..._resolveArguments(profile, accessToken: '0', clientId: '', userType: 'legacy'),
+    '--disableMultiplayer', '--disableChat',
+  ];
+
+  List<String> _resolveArguments(OfflineGameProfile profile, {
+    required String accessToken, required String clientId, String? xboxUserId,
+    String userType = 'msa',
+  }) {
     final fields = <String,String>{
-      'auth_player_name':session.playerName, 'auth_uuid':session.profileId,
-      'auth_access_token':session.accessTokenForLaunch(), 'clientid':session.clientId,
-      'version_name':version, 'version_type':'release', 'user_type':'msa',
+      'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
+      'auth_access_token':accessToken, 'clientid':clientId,
+      'version_name':version, 'version_type':'release', 'user_type':userType,
       'game_directory':gameDirectory, 'assets_root':assetsDirectory,
-      'assets_index_name':assetIndex, if (session.xboxUserId != null) 'auth_xuid':session.xboxUserId!,
+      'assets_index_name':assetIndex, if (xboxUserId != null) 'auth_xuid':xboxUserId,
     };
     final values = <String>[];
     for (var i = 0; i < gameArgumentTemplates.length; i++) {
       final template = gameArgumentTemplates[i];
-      if (template == '--xuid' && session.xboxUserId == null &&
+      if (template == '--xuid' && xboxUserId == null &&
           i + 1 < gameArgumentTemplates.length && gameArgumentTemplates[i+1] == r'${auth_xuid}') {
         i++;
         continue;

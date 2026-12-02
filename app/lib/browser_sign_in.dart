@@ -2,22 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'microsoft_auth.dart';
 
-/// Kept the public class name so the existing launch/session gate is unchanged.
-/// No browser callback, app-link association or redirect host is used.
 class BrowserSignIn {
   static const _id = String.fromEnvironment('CHEEMS_MICROSOFT_CLIENT_ID');
   static const available = _id != '';
   static VerifiedSession? _session;
   static bool _inProgress = false;
+  static const _offlineProfileKey = 'verified_offline_profile_v1';
 
   static VerifiedSession? get session {
     if (_session?.isExpired == true) _session = null;
     return _session;
   }
 
-  static void signOut() => _session = null;
+  static OfflineGameProfile? offlineProfile(SharedPreferences preferences) =>
+      OfflineGameProfile.restore(preferences.getString(_offlineProfileKey));
+
+  static Future<void> signOut(SharedPreferences preferences) async {
+    if (!await preferences.remove(_offlineProfileKey)) {
+      throw const AuthFailure('offline_profile_remove_failed');
+    }
+    _session = null;
+  }
 
   static Future<void> signIn(BuildContext context) async {
     if (!available) throw const AuthFailure('application_registration_required');
@@ -33,6 +41,10 @@ class BrowserSignIn {
       if (result is AuthFailure) throw result;
       if (result is! VerifiedSession) throw const AuthFailure('authorization_cancelled');
       _session = result;
+      final preferences = await SharedPreferences.getInstance();
+      if (!await preferences.setString(_offlineProfileKey, result.offlineProfile.encode())) {
+        throw const AuthFailure('offline_profile_save_failed');
+      }
     } finally {
       client.close();
       _inProgress = false;
