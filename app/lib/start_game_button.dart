@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart';
+import 'catalog.dart';
+import 'game_launch_plan.dart';
+import 'browser_sign_in.dart';
+import 'microsoft_auth.dart';
+import 'runtime_probe.dart';
+import 'control_layout.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> launchMinecraft(GameVersion version, bool Function() active,
+    ValueChanged<String> progress) async {
+  const channel = MethodChannel('win.cheems/game');
+  final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory());
+  final deadline = DateTime.now().add(const Duration(minutes:10));
+  while (active()) {
+    if (BrowserSignIn.session == null) throw const LaunchPlanFailure('请重新登录');
+    final pending = await channel.invokeMethod<String>('prepare');
+    if (!active()) return;
+    if (pending == null) break;
+    if (!DateTime.now().isBefore(deadline)) throw const LaunchPlanFailure('运行层准备超时');
+    progress(pending);
+    await Future<void>.delayed(const Duration(seconds:1));
+  }
+  if (!active()) return;
+  final prefs = await SharedPreferences.getInstance();
+  final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
+  if (!active()) return;
+  final session = BrowserSignIn.session;
+  if (session == null) throw const LaunchPlanFailure('请重新登录');
+  await channel.invokeMethod<void>('launch', {
+    'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
+    'arguments':plan.argumentsFor(session), 'expires':session.expiresAt.millisecondsSinceEpoch,
+  });
+}
+
+class StartGameButton extends StatefulWidget {
+  final GameVersion? version;
+  final VoidCallback? onAccountChanged;
+  const StartGameButton({super.key, this.version, this.onAccountChanged});
+
+  @override
+  State<StartGameButton> createState() => _StartGameButtonState();
+}
+
+class _StartGameButtonState extends State<StartGameButton> {
+  String? progress;
+
+  Future<void> start() async {
+    final version = widget.version;
+    if (progress != null || version == null) return;
+    setState(() => progress = '准备启动');
+    try {
+      if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
+      if (version.id != '1.21.1') throw const LaunchPlanFailure('请选择 1.21.1 正式版');
+      if (BrowserSignIn.session == null) {
+        await BrowserSignIn.signIn(context);
+        if (!mounted) return;
+        widget.onAccountChanged?.call();
+      }
+      setState(() => progress = '校验游戏文件');
+      await launchMinecraft(version, () => mounted && ModalRoute.of(context)?.isCurrent == true,
+          (value) => setState(() => progress = value));
+    } on LaunchPlanFailure catch (e) {
+      message(e.reason == 'game_data_not_verified' ? '请先下载完整的 1.21.1 游戏文件' : e.reason);
+    } on AuthFailure catch (e) {
+      if (e.reason != 'authorization_cancelled') message('登录未完成（${e.reason}）');
+    } catch (_) {
+      message('游戏启动请求失败');
+    } finally {
+      if (mounted) setState(() => progress = null);
+    }
+  }
+
+  void message(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: progress == null && widget.version != null ? start : null,
+    icon: const Icon(Icons.play_arrow), label: Text(progress ?? '开始游戏'),
+  );
+}

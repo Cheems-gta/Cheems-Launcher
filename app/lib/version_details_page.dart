@@ -5,6 +5,7 @@ import 'catalog.dart';
 import 'downloads.dart';
 import 'game_install.dart';
 import 'launch_page.dart';
+import 'start_game_button.dart';
 
 class VersionDetailsPage extends StatefulWidget {
   final GameVersion version;
@@ -77,7 +78,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
               ],
             ],
             if(done)const Text('数据下载校验完成，可以进行启动检查。'),
-            const Text('已校验文件可复用；游戏运行环境与正版登录尚未接入。'),
+            const Text('已校验的游戏文件可以复用。'),
           ],
           if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
           if(error!=null&&value==null)TextButton(onPressed:loading?null:load,child:const Text('重试')),
@@ -85,8 +86,9 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:8,runSpacing:4,children:[
           OutlinedButton.icon(onPressed:downloading||value==null?null:download,icon:const Icon(Icons.download),
             label:Text(downloading?'下载中':done?'重新校验':'下载游戏')),
-          FilledButton.icon(onPressed:downloading?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-            builder:(_)=>LaunchPage(version:widget.version))),icon:const Icon(Icons.play_arrow),label:const Text('开始游戏')),
+          StartGameButton(version: downloading ? null : widget.version),
+          OutlinedButton.icon(onPressed:downloading?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+            builder:(_)=>LaunchPage(version:widget.version))),icon:const Icon(Icons.play_arrow),label:const Text('启动检查')),
         ])),
       ])),
     ));

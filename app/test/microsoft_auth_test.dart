@@ -150,7 +150,7 @@ void main() {
     await expectLater(auth.complete(b, Uri.https('other.invalid',redirect.path,{'code':'fake','state':b.authorizationUri.queryParameters['state']!})),
       throwsA(isA<AuthFailure>().having((e)=>e.reason,'reason','authorization_rejected')));
   });
-  for (final scenario in ['no_ownership','xsts_denied','unapproved_app','redirect']) {
+  for (final scenario in ['no_ownership','xsts_denied','xsts_profile','unapproved_app','redirect']) {
     test('fail closed: $scenario', () async {
       final seen = <String>[];
       final auth = MicrosoftAuth(clientId:id, redirectUri:redirect, client:MockClient((req) async {
@@ -158,6 +158,7 @@ void main() {
         seen.add(p);
         if (p == routes[0]) return http.Response('{"access_token":"synthetic_msa"}',200);
         if (p == routes[1] || p == routes[2]) {
+          if (p == routes[2] && scenario == 'xsts_profile') return http.Response('{"XErr":2148916233,"Message":"private_detail"}',401);
           if (p == routes[2] && scenario == 'xsts_denied') return http.Response('{"error":"private_detail"}',401);
           return http.Response('{"Token":"synthetic_xbox","DisplayClaims":{"xui":[{"uhs":"123"}]}}',200);
         }
@@ -171,7 +172,7 @@ void main() {
       }));
       final a = auth.begin();
       await expectLater(auth.complete(a,callback(a)),
-        throwsA(isA<AuthFailure>().having((e)=>e.toString(),'redacted',isNot(contains('private_detail')))));
+        throwsA(isA<AuthFailure>().having((e)=>e.reason,'safe reason', scenario == 'xsts_profile' ? equals('xsts_401_2148916233') : isNot(contains('private_detail')))));
       expect(seen, isNot(contains(routes[5])));
     });
   }

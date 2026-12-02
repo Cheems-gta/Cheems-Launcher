@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/services.dart';
 import 'catalog.dart';
 import 'game_launch_plan.dart';
 import 'browser_sign_in.dart';
 import 'microsoft_auth.dart';
 import 'launch_preflight.dart';
 import 'runtime_probe.dart';
-import 'control_layout.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'start_game_button.dart';
 
 class LaunchPage extends StatefulWidget {
   final GameVersion version;
@@ -60,29 +58,9 @@ class _LaunchPageState extends State<LaunchPage> {
   Future<void> play() async {
     if (launching) return;
     setState(() { launching = true; launchMessage = '正在校验游戏文件'; });
-    const channel = MethodChannel('win.cheems/game');
     try {
-      final plan = await prepareAndroidLaunchPlan(widget.version, await getApplicationSupportDirectory());
-      final deadline = DateTime.now().add(const Duration(minutes:10));
-      while (mounted) {
-        if (BrowserSignIn.session == null) throw const LaunchPlanFailure('请重新登录');
-        final pending = await channel.invokeMethod<String>('prepare');
-        if (!mounted) return;
-        if (pending == null) break;
-        if (!DateTime.now().isBefore(deadline)) throw const LaunchPlanFailure('运行层准备超时');
-        setState(() => launchMessage = pending);
-        await Future<void>.delayed(const Duration(seconds:1));
-      }
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      final prefs = await SharedPreferences.getInstance();
-      final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      final session = BrowserSignIn.session;
-      if (session == null) throw const LaunchPlanFailure('请重新登录');
-      await channel.invokeMethod<void>('launch', {
-        'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
-        'arguments':plan.argumentsFor(session), 'expires':session.expiresAt.millisecondsSinceEpoch,
-      });
+      await launchMinecraft(widget.version, () => mounted && ModalRoute.of(context)?.isCurrent == true,
+          (value) => setState(() => launchMessage = value));
       launchMessage = '';
     } on LaunchPlanFailure catch (failure) {
       launchMessage = '无法启动：${failure.reason}';

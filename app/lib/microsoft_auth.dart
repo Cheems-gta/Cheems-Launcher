@@ -323,7 +323,7 @@ class MicrosoftAuth {
       if (response.statusCode != 200) {
         // Never include provider bodies, callback URLs, tokens or codes.
         final reason = stage + '_http_' + response.statusCode.toString();
-        if (stage == 'device_code') {
+        if (stage == 'device_code' || (stage == 'xsts' && response.statusCode == 401)) {
           Map<String, dynamic>? data;
           try {
             final decoded = jsonDecode(response.body);
@@ -331,7 +331,11 @@ class MicrosoftAuth {
           } on FormatException {
             // Keep the HTTP status when the service returns non-JSON.
           }
-          if (data != null) throw AuthFailure(_deviceError(reason, data));
+          if (data != null && stage == 'device_code') throw AuthFailure(_deviceError(reason, data));
+          final xerr = data?['XErr'];
+          if (xerr is int && xerr > 0 && xerr <= 4294967295) {
+            throw AuthFailure('xsts_401_$xerr');
+          }
         }
         throw AuthFailure(reason);
       }

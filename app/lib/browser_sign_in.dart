@@ -90,6 +90,9 @@ class _DeviceLoginDialogState extends State<_DeviceLoginDialog> {
   Widget build(BuildContext context) {
     final code = attempt;
     final errorMessage = switch (error) {
+      'xsts_401_2148916233' => '该微软账号还没有 Xbox 玩家档案。请先在 Xbox 官网创建玩家代号，再回来登录。',
+      'xsts_401_2148916238' => 'Xbox 要求家庭授权。请让家庭组织者在微软家庭设置中检查此账号的 Xbox 访问权限，再重新登录。',
+      'xsts_401_2148916235' => 'Xbox 服务在该账号所在地区不可用（2148916235）。',
       'device_token_timeout' => '向微软获取令牌多次超时。请检查网络后重新登录。',
       'device_token_connection_error' => '多次连接微软令牌服务失败。请检查网络后重新登录。',
       final reason? => '授权未完成（$reason）。关闭后可重新尝试。',

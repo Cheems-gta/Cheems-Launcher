@@ -11,7 +11,8 @@ import 'catalog.dart';
 import 'build_info.dart';
 import 'controls_editor.dart';
 import 'version_details_page.dart';
-import 'launch_page.dart';
+import 'start_game_button.dart';
+import 'runtime_probe.dart';
 import 'mod_center.dart';
 
 Future<void> main() async {
@@ -164,10 +165,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     selectVersion(version);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VersionDetailsPage(version: version)));
   }
-  void openLaunch(GameVersion version) {
-    selectVersion(version);
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LaunchPage(version: version))).then((_) { if(mounted) setState((){}); });
-  }
   void navigateTo(int index) {
     if (index != 2) {
       setState(() => page = index);
@@ -224,7 +221,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     final current = catalog;
     if (current == null) return null;
     for (final version in current.versions) {
-      if (version.id == current.release) return version;
+      if (version.id == (embeddedRuntime ? '1.21.1' : current.release)) return version;
     }
     return null;
   }
@@ -303,7 +300,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
           OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
           OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('Mod')),
-          FilledButton.icon(onPressed:current==null?null:()=>openLaunch(current),icon:const Icon(Icons.play_arrow),label:const Text('开始游戏')),
+          StartGameButton(version: current, onAccountChanged: () => setState(() {})),
         ]),
       ))),
     ]);
