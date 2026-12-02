@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/retry.dart';
 
 class AuthFailure implements Exception {
   final String reason;
@@ -341,12 +342,17 @@ class MicrosoftAuth {
         request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode(json);
       }
-      final response = await _client.send(request).then(http.Response.fromStream)
+      final service = form == null
+          ? RetryClient(_client, retries: 2,
+              when: (response) => const {502, 503, 504}.contains(response.statusCode),
+              whenError: (error, _) => error is http.ClientException)
+          : _client;
+      final response = await service.send(request).then(http.Response.fromStream)
           .timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) {
         // Never include provider bodies, callback URLs, tokens or codes.
         final reason = stage + '_http_' + response.statusCode.toString();
-        if (stage == 'device_code' || (stage == 'xsts' && response.statusCode == 401)) {
+        if (stage == 'device_code' || ((stage == 'xbox' || stage == 'xsts') && response.statusCode == 401)) {
           Map<String, dynamic>? data;
           try {
             final decoded = jsonDecode(response.body);
@@ -358,7 +364,7 @@ class MicrosoftAuth {
           final raw = data?['XErr'] ?? response.headers['x-err'];
           final xerr = raw is String && RegExp(r'^[0-9]{1,10}$').hasMatch(raw) ? int.tryParse(raw) : raw;
           if (xerr is int && xerr > 0 && xerr <= 4294967295) {
-            throw AuthFailure('xsts_401_$xerr');
+            throw AuthFailure('${stage}_401_$xerr');
           }
         }
         throw AuthFailure(reason);
