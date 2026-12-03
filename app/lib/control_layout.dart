@@ -25,20 +25,47 @@ bool supportedControlAction(String action) {
   return keys.length==1 || !keys.any((key)=>key.startsWith('SCROLL_'));
 }
 
+// FCL ControlButtonStyle field names and units (colors are signed ARGB,
+// stroke and radius are tenths of a dp, text size is sp).
+const defaultFclButtonStyle = <String,int>{
+  'textColor':-1,'textSize':12,'strokeColor':-12303292,'strokeWidth':10,
+  'cornerRadius':100,'fillColor':0,'textColorPressed':-1,'textSizePressed':12,
+  'strokeColorPressed':-12303292,'strokeWidthPressed':10,
+  'cornerRadiusPressed':100,'fillColorPressed':-3355444,
+};
+Map<String,int> normalizeFclButtonStyle(dynamic raw) {
+  final result=Map<String,int>.of(defaultFclButtonStyle);
+  if(raw is! Map)return result;
+  for(final key in result.keys.toList()) {
+    final n=raw[key];
+    if(n is! int)continue;
+    if(key.contains('Color')) {
+      if(n>=-2147483648 && n<=4294967295)result[key]=n.toSigned(32);
+    } else if(key.startsWith('textSize')) {
+      result[key]=n.clamp(1,96).toInt();
+    } else {
+      result[key]=n.clamp(0,1000).toInt();
+    }
+  }
+  return result;
+}
+
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 class VirtualControl {
   final String id, label, action, mode;
   final double x, y, size;
+  final Map<String,int>? fclStyle;
   const VirtualControl({required this.id, required this.label, required this.action,
-    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1});
+    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle});
   VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, fclStyle:fclStyle, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
     mode: j['mode'] == 'text' ? 'text' : 'key',
+    fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
 }
@@ -134,6 +161,15 @@ const _fclKeys = <int,String>{
 ({List<VirtualControl> controls, int skipped}) parseFclLayout(dynamic document, double width, double height) {
   if (document is! Map || document['viewGroups'] is! List) throw const FormatException('请选择 FCL 控制布局 JSON');
   final controls = <VirtualControl>[];
+  final styles=<String,Map<String,int>>{};
+  final rawStyles=document['buttonStyles'];
+  if(rawStyles is List) {
+    for(final style in rawStyles) {
+      if(style is Map && style['name'] is String) {
+        styles[style['name'] as String]=normalizeFclButtonStyle(style);
+      }
+    }
+  }
   var skipped = 0;
   for (final group in document['viewGroups']) {
     final data = group['viewData'];
@@ -159,7 +195,8 @@ const _fclKeys = <int,String>{
       final w = dimension('Width'), h = dimension('Height');
       final x = (base['xPosition'] as num) / 1000, y = (base['yPosition'] as num) / 1000;
       final label = button['text']?.toString() ?? key;
-      controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key)
+      controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key,
+        fclStyle:styles[button['style']] ?? defaultFclButtonStyle)
         .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, size:h/(.15*height)));
     }
   }

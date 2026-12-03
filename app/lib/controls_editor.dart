@@ -149,10 +149,15 @@ class _ControlsEditorState extends State<ControlsEditor> {
                         replace(latest.copyWith(x:latest.x+d.delta.dx/w,y:latest.y+d.delta.dy/h));
                       },
                       child:Container(alignment:Alignment.center,padding:const EdgeInsets.all(2),
-                        decoration:BoxDecoration(color:const Color(0xff47617c).withAlpha(185),borderRadius:BorderRadius.circular(4),
-                          border:Border.all(color:selected==c.id?Colors.lightBlueAccent:Colors.white54,width:selected==c.id?2:1)),
+                        decoration:BoxDecoration(
+                          color:Color((c.fclStyle??defaultFclButtonStyle)['fillColor']! & 0xffffffff),
+                          borderRadius:BorderRadius.circular((c.fclStyle??defaultFclButtonStyle)['cornerRadius']!/10),
+                          border:Border.all(
+                            color:selected==c.id?Colors.lightBlueAccent:Color((c.fclStyle??defaultFclButtonStyle)['strokeColor']! & 0xffffffff),
+                            width:selected==c.id?2:(c.fclStyle??defaultFclButtonStyle)['strokeWidth']!/10)),
                         child:Text(c.label,textAlign:TextAlign.center,overflow:TextOverflow.ellipsis,maxLines:2,
-                          style:const TextStyle(fontSize:13,color:Colors.white))),
+                          style:TextStyle(fontSize:(c.fclStyle??defaultFclButtonStyle)['textSize']!.toDouble(),
+                            color:Color((c.fclStyle??defaultFclButtonStyle)['textColor']! & 0xffffffff)))),
                     )),
               ]));
           })))),

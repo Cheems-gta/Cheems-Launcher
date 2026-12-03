@@ -116,6 +116,7 @@ shutil.copyfile(source/'runtime/MobileClasspath.java',app/'src/main/java/net/kdt
 shutil.copyfile(source/'runtime/CheemsGraphicsActivity.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsGraphicsActivity.java')
 shutil.copyfile(source/'runtime/CheemsTouchControls.java',app/'src/main/java/net/kdt/pojavlaunch/CheemsTouchControls.java')
 shutil.copyfile(source/'runtime/fcl_input_core/generated/FclInputCore.java',app/'src/main/java/net/kdt/pojavlaunch/FclInputCore.java')
+shutil.copyfile(source/'runtime/fcl_input_core/generated/FclButtonStyle.java',app/'src/main/java/net/kdt/pojavlaunch/FclButtonStyle.java')
 notice = app/'src/main/assets/cheems-licenses'
 notice.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(source/'fcl-input-upstream/LICENSE',notice/'FCL-GPL-3.0.txt')

@@ -3,6 +3,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import json
 
 PIN = "0f94228eb3167dfe179c9ac8dbb094666a548f72"
 root = Path(sys.argv[1])
@@ -100,3 +101,63 @@ body = angles + "\n" + enum + """
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(header + body, encoding="utf-8")
 print("Generated actual FCL-derived input methods from", PIN)
+
+# Retain FCL's actual GradientDrawable setter sequence and units, while
+# replacing its JavaFX style properties with a validated JSON adapter.
+style_method = block(button, "private void refreshStyle(ControlButtonData data)")
+normal_lines = style_method[style_method.index("drawableNormal = new GradientDrawable();"):style_method.index("drawablePressed = new GradientDrawable();")].strip()
+normal_lines = normal_lines.replace("drawableNormal", "drawable")
+normal_lines = normal_lines.replace("ConvertUtils.dip2px(getContext(),", "dp(context,")
+for prop, idx in (("CornerRadius",4), ("StrokeWidth",3), ("StrokeColor",2), ("FillColor",5)):
+    normal_lines = change(normal_lines, "data.getStyle().get" + prop + "()", "values[offset+" + str(idx) + "]")
+keys = ["textColor","textSize","strokeColor","strokeWidth","cornerRadius","fillColor"]
+keys += [k+"Pressed" for k in keys]
+default_layout = json.loads((root / "FCL/src/main/assets/controllers/00000000.json").read_text(encoding="utf-8"))
+default_style = default_layout["buttonStyles"][0]
+defaults = ",".join(str(default_style[k]) for k in keys)
+names = ",".join('"' + k + '"' for k in keys)
+style_source = """// SPDX-License-Identifier: GPL-3.0-only
+// FCL-Team and contributors; adapted ControlButton.refreshStyle.
+// Default controller by Tungsten; pinned source: """ + PIN + """
+package net.kdt.pojavlaunch;
+
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import org.json.JSONObject;
+
+final class FclButtonStyle {
+    private static final String[] KEYS = {""" + names + """};
+    static int[] defaults() { return new int[]{""" + defaults + """}; }
+    static int[] parse(JSONObject json) {
+        int[] values=defaults();
+        if(json==null)return values;
+        for(int i=0;i<KEYS.length;i++){
+            Object raw=json.opt(KEYS[i]);
+            if(!(raw instanceof Integer) && !(raw instanceof Long))continue;
+            long n=((Number)raw).longValue();
+            int field=i%6;
+            if(field==0||field==2||field==5){
+                if(n>=Integer.MIN_VALUE&&n<=0xffffffffL)values[i]=(int)n;
+            }else if(field==1)values[i]=(int)Math.max(1,Math.min(96,n));
+            else values[i]=(int)Math.max(0,Math.min(1000,n));
+        }
+        return values;
+    }
+    private static int dp(Context context,float value){
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,value,context.getResources().getDisplayMetrics()));
+    }
+    static int textColor(int[] values,boolean pressed){return values[pressed?6:0];}
+    static float textPixels(Context context,int[] values,boolean pressed){
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,values[pressed?7:1],context.getResources().getDisplayMetrics());
+    }
+    static GradientDrawable drawable(Context context,int[] values,boolean pressed){
+        int offset=pressed?6:0;
+        GradientDrawable drawable;
+""" + normal_lines + """
+        return drawable;
+    }
+}
+"""
+target.with_name("FclButtonStyle.java").write_text(style_source,encoding="utf-8")
+print("Generated FCL button drawable code and upstream default style")

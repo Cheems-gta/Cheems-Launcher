@@ -56,6 +56,28 @@ void main() {
     expect(result.controls.single.action,'CTRL+Q');
     expect(result.skipped,3);
   });
+  test('FCL named normal and pressed styles survive import and runtime encoding', () {
+    final imported=parseFclLayout({
+      'buttonStyles':[{'name':'Custom','fillColor':0x80112233,'fillColorPressed':-65536,
+        'strokeWidth':25,'cornerRadius':80,'textColorPressed':-16711936,'textSizePressed':16}],
+      'viewGroups':[{'visibility':'VISIBLE','viewData':{'buttonList':[{
+        'text':'Q','style':'Custom','baseInfo':{'sizeType':'ABSOLUTE',
+          'absoluteWidth':50,'absoluteHeight':50,'xPosition':500,'yPosition':500},
+        'event':{'pressEvent':{'outputKeycodes':[16]}}
+      }]}}]
+    },800,400).controls.single;
+    final saved=decodeLayout(encodeRuntimeLayout([imported.copyWith(x:.6)])).single;
+    expect(saved.fclStyle!['fillColor'],0x80112233.toSigned(32));
+    expect(saved.fclStyle!['fillColorPressed'],-65536);
+    expect(saved.fclStyle!['strokeWidth'],25);
+    expect(saved.fclStyle!['textSizePressed'],16);
+    expect(saved.fclStyle!['textColorPressed'],-16711936);
+    expect(saved.fclStyle!['cornerRadius'],80);
+    expect(saved.fclStyle!['textSize'],12);
+    expect(normalizeFclButtonStyle({'textSize':999,'strokeWidth':-3,'fillColor':'bad'}),
+      containsPair('textSize',96));
+    expect(normalizeFclButtonStyle({'strokeWidth':-3})['strokeWidth'],0);
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

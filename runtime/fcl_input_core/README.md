@@ -7,3 +7,5 @@ Scope: upstream eight-direction selection, key-list press/release output, direct
 Reproduce extraction: checkout the pinned revision, run python3 runtime/fcl_input_core/generate.py <checkout> runtime/fcl_input_core/generated/FclInputCore.java. CI compiles and exercises the extracted core, then existing real JVM callback tests. ARM64 physical-device input remains a separate acceptance step.
 
 Stage 2: ordinary press-event key lists are now imported and dispatched as bounded chords through the upstream-derived KeyOutput. The existing editor accepts CTRL+Q etc.; single-key layouts remain compatible. Toggle, repeat, full event schema, native FCL views, and grouping remain pending.
+
+Stage 3: FclButtonStyle.java is generated from the actual upstream ControlButton.refreshStyle drawable setters and default controller by Tungsten. Normal and pressed ARGB colors, stroke/radius (tenths of dp), and text size (sp) are retained from named FCL buttonStyles. The Android renderer still uses the Cheems overlay and Flutter editor preview; full FCL native view, style editor, and directional style import are pending. Generated file included in candidate source archive.

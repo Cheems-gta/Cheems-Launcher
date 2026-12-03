@@ -29,13 +29,16 @@ final class CheemsTouchControls extends View {
     private final boolean diagnostic;
     private static final class Button {
         final int code; final java.util.List<Integer> keys; final String label; final float x,y,size;
+        final int[] style;
+        android.graphics.drawable.GradientDrawable normal,pressed;
         Button(int code,String label,float x,float y) {
             this(code,label,x,y,1);
         }
         Button(int code,String label,float x,float y,float size) {
-            this(java.util.Collections.singletonList(code),label,x,y,size);
+            this(java.util.Collections.singletonList(code),label,x,y,size,FclButtonStyle.defaults());
         }
-        Button(java.util.List<Integer> keys,String label,float x,float y,float size) {
+        Button(java.util.List<Integer> keys,String label,float x,float y,float size,int[] style) {
+            this.style=style;
             this.keys=java.util.Collections.unmodifiableList(new java.util.ArrayList<>(keys));
             this.code=keys.get(0); this.label=label; this.x=x; this.y=y; this.size=size;
         }
@@ -91,7 +94,8 @@ final class CheemsTouchControls extends View {
                 double x=item.getDouble("x"),y=item.getDouble("y"),size=item.getDouble("size");
                 if(label.length()>48||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(size)
                     ||x<0||x>1||y<0||y>1||size<.65||size>1.6)throw new IllegalArgumentException("Invalid control bounds");
-                parsed[i]=new Button(parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size);
+                parsed[i]=new Button(parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
+                    FclButtonStyle.parse(item.optJSONObject("fclStyle")));
             }
             return parsed;
         } catch(org.json.JSONException ex){throw new IllegalArgumentException("Invalid control layout",ex);}
@@ -105,6 +109,7 @@ final class CheemsTouchControls extends View {
         final float originX,originY;
         boolean dragging;
         FclInputCore.KeyOutput output;
+        Button button;
         java.util.List<Integer> keys=java.util.Collections.emptyList();
         Finger(int code,float x,float y){originX=x;originY=y;this.code=code;this.x=x;this.y=y;}
     }
@@ -161,10 +166,17 @@ final class CheemsTouchControls extends View {
         canvas.drawCircle(cx+stickX*stickRadius*.64f,cy+stickY*stickRadius*.64f,stickRadius*.34f,paint);
         for(Button b:buttons){
             RectF r=bounds(b);
-            paint.setColor(holds.keySet().containsAll(b.keys)?0xbb82b7ff:0x88405065);
-            canvas.drawRoundRect(r,10,10,paint);
-            paint.setColor(Color.WHITE);paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(radius()*.72f*b.size);
+            boolean pressed=false;
+            for(int i=0;i<fingers.size();i++)if(fingers.valueAt(i).button==b){pressed=true;break;}
+            if(b.normal==null){
+                b.normal=FclButtonStyle.drawable(getContext(),b.style,false);
+                b.pressed=FclButtonStyle.drawable(getContext(),b.style,true);
+            }
+            android.graphics.drawable.GradientDrawable drawable=pressed?b.pressed:b.normal;
+            drawable.setBounds(Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom));
+            drawable.draw(canvas);
+            paint.setColor(FclButtonStyle.textColor(b.style,pressed));paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(Math.min(r.height()*.8f,FclButtonStyle.textPixels(getContext(),b.style,pressed)));
             if(paint.measureText(b.label)>r.width()*.9f)paint.setTextSize(paint.getTextSize()*r.width()*.9f/paint.measureText(b.label));
             canvas.drawText(b.label,r.centerX(),r.centerY()-(paint.ascent()+paint.descent())/2,paint);
         }
@@ -230,6 +242,7 @@ final class CheemsTouchControls extends View {
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
         Finger finger=new Finger(code,x,y);
+        finger.button=selected;
         fingers.put(e.getPointerId(i),finger);
         if(code==SCROLL_UP || code==SCROLL_DOWN) {
             CallbackBridge.sendScroll(0,code==SCROLL_UP ? 1 : -1);

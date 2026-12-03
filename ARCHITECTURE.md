@@ -42,3 +42,5 @@
 - FCL GPL-3.0 输入核心移植：CI 固定源码并提取真实方法，生成 FclInputCore；Cheems overlay 仅保留布局、View 生命周期、多指/GLFW 适配，现有事件核心由提取方法驱动。全编辑器与布局模型待后续移植。
 
 - FCL pressEvent.outputKeycodes 有序列表适配为现有布局 action 的 + 分隔表示，Dart 和 native 双重校验；每个 pointer 的 FclInputCore.KeyOutput 使用完整列表并保持引用计数。原有单键存档兼容，滚轮仅单键，WASD 仍由摇杆负责。
+
+- FCL ControlButton.refreshStyle 的 drawable 设置从 pinned 源生成 FclButtonStyle.java，默认值来自 upstream 控制器；12个样式字段经 Dart JSON 保持到 native，原有 View 绘制上使用 drawable 与 text sp。独立触点决定按下样式，命中范围保持原有。
