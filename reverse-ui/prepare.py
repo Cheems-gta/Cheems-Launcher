@@ -20,7 +20,7 @@ gradle = "FCL/build.gradle.kts"
 change(gradle, 'applicationId = "com.tungsten.fcl"', 'applicationId = "win.cheems.reverseui"')
 change(gradle, '"com.tungsten.fcl.debug.provider"', '"win.cheems.reverseui.debug.provider"')
 change(gradle, 'signingConfig = signingConfigs.getByName("FCLDebugKey")', 'signingConfig = signingConfigs.getByName("debug")')
-change(gradle, 'versionName = "1.3.5.0"', 'versionName = "1.3.5.0-cheems-ui.1"')
+change(gradle, 'versionName = "1.3.5.0"', 'versionName = "1.3.5.0-cheems-ui.2"')
 change(base+"res/values/strings.xml", '<string name="app_name" translatable="false">Fold Craft Launcher</string>', '<string name="app_name" translatable="false">Cheems Launcher</string>')
 # Separate shared storage from stock FCL; no edits to runtime or touch code.
 path = base+"java/com/tungsten/fclauncher/utils/FCLPath.java"
@@ -72,3 +72,85 @@ for night in (False, True):
     img.save(root/base/"res/drawable"/("background_dark.jpg" if night else "background_light.jpg"),quality=91)
 ET.parse(root/layout)
 print("Cheems appearance overlay applied; native launch/auth/input retained.")
+
+# Brand overlay: original Cheems toolbar terrain symbol, recreated as native icon.
+res = root/base/"res"
+import hashlib
+import re
+def brand_image(size, adaptive=False):
+    image=Image.new("RGBA",(512,512),(0,0,0,0))
+    draw=ImageDraw.Draw(image)
+    if not adaptive:
+        draw.rounded_rectangle((0,0,511,511),radius=108,fill=(57,123,96,255))
+    draw.polygon([(143,325),(236,170),(292,258),(322,218),(388,325)],fill=(255,255,255,255))
+    draw.polygon([(203,225),(236,170),(268,221),(240,210),(224,229)],fill=(190,225,208,255))
+    return image.resize((size,size),Image.Resampling.LANCZOS)
+for icon in res.glob("mipmap*/ic_launcher*"):
+    if icon.suffix not in (".png",".webp"):
+        continue
+    with Image.open(icon) as old:
+        size=old.width
+    image=brand_image(size, "foreground" in icon.name)
+    image.save(icon,lossless=True) if icon.suffix==".webp" else image.save(icon)
+brand_image(512).save(res/"drawable"/"img_app.png")
+change(base+"res/values/colors.xml", '<color name="icon_background_color">#FFFFFF</color>', '<color name="icon_background_color">#397B60</color>')
+own_names={"splash_title","splash_permission_msg","splash_agreement","notification_permission","notification_title","crash_reporter_hint","folder_fcl_log","upload_fcl_log","modpack_unsupported"}
+for strings in res.glob("values*/strings.xml"):
+    s=strings.read_text(encoding="utf-8")
+    def label(m):
+        if m.group(1) not in own_names:
+            return m.group(0)
+        return re.sub(r"Fold Craft Launcher|FoldCraftLauncher|(?<![A-Za-z])FCL(?![A-Za-z-])","Cheems Launcher",m.group(0))
+    s=re.sub(r'<string\s+name="([^"]+)"[^>]*>.*?</string>',label,s,flags=re.S)
+    if strings.parent.name in ("values","values-zh"):
+        replacements={
+            "about_launcher":"Cheems Launcher",
+            "about_desc":("Cheems Launcher is an unofficial Android launcher derived from Fold Craft Launcher by FCL-Team. Uses upstream HMCL, Amethyst/Pojav and other open-source components. Distributed under GPL-3.0; upstream copyright and credits remain."
+                if strings.parent.name=="values" else "Cheems Launcher 是基于 FCL-Team 的 Fold Craft Launcher 开发的非官方安卓启动器，保留 HMCL、Amethyst/Pojav 等上游开源组件及版权声明，遵循 GPL-3.0 协议。"),
+            "splash_agreement":("Storage access is needed to manage game files. Review the permissions before continuing." if strings.parent.name=="values" else "管理游戏文件需要存储权限。继续前请阅读权限说明。")
+        }
+        for name,value in replacements.items():
+            s=re.sub(r'(<string\s+name="'+name+r'"[^>]*>).*?(</string>)',lambda m:m.group(1)+value+m.group(2),s,flags=re.S)
+    strings.write_text(s,encoding="utf-8")
+    ET.parse(strings)
+home=base+"res/layout/ui_main.xml"
+home_path=root/home
+original=home_path.read_text(encoding="utf-8")
+card="""    <LinearLayout
+        android:id="@+id/cheems_home_brand"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="@drawable/cheems_home_glass"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.48">
+        <ImageView android:layout_width="44dp" android:layout_height="44dp"
+            android:src="@drawable/img_app" android:contentDescription="@string/app_name" />
+        <com.tungsten.fcllibrary.component.view.FCLTextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/app_name" android:textSize="23sp" android:textStyle="bold"
+            app:use_theme_color="true" />
+        <com.tungsten.fcllibrary.component.view.FCLTextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/cheems_home_subtitle" android:textSize="13sp"
+            app:use_theme_color="true" />
+    </LinearLayout>
+"""
+marker='    <androidx.appcompat.widget.LinearLayoutCompat'
+assert marker in original
+home_path.write_text(original.replace(marker,card+"\n"+marker,1),encoding="utf-8")
+for folder,subtitle in (("values","Minecraft: Java Edition"),("values-zh","我的世界 Java 版 · 选择版本，开始游戏")):
+    s=res/folder/"strings.xml"
+    data=s.read_text(encoding="utf-8")
+    assert data.count("</resources>")==1
+    s.write_text(data.replace("</resources>",'<string name="cheems_home_subtitle">'+subtitle+'</string>\n</resources>'),encoding="utf-8")
+    ET.parse(s)
+change(base+"java/com/tungsten/fcl/ui/main/MainUI.java","        checkAnnouncement();","        // Cheems home uses its own branding, not upstream announcements.")
+ET.parse(home_path)
+for icon in list(res.glob("mipmap*/ic_launcher*"))+[res/"drawable"/"img_app.png"]:
+    if icon.suffix not in (".png",".webp"): continue
+    previous=subprocess.check_output(["git","-C",str(root),"show","HEAD:"+str(icon.relative_to(root))])
+    assert hashlib.sha256(previous).digest()!=hashlib.sha256(icon.read_bytes()).digest(),icon
+print("Cheems brand verified: adaptive, legacy, round, splash/about and home assets.")

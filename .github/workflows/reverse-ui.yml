@@ -50,8 +50,9 @@ jobs:
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           grep -F "package: name='win.cheems.reverseui.debug'" output/badging.txt
           grep -F "'arm64-v8a'" output/badging.txt
-          grep -F 'cheems-ui.1' output/badging.txt
-          cp "$apk" output/Cheems-Reverse-UI-1-ARM64.apk
+          grep -F 'cheems-ui.2' output/badging.txt
+          grep -F "application-label:'Cheems Launcher'" output/badging.txt
+          cp "$apk" output/Cheems-Reverse-UI-2-ARM64.apk
           cp fcl-upstream/LICENSE output/LICENSE
           cp reverse-ui/prepare.py output/
           cp .github/workflows/reverse-ui.yml output/
@@ -59,6 +60,6 @@ jobs:
           (cd output && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Reverse-UI-1-ARM64
+          name: Cheems-Reverse-UI-2-ARM64
           path: output/
           if-no-files-found: error
