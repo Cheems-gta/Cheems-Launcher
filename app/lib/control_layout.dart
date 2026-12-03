@@ -51,20 +51,27 @@ Map<String,int> normalizeFclButtonStyle(dynamic raw) {
 }
 
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
+bool validFclExtent(double? n) => n!=null && n.isFinite && n>=.001 && n<=1;
+
 class VirtualControl {
   final String id, label, action, mode;
   final double x, y, size;
+  // Imported FCL dimensions normalized to the import screen; null retains legacy square sizing.
+  final double? fclWidth, fclHeight;
   final Map<String,int>? fclStyle;
   const VirtualControl({required this.id, required this.label, required this.action,
-    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle});
+    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclWidth, this.fclHeight});
+  double halfWidth(double width,double fallback) => fclWidth==null?fallback*size:(width*fclWidth!*size/2).clamp(0.0,width/2).toDouble();
+  double halfHeight(double height,double fallback) => fclHeight==null?fallback*size:(height*fclHeight!*size/2).clamp(0.0,height/2).toDouble();
   VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, fclStyle:fclStyle, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, fclStyle:fclStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
     mode: j['mode'] == 'text' ? 'text' : 'key',
+    fclWidth:(j['fclWidth'] as num?)?.toDouble(), fclHeight:(j['fclHeight'] as num?)?.toDouble(),
     fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
@@ -104,7 +111,8 @@ String encodeRuntimeLayout(List<VirtualControl> controls) {
   final active = controls.where((c) => c.mode == 'key' && supportedControlAction(c.action)).toList();
   if (active.length > 48) throw const FormatException('Too many active controls');
   for (final c in active) {
-    if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite) {
+    if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite ||
+        ((c.fclWidth!=null || c.fclHeight!=null) && (!validFclExtent(c.fclWidth)||!validFclExtent(c.fclHeight)))) {
       throw const FormatException('Invalid control');
     }
   }
@@ -160,6 +168,7 @@ const _fclKeys = <int,String>{
 
 ({List<VirtualControl> controls, int skipped}) parseFclLayout(dynamic document, double width, double height) {
   if (document is! Map || document['viewGroups'] is! List) throw const FormatException('请选择 FCL 控制布局 JSON');
+  if(!width.isFinite||!height.isFinite||width<=0||height<=0) throw const FormatException('Invalid screen dimensions');
   final controls = <VirtualControl>[];
   final styles=<String,Map<String,int>>{};
   final rawStyles=document['buttonStyles'];
@@ -193,11 +202,12 @@ const _fclKeys = <int,String>{
         return (part['reference'] == 'SCREEN_HEIGHT' ? height : width) * (part['size'] as num) / 1000;
       }
       final w = dimension('Width'), h = dimension('Height');
+      if(!validFclExtent(w/width)||!validFclExtent(h/height)){skipped++;continue;}
       final x = (base['xPosition'] as num) / 1000, y = (base['yPosition'] as num) / 1000;
       final label = button['text']?.toString() ?? key;
       controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key,
-        fclStyle:styles[button['style']] ?? defaultFclButtonStyle)
-        .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, size:h/(.15*height)));
+        fclStyle:styles[button['style']] ?? defaultFclButtonStyle, fclWidth:w/width, fclHeight:h/height)
+        .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height));
     }
   }
   if (controls.isEmpty) throw const FormatException('此布局没有可导入的普通按键或组合键');

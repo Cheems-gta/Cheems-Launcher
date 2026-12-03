@@ -78,6 +78,22 @@ void main() {
       containsPair('textSize',96));
     expect(normalizeFclButtonStyle({'strokeWidth':-3})['strokeWidth'],0);
   });
+  test('FCL rectangular bounds survive runtime encoding and scaling', () {
+    final result=parseFclLayout({'viewGroups':[{'viewData':{'buttonList':[{
+      'text':'Q','baseInfo':{'sizeType':'ABSOLUTE','absoluteWidth':200,'absoluteHeight':40,
+        'xPosition':1000,'yPosition':500},'event':{'pressEvent':{'outputKeycodes':[16]}}
+    }]}}]},800,400);
+    final c=decodeLayout(encodeRuntimeLayout(result.controls)).single;
+    expect(c.fclWidth,.25);
+    expect(c.fclHeight,.1);
+    expect(c.x,.875);
+    expect(c.y,.5);
+    expect(c.halfWidth(800,30),100);
+    expect(c.halfHeight(400,30),20);
+    expect(c.copyWith(size:1.5).halfWidth(800,30),150);
+    expect(()=>encodeRuntimeLayout([const VirtualControl(id:'bad',label:'Q',action:'Q',fclWidth:.2)]),throwsFormatException);
+    expect(defaultControls().first.halfWidth(800,30),30);
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

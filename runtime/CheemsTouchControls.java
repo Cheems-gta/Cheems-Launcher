@@ -28,16 +28,17 @@ final class CheemsTouchControls extends View {
     private static final int[] MOVE_KEYS = {87,68,83,65};
     private final boolean diagnostic;
     private static final class Button {
-        final int code; final java.util.List<Integer> keys; final String label; final float x,y,size;
+        final int code; final java.util.List<Integer> keys; final String label; final float x,y,size,relativeWidth,relativeHeight;
         final int[] style;
         android.graphics.drawable.GradientDrawable normal,pressed;
         Button(int code,String label,float x,float y) {
             this(code,label,x,y,1);
         }
         Button(int code,String label,float x,float y,float size) {
-            this(java.util.Collections.singletonList(code),label,x,y,size,FclButtonStyle.defaults());
+            this(java.util.Collections.singletonList(code),label,x,y,size,FclButtonStyle.defaults(),0,0);
         }
-        Button(java.util.List<Integer> keys,String label,float x,float y,float size,int[] style) {
+        Button(java.util.List<Integer> keys,String label,float x,float y,float size,int[] style,float relativeWidth,float relativeHeight) {
+            this.relativeWidth=relativeWidth;this.relativeHeight=relativeHeight;
             this.style=style;
             this.keys=java.util.Collections.unmodifiableList(new java.util.ArrayList<>(keys));
             this.code=keys.get(0); this.label=label; this.x=x; this.y=y; this.size=size;
@@ -94,8 +95,12 @@ final class CheemsTouchControls extends View {
                 double x=item.getDouble("x"),y=item.getDouble("y"),size=item.getDouble("size");
                 if(label.length()>48||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(size)
                     ||x<0||x>1||y<0||y>1||size<.65||size>1.6)throw new IllegalArgumentException("Invalid control bounds");
+                boolean hasExtent=item.has("fclWidth")||item.has("fclHeight");
+                double rw=hasExtent?item.getDouble("fclWidth"):0,rh=hasExtent?item.getDouble("fclHeight"):0;
+                if(hasExtent&&(!Double.isFinite(rw)||!Double.isFinite(rh)||rw<.001||rw>1||rh<.001||rh>1))
+                    throw new IllegalArgumentException("Invalid imported dimensions");
                 parsed[i]=new Button(parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
-                    FclButtonStyle.parse(item.optJSONObject("fclStyle")));
+                    FclButtonStyle.parse(item.optJSONObject("fclStyle")),(float)rw,(float)rh);
             }
             return parsed;
         } catch(org.json.JSONException ex){throw new IllegalArgumentException("Invalid control layout",ex);}
@@ -151,9 +156,11 @@ final class CheemsTouchControls extends View {
     private void resetStick(){fclDirection.reset();setStickMask(0);stickX=stickY=0;}
     private RectF bounds(Button b){
         float r=radius()*b.size;
-        float x=Math.max(r,Math.min(getWidth()-r,b.x*getWidth()));
-        float y=Math.max(r,Math.min(getHeight()-r,b.y*getHeight()));
-        return new RectF(x-r,y-r,x+r,y+r);
+        float rx=b.relativeWidth>0?Math.min(getWidth()/2f,getWidth()*b.relativeWidth*b.size/2):r;
+        float ry=b.relativeHeight>0?Math.min(getHeight()/2f,getHeight()*b.relativeHeight*b.size/2):r;
+        float x=Math.max(rx,Math.min(getWidth()-rx,b.x*getWidth()));
+        float y=Math.max(ry,Math.min(getHeight()-ry,b.y*getHeight()));
+        return new RectF(x-rx,y-ry,x+rx,y+ry);
     }
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);

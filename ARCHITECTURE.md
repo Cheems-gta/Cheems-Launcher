@@ -44,3 +44,5 @@
 - FCL pressEvent.outputKeycodes 有序列表适配为现有布局 action 的 + 分隔表示，Dart 和 native 双重校验；每个 pointer 的 FclInputCore.KeyOutput 使用完整列表并保持引用计数。原有单键存档兼容，滚轮仅单键，WASD 仍由摇杆负责。
 
 - FCL ControlButton.refreshStyle 的 drawable 设置从 pinned 源生成 FclButtonStyle.java，默认值来自 upstream 控制器；12个样式字段经 Dart JSON 保持到 native，原有 View 绘制上使用 drawable 与 text sp。独立触点决定按下样式，命中范围保持原有。
+
+- V79 FCL BaseInfoData 独立宽高：导入依据上游尺寸/剩余空间定位公式，按导入屏幕归一化为 fclWidth/fclHeight；Flutter 预览和 native 绘制/命中共享矩形及缩放边界。旧存档仍使用方形规则；不是完整上游原生 View 或动态 dp/reference 模型。

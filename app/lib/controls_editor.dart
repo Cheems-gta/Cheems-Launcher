@@ -139,7 +139,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
                   child:Container(decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white12,border:Border.all(color:Colors.white54)),
                     child:Center(child:Container(width:stick*.68,height:stick*.68,decoration:const BoxDecoration(shape:BoxShape.circle,color:Colors.white54))))),
                 for(final c in controls)
-                  Positioned(key:ValueKey(c.id),left:(c.x*w).clamp(r*c.size,w-r*c.size).toDouble()-r*c.size,top:(c.y*h).clamp(r*c.size,h-r*c.size).toDouble()-r*c.size,width:r*2*c.size,height:r*2*c.size,
+                  Positioned(key:ValueKey(c.id),left:(c.x*w).clamp(c.halfWidth(w,r),w-c.halfWidth(w,r)).toDouble()-c.halfWidth(w,r),top:(c.y*h).clamp(c.halfHeight(h,r),h-c.halfHeight(h,r)).toDouble()-c.halfHeight(h,r),width:2*c.halfWidth(w,r),height:2*c.halfHeight(h,r),
                     child:GestureDetector(
                       onTap:()=>setState(()=>selected=c.id),
                       onDoubleTap:(){setState(()=>selected=c.id);edit(c);},

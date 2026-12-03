@@ -150,3 +150,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 2026-12-03 第二批 FCL 输入移植：基于 4585ab2 的实际 FCL ControlButton 输出键列表，将原先仅支持单键的 FCL pressEvent.outputKeycodes 导入、编辑、Dart 持久化/运行序列化和 native View 同步扩展为最多8个普通按键的组合键。每个 pointer 使用已移植的 FCL KeyOutput 发送有序列表，保留引用计数与全释放；滚轮仅单独绑定，WASD 继续由摇杆负责，暂不导入 autoKeep/autoClick。真实 GLFW 诊断由 Q 扩展为 Ctrl+Q 同时按下与完整释放，新增 Dart 导入与组合键校验。第76版 CI 47096072351 尚在运行，新增测试也未执行；完整 FCL View/样式/编辑器、分组、摇杆布局仍未迁移。认证、Java、下载及首页不改。
 
 2026-12-03 第78版第三批 FCL 移植：V76 47096072351 已成功并有完整归档 15714641455；V77 仍在运行。固定 FCL 源码提取 ControlButton.refreshStyle 的 GradientDrawable 设置序列和原始默认控制器样式，生成 FclButtonStyle.java；游戏中普通/按下分别使用 FCL 背景、边框、圆角、文字色/字号，触点状态决定按下外观。FCL JSON 命名 buttonStyles 的12字段保留到现有布局及编辑预览，Dart/native 对颜色和尺寸边界归一化；旧布局默认使用 FCL 默认样式。新增导入/持久化测试，APK 附生成源码与许可。布局仍由 Cheems View 管理，尚未移植 FCL 完整控件、样式编辑器、分组及方向样式。登录、下载、Java 和主页不改。V78 尚未构建验收，实际视觉和触控未验证。
+
+2026-12-03 V79 第四批移植：V76、V77 CI 已成功，V78 仍在执行（47098879348）。依据固定 FCL ControlButton.refreshBaseInfo 与 BaseInfoData 保留独立宽高，不再将 FCL 按键压成方形。导入时归一化，预览、持久化、native 绘制和命中一致；旧存档兼容。加入矩形尺寸 Dart 回归、将 Ctrl+Q 的 JVM 诊断触点移至矩形边缘（旧方形外）。未执行本地 Flutter/Android 构建，CI 和真机待验证。登录、Java、下载、主页不改。
