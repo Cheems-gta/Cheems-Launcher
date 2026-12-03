@@ -40,6 +40,20 @@ public final class CheemsActivity extends FlutterActivity {
             getWindow().setAttributes(params);
         }
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xfff5f9f7));
+        if (!getIntent().getBooleanExtra("cheems.ci.probe", false)) {
+            probeHandler.post(new Runnable() {
+                final int[] majors = {8, 17, 21};
+                int index;
+                final long deadline = SystemClock.uptimeMillis() + 600000;
+                public void run() {
+                    if (isFinishing() || isDestroyed() || SystemClock.uptimeMillis() >= deadline) return;
+                    try {
+                        if (prepareComponents(majors[index]) == null) index++;
+                        if (index < majors.length) probeHandler.postDelayed(this, 1000);
+                    } catch (Exception e) { Log.e("CheemsGame", "Runtime preparation failed", e); }
+                }
+            });
+        }
         if (BuildConfig.DEBUG && getIntent().getBooleanExtra("cheems.ci.probe", false)) {
             graphicsProbe = getIntent().getBooleanExtra("cheems.ci.graphics", false);
             probeMajor = graphicsProbe ? 21 : getIntent().getIntExtra("cheems.ci.major", 8);
@@ -77,7 +91,8 @@ public final class CheemsActivity extends FlutterActivity {
             .setMethodCallHandler((call, result) -> {
                 try {
                     if ("prepare".equals(call.method)) {
-                        result.success(prepareComponents(21));
+                        Integer major = call.argument("javaMajor");
+                        result.success(prepareComponents(major == null ? 21 : major));
                     } else if ("launch".equals(call.method)) {
                         java.util.List<String> args = call.argument("arguments");
                         java.util.List<String> paths = call.argument("classpath");
@@ -86,6 +101,8 @@ public final class CheemsActivity extends FlutterActivity {
                             throw new IllegalStateException("Missing game session");
                         Intent game = new Intent(this, CheemsGraphicsActivity.class);
                         Bundle extras = new Bundle();
+                        Integer major = call.argument("javaMajor");
+                        extras.putInt("javaMajor", major == null ? 21 : major);
                         extras.putBinder("session", new GameArgumentBinder(args, expiry.longValue()));
                         extras.putStringArrayList("libraries", new java.util.ArrayList<>(paths));
                         extras.putString("instance", call.<String>argument("instance"));

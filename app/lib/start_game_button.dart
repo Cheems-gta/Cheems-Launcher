@@ -23,7 +23,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
     if (offlineProfile == null && BrowserSignIn.session == null) {
       throw const LaunchPlanFailure('请重新登录');
     }
-    final pending = await channel.invokeMethod<String>('prepare');
+    final pending = await channel.invokeMethod<String>('prepare', {'javaMajor':plan.javaMajor});
     if (!active()) return;
     if (pending == null) break;
     if (!DateTime.now().isBefore(deadline)) throw const LaunchPlanFailure('运行层准备超时');
@@ -40,7 +40,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   }
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
-    'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
+    'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
     'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
     'expires': (offlineProfile == null ? session!.expiresAt :
         DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
@@ -65,7 +65,6 @@ class _StartGameButtonState extends State<StartGameButton> {
     setState(() => progress = '准备启动');
     try {
       if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
-      if (version.id != '1.21.1') throw const LaunchPlanFailure('请选择 1.21.1 正式版');
       final preferences = await SharedPreferences.getInstance();
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;

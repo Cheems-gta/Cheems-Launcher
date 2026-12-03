@@ -100,8 +100,9 @@ public final class CheemsGraphicsActivity extends BaseActivity implements Surfac
         boolean playing = extras != null && extras.getBinder("session") != null;
         String stage = "runtime preparation";
         try {
-            Runtime runtime = MultiRTUtils.forceReread("Cheems21");
-            if (runtime.javaVersion != 21) throw new IllegalStateException("Java 21 not ready");
+            int major = playing ? extras.getInt("javaMajor", 21) : 21;
+            Runtime runtime = MultiRTUtils.forceReread(major == 8 ? "Internal" : "Cheems" + major);
+            if (runtime.javaVersion != major) throw new IllegalStateException("Java runtime not ready");
             File root = new File(Tools.DIR_GAME_HOME, "lwjgl3/3.3.3");
             if (!new File(Tools.lwjglNativesDir).isDirectory())
                 throw new IllegalStateException("LWJGL natives not ready");

@@ -56,7 +56,7 @@ class AndroidLaunchPlan {
     String userType = 'msa',
   }) {
     final fields = <String,String>{
-      'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
+      'user_properties':'{}', 'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
       'auth_access_token':accessToken, 'clientid':clientId,
       'version_name':version, 'version_type':'release', 'user_type':userType,
       'game_directory':gameDirectory, 'assets_root':assetsDirectory,
@@ -81,7 +81,7 @@ class AndroidLaunchPlan {
 }
 
 const _allowedGameFields = {
-  'auth_player_name', 'version_name', 'game_directory', 'assets_root',
+  'user_properties', 'auth_player_name', 'version_name', 'game_directory', 'assets_root',
   'assets_index_name', 'auth_uuid', 'auth_access_token', 'clientid',
   'auth_xuid', 'user_type', 'version_type',
 };
@@ -93,9 +93,6 @@ const _disabledFeatures = {
 Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Directory root, {
   void Function(int,int)? onProgress,
 }) async {
-  if (version.id != '1.21.1' || version.kind != 'release') {
-    throw const LaunchPlanFailure('first_target_is_1_21_1_release');
-  }
   final status = await inspectLocalGame(version, root,onProgress:onProgress);
   if (!status.dataReady) throw LaunchPlanFailure('game_data_not_verified',detail:status.message);
   final id = safeVersionId(version.id);
@@ -109,8 +106,10 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
     throw const LaunchPlanFailure('metadata_changed');
   }
   final details = VersionDetails.parse(bytes, id);
-  if (details.javaMajor != 21 || details.mainClass != 'net.minecraft.client.main.Main') {
-    throw const LaunchPlanFailure('unsupported_runtime_or_entrypoint');
+  final requiredMajor = details.javaMajor ?? 8;
+  final runtimeMajor = requiredMajor == 16 ? 17 : requiredMajor;
+  if (![8,17,21].contains(runtimeMajor) || details.mainClass != 'net.minecraft.client.main.Main') {
+    throw LaunchPlanFailure('暂不支持此版本的 Java 或游戏入口（Java $requiredMajor）');
   }
   final metadata = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
   final plan = AndroidGamePlan.parse(bytes);
@@ -124,11 +123,13 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
   paths.add('$canonicalRoot/versions/$id/$id.jar');
   final index = metadata['assetIndex'] as Map<String,dynamic>;
   final arguments = metadata['arguments'];
-  if (arguments is! Map || arguments['game'] is! List) {
+  final gameArgs = arguments is Map ? arguments['game'] :
+      (metadata['minecraftArguments'] as String?)?.trim().split(RegExp(r'\s+'));
+  if (gameArgs is! List) {
     throw const LaunchPlanFailure('unsupported_game_arguments');
   }
   final templates = <String>[];
-  for (final arg in arguments['game'] as List) {
+  for (final arg in gameArgs) {
     if (arg is String) {
       templates.add(arg);
     } else if (arg is Map && arg['rules'] is List) {
@@ -158,7 +159,7 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
     throw const LaunchPlanFailure('required_auth_arguments_missing');
   }
   return AndroidLaunchPlan._(
-    version:id, mainClass:details.mainClass, javaMajor:21,
+    version:id, mainClass:details.mainClass, javaMajor:runtimeMajor,
     gameDirectory:'$canonicalRoot/instances/$id',
     assetsDirectory:'$canonicalRoot/assets', assetIndex:safeVersionId(index['id'] as String),
     portableClasspath:paths, gameArgumentTemplates:templates,
