@@ -142,3 +142,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 加入 FCL JSON 单键导入，菜单轻点抬手确认；git diff --check 通过。
 
 首页后台预装内置 Java；按版本元数据选择 JVM，兼容旧参数格式。
+
+对照 FCL TouchPad CLICK 分支，先定位光标，触下与抬起各延迟 33 ms 按帧派发。git diff --check 通过。

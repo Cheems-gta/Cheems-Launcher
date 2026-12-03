@@ -164,7 +164,16 @@ final class CheemsTouchControls extends View {
         Integer count=holds.get(code);if(count==null)return;
         if(count<=1){holds.remove(code);emit(code,false);}else holds.put(code,count-1);
     }
+    private int menuGeneration;
+    private void menuButton(boolean pressed){
+        final int generation=menuGeneration;
+        postOnAnimationDelayed(() -> {
+            if(generation!=menuGeneration)return;
+            if(pressed){if(!grabbed())hold(LEFT);}else release(LEFT);
+        },33);
+    }
     void releaseAll(){
+        menuGeneration++;
         resetStick();
         for(int code:new java.util.ArrayList<>(holds.keySet()))emit(code,false);
         holds.clear();fingers.clear();invalidate();
@@ -191,7 +200,7 @@ final class CheemsTouchControls extends View {
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;
-                if(!hasPointer(mode)){code=mode;if(mode==MENU)cursor(x,y);}
+                if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);menuButton(true);}}
             }
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
@@ -211,11 +220,6 @@ final class CheemsTouchControls extends View {
                 CallbackBridge.deltaX=dx;CallbackBridge.deltaY=dy;
                 CallbackBridge.sendCursorPos(CallbackBridge.mouseX+dx,CallbackBridge.mouseY+dy);
             }else if(f.code==MENU){
-                if(!f.dragging && Math.hypot(x-f.originX,y-f.originY)>android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop()){
-                    cursor(f.originX,f.originY);
-                    hold(LEFT);
-                    f.dragging=true;
-                }
                 cursor(x,y);
             }
             f.x=x;f.y=y;
@@ -228,7 +232,7 @@ final class CheemsTouchControls extends View {
         if(f.code==MENU)cursor(e.getX(index),e.getY(index));
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==STICK)resetStick();
-        else if(f.code==MENU){if(!f.dragging)hold(LEFT);release(LEFT);}else release(f.code);
+        else if(f.code==MENU)menuButton(false);else release(f.code);
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){
@@ -237,7 +241,7 @@ final class CheemsTouchControls extends View {
         boolean now=grabbed();
         if(now!=lastGrab){releaseAll();lastGrab=now;}
         switch(e.getActionMasked()){
-            case MotionEvent.ACTION_DOWN:releaseAll();down(e,e.getActionIndex());break;
+            case MotionEvent.ACTION_DOWN:if(fingers.size()>0)releaseAll();down(e,e.getActionIndex());break;
             case MotionEvent.ACTION_POINTER_DOWN:down(e,e.getActionIndex());break;
             case MotionEvent.ACTION_MOVE:move(e);break;
             case MotionEvent.ACTION_POINTER_UP:
