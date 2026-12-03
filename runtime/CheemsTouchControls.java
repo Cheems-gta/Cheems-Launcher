@@ -131,18 +131,14 @@ final class CheemsTouchControls extends View {
     }
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
-        boolean show=grabbed()||diagnostic;
-        if(show){
-            float cx=joystickCenterX(),cy=joystickCenterY(),r=joystickRadius();
-            paint.setStyle(Paint.Style.FILL);paint.setColor(0x66334455);
-            canvas.drawCircle(cx,cy,r,paint);
-            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,r*.025f));
-            paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,r,paint);
-            paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
-            canvas.drawCircle(cx+stickX*r*.64f,cy+stickY*r*.64f,r*.34f,paint);
-        }
+        float cx=joystickCenterX(),cy=joystickCenterY(),r=joystickRadius();
+        paint.setStyle(Paint.Style.FILL);paint.setColor(0x66334455);
+        canvas.drawCircle(cx,cy,r,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,r*.025f));
+        paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,r,paint);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
+        canvas.drawCircle(cx+stickX*r*.64f,cy+stickY*r*.64f,r*.34f,paint);
         for(Button b:buttons){
-            if(!show)continue;
             RectF r=bounds(b);
             paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
             canvas.drawRoundRect(r,10,10,paint);
@@ -183,14 +179,13 @@ final class CheemsTouchControls extends View {
     }
     private void down(MotionEvent e,int i){
         float x=e.getX(i),y=e.getY(i);int code=IGNORE;
-        boolean show=grabbed()||diagnostic;
-        if(show && Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
+        if(Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
             if(!hasPointer(STICK)){code=STICK;updateStick(x,y);}
             else {fingers.put(e.getPointerId(i),new Finger(IGNORE,x,y));return;}
         }else{
             for(int bi=buttons.length-1;bi>=0;bi--){
                 Button b=buttons[bi];
-                if(show&&bounds(b).contains(x,y)){code=b.code;break;}
+                if(bounds(b).contains(x,y)){code=b.code;break;}
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;

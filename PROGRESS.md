@@ -134,3 +134,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 2026-12-02 用户报告 f130876 阶段 device_token / device_token_request_failed，源代码对应 _pollDeviceToken 的非 TimeoutException、非 http.ClientException 的 Exception 分支，未证实 TLS 或网络为真实原因。针对 Dart IO 原始 SocketException/HttpException 与 502/503/504 添加有界退避重试，TLS 异常单独提示且拒绝继续，不改证书验证，格式错误单独分类。测试覆盖 socket/gateway 后恢复及 TLS 不重试；Flutter 测试与实际 APK 尚待 CI。官方协议字段保持不变，不更改 UI 主界面、所有权和家庭授权门槛。
 
 2026-12-03：用户截图显示现有 Cheems 首页微软账号及玩家名称、离线单人入口，证明 UI 已取得已验证会话；实际构建号未确认。随后点击开始游戏停在校验游戏文件。源码确认原 inspectLocalGame 逐文件串行校验 SHA1，已有进度回调未传递到首页，失败原因也被通用错误覆盖。改为4个有限并行读取 worker，保留每个文件大小、SHA1及元数据校验，进度节流并传递到启动按钮；区分 Java 准备与启动阶段，缺失/损坏文件持久弹窗，下载页复用已验证文件，PlatformException 显示固定错误码。新增进度与缺失文件回归断言。未修改认证、签名、主界面配色或授权条件；真实卡住根因和新 CI 尚未验证。
+
+真机已进入 Minecraft 欢迎页。游戏 Activity 创建时即绘制摇杆和按键并处理命中，空白区域仍支持菜单直点。
