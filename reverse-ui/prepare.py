@@ -236,3 +236,54 @@ selection = f"""
                     }}"""
 change(main,"uiManager.pageSelectedListener = { position ->","uiManager.pageSelectedListener = { position ->"+selection)
 change(gradle,"1.3.5.0-cheems-ui.2","1.3.5.0-cheems-ui.2.1")
+
+# Recompose the account screen around saved profiles and a row of login methods.
+android = "{http://schemas.android.com/apk/res/android}"
+app_ns = "{http://schemas.android.com/apk/res-auto}"
+ET.register_namespace("android", android[1:-1])
+ET.register_namespace("app", app_ns[1:-1])
+account_file = res/"layout/ui_account.xml"
+old_account = ET.parse(account_file)
+by_id = {node.get(android+"id"): node for node in old_account.iter() if node.get(android+"id")}
+def account_view(kind, **attrs):
+    return ET.Element(kind, {android+key:value for key,value in attrs.items()})
+
+account_page = account_view("LinearLayout", layout_width="match_parent",layout_height="match_parent",
+                            orientation="vertical",padding="12dp",background="@drawable/cheems_home_glass")
+method_scroll = account_view("HorizontalScrollView",layout_width="match_parent",layout_height="wrap_content",scrollbars="none")
+methods = account_view("LinearLayout",layout_width="wrap_content",layout_height="wrap_content",orientation="horizontal")
+account_page.append(method_scroll)
+method_scroll.append(methods)
+for method in ("microsoft","offline","add_login_server"):
+    tile = by_id["@+id/"+method]
+    tile.set(android+"layout_width","wrap_content")
+    tile.set(android+"layout_marginTop","0dp")
+    tile.set(android+"layout_marginEnd","8dp")
+    tile.set(android+"minHeight","48dp")
+    tile.set(android+"gravity","center_vertical")
+    tile.set(android+"background","@drawable/cheems_home_glass")
+    tile.set(android+"foreground","?attr/selectableItemBackground")
+    methods.append(tile)
+columns = account_view("LinearLayout",layout_width="match_parent",layout_height="0dp",layout_weight="1",orientation="horizontal",layout_marginTop="8dp")
+account_page.append(columns)
+for key,weight,label in (("recycler_view","2","profiles"),("server_list","1","servers")):
+    section = account_view("LinearLayout",layout_width="0dp",layout_height="match_parent",layout_weight=weight,orientation="vertical",padding="6dp")
+    columns.append(section)
+    section.append(account_view("TextView",layout_width="match_parent",layout_height="wrap_content",text="@string/cheems_"+label,textStyle="bold",textSize="16sp"))
+    items = by_id["@+id/"+key]
+    items.attrib = {android+"id":"@+id/"+key,android+"layout_width":"match_parent",android+"layout_height":"match_parent"}
+    section.append(items)
+for folder,profiles,servers in (("values","Saved accounts","Login servers"),("values-zh","已保存账号","登录服务器")):
+    f=res/folder/"cheems_home.xml"
+    labels=ET.parse(f)
+    for key,value in (("profiles",profiles),("servers",servers)):
+        ET.SubElement(labels.getroot(),"string",name="cheems_"+key).text=value
+    labels.write(f,encoding="utf-8")
+ET.ElementTree(account_page).write(account_file,encoding="utf-8")
+assert set(by_id) == {node.get(android+"id") for node in ET.parse(account_file).iter() if node.get(android+"id")}
+change(base+"res/layout/item_account.xml",'android:background="@drawable/bg_container_white"\n        app:auto_tint="true"',
+       'android:background="@drawable/cheems_home_glass"\n        android:minHeight="52dp"')
+dialog = base+"res/layout/dialog_create_account.xml"
+change(dialog,'android:padding="10dp">','android:background="@drawable/cheems_home_glass" android:padding="16dp">')
+change(dialog,'app:layout_constraintHorizontal_bias="0.5"','android:textSize="20sp" android:textStyle="bold" app:layout_constraintHorizontal_bias="0"')
+change(gradle,"1.3.5.0-cheems-ui.2.1","1.3.5.0-cheems-ui.2.2")
