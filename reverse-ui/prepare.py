@@ -154,3 +154,34 @@ for icon in list(res.glob("mipmap*/ic_launcher*"))+[res/"drawable"/"img_app.png"
     previous=subprocess.check_output(["git","-C",str(root),"show","HEAD:"+str(icon.relative_to(root))])
     assert hashlib.sha256(previous).digest()!=hashlib.sha256(icon.read_bytes()).digest(),icon
 print("Cheems brand verified: adaptive, legacy, round, splash/about and home assets.")
+
+# The landing screen owns the full viewport. Reuse native listeners for actions.
+landing = ET.Element("LinearLayout", {
+    "xmlns:android": "http://schemas.android.com/apk/res/android",
+    "android:layout_width": "match_parent", "android:layout_height": "match_parent",
+    "android:orientation": "vertical", "android:padding": "18dp",
+    "android:clickable": "true", "android:background": "@drawable/cheems_landscape"})
+def widget(parent, kind, **attrs):
+    return ET.SubElement(parent, kind, {"android:" + k: v for k, v in attrs.items()})
+top = widget(landing, "LinearLayout", layout_width="match_parent", layout_height="wrap_content", gravity="center_vertical")
+hero = widget(top, "LinearLayout", layout_width="wrap_content", layout_height="wrap_content", orientation="vertical", padding="12dp", background="@drawable/cheems_home_glass")
+for label, size in (("Cheems Launcher", "16sp"), ("@string/cheems_world", "26sp")):
+    widget(hero, "TextView", text=label, textSize=size, textStyle="bold", layout_width="wrap_content", layout_height="wrap_content")
+widget(top, "Space", layout_width="0dp", layout_height="1dp", layout_weight="1")
+actions = [("account","账号","Account"),("setting","设置","Settings"),("manage","版本","Versions"),("download","下载","Downloads"),("start","开始游戏","Play")]
+widget(landing, "Space", layout_width="1dp", layout_height="0dp", layout_weight="1")
+bar = widget(landing,"HorizontalScrollView",layout_width="match_parent",layout_height="wrap_content",fillViewport="true")
+row = widget(bar,"LinearLayout",layout_width="wrap_content",layout_height="wrap_content",gravity="end")
+for key, zh, en in actions:
+    widget(top if key in ("account","setting") else row,"Button",id="@+id/cheems_"+key,text="@string/cheems_"+key,layout_width="wrap_content",layout_height="wrap_content")
+for folder, chinese in (("values",False),("values-zh",True)):
+    labels = [(key,zh if chinese else en) for key,zh,en in actions]
+    labels.append(("world","开启你的世界" if chinese else "Open your world"))
+    ET.ElementTree(ET.fromstring("<resources>"+ "".join(f'<string name="cheems_{key}">{value}</string>' for key,value in labels)+"</resources>")).write(res/folder/"cheems_home.xml",encoding="utf-8")
+(res/"drawable"/"cheems_landscape.xml").write_text('<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/background_light" android:gravity="fill"/>')
+ET.ElementTree(landing).write(res/"layout"/"cheems_landing.xml",encoding="utf-8")
+change(layout,"    <com.tungsten.fcllibrary.component.view.FCLDynamicIsland", '    <include android:id="@+id/cheems_landing" layout="@layout/cheems_landing" />\n\n    <com.tungsten.fcllibrary.component.view.FCLDynamicIsland')
+anchor="                uiManager.init()"
+listeners="\n".join(f"                findViewById<View>(R.id.cheems_{key}).setOnClickListener {{ {key}.performClick() }}" for key,_,_ in actions)
+change(main,anchor,anchor+"\n"+listeners+"\n                title.visibility = View.GONE")
+change(main,"uiManager.pageSelectedListener = { position ->","uiManager.pageSelectedListener = { position ->\n                    findViewById<View>(R.id.cheems_landing).visibility = if (position == 0) View.VISIBLE else View.GONE\n                    title.visibility = if (position == 0) View.GONE else View.VISIBLE")
