@@ -287,3 +287,42 @@ dialog = base+"res/layout/dialog_create_account.xml"
 change(dialog,'android:padding="10dp">','android:background="@drawable/cheems_home_glass" android:padding="16dp">')
 change(dialog,'app:layout_constraintHorizontal_bias="0.5"','android:textSize="20sp" android:textStyle="bold" app:layout_constraintHorizontal_bias="0"')
 change(gradle,"1.3.5.0-cheems-ui.2.1","1.3.5.0-cheems-ui.2.2")
+
+# Startup runs in SplashActivity before the home activity is inflated.
+runtime_file = res/"layout/fragment_runtime.xml"
+source = ET.parse(runtime_file)
+def bound_types(tree):
+    return {n.get(android+"id"):n.tag for n in tree.iter() if n.get(android+"id")}
+before = bound_types(source)
+runtime_page = account_view("LinearLayout",layout_width="match_parent",layout_height="match_parent",
+                            orientation="vertical",padding="12dp")
+header = account_view("LinearLayout",layout_width="match_parent",layout_height="wrap_content",
+                      gravity="center_vertical",background="@drawable/cheems_home_glass",padding="8dp")
+runtime_page.append(header)
+header.append(account_view("ImageView",layout_width="44dp",layout_height="44dp",src="@drawable/img_app"))
+titles = account_view("LinearLayout",layout_width="0dp",layout_weight="1",layout_height="wrap_content",
+                      orientation="vertical",paddingStart="10dp")
+header.append(titles)
+titles.append(account_view("TextView",layout_width="wrap_content",layout_height="wrap_content",text="@string/app_name"))
+titles.append(account_view(before["@+id/title"],id="@+id/title",layout_width="wrap_content",layout_height="wrap_content",
+                           text="@string/splash_runtime_title",textStyle="bold",textSize="20sp"))
+install = source.find(".//*[@"+android+"id='@+id/install']")
+install.attrib = {k:v for k,v in install.attrib.items() if not k.startswith(app_ns+"layout_constraint")}
+install.set(android+"layout_width","wrap_content")
+header.append(install)
+scroll = account_view("ScrollView",id="@+id/runtime_parent",layout_width="match_parent",layout_height="0dp",layout_weight="1")
+runtime_page.append(scroll)
+grid = account_view("LinearLayout",layout_width="match_parent",layout_height="wrap_content",orientation="vertical")
+scroll.append(grid)
+cards = [n for n in source.find('ScrollView')[0] if n.tag != 'View']
+assert len(cards)==8
+for i,card in enumerate(cards):
+    if i%2==0:
+        row=account_view("LinearLayout",layout_width="match_parent",layout_height="wrap_content",baselineAligned="false")
+        grid.append(row)
+    for key,value in dict(layout_width="0dp",layout_weight="1",layout_margin="4dp",background="@drawable/cheems_home_glass").items():
+        card.set(android+key,value)
+    row.append(card)
+assert bound_types(runtime_page) == {k:v for k,v in before.items() if k!="@+id/split"}
+ET.ElementTree(runtime_page).write(runtime_file,encoding="utf-8")
+change(gradle,"1.3.5.0-cheems-ui.2.2","1.3.5.0-cheems-ui.2.3")
