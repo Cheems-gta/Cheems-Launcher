@@ -50,6 +50,7 @@ final class CheemsTouchControls extends View {
         new Button(E,"背包",.92f,.16f), new Button(ESC,"暂停",.08f,.10f)
     };
     private Button[] buttons=DEFAULT_BUTTONS;
+    private Button directionControl;
     static void validateLayout(String raw) { parseLayout(raw); }
     private static int keyCode(String key) {
         switch(key) {
@@ -86,11 +87,15 @@ final class CheemsTouchControls extends View {
         if(raw==null||raw.length()>24000)throw new IllegalArgumentException("Invalid layout");
         try {
             org.json.JSONArray items=new org.json.JSONArray(raw);
-            if(items.length()>48)throw new IllegalArgumentException("Too many controls");
+            if(items.length()>49)throw new IllegalArgumentException("Too many controls");
             Button[] parsed=new Button[items.length()];
+            int directions=0;
             for(int i=0;i<items.length();i++){
                 org.json.JSONObject item=items.getJSONObject(i);
-                if(!"key".equals(item.getString("mode")))throw new IllegalArgumentException("Unsupported control mode");
+                String mode=item.getString("mode");
+                boolean direction="direction".equals(mode);
+                if(!direction&&!"key".equals(mode))throw new IllegalArgumentException("Unsupported control mode");
+                if(direction&&(++directions>1||!"WASD".equals(item.getString("action"))))throw new IllegalArgumentException("Invalid direction control");
                 String label=item.getString("label");
                 double x=item.getDouble("x"),y=item.getDouble("y"),size=item.getDouble("size");
                 if(label.length()>48||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(size)
@@ -99,15 +104,20 @@ final class CheemsTouchControls extends View {
                 double rw=hasExtent?item.getDouble("fclWidth"):0,rh=hasExtent?item.getDouble("fclHeight"):0;
                 if(hasExtent&&(!Double.isFinite(rw)||!Double.isFinite(rh)||rw<.001||rw>1||rh<.001||rh>1))
                     throw new IllegalArgumentException("Invalid imported dimensions");
-                parsed[i]=new Button(parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
+                parsed[i]=new Button(direction?java.util.Collections.singletonList(STICK):parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
                     FclButtonStyle.parse(item.optJSONObject("fclStyle")),(float)rw,(float)rh);
             }
+            if(items.length()-directions>48)throw new IllegalArgumentException("Too many buttons");
             return parsed;
         } catch(org.json.JSONException ex){throw new IllegalArgumentException("Invalid control layout",ex);}
     }
     void applyLayout(String raw){
         Button[] parsed=parseLayout(raw);
-        releaseAll();buttons=parsed;invalidate();
+        releaseAll();
+        directionControl=null;
+        java.util.ArrayList<Button> keys=new java.util.ArrayList<>();
+        for(Button b:parsed){if(b.code==STICK)directionControl=b;else keys.add(b);}
+        buttons=keys.toArray(new Button[0]);invalidate();
     }
     private static final class Finger {
         final int code; float x,y; boolean moved;
@@ -128,10 +138,17 @@ final class CheemsTouchControls extends View {
     }
     private boolean grabbed(){return CallbackBridge.isGrabbing();}
     private float radius(){return Math.min(getWidth()*.043f,getHeight()*.075f);}
-    // Fixed circular joystick; dimensions are shared with the diagnostic.
-    float joystickCenterX(){return getWidth()*.15f;}
-    float joystickCenterY(){return getHeight()*.75f;}
-    float joystickRadius(){return Math.min(getWidth()*.09f,getHeight()*.18f);}
+    // FCL square direction geometry adapted to our existing circular touch view.
+    float joystickCenterX(){float r=joystickRadius();return Math.max(r,Math.min(getWidth()-r,getWidth()*(directionControl==null?.15f:directionControl.x)));}
+    float joystickCenterY(){float r=joystickRadius();return Math.max(r,Math.min(getHeight()-r,getHeight()*(directionControl==null?.75f:directionControl.y)));}
+    float joystickRadius(){
+        float r=Math.min(getWidth()*.09f,getHeight()*.18f);
+        if(directionControl!=null){
+            if(directionControl.relativeHeight>0)r=getHeight()*directionControl.relativeHeight/2;
+            r*=directionControl.size;
+        }
+        return Math.min(r,Math.min(getWidth(),getHeight())/2f);
+    }
     private void updateStick(float x,float y){
         float r=joystickRadius();
         if(r<=0){resetStick();return;}

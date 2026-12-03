@@ -94,6 +94,23 @@ void main() {
     expect(()=>encodeRuntimeLayout([const VirtualControl(id:'bad',label:'Q',action:'Q',fclWidth:.2)]),throwsFormatException);
     expect(defaultControls().first.halfWidth(800,30),30);
   });
+  test('FCL direction imports width-derived square and standard WASD mapping', () {
+    Map<String,dynamic> direction(int up)=>{'baseInfo':{'sizeType':'PERCENTAGE','percentageWidth':{'reference':'SCREEN_HEIGHT','size':450},
+      'percentageHeight':{'reference':'SCREEN_WIDTH','size':999},'xPosition':50,'yPosition':900,'visibilityType':'IN_GAME'},
+      'event':{'upKeycode':[up],'downKeycode':[31],'leftKeycode':[30],'rightKeycode':[32]}};
+    final result=parseFclLayout({'viewGroups':[{'viewData':{'directionList':[direction(99),direction(17),direction(17)]}}]},800,400);
+    expect(result.skipped,2);
+    final c=directionControl(decodeLayout(encodeRuntimeLayout(result.controls)));
+    expect(c.mode,'direction');
+    expect(c.fclHeight,.45);
+    expect(c.fclWidth,.225);
+    expect(c.x,closeTo(.15125,.0001));
+    expect(c.y,closeTo(.72,.0001));
+    expect(directionRadius(c,800,400),90);
+    expect(directionRadius(c.copyWith(size:1.5),800,400),135);
+    expect(directionControl([]),defaultDirectionControl);
+    expect(()=>encodeRuntimeLayout([c,c]),throwsFormatException);
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

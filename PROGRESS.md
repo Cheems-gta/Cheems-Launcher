@@ -152,3 +152,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 2026-12-03 第78版第三批 FCL 移植：V76 47096072351 已成功并有完整归档 15714641455；V77 仍在运行。固定 FCL 源码提取 ControlButton.refreshStyle 的 GradientDrawable 设置序列和原始默认控制器样式，生成 FclButtonStyle.java；游戏中普通/按下分别使用 FCL 背景、边框、圆角、文字色/字号，触点状态决定按下外观。FCL JSON 命名 buttonStyles 的12字段保留到现有布局及编辑预览，Dart/native 对颜色和尺寸边界归一化；旧布局默认使用 FCL 默认样式。新增导入/持久化测试，APK 附生成源码与许可。布局仍由 Cheems View 管理，尚未移植 FCL 完整控件、样式编辑器、分组及方向样式。登录、下载、Java 和主页不改。V78 尚未构建验收，实际视觉和触控未验证。
 
 2026-12-03 V79 第四批移植：V76、V77 CI 已成功，V78 仍在执行（47098879348）。依据固定 FCL ControlButton.refreshBaseInfo 与 BaseInfoData 保留独立宽高，不再将 FCL 按键压成方形。导入时归一化，预览、持久化、native 绘制和命中一致；旧存档兼容。加入矩形尺寸 Dart 回归、将 Ctrl+Q 的 JVM 诊断触点移至矩形边缘（旧方形外）。未执行本地 Flutter/Android 构建，CI 和真机待验证。登录、Java、下载、主页不改。
+
+2026-12-03 V80 第五批：V78/V79 CI 仍在执行。参照 pinned FCL ControlDirection.getSize、refreshBaseInfo 和标准方向事件模型，导入单个可见 WASD 方向控件的位置和宽度，保留旧布局默认摇杆，可拖动/调整大小并保存。native 解析独立方向记录，换布局前释放所有按键，实际绘制/命中/方向计算共享位置。新增 Dart 方向导入回归，合成多指诊断移至新摇杆位置并检查几何、取消与方向转换；未运行本地 Flutter/Android 构建，CI/真机待验。仍使用圆形摇杆，不迁移 FCL BUTTON/ROCKER 样式、跟随、蹲键和任意绑定，登录/下载/Java 不改。

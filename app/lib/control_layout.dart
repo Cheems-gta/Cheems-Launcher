@@ -70,12 +70,15 @@ class VirtualControl {
   Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
-    mode: j['mode'] == 'text' ? 'text' : 'key',
+    mode: j['mode'] == 'text' ? 'text' : j['mode']=='direction' ? 'direction' : 'key',
     fclWidth:(j['fclWidth'] as num?)?.toDouble(), fclHeight:(j['fclHeight'] as num?)?.toDouble(),
     fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
 }
+const defaultDirectionControl=VirtualControl(id:'direction',label:'摇杆',action:'WASD',mode:'direction',x:.15,y:.75);
+VirtualControl directionControl(List<VirtualControl> controls) => controls.firstWhere((c)=>c.mode=='direction',orElse:()=>defaultDirectionControl);
+double directionRadius(VirtualControl c,double w,double h) => ((c.fclHeight==null ? (w*.09<h*.18?w*.09:h*.18) : h*c.fclHeight!/2)*c.size).clamp(0.0,(w<h?w:h)/2).toDouble();
 String encodeLayout(List<VirtualControl> controls) => jsonEncode(controls.map((c) => c.toJson()).toList());
 List<VirtualControl> decodeLayout(String source) => (jsonDecode(source) as List)
   .map((j) => VirtualControl.fromJson(j as Map<String, dynamic>)).toList();
@@ -108,8 +111,10 @@ List<VirtualControl> loadControlLayout(String? current, String? legacy) =>
   current != null ? decodeLayout(current) : legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
 
 String encodeRuntimeLayout(List<VirtualControl> controls) {
-  final active = controls.where((c) => c.mode == 'key' && supportedControlAction(c.action)).toList();
-  if (active.length > 48) throw const FormatException('Too many active controls');
+  final directions=controls.where((c)=>c.mode=='direction').toList();
+  if(directions.length>1 || directions.any((c)=>c.action!='WASD')) throw const FormatException('Only one WASD direction control is supported');
+  final active = controls.where((c) => c.mode=='direction' || (c.mode == 'key' && supportedControlAction(c.action))).toList();
+  if (active.length-directions.length > 48) throw const FormatException('Too many active controls');
   for (final c in active) {
     if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite ||
         ((c.fclWidth!=null || c.fclHeight!=null) && (!validFclExtent(c.fclWidth)||!validFclExtent(c.fclHeight)))) {
@@ -180,11 +185,35 @@ const _fclKeys = <int,String>{
     }
   }
   var skipped = 0;
+  var hasDirection=false;
   for (final group in document['viewGroups']) {
     final data = group['viewData'];
     if (data is! Map) continue;
     final directions = data['directionList'];
-    if (directions is List) skipped += directions.length;
+    if (directions is List) {
+      for(final direction in directions) {
+        if(direction is! Map || hasDirection || group['visibility']=='GONE' || group['visibility']=='INVISIBLE') {skipped++;continue;}
+        final base=direction['baseInfo'], event=direction['event'];
+        bool single(dynamic keys,int code)=>keys is List && keys.length==1 && keys.first==code;
+        if(base is! Map || event is! Map || base['visibilityType']=='MENU' ||
+            !single(event['upKeycode'],17)||!single(event['downKeycode'],31)||
+            !single(event['leftKeycode'],30)||!single(event['rightKeycode'],32)) {skipped++;continue;}
+        // FCL ControlDirection.getSize uses width alone for a square control.
+        final part=base['percentageWidth'];
+        final double d;
+        if(base['sizeType']=='ABSOLUTE' && base['absoluteWidth'] is num) {
+          d=(base['absoluteWidth'] as num).toDouble();
+        } else if(part is Map && part['size'] is num) {
+          d=(part['reference']=='SCREEN_HEIGHT'?height:width)*(part['size'] as num)/1000;
+        } else {skipped++;continue;}
+        if(!validFclExtent(d/width)||!validFclExtent(d/height)||
+            base['xPosition'] is! num||base['yPosition'] is! num) {skipped++;continue;}
+        final x=(base['xPosition'] as num)/1000,y=(base['yPosition'] as num)/1000;
+        controls.add(VirtualControl(id:'direction',label:'摇杆',action:'WASD',mode:'direction',
+          fclWidth:d/width,fclHeight:d/height).copyWith(x:(x*(width-d)+d/2)/width,y:(y*(height-d)+d/2)/height));
+        hasDirection=true;
+      }
+    }
     for (final button in data['buttonList'] ?? const []) {
       final base = button['baseInfo'];
       final event = button['event']?['pressEvent'];
@@ -194,7 +223,7 @@ const _fclKeys = <int,String>{
       final key = mapped.isNotEmpty && mapped.every((k)=>k!=null)
           ? mapped.cast<String>().join('+') : null;
       if (group['visibility'] == 'GONE' || group['visibility'] == 'INVISIBLE' ||
-          key == null || !supportedControlAction(key) || base is! Map || controls.length >= 48 ||
+          key == null || !supportedControlAction(key) || base is! Map || controls.length-(hasDirection?1:0) >= 48 ||
           event?['autoKeep']==true || event?['autoClick']==true) { skipped++; continue; }
       double dimension(String axis) {
         if (base['sizeType'] == 'ABSOLUTE') return (base['absolute$axis'] as num).toDouble();
@@ -210,6 +239,6 @@ const _fclKeys = <int,String>{
         .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height));
     }
   }
-  if (controls.isEmpty) throw const FormatException('此布局没有可导入的普通按键或组合键');
+  if (controls.isEmpty) throw const FormatException('此布局没有可导入的普通按键、组合键或 WASD 方向控件');
   return (controls:controls, skipped:skipped);
 }

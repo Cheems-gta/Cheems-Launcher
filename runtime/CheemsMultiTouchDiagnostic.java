@@ -60,6 +60,11 @@ final class CheemsMultiTouchDiagnostic {
                 case 7: stickDx=0;stickDy=-.72f;send(MotionEvent.ACTION_MOVE, 0, 1, .61f, .54f); break;
                 case 8: send(MotionEvent.ACTION_UP, 0, 1, .61f, .54f); break;
                 case 9:
+                    controls.applyLayout("[{\"label\":\"WASD\",\"action\":\"WASD\",\"mode\":\"direction\",\"x\":0.30,\"y\":0.55,\"size\":1,\"fclWidth\":0.15,\"fclHeight\":0.30}]");
+                    if(Math.abs(controls.joystickCenterX()/controls.getWidth()-.30f)>.01f ||
+                        Math.abs(controls.joystickCenterY()/controls.getHeight()-.55f)>.01f ||
+                        Math.abs(controls.joystickRadius()/controls.getHeight()-.15f)>.01f)
+                        throw new IllegalStateException("Imported direction geometry mismatch");
                     downTime = SystemClock.uptimeMillis();
                     send(MotionEvent.ACTION_DOWN, 0, 1, .48f, .45f);
                     break;

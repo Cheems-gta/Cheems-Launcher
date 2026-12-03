@@ -46,3 +46,5 @@
 - FCL ControlButton.refreshStyle 的 drawable 设置从 pinned 源生成 FclButtonStyle.java，默认值来自 upstream 控制器；12个样式字段经 Dart JSON 保持到 native，原有 View 绘制上使用 drawable 与 text sp。独立触点决定按下样式，命中范围保持原有。
 
 - V79 FCL BaseInfoData 独立宽高：导入依据上游尺寸/剩余空间定位公式，按导入屏幕归一化为 fclWidth/fclHeight；Flutter 预览和 native 绘制/命中共享矩形及缩放边界。旧存档仍使用方形规则；不是完整上游原生 View 或动态 dp/reference 模型。
+
+- V80 FCL ControlDirection.getSize/refreshBaseInfo 适配：单一标准 WASD directionList 控件以宽度计算正方形区域，导入归一化位置和尺寸，编辑器允许移动及缩放；运行层仍使用既有 FCL-derived 八方向圆形输入，不迁移原生方向 View、跟随模式、蹲键或任意映射。
