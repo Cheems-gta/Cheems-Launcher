@@ -71,3 +71,82 @@ String encodeRuntimeLayout(List<VirtualControl> controls) {
   }
   return encodeLayout(active.map((c) => c.copyWith(action:c.action.trim().toUpperCase())).toList());
 }
+
+const _fclKeys = <int,String>{
+  1: 'ESC',
+  2: '1',
+  3: '2',
+  4: '3',
+  5: '4',
+  6: '5',
+  7: '6',
+  8: '7',
+  9: '8',
+  10: '9',
+  11: '0',
+  14: 'BACKSPACE',
+  15: 'TAB',
+  16: 'Q',
+  18: 'E',
+  19: 'R',
+  20: 'T',
+  21: 'Y',
+  22: 'U',
+  23: 'I',
+  24: 'O',
+  25: 'P',
+  28: 'ENTER',
+  29: 'CTRL',
+  33: 'F',
+  34: 'G',
+  35: 'H',
+  36: 'J',
+  37: 'K',
+  38: 'L',
+  42: 'SHIFT',
+  44: 'Z',
+  45: 'X',
+  46: 'C',
+  47: 'V',
+  48: 'B',
+  49: 'N',
+  50: 'M',
+  56: 'ALT',
+  57: 'SPACE',
+  1000: 'MOUSE_LEFT',
+  1002: 'MOUSE_RIGHT',
+  1003: 'SCROLL_UP',
+  1004: 'SCROLL_DOWN',
+};
+
+({List<VirtualControl> controls, int skipped}) parseFclLayout(dynamic document, double width, double height) {
+  if (document is! Map || document['viewGroups'] is! List) throw const FormatException('请选择 FCL 控制布局 JSON');
+  final controls = <VirtualControl>[];
+  var skipped = 0;
+  for (final group in document['viewGroups']) {
+    final data = group['viewData'];
+    if (data is! Map) continue;
+    final directions = data['directionList'];
+    if (directions is List) skipped += directions.length;
+    for (final button in data['buttonList'] ?? const []) {
+      final base = button['baseInfo'];
+      final event = button['event']?['pressEvent'];
+      final codes = event?['outputKeycodes'];
+      final key = codes is List && codes.length == 1 ? _fclKeys[codes.first] : null;
+      if (group['visibility'] == 'GONE' || group['visibility'] == 'INVISIBLE' ||
+          key == null || base is! Map || controls.length >= 48) { skipped++; continue; }
+      double dimension(String axis) {
+        if (base['sizeType'] == 'ABSOLUTE') return (base['absolute$axis'] as num).toDouble();
+        final part = base['percentage$axis'];
+        return (part['reference'] == 'SCREEN_HEIGHT' ? height : width) * (part['size'] as num) / 1000;
+      }
+      final w = dimension('Width'), h = dimension('Height');
+      final x = (base['xPosition'] as num) / 1000, y = (base['yPosition'] as num) / 1000;
+      final label = button['text']?.toString() ?? key;
+      controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key)
+        .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, size:h/(.15*height)));
+    }
+  }
+  if (controls.isEmpty) throw const FormatException('此布局没有可导入的单键');
+  return (controls:controls, skipped:skipped);
+}

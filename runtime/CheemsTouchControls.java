@@ -85,7 +85,9 @@ final class CheemsTouchControls extends View {
     }
     private static final class Finger {
         final int code; float x,y; boolean moved;
-        Finger(int code,float x,float y){this.code=code;this.x=x;this.y=y;}
+        final float originX,originY;
+        boolean dragging;
+        Finger(int code,float x,float y){originX=x;originY=y;this.code=code;this.x=x;this.y=y;}
     }
     CheemsTouchControls(Context context,boolean diagnostic){
         super(context);this.diagnostic=diagnostic;setFocusable(true);
@@ -189,7 +191,7 @@ final class CheemsTouchControls extends View {
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;
-                if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);hold(LEFT);}}
+                if(!hasPointer(mode)){code=mode;if(mode==MENU)cursor(x,y);}
             }
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
@@ -208,7 +210,14 @@ final class CheemsTouchControls extends View {
                 float dy=(y-f.y)*CallbackBridge.windowHeight/Math.max(1,getHeight());
                 CallbackBridge.deltaX=dx;CallbackBridge.deltaY=dy;
                 CallbackBridge.sendCursorPos(CallbackBridge.mouseX+dx,CallbackBridge.mouseY+dy);
-            }else if(f.code==MENU)cursor(x,y);
+            }else if(f.code==MENU){
+                if(!f.dragging && Math.hypot(x-f.originX,y-f.originY)>android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop()){
+                    cursor(f.originX,f.originY);
+                    hold(LEFT);
+                    f.dragging=true;
+                }
+                cursor(x,y);
+            }
             f.x=x;f.y=y;
         }
     }
@@ -219,7 +228,7 @@ final class CheemsTouchControls extends View {
         if(f.code==MENU)cursor(e.getX(index),e.getY(index));
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==STICK)resetStick();
-        else if(f.code==MENU)release(LEFT);else release(f.code);
+        else if(f.code==MENU){if(!f.dragging)hold(LEFT);release(LEFT);}else release(f.code);
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){

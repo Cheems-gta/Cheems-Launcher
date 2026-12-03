@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:file_selector/file_selector.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,6 +44,26 @@ class _ControlsEditorState extends State<ControlsEditor> {
       if (!mounted) return;
       setState(() => warning = '保存失败，请重试。');
     } finally { if (mounted) setState(() => saving = false); }
+  }
+  Future<void> importFcl() async {
+    final screen = MediaQuery.sizeOf(context);
+    try {
+      final file = await openFile(acceptedTypeGroups: const [
+        XTypeGroup(label: 'FCL JSON', extensions: ['json'], mimeTypes: ['application/json','text/plain'])
+      ]);
+      if (file == null || !mounted) return;
+      if (await file.length() > 4 * 1024 * 1024) throw const FormatException('布局文件超过 4 MB');
+      final result = parseFclLayout(jsonDecode(await file.readAsString()), screen.width, screen.height);
+      if (!mounted) return;
+      setState(() {
+        controls = result.controls;
+        selected = null;
+        dirty = true;
+        warning = '已导入 ${controls.length} 个单键，跳过 ${result.skipped} 个控件。检查位置后点保存。';
+      });
+    } catch (error) {
+      if (mounted) setState(() => warning = error is FormatException ? error.message : '无法读取 FCL JSON 文件');
+    }
   }
   void replace(VirtualControl value) {
     setState(() {
@@ -98,6 +120,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
     final current = matches.isEmpty ? null : matches.first;
     return Scaffold(
       appBar:AppBar(title:const Text('虚拟按键编辑器'),actions:[
+        IconButton(tooltip:"导入 FCL 布局",onPressed:loading||saving?null:importFcl,icon:const Icon(Icons.file_open)),
         TextButton.icon(onPressed:loading||saving?null:save,icon:const Icon(Icons.save_outlined),label:Text(dirty?'保存*':'保存')),
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
