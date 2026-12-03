@@ -136,6 +136,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     try {
       await (await SharedPreferences.getInstance()).setString('launcher_local_profile',value);
       if (mounted) setState(() => profileName = value);
+      await refreshOfflineGameProfile();
     } catch (_) { if (mounted) notify('无法保存本地档案'); }
   }
   Future<void> refresh() async {
@@ -254,7 +255,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (forget) {
         await BrowserSignIn.signOut(preferences);
       } else {
-        BrowserSignIn.switchToOffline(preferences);
+        await BrowserSignIn.switchToOffline(preferences);
       }
       await refreshOfflineGameProfile();
     } catch (_) {
@@ -280,7 +281,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(online ?? offline ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':offline!=null?'离线单人游戏':profileName.isEmpty?'选择登录方式':'本地昵称',style:const TextStyle(fontSize:12)),
+            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'离线单人试玩':'离线单人游戏'):profileName.isEmpty?'选择登录方式':'本地昵称',style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
@@ -289,16 +290,16 @@ class _LauncherHomeState extends State<LauncherHome> {
             OutlinedButton.icon(onPressed:signingIn ? null : changeMicrosoftAccount,
               icon:const Icon(Icons.account_circle_outlined,size:17),
               label:Text(signingIn ? '正在授权' : '微软设备码登录')),
-          if (online != null && offline != null)
+          if (online != null || offline == null)
             OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
-              icon:const Icon(Icons.wifi_off,size:17),label:const Text('切换到离线单人')),
+              icon:const Icon(Icons.wifi_off,size:17),label:Text(online == null ? '离线登录' : '切换到离线单人')),
           if (online != null || offline != null)
             TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
-              child:const Text('退出微软账号')),
+              child:const Text('退出账号')),
 
         ]),
         if (online == null && offline == null)
-          const Text('完成一次正版验证后，即可离线玩单人游戏。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
+          const Text('离线登录可直接单人试玩。已验证的玩家档案可离线玩完整版。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
       ]),
     ));
   }

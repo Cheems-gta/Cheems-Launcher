@@ -44,7 +44,18 @@ class DeviceAuthorization {
 
 class OfflineGameProfile {
   final String profileId, playerName;
-  const OfflineGameProfile._(this.profileId, this.playerName);
+  final bool demo;
+  const OfflineGameProfile._(this.profileId, this.playerName, {this.demo = false});
+
+  factory OfflineGameProfile.local(String? nickname) {
+    final name = nickname != null && RegExp(r'^[A-Za-z0-9_]{1,16}$').hasMatch(nickname)
+        ? nickname : 'Player';
+    final bytes = List<int>.of(md5.convert(utf8.encode('OfflinePlayer:$name')).bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x30;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final id = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+    return OfflineGameProfile._(id, name, demo: true);
+  }
 
   static OfflineGameProfile? restore(String? value) {
     final match = RegExp(r'^([0-9a-fA-F]{32}):([A-Za-z0-9_]{1,16})$')

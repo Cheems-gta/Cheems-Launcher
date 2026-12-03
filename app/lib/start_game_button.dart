@@ -68,9 +68,10 @@ class _StartGameButtonState extends State<StartGameButton> {
       if (version.id != '1.21.1') throw const LaunchPlanFailure('请选择 1.21.1 正式版');
       final preferences = await SharedPreferences.getInstance();
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      final offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
+      var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
       if (BrowserSignIn.session == null && offlineProfile == null) {
-        await BrowserSignIn.signIn(context);
+        await BrowserSignIn.switchToOffline(preferences);
+        offlineProfile = BrowserSignIn.offlineProfile(preferences);
         if (!mounted) return;
         widget.onAccountChanged?.call();
       }

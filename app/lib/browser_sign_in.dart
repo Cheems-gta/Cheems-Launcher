@@ -17,18 +17,22 @@ class BrowserSignIn {
     return _session;
   }
 
-  static OfflineGameProfile? offlineProfile(SharedPreferences preferences) =>
-      OfflineGameProfile.restore(preferences.getString(_offlineProfileKey));
+  static const _localLoginKey = 'launcher_local_login';
 
-  static void switchToOffline(SharedPreferences preferences) {
-    if (offlineProfile(preferences) == null) {
-      throw const AuthFailure('verified_offline_profile_required');
+  static OfflineGameProfile? offlineProfile(SharedPreferences preferences) =>
+      OfflineGameProfile.restore(preferences.getString(_offlineProfileKey)) ??
+      (preferences.getBool(_localLoginKey) == true
+          ? OfflineGameProfile.local(preferences.getString('launcher_local_profile')) : null);
+
+  static Future<void> switchToOffline(SharedPreferences preferences) async {
+    if (offlineProfile(preferences) == null && !await preferences.setBool(_localLoginKey, true)) {
+      throw const AuthFailure('offline_profile_save_failed');
     }
     _session = null;
   }
 
   static Future<void> signOut(SharedPreferences preferences) async {
-    if (!await preferences.remove(_offlineProfileKey)) {
+    if (!await preferences.remove(_localLoginKey) || !await preferences.remove(_offlineProfileKey)) {
       throw const AuthFailure('offline_profile_remove_failed');
     }
     _session = null;
@@ -47,11 +51,11 @@ class BrowserSignIn {
       );
       if (result is AuthFailure) throw result;
       if (result is! VerifiedSession) throw const AuthFailure('authorization_cancelled');
-      _session = result;
       final preferences = await SharedPreferences.getInstance();
       if (!await preferences.setString(_offlineProfileKey, result.offlineProfile.encode())) {
         throw const AuthFailure('offline_profile_save_failed');
       }
+      _session = result;
     } finally {
       client.close();
       _inProgress = false;

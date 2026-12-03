@@ -63,7 +63,7 @@ void main() {
       'launcher_local_profile': 'OtherName',
     });
     final prefs = await SharedPreferences.getInstance();
-    BrowserSignIn.switchToOffline(prefs);
+    await BrowserSignIn.switchToOffline(prefs);
     expect(BrowserSignIn.session, isNull);
     final profile = BrowserSignIn.offlineProfile(prefs)!;
     expect(profile.playerName, 'TestPlayer');
@@ -75,7 +75,16 @@ void main() {
     expect(OfflineGameProfile.restore('TestPlayer'),isNull);
     await BrowserSignIn.signOut(prefs);
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
-    expect(() => BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
+    await BrowserSignIn.switchToOffline(prefs);
+    final local = BrowserSignIn.offlineProfile(prefs)!;
+    expect(local.playerName, 'OtherName');
+    expect(plan.argumentsForOffline(local), containsAll(['--demo', '--disableMultiplayer', '--disableChat']));
+    await prefs.reload();
+    expect(BrowserSignIn.offlineProfile(prefs)!.profileId, local.profileId);
+    await BrowserSignIn.signOut(prefs);
+    await prefs.remove('launcher_local_profile');
+    await BrowserSignIn.switchToOffline(prefs);
+    expect(BrowserSignIn.offlineProfile(prefs)!.playerName, 'Player');
     await write('versions/1.21.1/1.21.1.jar',[0]);
     await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()
       .having((e)=>e.reason,'reason','game_data_not_verified')
