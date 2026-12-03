@@ -168,7 +168,7 @@ hero = widget(top, "LinearLayout", layout_width="wrap_content", layout_height="w
 for label, size in (("Cheems Launcher", "16sp"), ("@string/cheems_world", "26sp")):
     widget(hero, "TextView", text=label, textSize=size, textStyle="bold", layout_width="wrap_content", layout_height="wrap_content")
 widget(top, "Space", layout_width="0dp", layout_height="1dp", layout_weight="1")
-actions = [("account","账号","Account"),("setting","设置","Settings"),("manage","版本","Versions"),("download","下载","Downloads"),("start","开始游戏","Play")]
+actions = [("account","账号","Account"),("setting","设置","Settings"),("version_card","版本","Versions"),("download","下载","Downloads"),("start","开始游戏","Play")]
 widget(landing, "Space", layout_width="1dp", layout_height="0dp", layout_weight="1")
 bar = widget(landing,"HorizontalScrollView",layout_width="match_parent",layout_height="wrap_content",fillViewport="true")
 row = widget(bar,"LinearLayout",layout_width="wrap_content",layout_height="wrap_content",gravity="end")
@@ -182,6 +182,57 @@ for folder, chinese in (("values",False),("values-zh",True)):
 ET.ElementTree(landing).write(res/"layout"/"cheems_landing.xml",encoding="utf-8")
 change(layout,"    <com.tungsten.fcllibrary.component.view.FCLDynamicIsland", '    <include android:id="@+id/cheems_landing" layout="@layout/cheems_landing" />\n\n    <com.tungsten.fcllibrary.component.view.FCLDynamicIsland')
 anchor="                uiManager.init()"
-listeners="\n".join(f"                findViewById<View>(R.id.cheems_{key}).setOnClickListener {{ {key}.performClick() }}" for key,_,_ in actions)
+listeners="\n".join(f"                findViewById<View>(R.id.cheems_{key}).setOnClickListener {{ {'versionCard' if key == 'version_card' else key}.performClick() }}" for key,_,_ in actions)
 change(main,anchor,anchor+"\n"+listeners+"\n                title.visibility = View.GONE")
 change(main,"uiManager.pageSelectedListener = { position ->","uiManager.pageSelectedListener = { position ->\n                    findViewById<View>(R.id.cheems_landing).visibility = if (position == 0) View.VISIBLE else View.GONE\n                    title.visibility = if (position == 0) View.GONE else View.VISIBLE")
+
+# Give secondary pages their own horizontal navigation and the full content width.
+nav = ET.Element("HorizontalScrollView", {
+    "xmlns:android":"http://schemas.android.com/apk/res/android",
+    "android:layout_width":"match_parent", "android:layout_height":"48dp",
+    "android:background":"@drawable/cheems_home_glass", "android:scrollbars":"none",
+    "android:fillViewport":"true", "android:visibility":"gone"})
+tabs = widget(nav,"LinearLayout",layout_width="wrap_content",layout_height="match_parent", gravity="center_vertical")
+routes = [("home","Cheems"),("versionCard","version"),("manage","manage"),("download","download"),("account","account"),("controller","controller"),("multiplayer","multiplayer"),("setting","setting"),("back","button_back")]
+for target,label in routes:
+    widget(tabs,"Button",id="@+id/cheems_nav_"+target.lower(),layout_width="wrap_content",
+           layout_height="match_parent",minWidth="56dp",text=label if target=="home" else "@string/"+label,
+           textAllCaps="false",background="?attr/selectableItemBackground")
+ET.ElementTree(nav).write(res/"layout"/"cheems_navigation.xml",encoding="utf-8")
+pager = (root/layout).read_text().split('    <androidx.viewpager2.widget.ViewPager2')[1].split('/>')[0]
+change(layout, '    <androidx.viewpager2.widget.ViewPager2'+pager+'/>',
+       '''    <include android:id="@+id/cheems_navigation" layout="@layout/cheems_navigation"
+        android:layout_width="0dp" android:layout_height="48dp"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+    <androidx.viewpager2.widget.ViewPager2 android:id="@+id/ui_layout"
+        android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/cheems_navigation" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>''')
+wire = "\n".join(f"                findViewById<View>(R.id.cheems_nav_{target.lower()}).setOnClickListener {{ {target}.performClick() }}" for target,_ in routes)
+change(main,anchor,anchor+"\n"+wire+"\n                leftMenu.visibility = View.GONE\n                rightMenu.visibility = View.GONE")
+change(main,"uiManager.pageSelectedListener = { position ->","uiManager.pageSelectedListener = { position ->\n                    findViewById<View>(R.id.cheems_navigation).visibility = if (position == 0) View.GONE else View.VISIBLE")
+# Components under the pager are kept for data binding and dialog launch callbacks.
+change(layout,'android:elevation="100dp"\n        android:paddingStart','android:visibility="gone"\n        android:paddingStart')
+change(layout,'android:elevation="100dp"\n        app:layout_constraintEnd','android:visibility="gone"\n        app:layout_constraintEnd')
+for page in ("manage","setting","controller","multiplayer","download","version","account"):
+    page_file=res/"layout"/f"ui_{page}.xml"
+    data=page_file.read_text()
+    first=data.index('android:layout_width=')
+    data=data[:first]+'android:background="@drawable/cheems_home_glass"\n    '+data[first:]
+    page_file.write_text(data.replace('@drawable/bg_tab_top_rounded','@drawable/cheems_home_glass'))
+    ET.parse(page_file)
+
+# Show the active destination, including pages reached with the Android back key.
+order = ("home","manage","download","controller","multiplayer","setting","account","versioncard")
+ids = ", ".join("R.id.cheems_nav_"+key for key in order)
+selection = f"""
+                    listOf({ids}).forEachIndexed {{ index, id ->
+                        findViewById<android.widget.Button>(id).apply {{
+                            isSelected = index == position
+                            paint.isUnderlineText = isSelected
+                            invalidate()
+                        }}
+                    }}"""
+change(main,"uiManager.pageSelectedListener = { position ->","uiManager.pageSelectedListener = { position ->"+selection)
+change(gradle,"1.3.5.0-cheems-ui.2","1.3.5.0-cheems-ui.2.1")
