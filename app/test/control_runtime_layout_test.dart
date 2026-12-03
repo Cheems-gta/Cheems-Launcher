@@ -33,6 +33,29 @@ void main() {
     expect(custom.size,1.5);
     expect(custom.x,closeTo(.737, .001));
   });
+  test('FCL press chords survive encoding and keep order', () {
+    for(final action in ['CTRL+Q','shift + e','ALT+MOUSE_LEFT']) {
+      expect(supportedControlAction(action),true,reason:action);
+    }
+    for(final action in ['CTRL+CTRL','Q++E','CTRL+SCROLL_UP','CTRL+W','CTRL+F12']) {
+      expect(supportedControlAction(action),false,reason:action);
+    }
+    final item=const VirtualControl(id:'combo',label:'combo',action:'ctrl + q');
+    expect(decodeLayout(encodeRuntimeLayout([item])).single.action,'CTRL+Q');
+  });
+  test('FCL button outputKeycodes list imported without discarding multi-key output', () {
+    Map<String,dynamic> button(List<int> keys,{bool autoKeep=false})=> {
+      'text':'combo',
+      'baseInfo':{'sizeType':'ABSOLUTE','absoluteWidth':50,'absoluteHeight':50,
+          'xPosition':800,'yPosition':750},
+      'event':{'pressEvent':{'outputKeycodes':keys,'autoKeep':autoKeep}}
+    };
+    final result=parseFclLayout({'viewGroups':[{'visibility':'VISIBLE','viewData':{
+      'buttonList':[button([29,16]),button([16,99999]),button([16,16]),button([16],autoKeep:true)]
+    }}]},800,400);
+    expect(result.controls.single.action,'CTRL+Q');
+    expect(result.skipped,3);
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

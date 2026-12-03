@@ -5,3 +5,5 @@ GPL-3.0-only derived input methods, source: https://github.com/FCL-Team/FoldCraf
 Scope: upstream eight-direction selection, key-list press/release output, direct click scheduling. Cheems still provides the Android View, layout importer, drawing, multi-pointer ownership, coordinate scaling, key reference counting, and lifecycle release. The full FCL editor, button styles, group management, long-press/toggle events, and SDL bridge are not yet migrated. This is not a full FCL control subsystem replacement. Existing auth, Java and launcher UI unchanged.
 
 Reproduce extraction: checkout the pinned revision, run python3 runtime/fcl_input_core/generate.py <checkout> runtime/fcl_input_core/generated/FclInputCore.java. CI compiles and exercises the extracted core, then existing real JVM callback tests. ARM64 physical-device input remains a separate acceptance step.
+
+Stage 2: ordinary press-event key lists are now imported and dispatched as bounded chords through the upstream-derived KeyOutput. The existing editor accepts CTRL+Q etc.; single-key layouts remain compatible. Toggle, repeat, full event schema, native FCL views, and grouping remain pending.

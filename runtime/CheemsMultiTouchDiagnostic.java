@@ -74,7 +74,7 @@ final class CheemsMultiTouchDiagnostic {
                 case 15: send(MotionEvent.ACTION_UP, 0, 1, .48f, .45f);break;
                 case 16:
                     // Same JSON parser and overlay as the saved game layout.
-                    controls.applyLayout("[{\"id\":\"custom\",\"label\":\"Q\",\"action\":\"Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1.5}]");
+                    controls.applyLayout("[{\"id\":\"custom\",\"label\":\"CTRL+Q\",\"action\":\"CTRL+Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1.5}]");
                     downTime=SystemClock.uptimeMillis();
                     customTap(MotionEvent.ACTION_DOWN,.70f);break;
                 case 17: customTap(MotionEvent.ACTION_UP,.70f);break;

@@ -40,3 +40,5 @@
 - v2 自定义布局：保存归一化中心与大小，旧 v1 迁移去除 WASD 并补齐基础键；Dart 将支持的键盘/鼠标动作经 MethodChannel 和非导出 Activity Bundle 传递，native 验证最多48项并绘制/命中同一几何范围。诊断固定 JSON 的 Q 触控回调，游戏授权门槛不变。文字配置保留但不发送。
 
 - FCL GPL-3.0 输入核心移植：CI 固定源码并提取真实方法，生成 FclInputCore；Cheems overlay 仅保留布局、View 生命周期、多指/GLFW 适配，现有事件核心由提取方法驱动。全编辑器与布局模型待后续移植。
+
+- FCL pressEvent.outputKeycodes 有序列表适配为现有布局 action 的 + 分隔表示，Dart 和 native 双重校验；每个 pointer 的 FclInputCore.KeyOutput 使用完整列表并保持引用计数。原有单键存档兼容，滚轮仅单键，WASD 仍由摇杆负责。

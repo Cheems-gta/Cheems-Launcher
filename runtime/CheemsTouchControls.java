@@ -28,12 +28,16 @@ final class CheemsTouchControls extends View {
     private static final int[] MOVE_KEYS = {87,68,83,65};
     private final boolean diagnostic;
     private static final class Button {
-        final int code; final String label; final float x,y,size;
+        final int code; final java.util.List<Integer> keys; final String label; final float x,y,size;
         Button(int code,String label,float x,float y) {
             this(code,label,x,y,1);
         }
         Button(int code,String label,float x,float y,float size) {
-            this.code=code; this.label=label; this.x=x; this.y=y; this.size=size;
+            this(java.util.Collections.singletonList(code),label,x,y,size);
+        }
+        Button(java.util.List<Integer> keys,String label,float x,float y,float size) {
+            this.keys=java.util.Collections.unmodifiableList(new java.util.ArrayList<>(keys));
+            this.code=keys.get(0); this.label=label; this.x=x; this.y=y; this.size=size;
         }
     }
     private static final Button[] DEFAULT_BUTTONS = {
@@ -62,6 +66,18 @@ final class CheemsTouchControls extends View {
                 throw new IllegalArgumentException("Unsupported control key");
         }
     }
+    private static java.util.List<Integer> parseKeys(String action) {
+        String[] parts=action.split("\\+",-1);
+        if(parts.length<1||parts.length>8)throw new IllegalArgumentException("Invalid key chord length");
+        java.util.ArrayList<Integer> keys=new java.util.ArrayList<>();
+        for(String part:parts) {
+            int code=keyCode(part);
+            if(keys.contains(code)||(parts.length>1&&(code==SCROLL_UP||code==SCROLL_DOWN)))
+                throw new IllegalArgumentException("Invalid key chord");
+            keys.add(code);
+        }
+        return keys;
+    }
     private static Button[] parseLayout(String raw) {
         if(raw==null||raw.length()>24000)throw new IllegalArgumentException("Invalid layout");
         try {
@@ -75,7 +91,7 @@ final class CheemsTouchControls extends View {
                 double x=item.getDouble("x"),y=item.getDouble("y"),size=item.getDouble("size");
                 if(label.length()>48||!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(size)
                     ||x<0||x>1||y<0||y>1||size<.65||size>1.6)throw new IllegalArgumentException("Invalid control bounds");
-                parsed[i]=new Button(keyCode(item.getString("action")),label,(float)x,(float)y,(float)size);
+                parsed[i]=new Button(parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size);
             }
             return parsed;
         } catch(org.json.JSONException ex){throw new IllegalArgumentException("Invalid control layout",ex);}
@@ -89,6 +105,7 @@ final class CheemsTouchControls extends View {
         final float originX,originY;
         boolean dragging;
         FclInputCore.KeyOutput output;
+        java.util.List<Integer> keys=java.util.Collections.emptyList();
         Finger(int code,float x,float y){originX=x;originY=y;this.code=code;this.x=x;this.y=y;}
     }
     CheemsTouchControls(Context context,boolean diagnostic){
@@ -144,7 +161,7 @@ final class CheemsTouchControls extends View {
         canvas.drawCircle(cx+stickX*stickRadius*.64f,cy+stickY*stickRadius*.64f,stickRadius*.34f,paint);
         for(Button b:buttons){
             RectF r=bounds(b);
-            paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
+            paint.setColor(holds.keySet().containsAll(b.keys)?0xbb82b7ff:0x88405065);
             canvas.drawRoundRect(r,10,10,paint);
             paint.setColor(Color.WHITE);paint.setTextAlign(Paint.Align.CENTER);
             paint.setTextSize(radius()*.72f*b.size);
@@ -197,13 +214,14 @@ final class CheemsTouchControls extends View {
     }
     private void down(MotionEvent e,int i){
         float x=e.getX(i),y=e.getY(i);int code=IGNORE;
+        Button selected=null;
         if(Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
             if(!hasPointer(STICK)){code=STICK;updateStick(x,y);}
             else {fingers.put(e.getPointerId(i),new Finger(IGNORE,x,y));return;}
         }else{
             for(int bi=buttons.length-1;bi>=0;bi--){
                 Button b=buttons[bi];
-                if(bounds(b).contains(x,y)){code=b.code;break;}
+                if(bounds(b).contains(x,y)){code=b.code;selected=b;break;}
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;
@@ -215,9 +233,10 @@ final class CheemsTouchControls extends View {
         fingers.put(e.getPointerId(i),finger);
         if(code==SCROLL_UP || code==SCROLL_DOWN) {
             CallbackBridge.sendScroll(0,code==SCROLL_UP ? 1 : -1);
-        } else if(code>=0||code==LEFT||code==RIGHT) {
+        } else if(selected!=null) {
+            finger.keys=selected.keys;
             finger.output=new FclInputCore.KeyOutput((key,pressed)->{if(pressed)hold(key);else release(key);});
-            finger.output.set(java.util.Collections.singletonList(code),true);
+            finger.output.set(finger.keys,true);
         }
     }
     private void move(MotionEvent e){
@@ -244,7 +263,7 @@ final class CheemsTouchControls extends View {
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==STICK)resetStick();
         else if(f.code==MENU)menuButton(MotionEvent.ACTION_UP);
-        else if(f.output!=null)f.output.set(java.util.Collections.singletonList(f.code),false);
+        else if(f.output!=null)f.output.set(f.keys,false);
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){

@@ -13,6 +13,18 @@ bool supportedControlKey(String action) {
   return (code >= 65 && code <= 90) || (code >= 48 && code <= 57);
 }
 
+// FCL pressEvent.outputKeycodes is an ordered list. Store it in the existing
+// layout action field as a '+' separated chord, retaining single-key saves.
+List<String> controlActionKeys(String action) =>
+    action.split('+').map((part)=>part.trim().toUpperCase()).toList();
+bool supportedControlAction(String action) {
+  final keys=controlActionKeys(action);
+  if(keys.isEmpty || keys.length>8 || keys.toSet().length!=keys.length ||
+      !keys.every(supportedControlKey)) return false;
+  // Wheel events are one-shot actions rather than held chord keys.
+  return keys.length==1 || !keys.any((key)=>key.startsWith('SCROLL_'));
+}
+
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 class VirtualControl {
   final String id, label, action, mode;
@@ -62,14 +74,14 @@ List<VirtualControl> loadControlLayout(String? current, String? legacy) =>
   current != null ? decodeLayout(current) : legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
 
 String encodeRuntimeLayout(List<VirtualControl> controls) {
-  final active = controls.where((c) => c.mode == 'key' && supportedControlKey(c.action)).toList();
+  final active = controls.where((c) => c.mode == 'key' && supportedControlAction(c.action)).toList();
   if (active.length > 48) throw const FormatException('Too many active controls');
   for (final c in active) {
     if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite) {
       throw const FormatException('Invalid control');
     }
   }
-  return encodeLayout(active.map((c) => c.copyWith(action:c.action.trim().toUpperCase())).toList());
+  return encodeLayout(active.map((c) => c.copyWith(action:controlActionKeys(c.action).join('+'))).toList());
 }
 
 const _fclKeys = <int,String>{
@@ -132,9 +144,13 @@ const _fclKeys = <int,String>{
       final base = button['baseInfo'];
       final event = button['event']?['pressEvent'];
       final codes = event?['outputKeycodes'];
-      final key = codes is List && codes.length == 1 ? _fclKeys[codes.first] : null;
+      final mapped = codes is List && codes.isNotEmpty && codes.length<=8
+          ? codes.map((code)=>_fclKeys[code]).toList() : <String?>[];
+      final key = mapped.isNotEmpty && mapped.every((k)=>k!=null)
+          ? mapped.cast<String>().join('+') : null;
       if (group['visibility'] == 'GONE' || group['visibility'] == 'INVISIBLE' ||
-          key == null || base is! Map || controls.length >= 48) { skipped++; continue; }
+          key == null || !supportedControlAction(key) || base is! Map || controls.length >= 48 ||
+          event?['autoKeep']==true || event?['autoClick']==true) { skipped++; continue; }
       double dimension(String axis) {
         if (base['sizeType'] == 'ABSOLUTE') return (base['absolute$axis'] as num).toDouble();
         final part = base['percentage$axis'];
@@ -147,6 +163,6 @@ const _fclKeys = <int,String>{
         .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, size:h/(.15*height)));
     }
   }
-  if (controls.isEmpty) throw const FormatException('此布局没有可导入的单键');
+  if (controls.isEmpty) throw const FormatException('此布局没有可导入的普通按键或组合键');
   return (controls:controls, skipped:skipped);
 }

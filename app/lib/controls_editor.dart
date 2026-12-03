@@ -59,7 +59,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
         controls = result.controls;
         selected = null;
         dirty = true;
-        warning = '已导入 ${controls.length} 个单键，跳过 ${result.skipped} 个控件。检查位置后点保存。';
+        warning = '已导入 ${controls.length} 个按键（含组合键），跳过 ${result.skipped} 个控件。检查位置后点保存。';
       });
     } catch (error) {
       if (mounted) setState(() => warning = error is FormatException ? error.message : '无法读取 FCL JSON 文件');
@@ -87,7 +87,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
             items: const [DropdownMenuItem(value:'key',child:Text('键盘按键')), DropdownMenuItem(value:'text',child:Text('输入文字'))],
             onChanged:(v) { if (v != null) change(() => mode=v); }),
           TextFormField(initialValue: action, onChanged: (value) => action = value, maxLines: mode == 'text' ? 3 : 1,
-            decoration: InputDecoration(labelText: mode == 'key' ? '键名（热栏用 SCROLL_UP 或 SCROLL_DOWN）' : '要输入的任意文字')),
+            decoration: InputDecoration(labelText: mode == 'key' ? '键名或组合键（如 CTRL+Q，热栏用 SCROLL_UP / SCROLL_DOWN）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
           const Text('摇杆固定负责 WASD；文字动作暂仅保存，键盘和鼠标动作在运行层生效。'),
@@ -96,8 +96,8 @@ class _ControlsEditorState extends State<ControlsEditor> {
         actions: [
           TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
           FilledButton(onPressed:(){
-            if(label.length>48 || (mode=='key' && !supportedControlKey(action))) {
-              change(()=>invalid='标签最多48字；请输入支持的按键，WASD 由摇杆负责。');return;
+            if(label.length>48 || (mode=='key' && !supportedControlAction(action))) {
+              change(()=>invalid='标签最多48字；组合键最多8个，不重复，滚轮单独绑定，WASD 由摇杆负责。');return;
             }
             if(original==null && controls.length>=48){
               change(()=>invalid='最多添加48个自定义按键。');return;
