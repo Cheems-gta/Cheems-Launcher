@@ -11,7 +11,8 @@ import 'microsoft_auth.dart';
 
 class LaunchPlanFailure implements Exception {
   final String reason;
-  const LaunchPlanFailure(this.reason);
+  final String? detail;
+  const LaunchPlanFailure(this.reason,{this.detail});
   @override
   String toString() => 'LaunchPlanFailure: $reason';
 }
@@ -88,12 +89,14 @@ const _disabledFeatures = {
   'is_quick_play_singleplayer', 'is_quick_play_multiplayer', 'is_quick_play_realms',
 };
 
-Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Directory root) async {
+Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Directory root, {
+  void Function(int,int)? onProgress,
+}) async {
   if (version.id != '1.21.1' || version.kind != 'release') {
     throw const LaunchPlanFailure('first_target_is_1_21_1_release');
   }
-  final status = await inspectLocalGame(version, root);
-  if (!status.dataReady) throw const LaunchPlanFailure('game_data_not_verified');
+  final status = await inspectLocalGame(version, root,onProgress:onProgress);
+  if (!status.dataReady) throw LaunchPlanFailure('game_data_not_verified',detail:status.message);
   final id = safeVersionId(version.id);
   final canonicalRoot = await root.resolveSymbolicLinks();
   final file = File('$canonicalRoot/versions/$id/$id.json');

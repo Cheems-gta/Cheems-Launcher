@@ -26,10 +26,15 @@ void main(){
     await write('versions/1.21/1.21.json',metadata);
     await write('assets/indexes/17.json',index);
     await write('versions/1.21/1.21.jar',jar);
-    final ready=await inspectLocalGame(version,root);
+    final progress=<List<int>>[];
+    final ready=await inspectLocalGame(version,root,onProgress:(n,total)=>progress.add([n,total]));
+    expect(progress.first,[0,1]);
+    expect(progress.last,[1,1]);
     expect(ready.dataReady,true);
     expect(ready.message,contains('校验通过'));
     await write('versions/1.21/1.21.jar',List.filled(jar.length,0));
-    expect((await inspectLocalGame(version,root)).dataReady,false);
+    final bad=await inspectLocalGame(version,root);
+    expect(bad.dataReady,false);
+    expect(bad.message,contains('versions/1.21/1.21.jar'));
   });
 }

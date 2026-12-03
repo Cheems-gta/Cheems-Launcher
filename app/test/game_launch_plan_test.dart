@@ -48,7 +48,10 @@ void main() {
     await write('assets/indexes/17.json',index);
     await write('libraries/com/example/portable.jar',library);
     await write('libraries/org/lwjgl/lwjgl.jar',library);
-    final plan=await prepareAndroidLaunchPlan(v,root);
+    final progress=<List<int>>[];
+    final plan=await prepareAndroidLaunchPlan(v,root,onProgress:(n,total)=>progress.add([n,total]));
+    expect(progress.first,[0,3]);
+    expect(progress.last,[3,3]);
     expect(plan.javaMajor,21);
     expect(plan.portableClasspath.length,2);
     expect(plan.portableClasspath.any((p)=>p.contains('/org/lwjgl/')),false);
@@ -74,6 +77,8 @@ void main() {
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
     expect(() => BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
     await write('versions/1.21.1/1.21.1.jar',[0]);
-    await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()));
+    await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()
+      .having((e)=>e.reason,'reason','game_data_not_verified')
+      .having((e)=>e.detail,'detail',contains('versions/1.21.1/1.21.1.jar'))));
   });
 }

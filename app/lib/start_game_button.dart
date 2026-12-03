@@ -12,7 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> launchMinecraft(GameVersion version, bool Function() active,
     ValueChanged<String> progress, {OfflineGameProfile? offlineProfile}) async {
   const channel = MethodChannel('win.cheems/game');
-  final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory());
+  final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory(),
+      onProgress:(checked,total) {
+        if(active()) progress('校验 $checked/$total');
+      });
+  if (!active()) return;
+  progress('准备 Java 运行环境');
   final deadline = DateTime.now().add(const Duration(minutes:10));
   while (active()) {
     if (offlineProfile == null && BrowserSignIn.session == null) {
@@ -33,6 +38,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   if (offlineProfile == null && session == null) {
     throw const LaunchPlanFailure('请重新登录');
   }
+  progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
     'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
@@ -70,11 +76,21 @@ class _StartGameButtonState extends State<StartGameButton> {
       }
       setState(() => progress = '校验游戏文件');
       await launchMinecraft(version, () => mounted && ModalRoute.of(context)?.isCurrent == true,
-          (value) => setState(() => progress = value), offlineProfile: offlineProfile);
+          (value) { if(mounted) setState(() => progress = value); }, offlineProfile: offlineProfile);
     } on LaunchPlanFailure catch (e) {
-      message(e.reason == 'game_data_not_verified' ? '请先下载完整的 1.21.1 游戏文件' : e.reason);
+      if(e.reason == 'game_data_not_verified') {
+        if(mounted) await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+          title:const Text('游戏文件未就绪'),
+          content:Text('${e.detail ?? "文件校验失败"}\n请返回下载页补全游戏文件，已校验的文件会自动复用。'),
+          actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('关闭'))],
+        ));
+      } else {
+        message(e.reason);
+      }
     } on AuthFailure catch (e) {
       if (e.reason != 'authorization_cancelled') message('登录未完成（${e.reason}）');
+    } on PlatformException catch(e) {
+      message('游戏运行层启动失败（${e.code}）');
     } catch (_) {
       message('游戏启动请求失败');
     } finally {

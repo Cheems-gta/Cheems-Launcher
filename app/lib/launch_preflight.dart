@@ -45,11 +45,34 @@ Future<LocalGameStatus> inspectLocalGame(GameVersion version, Directory root, {
     final items=[GameFile('versions/$id/$id.jar',details.client.url,details.client.hash,details.client.size),
       ...plan.libraries,if(log!=null) log,...assets];
     var checked=0;
-    onProgress?.call(checked,items.length);
-    for(final item in items) {
-      if(!await valid(item)) return LocalGameStatus(false,'文件缺失或损坏：${item.path}',verified:checked,total:items.length);
-      checked++;
-      if(checked%32==0 || checked==items.length) onProgress?.call(checked,items.length);
+    var next=0;
+    GameFile? invalid;
+    var lastReport=DateTime.fromMillisecondsSinceEpoch(0);
+    void report({bool force=false}) {
+      final now=DateTime.now();
+      if(force || now.difference(lastReport).inMilliseconds>=150) {
+        lastReport=now;
+        onProgress?.call(checked,items.length);
+      }
+    }
+    report(force:true);
+    // Bounded independent readers: no file is accepted without checking its size and SHA-1.
+    // Stop assigning work on failure, but await every in-flight reader before returning.
+    Future<void> worker() async {
+      while(invalid==null && next<items.length) {
+        final item=items[next++];
+        if(!await valid(item)) {
+          invalid ??= item;
+          return;
+        }
+        checked++;
+        report();
+      }
+    }
+    await Future.wait(List.generate(4,(_)=>worker()));
+    report(force:true);
+    if(invalid!=null) {
+      return LocalGameStatus(false,'文件缺失或损坏：${invalid!.path}',verified:checked,total:items.length);
     }
     return LocalGameStatus(true,'游戏客户端、依赖库和资源文件校验通过。',verified:checked,total:items.length);
   } catch(e) {
