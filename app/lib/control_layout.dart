@@ -96,9 +96,10 @@ class VirtualControl {
     this.mode = 'key', this.groupId='', this.groupName='', this.visibility='ALWAYS', this.groupVisible=true, this.groupBindings=const [], this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclRockerStyle, this.fclWidth, this.fclHeight});
   double halfWidth(double width,double fallback) => fclWidth==null?fallback*size:(width*fclWidth!*size/2).clamp(0.0,width/2).toDouble();
   double halfHeight(double height,double fallback) => fclHeight==null?fallback*size:(height*fclHeight!*size/2).clamp(0.0,height/2).toDouble();
-  VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
+  VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size,
+    String? groupId,String? groupName,String? visibility,bool? groupVisible,List<String>? groupBindings}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, groupId:groupId, groupName:groupName, visibility:visibility, groupVisible:groupVisible, groupBindings:groupBindings, fclStyle:fclStyle, fclRockerStyle:fclRockerStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, groupId:groupId??this.groupId, groupName:groupName??this.groupName, visibility:visibility??this.visibility, groupVisible:groupVisible??this.groupVisible, groupBindings:groupBindings??this.groupBindings, fclStyle:fclStyle, fclRockerStyle:fclRockerStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
   Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(groupId.isNotEmpty)'groupId':groupId, if(groupName.isNotEmpty)'groupName':groupName, if(!groupVisible)'groupVisible':false, if(visibility!='ALWAYS')'visibility':visibility, if(groupBindings.isNotEmpty)'groupBindings':groupBindings, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle), if(fclRockerStyle!=null)'fclRockerStyle':normalizeFclRockerStyle(fclRockerStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
@@ -113,6 +114,45 @@ class VirtualControl {
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
 }
+// Adapter of FCL EditViewGroupDialog / ViewManager group editing semantics.
+// This flat storage represents nonempty groups by their member controls.
+class ControlGroupInfo {
+  final String id,name;
+  final bool visible;
+  const ControlGroupInfo(this.id,this.name,this.visible);
+}
+List<ControlGroupInfo> controlGroups(List<VirtualControl> controls) {
+  final result=<String,ControlGroupInfo>{};
+  for(final c in controls){
+    if(c.groupId.isNotEmpty)result.putIfAbsent(c.groupId,()=>ControlGroupInfo(c.groupId,c.groupName.isEmpty?c.groupId:c.groupName,c.groupVisible));
+  }
+  return result.values.toList();
+}
+List<VirtualControl> assignControlGroup(List<VirtualControl> controls,VirtualControl selected,{
+  required String groupId,required String groupName,required bool groupVisible,required String visibility
+}) {
+  final name=groupName.trim();
+  if(groupId.isNotEmpty){
+    if(!validGroupId(groupId)||name.isEmpty||name.length>80||
+        controlGroups(controls).any((g)=>g.id!=groupId&&g.name==name)){
+      throw const FormatException('分组名称不能为空、重复或超过80字');
+    }
+  }
+  if(visibility!='ALWAYS'&&visibility!='IN_GAME'&&visibility!='MENU')throw const FormatException('无效显示规则');
+  if(selected.mode=='direction'&&visibility=='MENU')throw const FormatException('摇杆暂不支持仅菜单显示');
+  final value=selected.copyWith(groupId:groupId,groupName:groupId.isEmpty?'':name,
+    groupVisible:groupId.isEmpty?true:groupVisible,visibility:visibility);
+  final result=<VirtualControl>[];
+  var replaced=false;
+  for(final c in controls){
+    if(c.id==selected.id){result.add(value);replaced=true;}
+    else if(groupId.isNotEmpty&&c.groupId==groupId){result.add(c.copyWith(groupName:name,groupVisible:groupVisible));}
+    else {result.add(c);}
+  }
+  if(!replaced)result.add(value);
+  return result;
+}
+
 const defaultDirectionControl=VirtualControl(id:'direction',label:'摇杆',action:'WASD',mode:'direction',x:.15,y:.75);
 VirtualControl directionControl(List<VirtualControl> controls) => controls.firstWhere((c)=>c.mode=='direction',orElse:()=>defaultDirectionControl);
 double directionRadius(VirtualControl c,double w,double h) => ((c.fclHeight==null ? (w*.09<h*.18?w*.09:h*.18) : h*c.fclHeight!/2)*c.size).clamp(0.0,(w<h?w:h)/2).toDouble();

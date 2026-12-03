@@ -158,3 +158,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 2026-12-03 V81 第六批：V78-V80 CI 在本轮开始时仍执行。CI 生成真正 FCL ROCKER 绘制与比例公式 FclRockerStyle.java，接入宿主与源码归档；导入命名 ROCKER 样式，预览和运行层保存九字段，颜色/圆角/边框/杆体大小可随布局传递，默认来自上游控制器。新增 Dart 样式回归；未本地执行 Flutter/Android，CI/真机待验。BUTTON 方向布局仍以摇杆呈现，跟随、锁定、分组和完整编辑器未迁移。登录、下载、Java 不改。
 
 2026-12-03 V82 第七批：V78-V81 CI 尚未完成。参照 pinned FCL ControlViewGroup、ControlButton.handleTickEvent 和 BaseInfoData 导入隐藏组、名称、初始可见性和 pressEvent.bindViewGroup 切换/强制显隐，支持纯分组键。运行层绘制与触摸共同判断可见性，隐藏时释放已有按键；编辑器显示组信息。增加 Dart 分组序列化回归，合成触摸先打开隐藏 Ctrl+Q 组再验证真实 JVM 回调。未本地编译/设备测试；不含完整组编辑、click/long/double 绑定、多方向控件；认证/Java/下载不改。
+
+2026-12-03 V83 第八批：V78-V82 CI 在开始时仍执行。参考 FCL EditViewGroupDialog、ViewGroupDialog 和 ViewManager，接入分组编辑、选中控件移组、新组、组名与初始显隐一致更新、单控件显示规则、普通按下 toggle/show/hide 绑定编辑与纯分组开关创建；新增 Dart 模型测试，沿用旧 JSON 与 native 解析，不改认证/Java/下载。分组元数据仍随成员持久化，最后成员移出后不保留独立空组；非原生 FCL 完整编辑器，未执行本地 Flutter/Android 或真机测试。

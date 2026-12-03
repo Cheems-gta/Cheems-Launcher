@@ -52,3 +52,5 @@
 - V81 提取固定 FCL ControlDirection 的 ROCKER GradientDrawable 设置及杆体比例/圆角公式；Dart 保存命名 ROCKER 样式九字段，预览与 Android 背景/杆体绘制共享字段。仍由 Cheems 圆形触摸区域和现有方向输出驱动，不含原生 BUTTON 九宫格、跟随或锁定。
 
 - V82 FCL ControlViewGroup 与 BaseInfoData 可见性适配：保存每个控件所属组、初始显隐、ALWAYS/IN_GAME/MENU；普通 pressEvent 支持 bindViewGroup 的 toggle/show/hide（含纯分组键），绘制/命中共用状态，隐藏时释放本控件引用。完整组编辑器、其他事件类型及多方向控件待移植。
+
+- V83 参考 pinned FCL EditViewGroupDialog/ViewManager，Flutter 编辑器接入选中控件新建组/移组、组改名和初始显隐、单控件可见性、普通按下绑定编辑与纯组开关新增；组元数据仍存储在非空组成员中，不支持独立空组或完整原生 editor。

@@ -142,6 +142,25 @@ void main() {
     expect(saved.last.groupVisible,false);
     expect(saved.last.visibility,'MENU');
   });
+  test('group editor changes all members and preserves bound group ids', () {
+    final q=const VirtualControl(id:'q',label:'Q',action:'Q');
+    final e=const VirtualControl(id:'e',label:'E',action:'E');
+    final toggle=const VirtualControl(id:'toggle',label:'切换',action:'GROUP',groupBindings:['extra:show']);
+    final original=[q,e,toggle];
+    var edited=assignControlGroup(original,q,groupId:'extra',groupName:'工具',groupVisible:false,visibility:'MENU');
+    edited=assignControlGroup(edited,e,groupId:'extra',groupName:'新工具',groupVisible:true,visibility:'IN_GAME');
+    expect(original.first.groupId,isEmpty);
+    expect(controlGroups(edited).single.name,'新工具');
+    expect(edited.take(2).every((c)=>c.groupVisible&&c.groupName=='新工具'),true);
+    expect(edited.first.visibility,'MENU');
+    final saved=decodeLayout(encodeRuntimeLayout(edited));
+    expect(saved.last.groupBindings,['extra:show']);
+    expect(()=>assignControlGroup(edited,e,groupId:'other',groupName:'新工具',groupVisible:true,visibility:'ALWAYS'),throwsFormatException);
+    final moved=assignControlGroup(edited,e,groupId:'',groupName:'',groupVisible:false,visibility:'ALWAYS');
+    expect(moved[1].groupId,isEmpty);
+    expect(moved[1].groupVisible,true);
+    expect(controlGroups(moved).single.id,'extra');
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

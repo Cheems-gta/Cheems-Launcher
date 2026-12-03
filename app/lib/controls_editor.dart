@@ -125,6 +125,114 @@ class _ControlsEditorState extends State<ControlsEditor> {
       setState(() { controls = [...controls,result]; selected=result.id; dirty=true; });
     }
   }
+  Future<void> editGroup(VirtualControl original) async {
+    final groups=controlGroups(controls);
+    const create=':new';
+    final newId='group-${DateTime.now().microsecondsSinceEpoch}-${counter++}';
+    String group=original.groupId;
+    String name=original.groupName.isEmpty?original.groupId:original.groupName;
+    bool visible=original.groupVisible;
+    String visibility=original.visibility;
+    String? invalid;
+    final result=await showDialog<List<VirtualControl>>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,change)=>AlertDialog(
+      title:Text('分组与显示 · ${original.label}'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        DropdownButton<String>(value:group,isExpanded:true,items:[
+          const DropdownMenuItem(value:'',child:Text('不分组')),
+          ...groups.map((g)=>DropdownMenuItem(value:g.id,child:Text(g.name,overflow:TextOverflow.ellipsis))),
+          const DropdownMenuItem(value:create,child:Text('新建分组并移入')),
+        ],onChanged:(v){
+          if(v==null)return;
+          change((){
+            group=v;
+            final matches=groups.where((g)=>g.id==v);
+            name=matches.isEmpty?'':matches.first.name;
+            visible=matches.isEmpty||matches.first.visible;
+            invalid=null;
+          });
+        }),
+        if(group.isNotEmpty)...[
+          TextFormField(key:ValueKey(group),initialValue:name,onChanged:(v)=>name=v,maxLength:80,
+            decoration:const InputDecoration(labelText:'分组名称')),
+          SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('进入游戏时显示此组'),value:visible,onChanged:(v)=>change(()=>visible=v)),
+          const Text('修改已有组的名称或初始显隐会同步到该组所有控件。'),
+        ],
+        DropdownButton<String>(value:visibility,isExpanded:true,items:[
+          const DropdownMenuItem(value:'ALWAYS',child:Text('始终显示')),
+          const DropdownMenuItem(value:'IN_GAME',child:Text('仅游戏内显示')),
+          if(original.mode!='direction'||visibility=='MENU')const DropdownMenuItem(value:'MENU',child:Text('仅菜单显示')),
+        ],onChanged:(v){if(v!=null)change(()=>visibility=v);}),
+        if(invalid!=null)Text(invalid!,style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
+      ])),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+        FilledButton(onPressed:(){
+          try{
+            Navigator.pop(ctx,assignControlGroup(controls,original,groupId:group==create?newId:group,
+              groupName:name,groupVisible:visible,visibility:visibility));
+          }on FormatException catch(e){change(()=>invalid=e.message);}
+        },child:const Text('确定')),
+      ],
+    )));
+    if(mounted&&result!=null)setState((){controls=result;selected=original.id;dirty=true;});
+  }
+
+  Future<void> editBindings(VirtualControl original,{bool create=false}) async {
+    final groups=controlGroups(controls);
+    if(groups.isEmpty){
+      setState(()=>warning='请先选中一个控件，新建分组，再设置切换绑定。');
+      return;
+    }
+    if(create&&controls.where((c)=>c.mode!='direction').length>=48){
+      setState(()=>warning='最多添加48个自定义按键。');return;
+    }
+    final bindings=[...original.groupBindings];
+    String target=groups.first.id,kind='';
+    String label=original.label;
+    String? invalid;
+    String describe(String bind){
+      final pieces=bind.split(':');
+      final matches=groups.where((g)=>g.id==pieces.first);
+      final name=matches.isEmpty?pieces.first:matches.first.name;
+      return '$name：${pieces.length==1?'切换':pieces.last=='show'?'显示':'隐藏'}';
+    }
+    final result=await showDialog<VirtualControl>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,change)=>AlertDialog(
+      title:Text(create?'新增分组开关':'分组按下事件'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        if(create)TextFormField(initialValue:label,maxLength:48,onChanged:(v)=>label=v,decoration:const InputDecoration(labelText:'按键名称')),
+        DropdownButton<String>(value:target,isExpanded:true,items:groups.map((g)=>DropdownMenuItem(value:g.id,child:Text(g.name,overflow:TextOverflow.ellipsis))).toList(),
+          onChanged:(v){if(v!=null)change(()=>target=v);}),
+        DropdownButton<String>(value:kind,isExpanded:true,items:const [
+          DropdownMenuItem(value:'',child:Text('切换显示/隐藏')),
+          DropdownMenuItem(value:'show',child:Text('强制显示')),
+          DropdownMenuItem(value:'hide',child:Text('强制隐藏')),
+        ],onChanged:(v){if(v!=null)change(()=>kind=v);}),
+        OutlinedButton.icon(onPressed:bindings.length>=16?null:(){
+          final value=kind.isEmpty?target:'$target:$kind';
+          if(!bindings.contains(value))change(()=>bindings.add(value));
+        },icon:const Icon(Icons.add),label:const Text('添加绑定')),
+        Wrap(spacing:6,runSpacing:4,children:[
+          for(int i=0;i<bindings.length;i++)InputChip(label:Text(describe(bindings[i])),onDeleted:()=>change(()=>bindings.removeAt(i))),
+        ]),
+        if(invalid!=null)Text(invalid!,style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
+      ])),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
+        FilledButton(onPressed:(){
+          if((original.action=='GROUP'&&bindings.isEmpty)||label.trim().isEmpty||label.length>48){
+            change(()=>invalid='纯分组按键至少需要一个绑定，名称不能为空或超过48字。');return;
+          }
+          Navigator.pop(ctx,original.copyWith(label:label.trim(),groupBindings:List<String>.of(bindings)));
+        },child:const Text('确定')),
+      ],
+    )));
+    if(!mounted||result==null)return;
+    setState((){
+      controls=create?[...controls,result]:controls.map((c)=>c.id==result.id?result:c).toList();
+      selected=result.id;dirty=true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final direction=directionControl(controls);
@@ -138,7 +246,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
         const Text('拖动按键或摇杆调整位置，双击编辑大小；布局在下次启动游戏时生效。'),
-        if(groups.isNotEmpty) Text('FCL 分组：${groups.join("、")}（编辑时显示全部；游戏内按绑定切换）'),
+        if(groups.isNotEmpty) Text('FCL 分组：${groups.join("、")}（选中控件后可移组、改名或设置初始显隐）'),
         if(warning!=null) Text(warning!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
         const SizedBox(height:12),
         Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:900),child:AspectRatio(aspectRatio:16/9,child:
@@ -195,6 +303,9 @@ class _ControlsEditorState extends State<ControlsEditor> {
         Wrap(spacing:8,runSpacing:8,children:[
           FilledButton.icon(onPressed:()=>edit(null),icon:const Icon(Icons.add),label:const Text('新增方框')),
           OutlinedButton.icon(onPressed:current==null?null:()=>edit(current),icon:const Icon(Icons.edit),label:const Text('编辑选中')),
+          OutlinedButton.icon(onPressed:current==null?null:()=>editGroup(current),icon:const Icon(Icons.layers_outlined),label:const Text('分组与显示')),
+          OutlinedButton.icon(onPressed:current==null||current.mode!='key'?null:()=>editBindings(current),icon:const Icon(Icons.link),label:const Text('编辑分组绑定')),
+          OutlinedButton.icon(onPressed:()=>editBindings(VirtualControl(id:'group-switch-${DateTime.now().microsecondsSinceEpoch}-${counter++}',label:'分组开关',action:'GROUP'),create:true),icon:const Icon(Icons.visibility),label:const Text('新增分组开关')),
           OutlinedButton.icon(onPressed:current==null||current.mode=='direction'?null:()=>setState((){controls=controls.where((c)=>c.id!=current.id).toList();selected=null;dirty=true;}),icon:const Icon(Icons.delete_outline),label:const Text('删除选中')),
           TextButton(onPressed:() async {
             final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('恢复默认布局？'),content:const Text('当前编辑内容将被替换，保存后生效。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('恢复'))]));
