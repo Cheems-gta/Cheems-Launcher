@@ -23,6 +23,7 @@ final class CheemsTouchControls extends View {
     private final HashMap<Integer,Integer> holds = new HashMap<>();
     private boolean lastGrab;
     private int stickMask;
+    private final FclInputCore.DirectionOutput fclDirection = new FclInputCore.DirectionOutput();
     private float stickX, stickY;
     private static final int[] MOVE_KEYS = {87,68,83,65};
     private final boolean diagnostic;
@@ -87,6 +88,7 @@ final class CheemsTouchControls extends View {
         final int code; float x,y; boolean moved;
         final float originX,originY;
         boolean dragging;
+        FclInputCore.KeyOutput output;
         Finger(int code,float x,float y){originX=x;originY=y;this.code=code;this.x=x;this.y=y;}
     }
     CheemsTouchControls(Context context,boolean diagnostic){
@@ -113,9 +115,9 @@ final class CheemsTouchControls extends View {
         int mask=0;
         // Hysteresis near the center prevents repeated press/release jitter.
         if(length >= (stickMask==0?.24:.17)){
-            int octant=Math.floorMod((int)Math.round(Math.atan2(dx,-dy)/(Math.PI/4)),8);
-            final int[] sectors={1,3,2,6,4,12,8,9};
-            mask=sectors[octant];
+            mask=fclDirection.update(dx,dy);
+        } else {
+            fclDirection.reset();
         }
         setStickMask(mask);
     }
@@ -124,7 +126,7 @@ final class CheemsTouchControls extends View {
         for(int i=0;i<MOVE_KEYS.length;i++)if((stickMask&(1<<i))==0&&(next&(1<<i))!=0)hold(MOVE_KEYS[i]);
         stickMask=next;
     }
-    private void resetStick(){setStickMask(0);stickX=stickY=0;}
+    private void resetStick(){fclDirection.reset();setStickMask(0);stickX=stickY=0;}
     private RectF bounds(Button b){
         float r=radius()*b.size;
         float x=Math.max(r,Math.min(getWidth()-r,b.x*getWidth()));
@@ -165,15 +167,20 @@ final class CheemsTouchControls extends View {
         if(count<=1){holds.remove(code);emit(code,false);}else holds.put(code,count-1);
     }
     private int menuGeneration;
-    private void menuButton(boolean pressed){
+    private boolean menuHeld;
+    private void menuButton(int action){
         final int generation=menuGeneration;
-        postOnAnimationDelayed(() -> {
-            if(generation!=menuGeneration)return;
-            if(pressed){if(!grabbed())hold(LEFT);}else release(LEFT);
-        },33);
+        FclInputCore.click(action,(pressed,delay) ->
+            android.view.Choreographer.getInstance().postFrameCallbackDelayed(frame -> {
+                if(generation!=menuGeneration)return;
+                if(pressed){
+                    if(!grabbed()&&!menuHeld){hold(LEFT);menuHeld=true;}
+                }else if(menuHeld){release(LEFT);menuHeld=false;}
+            },delay));
     }
     void releaseAll(){
         menuGeneration++;
+        menuHeld=false;
         resetStick();
         for(int code:new java.util.ArrayList<>(holds.keySet()))emit(code,false);
         holds.clear();fingers.clear();invalidate();
@@ -200,14 +207,18 @@ final class CheemsTouchControls extends View {
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;
-                if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);menuButton(true);}}
+                if(!hasPointer(mode)){code=mode;if(mode==MENU){cursor(x,y);menuButton(MotionEvent.ACTION_DOWN);}}
             }
         }
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay action=" + code + " local=" + x + "," + y + " grabbed=" + grabbed());
-        fingers.put(e.getPointerId(i),new Finger(code,x,y));
+        Finger finger=new Finger(code,x,y);
+        fingers.put(e.getPointerId(i),finger);
         if(code==SCROLL_UP || code==SCROLL_DOWN) {
             CallbackBridge.sendScroll(0,code==SCROLL_UP ? 1 : -1);
-        } else hold(code);
+        } else if(code>=0||code==LEFT||code==RIGHT) {
+            finger.output=new FclInputCore.KeyOutput((key,pressed)->{if(pressed)hold(key);else release(key);});
+            finger.output.set(java.util.Collections.singletonList(code),true);
+        }
     }
     private void move(MotionEvent e){
         for(int i=0;i<e.getPointerCount();i++){
@@ -232,7 +243,8 @@ final class CheemsTouchControls extends View {
         if(f.code==MENU)cursor(e.getX(index),e.getY(index));
         if (diagnostic) android.util.Log.i("CheemsProbe", "Overlay release action=" + f.code);
         if(f.code==STICK)resetStick();
-        else if(f.code==MENU)menuButton(false);else release(f.code);
+        else if(f.code==MENU)menuButton(MotionEvent.ACTION_UP);
+        else if(f.output!=null)f.output.set(java.util.Collections.singletonList(f.code),false);
         fingers.remove(id);
     }
     @Override public boolean onTouchEvent(MotionEvent e){

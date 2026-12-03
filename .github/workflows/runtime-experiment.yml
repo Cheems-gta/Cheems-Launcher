@@ -139,6 +139,19 @@ jobs:
           gradle-version: '9.6.1'
       - name: Test installed APK verification (match, transport retry, mismatch)
         run: bash runtime/test_verify_installed_apk.sh
+      - name: Checkout pinned FCL input source
+        uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/FoldCraftLauncher
+          ref: 0f94228eb3167dfe179c9ac8dbb094666a548f72
+          path: fcl-input-upstream
+          persist-credentials: false
+      - name: Extract and test FCL input implementation
+        run: |
+          python3 runtime/fcl_input_core/generate.py fcl-input-upstream runtime/fcl_input_core/generated/FclInputCore.java
+          mkdir -p "$RUNNER_TEMP/fcl-input-classes"
+          javac -d "$RUNNER_TEMP/fcl-input-classes" runtime/fcl_input_core/generated/FclInputCore.java runtime/fcl_input_core/FclInputCoreTest.java
+          java -cp "$RUNNER_TEMP/fcl-input-classes" net.kdt.pojavlaunch.FclInputCoreTest
       - name: Prepare isolated runtime host
         run: |
           python3 runtime/prepare_host.py runtime-host "$RUNNER_TEMP/cheems_ui" .
@@ -229,6 +242,10 @@ jobs:
           actual="$(cat "$RUNNER_TEMP/verified-device-cert.sha256")"
           mkdir device-candidate
           cp "$apk" "device-candidate/Cheems-Launcher-$GITHUB_SHA.apk"
+          cp fcl-input-upstream/LICENSE device-candidate/FCL-GPL-3.0.txt
+          cp runtime/fcl_input_core/README.md device-candidate/FCL-INPUT-SOURCE.md
+          cp runtime/fcl_input_core/generate.py device-candidate/
+          cp runtime/fcl_input_core/generated/FclInputCore.java device-candidate/
           cd device-candidate
           sha256sum *.apk > SHA256SUMS
           echo "commit=$GITHUB_SHA" > build.txt

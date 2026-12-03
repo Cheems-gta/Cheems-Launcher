@@ -144,3 +144,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 首页后台预装内置 Java；按版本元数据选择 JVM，兼容旧参数格式。
 
 对照 FCL TouchPad CLICK 分支，先定位光标，触下与抬起各延迟 33 ms 按帧派发。git diff --check 通过。
+
+2026-12-03 用户要求直接替换为 FCL 虚拟按键而非仿制。第一批直接源码移植：固定 FCL revision 0f94228eb3167dfe179c9ac8dbb094666a548f72，CI 从实际 ControlDirection.handleAngleEvent、ControlButton.handleKeyEvent、TouchPad CLICK switch 提取方法并适配成 GPL FclInputCore；现有 Android View 调用该实现替代八方向、按键输出、菜单点击调度，保留多指引用计数、生命周期释放、现有布局和坐标桥。新增独立 javac 测试及 GPL 许可/生成源码归档，原 JVM 回归不跳过。全 FCL View/编辑器/样式/组合键 UI/分组尚未迁移，真实菜单触屏未验证。登录、Java、下载和首页不改。新 CI 待验证。
