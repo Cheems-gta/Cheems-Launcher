@@ -131,13 +131,13 @@ final class CheemsTouchControls extends View {
     }
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
-        float cx=joystickCenterX(),cy=joystickCenterY(),r=joystickRadius();
+        float cx=joystickCenterX(),cy=joystickCenterY(),stickRadius=joystickRadius();
         paint.setStyle(Paint.Style.FILL);paint.setColor(0x66334455);
-        canvas.drawCircle(cx,cy,r,paint);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,r*.025f));
-        paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,r,paint);
+        canvas.drawCircle(cx,cy,stickRadius,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,stickRadius*.025f));
+        paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,stickRadius,paint);
         paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
-        canvas.drawCircle(cx+stickX*r*.64f,cy+stickY*r*.64f,r*.34f,paint);
+        canvas.drawCircle(cx+stickX*stickRadius*.64f,cy+stickY*stickRadius*.64f,stickRadius*.34f,paint);
         for(Button b:buttons){
             RectF r=bounds(b);
             paint.setColor(holds.containsKey(b.code)?0xbb82b7ff:0x88405065);
