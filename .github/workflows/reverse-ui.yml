@@ -1,0 +1,64 @@
+name: Cheems reverse UI ARM64
+on:
+  push:
+    branches: [reverse-ui-v1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OAUTH_API_KEY: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
+      CURSE_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/FoldCraftLauncher
+          ref: fc3cfc5e98e663e806bb38ead11f358acb74a63a
+          path: fcl-upstream
+          submodules: recursive
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Apply Cheems native UI only
+        run: |
+          python3 -m pip install --user Pillow
+          python3 reverse-ui/prepare.py fcl-upstream
+          git -C fcl-upstream diff --stat
+      - name: Build ARM64
+        working-directory: fcl-upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew assemblefordebug -Darch=arm64 --no-daemon
+      - name: Verify and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          mapfile -t apks < <(find fcl-upstream/FCL/build/outputs/apk/fordebug -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools_dir/apksigner" verify "$apk"
+          "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
+          grep -F "package: name='win.cheems.reverseui.debug'" output/badging.txt
+          grep -F "'arm64-v8a'" output/badging.txt
+          grep -F 'cheems-ui.1' output/badging.txt
+          cp "$apk" output/Cheems-Reverse-UI-1-ARM64.apk
+          cp fcl-upstream/LICENSE output/LICENSE
+          cp reverse-ui/prepare.py output/
+          cp .github/workflows/reverse-ui.yml output/
+          printf '%s\n' "GPL-3.0; upstream source and submodules: https://github.com/FCL-Team/FoldCraftLauncher/tree/fc3cfc5e98e663e806bb38ead11f358acb74a63a" "Modified source recipe: https://github.com/Cheems-gta/Cheems-Launcher/tree/$GITHUB_SHA/reverse-ui" "Native touch/game launch unchanged; real device gameplay and Microsoft authentication not tested." > output/README.txt
+          (cd output && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Reverse-UI-1-ARM64
+          path: output/
+          if-no-files-found: error
