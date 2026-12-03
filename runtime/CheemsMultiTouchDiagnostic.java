@@ -79,19 +79,26 @@ final class CheemsMultiTouchDiagnostic {
                 case 15: send(MotionEvent.ACTION_UP, 0, 1, .48f, .45f);break;
                 case 16:
                     // Same JSON parser and overlay as the saved game layout.
-                    controls.applyLayout("[{\"id\":\"custom\",\"label\":\"CTRL+Q\",\"action\":\"CTRL+Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1,\"fclWidth\":0.32,\"fclHeight\":0.10}]");
+                    controls.applyLayout("[{\"id\":\"custom\",\"label\":\"CTRL+Q\",\"action\":\"CTRL+Q\",\"mode\":\"key\",\"x\":0.70,\"y\":0.24,\"size\":1,\"fclWidth\":0.32,\"fclHeight\":0.10,\"groupId\":\"extra\",\"groupVisible\":false},{\"label\":\"show\",\"action\":\"GROUP\",\"mode\":\"key\",\"x\":0.30,\"y\":0.24,\"size\":1,\"groupBindings\":[\"extra:show\"]}]");
+                    downTime=SystemClock.uptimeMillis();
+                    if(controls.groupIsVisible("extra"))throw new IllegalStateException("FCL hidden group initially visible");
+                    customTap(MotionEvent.ACTION_DOWN,.30f);
+                    if(!controls.groupIsVisible("extra"))throw new IllegalStateException("FCL group show failed");
+                    break;
+                case 17: customTap(MotionEvent.ACTION_UP,.30f);break;
+                case 18:
                     downTime=SystemClock.uptimeMillis();
                     customTap(MotionEvent.ACTION_DOWN,.82f);break;
-                case 17: customTap(MotionEvent.ACTION_UP,.82f);break;
-                case 18:
+                case 19: customTap(MotionEvent.ACTION_UP,.82f);break;
+                case 20:
                     controls.applyLayout("[{\"label\":\"+\",\"action\":\"SCROLL_UP\",\"mode\":\"key\",\"x\":0.4,\"y\":0.24,\"size\":1},{\"label\":\"-\",\"action\":\"SCROLL_DOWN\",\"mode\":\"key\",\"x\":0.6,\"y\":0.24,\"size\":1}]");
                     downTime=SystemClock.uptimeMillis();
                     customTap(MotionEvent.ACTION_DOWN,.40f);break;
-                case 19: customTap(MotionEvent.ACTION_UP,.40f);break;
-                case 20:
+                case 21: customTap(MotionEvent.ACTION_UP,.40f);break;
+                case 22:
                     downTime=SystemClock.uptimeMillis();
                     customTap(MotionEvent.ACTION_DOWN,.60f);break;
-                case 21: customTap(MotionEvent.ACTION_UP,.60f);break;
+                case 23: customTap(MotionEvent.ACTION_UP,.60f);break;
                 default:
                     Files.write(new File(cache,"cheems-multitouch-dispatched.txt").toPath(),
                         "DISPATCHED".getBytes(StandardCharsets.US_ASCII));

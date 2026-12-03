@@ -77,24 +77,36 @@ Map<String,int> normalizeFclRockerStyle(dynamic raw) {
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 bool validFclExtent(double? n) => n!=null && n.isFinite && n>=.001 && n<=1;
 
+// FCL view group bindings use groupId, groupId:show and groupId:hide.
+bool validGroupId(String id)=>id.isNotEmpty&&id.length<=80&&!id.contains(':');
+String fclVisibility(dynamic value)=>value=='IN_GAME'?'IN_GAME':value=='MENU'?'MENU':'ALWAYS';
+bool validGroupBinding(String value){
+  final parts=value.split(':');
+  return parts.length<=2&&validGroupId(parts.first)&&(parts.length==1||parts.last=='show'||parts.last=='hide');
+}
 class VirtualControl {
-  final String id, label, action, mode;
+  final String id, label, action, mode, groupId, groupName, visibility;
+  final bool groupVisible;
+  final List<String> groupBindings;
   final double x, y, size;
   // Imported FCL dimensions normalized to the import screen; null retains legacy square sizing.
   final double? fclWidth, fclHeight;
   final Map<String,int>? fclStyle, fclRockerStyle;
   const VirtualControl({required this.id, required this.label, required this.action,
-    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclRockerStyle, this.fclWidth, this.fclHeight});
+    this.mode = 'key', this.groupId='', this.groupName='', this.visibility='ALWAYS', this.groupVisible=true, this.groupBindings=const [], this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclRockerStyle, this.fclWidth, this.fclHeight});
   double halfWidth(double width,double fallback) => fclWidth==null?fallback*size:(width*fclWidth!*size/2).clamp(0.0,width/2).toDouble();
   double halfHeight(double height,double fallback) => fclHeight==null?fallback*size:(height*fclHeight!*size/2).clamp(0.0,height/2).toDouble();
   VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, fclStyle:fclStyle, fclRockerStyle:fclRockerStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, groupId:groupId, groupName:groupName, visibility:visibility, groupVisible:groupVisible, groupBindings:groupBindings, fclStyle:fclStyle, fclRockerStyle:fclRockerStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle), if(fclRockerStyle!=null)'fclRockerStyle':normalizeFclRockerStyle(fclRockerStyle)};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(groupId.isNotEmpty)'groupId':groupId, if(groupName.isNotEmpty)'groupName':groupName, if(!groupVisible)'groupVisible':false, if(visibility!='ALWAYS')'visibility':visibility, if(groupBindings.isNotEmpty)'groupBindings':groupBindings, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle), if(fclRockerStyle!=null)'fclRockerStyle':normalizeFclRockerStyle(fclRockerStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
     mode: j['mode'] == 'text' ? 'text' : j['mode']=='direction' ? 'direction' : 'key',
+    groupId:j['groupId'] as String? ?? '', groupName:j['groupName'] as String? ?? '',
+    groupVisible:j['groupVisible']!=false, visibility:fclVisibility(j['visibility']),
+    groupBindings:(j['groupBindings'] as List? ?? const []).cast<String>().toList(),
     fclWidth:(j['fclWidth'] as num?)?.toDouble(), fclHeight:(j['fclHeight'] as num?)?.toDouble(),
     fclRockerStyle:j['fclRockerStyle']==null?null:normalizeFclRockerStyle(j['fclRockerStyle']),
     fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
@@ -138,9 +150,15 @@ List<VirtualControl> loadControlLayout(String? current, String? legacy) =>
 String encodeRuntimeLayout(List<VirtualControl> controls) {
   final directions=controls.where((c)=>c.mode=='direction').toList();
   if(directions.length>1 || directions.any((c)=>c.action!='WASD')) throw const FormatException('Only one WASD direction control is supported');
-  final active = controls.where((c) => c.mode=='direction' || (c.mode == 'key' && supportedControlAction(c.action))).toList();
+  final active = controls.where((c) => c.mode=='direction' || (c.mode == 'key' && (supportedControlAction(c.action)||(c.action=='GROUP'&&c.groupBindings.isNotEmpty)))).toList();
   if (active.length-directions.length > 48) throw const FormatException('Too many active controls');
+  final initialGroups=<String,bool>{};
   for (final c in active) {
+    if(c.groupId.isNotEmpty){
+      if(!validGroupId(c.groupId)||(initialGroups.containsKey(c.groupId)&&initialGroups[c.groupId]!=c.groupVisible)) throw const FormatException('Invalid group');
+      initialGroups[c.groupId]=c.groupVisible;
+    }
+    if(c.groupBindings.length>16||!c.groupBindings.every(validGroupBinding))throw const FormatException('Invalid group binding');
     if (c.label.length > 48 || !c.x.isFinite || !c.y.isFinite || !c.size.isFinite ||
         ((c.fclWidth!=null || c.fclHeight!=null) && (!validFclExtent(c.fclWidth)||!validFclExtent(c.fclHeight)))) {
       throw const FormatException('Invalid control');
@@ -220,13 +238,17 @@ const _fclKeys = <int,String>{
       }
     }
   }
+  var groupIndex=0;
   for (final group in document['viewGroups']) {
+    final groupId=group['id'] is String&&validGroupId(group['id'] as String)?group['id'] as String:'fcl-group-${groupIndex++}';
+    final groupName=(group['name']?.toString()??'');
+    final visible=group['visibility']!='GONE'&&group['visibility']!='INVISIBLE';
     final data = group['viewData'];
     if (data is! Map) continue;
     final directions = data['directionList'];
     if (directions is List) {
       for(final direction in directions) {
-        if(direction is! Map || hasDirection || group['visibility']=='GONE' || group['visibility']=='INVISIBLE') {skipped++;continue;}
+        if(direction is! Map || hasDirection) {skipped++;continue;}
         final base=direction['baseInfo'], event=direction['event'];
         bool single(dynamic keys,int code)=>keys is List && keys.length==1 && keys.first==code;
         if(base is! Map || event is! Map || base['visibilityType']=='MENU' ||
@@ -244,6 +266,7 @@ const _fclKeys = <int,String>{
             base['xPosition'] is! num||base['yPosition'] is! num) {skipped++;continue;}
         final x=(base['xPosition'] as num)/1000,y=(base['yPosition'] as num)/1000;
         controls.add(VirtualControl(id:'direction',label:'摇杆',action:'WASD',mode:'direction',
+          groupId:groupId,groupName:groupName,groupVisible:visible,visibility:fclVisibility(base['visibilityType']),
           fclWidth:d/width,fclHeight:d/height,fclRockerStyle:rockerStyles[direction['style']]).copyWith(x:(x*(width-d)+d/2)/width,y:(y*(height-d)+d/2)/height));
         hasDirection=true;
       }
@@ -254,10 +277,11 @@ const _fclKeys = <int,String>{
       final codes = event?['outputKeycodes'];
       final mapped = codes is List && codes.isNotEmpty && codes.length<=8
           ? codes.map((code)=>_fclKeys[code]).toList() : <String?>[];
+      final binds=event?['bindViewGroup'];
+      final bindings=binds is List?binds.whereType<String>().where(validGroupBinding).take(16).toList():<String>[];
       final key = mapped.isNotEmpty && mapped.every((k)=>k!=null)
-          ? mapped.cast<String>().join('+') : null;
-      if (group['visibility'] == 'GONE' || group['visibility'] == 'INVISIBLE' ||
-          key == null || !supportedControlAction(key) || base is! Map || controls.length-(hasDirection?1:0) >= 48 ||
+          ? mapped.cast<String>().join('+') : ((codes==null||(codes is List&&codes.isEmpty))&&bindings.isNotEmpty?'GROUP':null);
+      if (key == null || (!supportedControlAction(key)&&key!='GROUP') || base is! Map || controls.length-(hasDirection?1:0) >= 48 ||
           event?['autoKeep']==true || event?['autoClick']==true) { skipped++; continue; }
       double dimension(String axis) {
         if (base['sizeType'] == 'ABSOLUTE') return (base['absolute$axis'] as num).toDouble();
@@ -269,6 +293,7 @@ const _fclKeys = <int,String>{
       final x = (base['xPosition'] as num) / 1000, y = (base['yPosition'] as num) / 1000;
       final label = button['text']?.toString() ?? key;
       controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key,
+        groupId:groupId,groupName:groupName,groupVisible:visible,visibility:fclVisibility(base['visibilityType']),groupBindings:bindings,
         fclStyle:styles[button['style']] ?? defaultFclButtonStyle, fclWidth:w/width, fclHeight:h/height)
         .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height));
     }

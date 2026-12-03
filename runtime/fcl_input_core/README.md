@@ -15,3 +15,5 @@ Stage 4: adapt the pinned ControlButton.refreshBaseInfo and BaseInfoData indepen
 Stage 5: adapt pinned ControlDirection.getSize/refreshBaseInfo for one visible standard WASD direction layout. The normalized square width-derived size and center drive the existing circular overlay, with draggable/scalable Flutter preview. Full direction view, style, follow mode, sneak and arbitrary direction key lists remain pending.
 
 Stage 6: extract actual FCL ControlDirection ROCKER drawable setters and size/corner equations, and preserve nine named rocker style fields in the editor and Android overlay. The circular hit region and existing direction bridge remain; native BUTTON view, follow/lock and group behavior are pending.
+
+Stage 7: adapt FCL ControlViewGroup, BaseInfoData visibility and ControlButton.handleTickEvent group binding semantics for ordinary press events, including group-only buttons. Runtime visibility gates drawing and hit tests, releases hidden inputs, and resets on layout load. Full group editor and other event types remain pending.

@@ -125,6 +125,23 @@ void main() {
     expect(saved.fclRockerStyle!['bgFillColor'],0);
     expect(saved.copyWith(x:.5).fclRockerStyle,saved.fclRockerStyle);
   });
+  test('FCL hidden groups and show/hide bindings survive import', () {
+    Map<String,dynamic> button(List<int> keys,List<String> binds,String visibility)=>{'text':'test','baseInfo':{
+      'sizeType':'ABSOLUTE','absoluteWidth':50,'absoluteHeight':40,'xPosition':500,'yPosition':500,'visibilityType':visibility},
+      'event':{'pressEvent':{'outputKeycodes':keys,'bindViewGroup':binds}}};
+    final result=parseFclLayout({'viewGroups':[
+      {'id':'main','name':'Main','viewData':{'buttonList':[button([],['extra:show','extra:hide','extra'],'ALWAYS')]}},
+      {'id':'extra','name':'Extra','visibility':'INVISIBLE','viewData':{'buttonList':[button([16],[],'MENU')]}}
+    ]},800,400);
+    expect(result.skipped,0);
+    final saved=decodeLayout(encodeRuntimeLayout(result.controls));
+    expect(saved.first.action,'GROUP');
+    expect(saved.first.groupBindings,['extra:show','extra:hide','extra']);
+    expect(saved.last.groupId,'extra');
+    expect(saved.last.groupName,'Extra');
+    expect(saved.last.groupVisible,false);
+    expect(saved.last.visibility,'MENU');
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

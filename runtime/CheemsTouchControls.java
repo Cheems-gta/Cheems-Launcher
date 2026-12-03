@@ -16,7 +16,7 @@ import org.lwjgl.glfw.CallbackBridge;
 // GLFW codes are used rather than Android key codes.
 final class CheemsTouchControls extends View {
     private static final int LOOK = -1, MENU = -2, IGNORE = -3, STICK = -4, LEFT = -10, RIGHT = -11;
-    private static final int SCROLL_UP = -12, SCROLL_DOWN = -13;
+    private static final int SCROLL_UP = -12, SCROLL_DOWN = -13, GROUP = -14;
     private static final int W = 87, A = 65, S = 83, D = 68, SPACE = 32, E = 69, ESC = 256, SHIFT = 340;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SparseArray<Finger> fingers = new SparseArray<>();
@@ -31,6 +31,9 @@ final class CheemsTouchControls extends View {
         final int code; final java.util.List<Integer> keys; final String label; final float x,y,size,relativeWidth,relativeHeight;
         final int[] style;
         int[] rockerStyle;
+        String groupId="", visibility="ALWAYS";
+        boolean groupVisible=true;
+        java.util.List<String> groupBindings=java.util.Collections.emptyList();
         android.graphics.drawable.GradientDrawable normal,pressed;
         Button(int code,String label,float x,float y) {
             this(code,label,x,y,1);
@@ -52,6 +55,7 @@ final class CheemsTouchControls extends View {
     };
     private Button[] buttons=DEFAULT_BUTTONS;
     private Button directionControl;
+    private final HashMap<String,Boolean> groupVisibility=new HashMap<>();
     private final int[] defaultRockerStyle=FclRockerStyle.defaults();
     private final android.graphics.drawable.GradientDrawable rockerArea=new android.graphics.drawable.GradientDrawable();
     private final android.graphics.drawable.GradientDrawable rockerKnob=new android.graphics.drawable.GradientDrawable();
@@ -87,6 +91,7 @@ final class CheemsTouchControls extends View {
         }
         return keys;
     }
+    private static boolean validGroupId(String id){return !id.isEmpty()&&id.length()<=80&&!id.contains(":");}
     private static Button[] parseLayout(String raw) {
         if(raw==null||raw.length()>24000)throw new IllegalArgumentException("Invalid layout");
         try {
@@ -94,6 +99,7 @@ final class CheemsTouchControls extends View {
             if(items.length()>49)throw new IllegalArgumentException("Too many controls");
             Button[] parsed=new Button[items.length()];
             int directions=0;
+            HashMap<String,Boolean> initialGroups=new HashMap<>();
             for(int i=0;i<items.length();i++){
                 org.json.JSONObject item=items.getJSONObject(i);
                 String mode=item.getString("mode");
@@ -108,9 +114,36 @@ final class CheemsTouchControls extends View {
                 double rw=hasExtent?item.getDouble("fclWidth"):0,rh=hasExtent?item.getDouble("fclHeight"):0;
                 if(hasExtent&&(!Double.isFinite(rw)||!Double.isFinite(rh)||rw<.001||rw>1||rh<.001||rh>1))
                     throw new IllegalArgumentException("Invalid imported dimensions");
-                parsed[i]=new Button(direction?java.util.Collections.singletonList(STICK):parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
+                String action=item.getString("action");
+                boolean groupOnly="GROUP".equals(action)&&!direction;
+                parsed[i]=new Button(direction?java.util.Collections.singletonList(STICK):groupOnly?java.util.Collections.singletonList(GROUP):parseKeys(action),label,(float)x,(float)y,(float)size,
                     FclButtonStyle.parse(item.optJSONObject("fclStyle")),(float)rw,(float)rh);
-                if(direction)parsed[i].rockerStyle=FclRockerStyle.parse(item.optJSONObject("fclRockerStyle"));
+                Button parsedButton=parsed[i];
+                parsedButton.groupId=item.optString("groupId","");
+                parsedButton.groupVisible=item.optBoolean("groupVisible",true);
+                parsedButton.visibility=item.optString("visibility","ALWAYS");
+                if(!parsedButton.visibility.equals("ALWAYS")&&!parsedButton.visibility.equals("IN_GAME")&&!parsedButton.visibility.equals("MENU"))
+                    throw new IllegalArgumentException("Invalid visibility");
+                if(!parsedButton.groupId.isEmpty()){
+                    if(!validGroupId(parsedButton.groupId))throw new IllegalArgumentException("Invalid group id");
+                    Boolean previous=initialGroups.put(parsedButton.groupId,parsedButton.groupVisible);
+                    if(previous!=null&&previous!=parsedButton.groupVisible)throw new IllegalArgumentException("Conflicting group visibility");
+                }
+                org.json.JSONArray binds=item.optJSONArray("groupBindings");
+                if(binds!=null){
+                    if(binds.length()>16)throw new IllegalArgumentException("Too many group bindings");
+                    java.util.ArrayList<String> values=new java.util.ArrayList<>();
+                    for(int j=0;j<binds.length();j++){
+                        String bind=binds.getString(j);
+                        String[] parts=bind.split(":",-1);
+                        if(parts.length>2||!validGroupId(parts[0])||(parts.length==2&&!parts[1].equals("show")&&!parts[1].equals("hide")))
+                            throw new IllegalArgumentException("Invalid group binding");
+                        values.add(bind);
+                    }
+                    parsedButton.groupBindings=values;
+                }
+                if(groupOnly&&parsedButton.groupBindings.isEmpty())throw new IllegalArgumentException("Missing group binding");
+                if(direction)parsedButton.rockerStyle=FclRockerStyle.parse(item.optJSONObject("fclRockerStyle"));
             }
             if(items.length()-directions>48)throw new IllegalArgumentException("Too many buttons");
             return parsed;
@@ -121,7 +154,11 @@ final class CheemsTouchControls extends View {
         releaseAll();
         directionControl=null;
         java.util.ArrayList<Button> keys=new java.util.ArrayList<>();
-        for(Button b:parsed){if(b.code==STICK)directionControl=b;else keys.add(b);}
+        groupVisibility.clear();
+        for(Button b:parsed){
+            if(!b.groupId.isEmpty())groupVisibility.put(b.groupId,b.groupVisible);
+            if(b.code==STICK)directionControl=b;else keys.add(b);
+        }
         buttons=keys.toArray(new Button[0]);invalidate();
     }
     private static final class Finger {
@@ -142,6 +179,27 @@ final class CheemsTouchControls extends View {
         return PointerIcon.getSystemIcon(getContext(), PointerIcon.TYPE_NULL);
     }
     private boolean grabbed(){return CallbackBridge.isGrabbing();}
+    // FCL BaseInfoData visibility and parent group visibility jointly gate input/render.
+    private boolean visible(Button b){return b==null||((b.groupId.isEmpty()||Boolean.TRUE.equals(groupVisibility.get(b.groupId)))&&
+        (b.visibility.equals("ALWAYS")||(grabbed()?b.visibility.equals("IN_GAME"):b.visibility.equals("MENU"))));}
+    boolean groupIsVisible(String group){return Boolean.TRUE.equals(groupVisibility.get(group));}
+    private void applyGroupBindings(Button b){
+        if(b.groupBindings.isEmpty())return;
+        for(String bind:b.groupBindings){
+            int sep=bind.indexOf(':');String id=sep<0?bind:bind.substring(0,sep);String mode=sep<0?"":bind.substring(sep+1);
+            if(!groupVisibility.containsKey(id))continue;
+            groupVisibility.put(id,mode.equals("show")||(!mode.equals("hide")&&!groupIsVisible(id)));
+        }
+        // A hidden control must release its own references, not other fingers' keys.
+        for(int i=fingers.size()-1;i>=0;i--){
+            Finger f=fingers.valueAt(i);
+            if((f.code==STICK&&!visible(directionControl))||(f.button!=null&&!visible(f.button))){
+                if(f.code==STICK)resetStick();else if(f.output!=null)f.output.set(f.keys,false);
+                fingers.removeAt(i);
+            }
+        }
+        invalidate();
+    }
     private float radius(){return Math.min(getWidth()*.043f,getHeight()*.075f);}
     // FCL square direction geometry adapted to our existing circular touch view.
     float joystickCenterX(){float r=joystickRadius();return Math.max(r,Math.min(getWidth()-r,getWidth()*(directionControl==null?.15f:directionControl.x)));}
@@ -189,7 +247,7 @@ final class CheemsTouchControls extends View {
         float cx=joystickCenterX(),cy=joystickCenterY(),stickRadius=joystickRadius();
         int[] rocker=directionControl==null||directionControl.rockerStyle==null?defaultRockerStyle:directionControl.rockerStyle;
         int diameter=Math.max(0,Math.round(stickRadius*2));
-        if(diameter>0){
+        if(diameter>0&&visible(directionControl)){
             int knob=FclRockerStyle.configure(getContext(),rockerArea,rockerKnob,diameter,rocker);
             float travel=Math.max(0,stickRadius-knob/2f);
             rockerArea.setBounds(Math.round(cx-stickRadius),Math.round(cy-stickRadius),Math.round(cx-stickRadius)+diameter,Math.round(cy-stickRadius)+diameter);
@@ -199,6 +257,7 @@ final class CheemsTouchControls extends View {
         }
         paint.setStyle(Paint.Style.FILL);
         for(Button b:buttons){
+            if(!visible(b))continue;
             RectF r=bounds(b);
             boolean pressed=false;
             for(int i=0;i<fingers.size();i++)if(fingers.valueAt(i).button==b){pressed=true;break;}
@@ -261,13 +320,13 @@ final class CheemsTouchControls extends View {
     private void down(MotionEvent e,int i){
         float x=e.getX(i),y=e.getY(i);int code=IGNORE;
         Button selected=null;
-        if(Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
+        if(visible(directionControl)&&Math.hypot(x-joystickCenterX(),y-joystickCenterY())<=joystickRadius()){
             if(!hasPointer(STICK)){code=STICK;updateStick(x,y);}
             else {fingers.put(e.getPointerId(i),new Finger(IGNORE,x,y));return;}
         }else{
             for(int bi=buttons.length-1;bi>=0;bi--){
                 Button b=buttons[bi];
-                if(bounds(b).contains(x,y)){code=b.code;selected=b;break;}
+                if(visible(b)&&bounds(b).contains(x,y)){code=b.code;selected=b;break;}
             }
             if(code==IGNORE){
                 int mode=grabbed()?LOOK:MENU;
@@ -280,11 +339,12 @@ final class CheemsTouchControls extends View {
         fingers.put(e.getPointerId(i),finger);
         if(code==SCROLL_UP || code==SCROLL_DOWN) {
             CallbackBridge.sendScroll(0,code==SCROLL_UP ? 1 : -1);
-        } else if(selected!=null) {
+        } else if(selected!=null && code!=GROUP) {
             finger.keys=selected.keys;
             finger.output=new FclInputCore.KeyOutput((key,pressed)->{if(pressed)hold(key);else release(key);});
             finger.output.set(finger.keys,true);
         }
+        if(selected!=null)applyGroupBindings(selected);
     }
     private void move(MotionEvent e){
         for(int i=0;i<e.getPointerCount();i++){

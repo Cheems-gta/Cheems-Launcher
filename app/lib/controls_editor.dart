@@ -107,7 +107,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
         actions: [
           TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')),
           FilledButton(onPressed:(){
-            if(label.length>48 || (mode=='key' && !supportedControlAction(action))) {
+            if(label.length>48 || (mode=='key' && !supportedControlAction(action) && !(action=='GROUP'&&(original?.groupBindings.isNotEmpty??false)))) {
               change(()=>invalid='标签最多48字；组合键最多8个，不重复，滚轮单独绑定，WASD 由摇杆负责。');return;
             }
             if(original==null && controls.where((c)=>c.mode!='direction').length>=48){
@@ -128,6 +128,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
   @override
   Widget build(BuildContext context) {
     final direction=directionControl(controls);
+    final groups=controls.where((c)=>c.groupId.isNotEmpty).map((c)=>c.groupName.isEmpty?c.groupId:c.groupName).toSet();
     final matches = [...controls.where((c)=>c.mode!='direction'),direction].where((c) => c.id == selected);
     final current = matches.isEmpty ? null : matches.first;
     return Scaffold(
@@ -137,6 +138,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
         const Text('拖动按键或摇杆调整位置，双击编辑大小；布局在下次启动游戏时生效。'),
+        if(groups.isNotEmpty) Text('FCL 分组：${groups.join("、")}（编辑时显示全部；游戏内按绑定切换）'),
         if(warning!=null) Text(warning!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
         const SizedBox(height:12),
         Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:900),child:AspectRatio(aspectRatio:16/9,child:
@@ -199,7 +201,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
             if(mounted&&confirmed==true)setState((){controls=defaultControls();selected=null;dirty=true;});
           },child:const Text('恢复默认')),
         ]),
-        if(current!=null) Padding(padding:const EdgeInsets.only(top:12),child:Text('选中：${current.label} · ${current.mode=='text'?'文本':current.mode=='direction'?'方向':'键盘'} · ${current.action}')),
+        if(current!=null) Padding(padding:const EdgeInsets.only(top:12),child:Text('选中：${current.label} · ${current.mode=='text'?'文本':current.mode=='direction'?'方向':'键盘'} · ${current.action}${current.groupId.isEmpty?"":" · ${current.groupName.isEmpty?current.groupId:current.groupName} / ${current.visibility}"}')),
         const SizedBox(height:16),
         const Text('游戏内加载已保存的键盘和鼠标布局；文字动作暂未接入。不要将按键放在摇杆上。'),
         if(dirty) const Text('布局有未保存修改，请点击右上角保存。'),
