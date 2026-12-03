@@ -154,3 +154,5 @@ aaf571f 真机反馈 xsts_http_401。按微软 Xbox 身份验证文档补齐两�
 2026-12-03 V79 第四批移植：V76、V77 CI 已成功，V78 仍在执行（47098879348）。依据固定 FCL ControlButton.refreshBaseInfo 与 BaseInfoData 保留独立宽高，不再将 FCL 按键压成方形。导入时归一化，预览、持久化、native 绘制和命中一致；旧存档兼容。加入矩形尺寸 Dart 回归、将 Ctrl+Q 的 JVM 诊断触点移至矩形边缘（旧方形外）。未执行本地 Flutter/Android 构建，CI 和真机待验证。登录、Java、下载、主页不改。
 
 2026-12-03 V80 第五批：V78/V79 CI 仍在执行。参照 pinned FCL ControlDirection.getSize、refreshBaseInfo 和标准方向事件模型，导入单个可见 WASD 方向控件的位置和宽度，保留旧布局默认摇杆，可拖动/调整大小并保存。native 解析独立方向记录，换布局前释放所有按键，实际绘制/命中/方向计算共享位置。新增 Dart 方向导入回归，合成多指诊断移至新摇杆位置并检查几何、取消与方向转换；未运行本地 Flutter/Android 构建，CI/真机待验。仍使用圆形摇杆，不迁移 FCL BUTTON/ROCKER 样式、跟随、蹲键和任意绑定，登录/下载/Java 不改。
+
+2026-12-03 V81 第六批：V78-V80 CI 在本轮开始时仍执行。CI 生成真正 FCL ROCKER 绘制与比例公式 FclRockerStyle.java，接入宿主与源码归档；导入命名 ROCKER 样式，预览和运行层保存九字段，颜色/圆角/边框/杆体大小可随布局传递，默认来自上游控制器。新增 Dart 样式回归；未本地执行 Flutter/Android，CI/真机待验。BUTTON 方向布局仍以摇杆呈现，跟随、锁定、分组和完整编辑器未迁移。登录、下载、Java 不改。

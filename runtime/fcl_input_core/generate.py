@@ -161,3 +161,54 @@ final class FclButtonStyle {
 """
 target.with_name("FclButtonStyle.java").write_text(style_source,encoding="utf-8")
 print("Generated FCL button drawable code and upstream default style")
+
+# Extract the real ROCKER GradientDrawable setters and size/corner equations.
+direction_style = block(direction, "private void refreshStyle(ControlDirectionData data)")
+area_lines = direction_style[direction_style.index("drawableArea = new GradientDrawable();"):direction_style.index("removeAllViews();",direction_style.index("drawableArea = new GradientDrawable();"))]
+area_lines = area_lines.replace("drawableArea = new GradientDrawable();","").replace("drawableRocker = new GradientDrawable();","").strip()
+rocker_layout = block(direction,"private void layoutRockerChildren(int viewSize)")
+size_lines = rocker_layout[rocker_layout.index("rockerSize ="):rocker_layout.index("rocker.setLayoutParams")].strip()
+rocker_lines = (area_lines + "\n" + size_lines).replace("ConvertUtils.dip2px(getContext(),","dp(context,").replace("rockerSize =","int rockerSize =")
+rocker_keys = ["rockerSize","bgCornerRadius","bgStrokeWidth","bgStrokeColor","bgFillColor","rockerCornerRadius","rockerStrokeWidth","rockerStrokeColor","rockerFillColor"]
+for i,k in enumerate(rocker_keys):
+    rocker_lines = change(rocker_lines,"data.getStyle().getRockerStyle().get"+k[0].upper()+k[1:]+"()","values["+str(i)+"]") if i in (2,3,4,6,7,8) else change(rocker_lines,"getData().getStyle().getRockerStyle().get"+k[0].upper()+k[1:]+"()","values["+str(i)+"]")
+rocker_defaults=default_layout["directionStyles"][0]["rockerStyle"]
+rocker_names=",".join('"'+k+'"' for k in rocker_keys)
+rocker_values=",".join(str(rocker_defaults[k]) for k in rocker_keys)
+rocker_source="""// SPDX-License-Identifier: GPL-3.0-only
+// FCL-Team and contributors; adapted ControlDirection.refreshStyle/layoutRockerChildren.
+// Default controller by Tungsten; pinned source: """+PIN+"""
+package net.kdt.pojavlaunch;
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import org.json.JSONObject;
+final class FclRockerStyle {
+    private static final String[] KEYS={"""+rocker_names+"""};
+    static int[] defaults(){return new int[]{"""+rocker_values+"""};}
+    static int[] parse(JSONObject json){
+        int[] values=defaults();
+        if(json==null)return values;
+        for(int i=0;i<KEYS.length;i++){
+            Object raw=json.opt(KEYS[i]);
+            if(!(raw instanceof Integer)&&!(raw instanceof Long))continue;
+            long n=((Number)raw).longValue();
+            if(KEYS[i].endsWith("Color")){
+                if(n>=Integer.MIN_VALUE&&n<=0xffffffffL)values[i]=(int)n;
+            }else if(i==0)values[i]=(int)Math.max(100,Math.min(900,n));
+            else if(i==1||i==5)values[i]=(int)Math.max(0,Math.min(500,n));
+            else values[i]=(int)Math.max(0,Math.min(1000,n));
+        }
+        return values;
+    }
+    private static int dp(Context context,float value){
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,value,context.getResources().getDisplayMetrics()));
+    }
+    static int configure(Context context,GradientDrawable drawableArea,GradientDrawable drawableRocker,int viewSize,int[] values){
+"""+rocker_lines+"""
+        return rockerSize;
+    }
+}
+"""
+target.with_name("FclRockerStyle.java").write_text(rocker_source,encoding="utf-8")
+print("Generated FCL ROCKER drawable and size code")

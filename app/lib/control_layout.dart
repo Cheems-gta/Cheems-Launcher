@@ -50,6 +50,30 @@ Map<String,int> normalizeFclButtonStyle(dynamic raw) {
   return result;
 }
 
+// FCL RockerStyle uses permille for size/corners, tenths of dp for strokes.
+const defaultFclRockerStyle=<String,int>{
+  'rockerSize':400,'bgCornerRadius':500,'bgStrokeWidth':20,'bgStrokeColor':-12303292,'bgFillColor':0,
+  'rockerCornerRadius':500,'rockerStrokeWidth':10,'rockerStrokeColor':-12303292,'rockerFillColor':-7829368,
+};
+Map<String,int> normalizeFclRockerStyle(dynamic raw) {
+  final result=Map<String,int>.of(defaultFclRockerStyle);
+  if(raw is! Map)return result;
+  for(final key in result.keys.toList()){
+    final n=raw[key];
+    if(n is! int)continue;
+    if(key.contains('Color')){
+      if(n>=-2147483648&&n<=4294967295)result[key]=n.toSigned(32);
+    }else if(key=='rockerSize'){
+      result[key]=n.clamp(100,900).toInt();
+    }else if(key.endsWith('CornerRadius')){
+      result[key]=n.clamp(0,500).toInt();
+    }else{
+      result[key]=n.clamp(0,1000).toInt();
+    }
+  }
+  return result;
+}
+
 double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 bool validFclExtent(double? n) => n!=null && n.isFinite && n>=.001 && n<=1;
 
@@ -58,20 +82,21 @@ class VirtualControl {
   final double x, y, size;
   // Imported FCL dimensions normalized to the import screen; null retains legacy square sizing.
   final double? fclWidth, fclHeight;
-  final Map<String,int>? fclStyle;
+  final Map<String,int>? fclStyle, fclRockerStyle;
   const VirtualControl({required this.id, required this.label, required this.action,
-    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclWidth, this.fclHeight});
+    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle, this.fclRockerStyle, this.fclWidth, this.fclHeight});
   double halfWidth(double width,double fallback) => fclWidth==null?fallback*size:(width*fclWidth!*size/2).clamp(0.0,width/2).toDouble();
   double halfHeight(double height,double fallback) => fclHeight==null?fallback*size:(height*fclHeight!*size/2).clamp(0.0,height/2).toDouble();
   VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, fclStyle:fclStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, fclStyle:fclStyle, fclRockerStyle:fclRockerStyle, fclWidth:fclWidth, fclHeight:fclHeight, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclWidth!=null)'fclWidth':fclWidth, if(fclHeight!=null)'fclHeight':fclHeight, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle), if(fclRockerStyle!=null)'fclRockerStyle':normalizeFclRockerStyle(fclRockerStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
     mode: j['mode'] == 'text' ? 'text' : j['mode']=='direction' ? 'direction' : 'key',
     fclWidth:(j['fclWidth'] as num?)?.toDouble(), fclHeight:(j['fclHeight'] as num?)?.toDouble(),
+    fclRockerStyle:j['fclRockerStyle']==null?null:normalizeFclRockerStyle(j['fclRockerStyle']),
     fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
@@ -186,6 +211,15 @@ const _fclKeys = <int,String>{
   }
   var skipped = 0;
   var hasDirection=false;
+  final rockerStyles=<String,Map<String,int>>{};
+  final rawDirections=document['directionStyles'];
+  if(rawDirections is List){
+    for(final style in rawDirections){
+      if(style is Map && style['name'] is String && style['styleType']=='ROCKER'){
+        rockerStyles[style['name'] as String]=normalizeFclRockerStyle(style['rockerStyle']);
+      }
+    }
+  }
   for (final group in document['viewGroups']) {
     final data = group['viewData'];
     if (data is! Map) continue;
@@ -210,7 +244,7 @@ const _fclKeys = <int,String>{
             base['xPosition'] is! num||base['yPosition'] is! num) {skipped++;continue;}
         final x=(base['xPosition'] as num)/1000,y=(base['yPosition'] as num)/1000;
         controls.add(VirtualControl(id:'direction',label:'摇杆',action:'WASD',mode:'direction',
-          fclWidth:d/width,fclHeight:d/height).copyWith(x:(x*(width-d)+d/2)/width,y:(y*(height-d)+d/2)/height));
+          fclWidth:d/width,fclHeight:d/height,fclRockerStyle:rockerStyles[direction['style']]).copyWith(x:(x*(width-d)+d/2)/width,y:(y*(height-d)+d/2)/height));
         hasDirection=true;
       }
     }

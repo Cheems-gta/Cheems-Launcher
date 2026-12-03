@@ -30,6 +30,7 @@ final class CheemsTouchControls extends View {
     private static final class Button {
         final int code; final java.util.List<Integer> keys; final String label; final float x,y,size,relativeWidth,relativeHeight;
         final int[] style;
+        int[] rockerStyle;
         android.graphics.drawable.GradientDrawable normal,pressed;
         Button(int code,String label,float x,float y) {
             this(code,label,x,y,1);
@@ -51,6 +52,9 @@ final class CheemsTouchControls extends View {
     };
     private Button[] buttons=DEFAULT_BUTTONS;
     private Button directionControl;
+    private final int[] defaultRockerStyle=FclRockerStyle.defaults();
+    private final android.graphics.drawable.GradientDrawable rockerArea=new android.graphics.drawable.GradientDrawable();
+    private final android.graphics.drawable.GradientDrawable rockerKnob=new android.graphics.drawable.GradientDrawable();
     static void validateLayout(String raw) { parseLayout(raw); }
     private static int keyCode(String key) {
         switch(key) {
@@ -106,6 +110,7 @@ final class CheemsTouchControls extends View {
                     throw new IllegalArgumentException("Invalid imported dimensions");
                 parsed[i]=new Button(direction?java.util.Collections.singletonList(STICK):parseKeys(item.getString("action")),label,(float)x,(float)y,(float)size,
                     FclButtonStyle.parse(item.optJSONObject("fclStyle")),(float)rw,(float)rh);
+                if(direction)parsed[i].rockerStyle=FclRockerStyle.parse(item.optJSONObject("fclRockerStyle"));
             }
             if(items.length()-directions>48)throw new IllegalArgumentException("Too many buttons");
             return parsed;
@@ -182,12 +187,17 @@ final class CheemsTouchControls extends View {
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
         float cx=joystickCenterX(),cy=joystickCenterY(),stickRadius=joystickRadius();
-        paint.setStyle(Paint.Style.FILL);paint.setColor(0x66334455);
-        canvas.drawCircle(cx,cy,stickRadius,paint);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1,stickRadius*.025f));
-        paint.setColor(0x99d3e2ef);canvas.drawCircle(cx,cy,stickRadius,paint);
-        paint.setStyle(Paint.Style.FILL);paint.setColor(stickMask!=0?0xcc82b7ff:0x99d3e2ef);
-        canvas.drawCircle(cx+stickX*stickRadius*.64f,cy+stickY*stickRadius*.64f,stickRadius*.34f,paint);
+        int[] rocker=directionControl==null||directionControl.rockerStyle==null?defaultRockerStyle:directionControl.rockerStyle;
+        int diameter=Math.max(0,Math.round(stickRadius*2));
+        if(diameter>0){
+            int knob=FclRockerStyle.configure(getContext(),rockerArea,rockerKnob,diameter,rocker);
+            float travel=Math.max(0,stickRadius-knob/2f);
+            rockerArea.setBounds(Math.round(cx-stickRadius),Math.round(cy-stickRadius),Math.round(cx-stickRadius)+diameter,Math.round(cy-stickRadius)+diameter);
+            int left=Math.round(cx+stickX*travel-knob/2f),top=Math.round(cy+stickY*travel-knob/2f);
+            rockerKnob.setBounds(left,top,left+knob,top+knob);
+            rockerArea.draw(canvas);rockerKnob.draw(canvas);
+        }
+        paint.setStyle(Paint.Style.FILL);
         for(Button b:buttons){
             RectF r=bounds(b);
             boolean pressed=false;

@@ -111,6 +111,20 @@ void main() {
     expect(directionControl([]),defaultDirectionControl);
     expect(()=>encodeRuntimeLayout([c,c]),throwsFormatException);
   });
+  test('FCL named ROCKER style survives direction import and runtime encoding', () {
+    final result=parseFclLayout({'directionStyles':[{'name':'custom','styleType':'ROCKER','rockerStyle':{
+      'rockerSize':950,'bgCornerRadius':200,'rockerCornerRadius':-5,'bgStrokeWidth':15,'rockerFillColor':0xff123456}}],
+      'viewGroups':[{'viewData':{'directionList':[{'style':'custom','baseInfo':{'sizeType':'ABSOLUTE','absoluteWidth':120,'xPosition':50,'yPosition':900},
+      'event':{'upKeycode':[17],'downKeycode':[31],'leftKeycode':[30],'rightKeycode':[32]}}]}}]},800,400);
+    final saved=directionControl(decodeLayout(encodeRuntimeLayout(result.controls)));
+    expect(saved.fclRockerStyle!['rockerSize'],900);
+    expect(saved.fclRockerStyle!['bgCornerRadius'],200);
+    expect(saved.fclRockerStyle!['rockerCornerRadius'],0);
+    expect(saved.fclRockerStyle!['bgStrokeWidth'],15);
+    expect(saved.fclRockerStyle!['rockerFillColor'],0xff123456.toSigned(32));
+    expect(saved.fclRockerStyle!['bgFillColor'],0);
+    expect(saved.copyWith(x:.5).fclRockerStyle,saved.fclRockerStyle);
+  });
   test('saved v2 empty layout is respected', () {
     expect(loadControlLayout('[]',encodeLayout(defaultControls())),isEmpty);
   });

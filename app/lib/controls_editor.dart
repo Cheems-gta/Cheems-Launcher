@@ -144,6 +144,8 @@ class _ControlsEditorState extends State<ControlsEditor> {
             final w=limits.maxWidth,h=limits.maxHeight;
             final r=math.min(w*.043,h*.075);
             final stick=directionRadius(direction,w,h);
+            final rocker=direction.fclRockerStyle??defaultFclRockerStyle;
+            final knob=stick*2*rocker['rockerSize']!/1000;
             return Container(clipBehavior:Clip.hardEdge,decoration:BoxDecoration(color:const Color(0xff19283b),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white24)),
               child:Stack(children:[
                 const Center(child:Icon(Icons.add,size:26,color:Colors.white24)),
@@ -156,8 +158,14 @@ class _ControlsEditorState extends State<ControlsEditor> {
                       final moved=latest.copyWith(x:latest.x+d.delta.dx/w,y:latest.y+d.delta.dy/h);
                       setState((){controls=[...controls.where((c)=>c.mode!='direction'),moved];selected=moved.id;dirty=true;});
                     },
-                    child:Container(decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white12,border:Border.all(color:selected==direction.id?Colors.lightBlueAccent:Colors.white54)),
-                      child:Center(child:Container(width:stick*.68,height:stick*.68,decoration:const BoxDecoration(shape:BoxShape.circle,color:Colors.white54)))))),
+                    child:Container(decoration:BoxDecoration(
+                      borderRadius:BorderRadius.circular(stick*2*rocker['bgCornerRadius']!/1000),
+                      color:Color(rocker['bgFillColor']! & 0xffffffff),
+                      border:Border.all(color:selected==direction.id?Colors.lightBlueAccent:Color(rocker['bgStrokeColor']! & 0xffffffff),width:rocker['bgStrokeWidth']!/10)),
+                      child:Center(child:Container(width:knob,height:knob,decoration:BoxDecoration(
+                        borderRadius:BorderRadius.circular(knob*rocker['rockerCornerRadius']!/1000),
+                        color:Color(rocker['rockerFillColor']! & 0xffffffff),
+                        border:Border.all(color:Color(rocker['rockerStrokeColor']! & 0xffffffff),width:rocker['rockerStrokeWidth']!/10))))))),
                 for(final c in controls.where((c)=>c.mode!='direction'))
                   Positioned(key:ValueKey(c.id),left:(c.x*w).clamp(c.halfWidth(w,r),w-c.halfWidth(w,r)).toDouble()-c.halfWidth(w,r),top:(c.y*h).clamp(c.halfHeight(h,r),h-c.halfHeight(h,r)).toDouble()-c.halfHeight(h,r),width:2*c.halfWidth(w,r),height:2*c.halfHeight(h,r),
                     child:GestureDetector(

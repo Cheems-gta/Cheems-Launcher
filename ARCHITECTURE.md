@@ -48,3 +48,5 @@
 - V79 FCL BaseInfoData 独立宽高：导入依据上游尺寸/剩余空间定位公式，按导入屏幕归一化为 fclWidth/fclHeight；Flutter 预览和 native 绘制/命中共享矩形及缩放边界。旧存档仍使用方形规则；不是完整上游原生 View 或动态 dp/reference 模型。
 
 - V80 FCL ControlDirection.getSize/refreshBaseInfo 适配：单一标准 WASD directionList 控件以宽度计算正方形区域，导入归一化位置和尺寸，编辑器允许移动及缩放；运行层仍使用既有 FCL-derived 八方向圆形输入，不迁移原生方向 View、跟随模式、蹲键或任意映射。
+
+- V81 提取固定 FCL ControlDirection 的 ROCKER GradientDrawable 设置及杆体比例/圆角公式；Dart 保存命名 ROCKER 样式九字段，预览与 Android 背景/杆体绘制共享字段。仍由 Cheems 圆形触摸区域和现有方向输出驱动，不含原生 BUTTON 九宫格、跟随或锁定。

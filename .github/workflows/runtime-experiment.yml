@@ -247,6 +247,7 @@ jobs:
           cp runtime/fcl_input_core/generate.py device-candidate/
           cp runtime/fcl_input_core/generated/FclInputCore.java device-candidate/
           cp runtime/fcl_input_core/generated/FclButtonStyle.java device-candidate/
+          cp runtime/fcl_input_core/generated/FclRockerStyle.java device-candidate/
           cd device-candidate
           sha256sum *.apk > SHA256SUMS
           echo "commit=$GITHUB_SHA" > build.txt
