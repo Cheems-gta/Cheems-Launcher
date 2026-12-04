@@ -1,8 +1,10 @@
 # Cheems Launcher Android ARM64 测试版
 
-- [下载 APK（cheems.4）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.4-arm64.apk)
-- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.4.tar.gz)
+- [下载 APK（cheems.5）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.5-arm64.apk)
+- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.5.tar.gz)
 
-适用于 Android 8.0 及以上的 ARM64 手机。从 Cheems 原有界面进入首页、版本、账号和设置。FCL 源码提供版本安装、Java 运行、游戏启动和游戏内控件。上游基于 FCL 提交 `fc3cfc5`，许可为 GPL-3.0。
+适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.4`。Cheems 界面提供版本、账号和设置。FCL 源码提供版本安装、Java 运行、游戏启动和游戏内控件。FCL 上游提交为 `fc3cfc5`，许可为 GPL-3.0。
 
-这个版本恢复了 Cheems 原有的微软设备码登录，沿用此前使用的 Cheems 应用 ID。微软端点已成功返回设备码，21 项登录和界面测试通过。已验证 APK 签名、Cheems 启动入口、游戏内控件和内置 Java 运行库。仍需在真机上完成账号授权、读取玩家档案和进入游戏世界的验证。
+这个版本修复了游戏下载页缺少进度和错误反馈的问题。默认优先使用 Minecraft 官方下载源，资源下载时显示已完成的文件数，支持取消和重试。下载时复用已有文件，并补齐缺失的依赖和资源后才显示可以开始游戏。微软设备码登录沿用 Cheems 原有应用配置。
+
+已在云端下载并校验 Minecraft 1.21.1 的官方客户端，并校验资源索引及抽查的依赖文件。真机完整下载安装及进入游戏仍待验证。
