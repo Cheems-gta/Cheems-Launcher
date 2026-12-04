@@ -1,7 +1,8 @@
-Cheems Launcher 的 Android ARM64 测试版，适用于 Android 8.0 或更新版本。[下载 APK](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.2-arm64.apk)。
+# Cheems Launcher Android ARM64 测试版
 
-本次构建以 FoldCraftLauncher 上游提交 `fc3cfc5` 为底，恢复 Cheems 首页，并使用 FCL 的版本下载、游戏启动和触控。APK 已验证签名。各游戏版本的真机兼容性尚未逐一验证。该包未配置 Cheems 的微软 OAuth 客户端 ID。
+- [下载 APK（cheems.3）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.3-arm64.apk)
+- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.3.tar.gz)
 
-[下载该 APK 对应的完整源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.2.tar.gz)。
+适用于 Android 8.0 及以上的 ARM64 手机。此版从原来的 Cheems Flutter 界面进入首页、版本、账号和设置。FCL 源码提供版本安装、Java 运行、游戏启动及游戏内控件。FCL 源码基于上游提交 `fc3cfc5`，许可为 GPL-3.0。
 
-cheems.2 修正首次启动、协议页、运行库准备和权限提示的应用名称。旧的 APK 仍可通过原文件路径下载。
+已验证 APK 的签名、启动入口、Flutter 界面资源、游戏内控件和 Java 8、17、21、25 运行库。首次引导和界面测试通过。真机进入世界尚未验证，微软登录未配置 Cheems 的 OAuth 客户端 ID。
