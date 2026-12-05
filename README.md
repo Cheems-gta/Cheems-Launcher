@@ -1,13 +1,12 @@
 # Cheems Launcher Android ARM64 测试版
 
-- [下载 APK（cheems.7）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.7-arm64.apk)
-- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.7.tar.gz)
+- [下载 APK（cheems.8）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.8-arm64.apk)
+- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.8.tar.gz)
 
-适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.6`。FCL 的开源运行层用于版本安装、Java 运行、游戏启动和触控，基于上游提交 `fc3cfc5`，许可为 GPL-3.0。
+适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.7`。运行层基于 FCL 提交 `fc3cfc5`，许可为 GPL-3.0。
 
-- 主页和游戏启动过渡页使用同一套 Cheems 风景背景，可在设置中切换预设或使用自己的图片。游戏输出画面后显示原生 Minecraft 或 Forge 界面。
-- 游戏内点 Cheems 图标打开「触屏布局」，再点「游戏工具」可切换到鼠标、手柄、陀螺仪等设置。每次打开一个面板。
-- 默认布局改为 Cheems Touch，左侧是固定摇杆，右侧是跳跃和独立动作键。已有布局仍可从方案列表选择。
-- 保留微软设备码登录、离线单人启动和下载进度功能。
+- 物品栏触摸区按游戏画面的缩放更新，九格优先接收触摸，按住摇杆时也可用第二根手指选格。
+- 手机默认布局为 Cheems Mobile。左边是移动摇杆，右边可用拇指操作攻击、交互、跳跃、潜行与背包。底部中央留给物品栏。
+- 旧版 IME 现在叫「键盘」，可呼出系统输入法。聊天单独保留，回车、退格移入系统键盘。已有自选布局可从「触屏布局」切换到 Cheems Mobile。
 
-构建和自动化测试通过。真机上的控制面板、摇杆手感及不同机型的画面仍待验证。
+通过构建、物品栏尺寸和格位的自动化测试。真机触控仍待验证。
