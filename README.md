@@ -1,12 +1,13 @@
 # Cheems Launcher Android ARM64 测试版
 
-- [下载 APK（cheems.8）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.8-arm64.apk)
-- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.8.tar.gz)
+- [下载 APK（cheems.9）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.9-arm64.apk)
+- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.9.tar.gz)
 
-适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.7`。运行层基于 FCL 提交 `fc3cfc5`，许可为 GPL-3.0。
+适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.8`。运行层基于 FCL 提交 `fc3cfc5`，许可为 GPL-3.0。
 
-- 物品栏触摸区按游戏画面的缩放更新，九格优先接收触摸，按住摇杆时也可用第二根手指选格。
-- 手机默认布局为 Cheems Mobile。左边是移动摇杆，右边可用拇指操作攻击、交互、跳跃、潜行与背包。底部中央留给物品栏。
-- 旧版 IME 现在叫「键盘」，可呼出系统输入法。聊天单独保留，回车、退格移入系统键盘。已有自选布局可从「触屏布局」切换到 Cheems Mobile。
+- 在 Cheems Mobile 2 布局中，点「聊天」会打开游戏聊天并呼出系统键盘。输入画面默认收起放大窗。
+- 点「疾跑」切换疾跑键的保持状态，推摇杆前进时使用 Minecraft 原版疾跑。
+- 首次启动支持自动跳跃的游戏目录时启用原版自动跳跃。遇到一格高障碍时游戏会自动跳过。之后可以在 Minecraft 的控制设置里关闭。
+- 之前选择的布局保留。可在「触屏布局」中切换到 Cheems Mobile 2。
 
-通过构建、物品栏尺寸和格位的自动化测试。真机触控仍待验证。
+Android 构建和单元测试通过。真机聊天键盘和疾跑的联动仍待验证。
