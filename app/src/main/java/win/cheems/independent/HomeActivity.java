@@ -22,10 +22,14 @@ public final class HomeActivity extends Activity {
         title.setTextColor(0xff204b3c);
         home.addView(title);
         TextView status = new TextView(this);
-        status.setText("开发预览 0.1 · 游戏运行环境待接入");
+        status.setText("开发预览 0.2 · 游戏运行环境待接入");
         status.setTextSize(16);
         status.setTextColor(0xff395949);
         home.addView(status);
+        android.widget.Button controls = new android.widget.Button(this);
+        controls.setText("虚拟按键练习");
+        controls.setOnClickListener(v -> startActivity(new android.content.Intent(this, TouchActivity.class)));
+        home.addView(controls);
         setContentView(home);
     }
 }
