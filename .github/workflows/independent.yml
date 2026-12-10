@@ -2,6 +2,7 @@ name: Independent Android shell
 on:
   push:
     branches: [independent-android]
+    tags: ['independent-android-v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,3 +61,23 @@ jobs:
             Cheems-Independent-0.9.apk
             SHA256SUMS
             home.png
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/independent-android-v')
+    needs: home
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cheems-Independent-0.9
+      - name: Publish the verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "Cheems 独立版 0.9 · Minecraft Java 1.21.1 开发预览" \
+            --notes "适用于 64 位 Android。请下载 APK。已验证冷启动和运行组件解包。正版账号进入单人世界仍待真机验证。" \
+            Cheems-Independent-0.9.apk SHA256SUMS
