@@ -16,6 +16,25 @@ static jboolean swap_frame(JNIEnv *env, jclass type, jlong handle) {
     return cheems_window_swap(window) ? JNI_TRUE : JNI_FALSE;
 }
 
+static void report_exception(JNIEnv *env, const char *root) {
+    jthrowable throwable = (*env)->ExceptionOccurred(env);
+    (*env)->ExceptionClear(env);
+    jclass type = (*env)->GetObjectClass(env, throwable);
+    jmethodID message = type == NULL ? NULL :
+            (*env)->GetMethodID(env, type, "toString", "()Ljava/lang/String;");
+    jstring reason = message == NULL ? NULL : (*env)->CallObjectMethod(env, throwable, message);
+    const char *text = reason == NULL ? NULL : (*env)->GetStringUTFChars(env, reason, NULL);
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/graphics/native-failure.txt", root);
+    FILE *report = fopen(path, "w");
+    if (report != NULL) {
+        fprintf(report, "%s\n", text == NULL ? "Java exception without a printable message" : text);
+        fclose(report);
+    }
+    if (text != NULL) (*env)->ReleaseStringUTFChars(env, reason, text);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+
 static jint run_probe(const char *root, CheemsWindow *window) {
     char jvm_path[1024], java_path[1024], home[1024], classpath[4096];
     char library_path[1024], gl_library[1024];
@@ -56,8 +75,7 @@ static jint run_probe(const char *root, CheemsWindow *window) {
         }
     }
     if ((*env)->ExceptionCheck(env)) {
-        (*env)->ExceptionDescribe(env);
-        (*env)->ExceptionClear(env);
+        report_exception(env, root);
         result = -16;
     }
     (*vm)->DestroyJavaVM(vm);
