@@ -8,4 +8,7 @@ adb shell run-as win.cheems.independent mkdir -p files/java-probe
 tar -cf - -C "$RUNNER_TEMP/cheems-probe" jre classes graphics libcheemsprobe.so |
   adb shell -T run-as win.cheems.independent tar -xf - -C files/java-probe
 timeout 120 adb shell am instrument -w -e java-probe true   win.cheems.independent.test/win.cheems.independent.PadCheck | tee "$RUNNER_TEMP/cheems-java-result"
-grep -Fx 'INSTRUMENTATION_RESULT: result=CHEEMS_LWJGL_MOBILEGLUES_OK' "$RUNNER_TEMP/cheems-java-result"
+if ! grep -Fx 'INSTRUMENTATION_RESULT: result=CHEEMS_LWJGL_MOBILEGLUES_OK' "$RUNNER_TEMP/cheems-java-result"; then
+  adb shell run-as win.cheems.independent cat files/java-probe/graphics/failure.txt || true
+  exit 1
+fi

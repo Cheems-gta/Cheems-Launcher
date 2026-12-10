@@ -8,6 +8,18 @@ public final class Probe {
     private static native boolean swapFrame(long window);
 
     public static int check(long window) throws Exception {
+        try {
+            return render(window);
+        } catch (Throwable failure) {
+            java.nio.file.Path report = java.nio.file.Path.of(System.getProperty("org.lwjgl.librarypath"), "failure.txt");
+            try (java.io.PrintStream log = new java.io.PrintStream(java.nio.file.Files.newOutputStream(report))) {
+                failure.printStackTrace(log);
+            }
+            return -21;
+        }
+    }
+
+    private static int render(long window) throws Exception {
         Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, Probe.class.getClassLoader());
         java.nio.file.Path client = java.nio.file.Path.of(
                 entry.getProtectionDomain().getCodeSource().getLocation().toURI());
