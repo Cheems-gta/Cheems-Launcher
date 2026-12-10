@@ -24,6 +24,7 @@ jobs:
           gradle :app:assembleDebug :app:assembleDebugAndroidTest
           mkdir -p "$RUNNER_TEMP/cheems-probe"/{classes,jre}
           bash runtime/stage-graphics.sh "$RUNNER_TEMP/cheems-probe"
+          python3 runtime/stage-client-libraries.py "$RUNNER_TEMP/cheems-probe"
           javac --release 21 -cp "$RUNNER_TEMP/cheems-probe/graphics/*" -d "$RUNNER_TEMP/cheems-probe/classes" runtime/Probe.java
       - name: Stage pinned OpenJDK for Android and compile Cheems bridge
         run: |

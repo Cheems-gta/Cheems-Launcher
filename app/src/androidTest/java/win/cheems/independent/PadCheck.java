@@ -8,12 +8,15 @@ import android.view.MotionEvent;
 import android.view.ViewGroup;
 
 public final class PadCheck extends Instrumentation {
-    private boolean runJavaProbe;
+    private boolean runJavaProbe, runClientCheck;
+    private static native int probeClientEntry(String path, android.view.Surface surface,
+                                                String classpath, String[] arguments, String logOption);
     private static native int probeJava(String path, android.view.Surface surface);
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
         runJavaProbe = args != null && "true".equals(args.getString("java-probe"));
+        runClientCheck = args != null && "true".equals(args.getString("client-check"));
         start();
     }
 
@@ -106,6 +109,17 @@ public final class PadCheck extends Instrumentation {
                     "--gameDir", root.getCanonicalPath()}) || !client.getCanonicalPath().equals(plan.classpath)) {
                 throw new AssertionError("incorrect official launch argument resolution");
             }
+            GameHandoff transfer = new GameHandoff(plan, profile.expiresAt);
+            VanillaLaunch.Plan handedOff = GameHandoff.take(transfer);
+            if (!java.util.Arrays.equals(plan.gameArguments, handedOff.gameArguments)) {
+                throw new AssertionError("game process received incorrect arguments");
+            }
+            try {
+                GameHandoff.take(transfer);
+                throw new AssertionError("game session handoff was reusable");
+            } catch (IllegalStateException expected) {
+                // One transfer authorizes one launch.
+            }
             MicrosoftLogin.Session expired = new MicrosoftLogin.Session("TestPlayer", "id", "old-token",
                     "", "public-fixture-id", 0);
             try {
@@ -119,10 +133,28 @@ public final class PadCheck extends Instrumentation {
         }
     }
 
+    private void checkOfficialMain(java.io.File root, android.view.Surface surface) throws Exception {
+        java.nio.file.Path libraries = new java.io.File(root, "libraries").toPath();
+        java.util.List<String> jars = new java.util.ArrayList<>();
+        jars.add(new java.io.File(root, "graphics/client.jar").getPath());
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.walk(libraries)) {
+            files.filter(path -> path.toString().endsWith(".jar")).sorted()
+                    .forEach(path -> jars.add(path.toString()));
+        }
+        int code = probeClientEntry(root.getAbsolutePath(), surface,
+                String.join(java.io.File.pathSeparator, jars), new String[0], "");
+        java.nio.file.Path report = new java.io.File(root, "graphics/native-failure.txt").toPath();
+        String message = new String(java.nio.file.Files.readAllBytes(report), java.nio.charset.StandardCharsets.UTF_8);
+        if (code != -16 || !message.contains("MissingRequiredOptionsException")
+                || !message.contains("accessToken")) {
+            throw new AssertionError("Official main did not reach its argument check: " + code + " " + message);
+        }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
-            if (runJavaProbe) {
+            if (runJavaProbe || runClientCheck) {
                 java.io.File directory = new java.io.File(getTargetContext().getFilesDir(), "java-probe");
                 System.load(new java.io.File(directory, "libcheemsprobe.so").getAbsolutePath());
                 RuntimeSurfaceActivity activity = (RuntimeSurfaceActivity) startActivitySync(
@@ -130,6 +162,13 @@ public final class PadCheck extends Instrumentation {
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 android.view.Surface surface = activity.ready.get(15, java.util.concurrent.TimeUnit.SECONDS);
                 if (!surface.isValid()) throw new AssertionError("Android surface is invalid");
+                if (runClientCheck) {
+                    checkOfficialMain(directory, surface);
+                    runOnMainSync(activity::finish);
+                    result.putString("result", "CHEEMS_CLIENT_MAIN_REACHED");
+                    finish(-1, result);
+                    return;
+                }
                 int feature = probeJava(directory.getAbsolutePath(), surface);
                 runOnMainSync(activity::finish);
                 if (feature != 21) throw new AssertionError("OpenJDK probe returned " + feature);
