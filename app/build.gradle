@@ -15,8 +15,8 @@ android {
         minSdk 26
         targetSdk 35
         buildConfigField 'String', 'MICROSOFT_CLIENT_ID', '"' + microsoftId + '"'
-        versionCode 6
+        versionCode 7
         testInstrumentationRunner "win.cheems.independent.PadCheck"
-        versionName '0.6-independent'
+        versionName '0.7-independent'
     }
 }

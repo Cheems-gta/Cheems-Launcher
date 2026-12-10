@@ -29,15 +29,16 @@ import java.util.concurrent.Executors;
 
 public final class ModActivity extends Activity {
     private static final String API = "https://api.modrinth.com/v2";
-    private static final String VERSION = "1.21.1";
+    private static final String VERSION = GameInstaller.VERSION;
     private static final String[] LOADERS = {"fabric", "neoforge", "forge", "quilt"};
-    private static final long MAX_SIZE = 256L * 1024 * 1024;
+    private static final int OPEN_MOD = 100;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout rows;
     private TextView status;
     private EditText query;
     private Spinner loader;
-    private Button search, installed;
+    private Button search, installed, importButton;
+    private String importLoader;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,7 +54,9 @@ public final class ModActivity extends Activity {
         root.addView(loader);
         LinearLayout toolbar = new LinearLayout(this);
         search = button(toolbar, "搜索", () -> search());
-        installed = button(toolbar, "已下载", () -> showInstalled());
+        installed = button(toolbar, "本地 Mod", () -> showInstalled());
+        importButton = button(toolbar, "导入 JAR", () -> pickJar());
+        if (state != null) importLoader = state.getString("importLoader");
         root.addView(toolbar);
         status = new TextView(this);
         root.addView(status);
@@ -140,7 +143,7 @@ public final class ModActivity extends Activity {
             long bytes = file.getLong("size");
             Uri source = Uri.parse(file.getString("url"));
             if (!name.matches("[A-Za-z0-9_+(). -]{1,180}\\.jar") || !hash.matches("(?i)[0-9a-f]{128}")
-                    || bytes <= 0 || bytes > MAX_SIZE || !"cdn.modrinth.com".equals(source.getHost())
+                    || bytes <= 0 || bytes > ModFiles.MAX_SIZE || !"cdn.modrinth.com".equals(source.getHost())
                     || source.getUserInfo() != null || (source.getPort() != -1 && source.getPort() != 443)) {
                 throw new IOException("Invalid Modrinth file");
             }
@@ -182,23 +185,69 @@ public final class ModActivity extends Activity {
     }
 
     private File folder(String platform) {
-        return new File(getFilesDir(), "instances/" + VERSION + "/" + platform + "/mods");
+        return ModFiles.directory(getFilesDir(), platform);
     }
 
     private void showInstalled() {
         rows.removeAllViews();
         String platform = selectedLoader();
         File[] files = folder(platform).listFiles(file -> file.isFile() && file.getName().endsWith(".jar"));
-        status.setText(files == null || files.length == 0 ? "当前加载器没有已下载的 Mod" : "选择文件移除");
+        status.setText(files == null || files.length == 0 ? "当前加载器没有本地 Mod" : "选择文件移除");
         if (files == null) return;
         for (File file : files) {
-            button(rows, file.getName(), () -> new AlertDialog.Builder(this).setTitle("移除已下载 Mod")
+            button(rows, file.getName(), () -> new AlertDialog.Builder(this).setTitle("移除 Mod")
                     .setMessage(file.getName()).setNegativeButton("取消", null)
                     .setPositiveButton("移除", (d, w) -> {
-                        if (file.delete()) showInstalled();
-                        else status.setText("无法移除文件");
+                        try {
+                            ModFiles.remove(file);
+                            showInstalled();
+                            status.setText("已移除 " + file.getName() + "，原文件已备份");
+                        } catch (IOException error) {
+                            status.setText("无法移除文件");
+                        }
                     }).show());
         }
+    }
+
+    private void pickJar() {
+        importLoader = selectedLoader();
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                .addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(picker, OPEN_MOD);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("importLoader", importLoader);
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != OPEN_MOD || result != RESULT_OK || data == null || data.getData() == null) return;
+        String platform = importLoader;
+        if (platform == null) return;
+        Uri uri = data.getData();
+        run("正在导入 " + platform + " JAR…", () -> {
+            String[] columns = {android.provider.OpenableColumns.DISPLAY_NAME};
+            String name;
+            try (android.database.Cursor cursor = getContentResolver().query(uri, columns, null, null, null)) {
+                if (cursor == null || !cursor.moveToFirst()) return () -> status.setText("无法读取文件名");
+                name = cursor.getString(0);
+            }
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) return () -> status.setText("无法读取文件");
+                ModFiles.importJar(in, folder(platform), name, platform);
+            } catch (java.nio.file.FileAlreadyExistsException duplicate) {
+                return () -> status.setText("存在同名 Mod，请先移除旧文件");
+            } catch (IOException invalid) {
+                return () -> status.setText("导入失败，请检查 JAR 和所选加载器");
+            }
+            return () -> {
+                loader.setSelection(java.util.Arrays.asList(LOADERS).indexOf(platform));
+                showInstalled();
+                status.setText("已导入 " + name + " · 请核对 Minecraft " + VERSION + " 兼容性");
+            };
+        });
     }
 
     private static String get(Uri uri) throws IOException {
@@ -213,6 +262,8 @@ public final class ModActivity extends Activity {
         status.setText(message);
         search.setEnabled(false);
         installed.setEnabled(false);
+        importButton.setEnabled(false);
+        loader.setEnabled(false);
         rows.removeAllViews();
         worker.execute(() -> {
             Runnable result;
@@ -223,6 +274,8 @@ public final class ModActivity extends Activity {
                 if (isDestroyed() || isFinishing()) return;
                 search.setEnabled(true);
                 installed.setEnabled(true);
+                importButton.setEnabled(true);
+                loader.setEnabled(true);
                 update.run();
             });
         });

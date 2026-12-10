@@ -48,9 +48,41 @@ public final class PadCheck extends Instrumentation {
         }
     }
 
+    private void checkModFiles() throws Exception {
+        java.io.File directory = ModFiles.directory(getTargetContext().getCacheDir(), "fabric");
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream jar = new java.util.zip.ZipOutputStream(bytes)) {
+            jar.putNextEntry(new java.util.zip.ZipEntry("fabric.mod.json"));
+            jar.write("{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            jar.closeEntry();
+        }
+        byte[] jar = bytes.toByteArray();
+        ModFiles.importJar(new java.io.ByteArrayInputStream(jar), directory, "test-mod.jar", "fabric");
+        java.io.File installed = new java.io.File(directory, "test-mod.jar");
+        if (installed.length() != jar.length) throw new AssertionError("import did not write JAR");
+        try {
+            ModFiles.importJar(new java.io.ByteArrayInputStream(jar), directory, "test-mod.jar", "fabric");
+            throw new AssertionError("duplicate import overwrote installed JAR");
+        } catch (java.nio.file.FileAlreadyExistsException expected) {
+            // Existing copy must remain available until the user removes it.
+        }
+        try {
+            ModFiles.importJar(new java.io.ByteArrayInputStream(jar), directory, "wrong-loader.jar", "forge");
+            throw new AssertionError("incompatible loader accepted");
+        } catch (java.io.IOException expected) {
+            if (new java.io.File(directory, "wrong-loader.jar").exists()) throw expected;
+        }
+        ModFiles.remove(installed);
+        java.io.File archive = new java.io.File(directory.getParentFile(), "removed-mods");
+        if (installed.exists() || archive.listFiles(file -> file.length() == jar.length).length != 1) {
+            throw new AssertionError("removed JAR was not archived");
+        }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            checkModFiles();
             TouchActivity activity = (TouchActivity)startActivitySync(new Intent(getTargetContext(), TouchActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             waitForIdleSync();
