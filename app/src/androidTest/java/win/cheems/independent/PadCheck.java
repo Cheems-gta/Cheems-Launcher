@@ -8,7 +8,14 @@ import android.view.MotionEvent;
 import android.view.ViewGroup;
 
 public final class PadCheck extends Instrumentation {
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    private boolean runJavaProbe;
+    private static native int probeJava(String path);
+
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        runJavaProbe = args != null && "true".equals(args.getString("java-probe"));
+        start();
+    }
 
     private static void send(TouchActivity.Pad pad, int action, int... ids) {
         MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[ids.length];
@@ -82,6 +89,15 @@ public final class PadCheck extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            if (runJavaProbe) {
+                java.io.File directory = new java.io.File(getTargetContext().getFilesDir(), "java-probe");
+                System.load(new java.io.File(directory, "libcheemsprobe.so").getAbsolutePath());
+                int feature = probeJava(directory.getAbsolutePath());
+                if (feature != 21) throw new AssertionError("OpenJDK probe returned " + feature);
+                result.putString("result", "CHEEMS_JAVA_21_OK");
+                finish(-1, result);
+                return;
+            }
             checkModFiles();
             TouchActivity activity = (TouchActivity)startActivitySync(new Intent(getTargetContext(), TouchActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

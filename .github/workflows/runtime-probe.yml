@@ -1,0 +1,43 @@
+name: Independent Java runtime probe
+on:
+  push:
+    branches: [independent-android]
+    paths: ['runtime/**', '.github/workflows/runtime-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build diagnostic APK and Java probe
+        run: |
+          gradle :app:assembleDebug :app:assembleDebugAndroidTest
+          mkdir -p "$RUNNER_TEMP/cheems-probe"/{classes,jre}
+          javac --release 21 -d "$RUNNER_TEMP/cheems-probe/classes" runtime/Probe.java
+      - name: Stage pinned OpenJDK for Android and compile Cheems bridge
+        run: |
+          staging="$RUNNER_TEMP/cheems-probe"
+          asset=https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-x86_64.tar.xz
+          curl -fLsS --retry 2 --max-time 120 "$asset" -o "$staging/jre.tar.xz"
+          printf '%s  %s\n' cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b "$staging/jre.tar.xz" | sha256sum -c
+          tar -xJf "$staging/jre.tar.xz" -C "$staging/jre"
+          find "$staging/jre" -type d -exec chmod u+rwx {} +
+          sdkmanager "ndk;27.2.12479018"
+          cc="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang"
+          "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c -o "$staging/libcheemsprobe.so"
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: bash runtime/probe.sh
