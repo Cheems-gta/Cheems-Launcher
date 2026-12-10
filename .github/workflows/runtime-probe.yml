@@ -43,6 +43,9 @@ jobs:
           test -x "$cc"
           bash runtime/build-glfw.sh "$staging" "$ndk"
           "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c -landroid -ldl -o "$staging/libcheemsprobe.so"
+          bash runtime/build-device-runtime.sh "$RUNNER_TEMP/cheems-arm64" "$ndk" arm64-v8a
+          readelf -h "$RUNNER_TEMP/cheems-arm64/libcheemsprobe.so" | grep -F AArch64
+          readelf -h "$RUNNER_TEMP/cheems-arm64/graphics/libglfw.so" | grep -F AArch64
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
