@@ -1,0 +1,1456 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'component_install_page.dart';
+import 'fcl_backend.dart';
+import 'featured_mods.dart';
+import 'modrinth_client.dart';
+export 'modrinth_client.dart' show isCompatibleModVersion;
+
+const modPageSize = 30;
+const _aliases = {
+  '无尽贪婪': 'Avaritia',
+  '无极贪婪': 'Avaritia',
+  '等价交换': 'ProjectE',
+  '暮色森林': 'Twilight Forest',
+  '机械动力': 'Create',
+  '钠': 'Sodium',
+  '纳': 'Sodium',
+  '等价交换重制版': 'ProjectE',
+  '锂': 'Lithium',
+  '玉': 'Jade',
+  '旅行地图': 'JourneyMap',
+  '物品管理器': 'JEI',
+  '植物魔法': 'Botania',
+  '匠魂': 'Tinkers Construct',
+  '通用机械': 'Mekanism',
+};
+
+enum CatalogSection {
+  mods('mod', '模组', Icons.extension_outlined, null),
+  shaders('shader', '光影', Icons.wb_twilight_outlined, '.zip'),
+  packs('modpack', '整合包', Icons.inventory_2_outlined, '.mrpack');
+
+  const CatalogSection(this.type, this.label, this.icon, this.extension);
+  final String type;
+  final String label;
+  final IconData icon;
+  final String? extension;
+}
+
+class ModCenter extends StatefulWidget {
+  final String gameVersion;
+  final ValueChanged<String> onInstalled;
+  final Future<String?> Function()? onGameDownloads;
+  final http.Client? httpClient;
+  const ModCenter({
+    super.key,
+    required this.gameVersion,
+    required this.onInstalled,
+    this.onGameDownloads,
+    this.httpClient,
+  });
+
+  @override
+  State<ModCenter> createState() => _ModCenterState();
+}
+
+class _ModCenterState extends State<ModCenter> {
+  late final client = ModrinthClient(client: widget.httpClient);
+  final query = TextEditingController();
+  final scroll = ScrollController();
+  CatalogSection section = CatalogSection.mods;
+  bool pageFailed = false;
+  double listPosition = 0;
+  String? instanceGame;
+  bool showOtherVersions = false;
+  bool modrinthUnavailable = false;
+  String loader = '';
+  late String game;
+  late String instance;
+  String activeQuery = '';
+  String remoteQuery = '';
+  int offset = 0;
+  int totalHits = 0;
+  bool busy = false;
+  bool installing = false;
+  String message = '';
+  double? progress;
+  List<String> gameOptions = [];
+  List<ModJson> hits = [];
+  List<ModJson> versions = [];
+  final names = <String, String>{'sodium': '钠'};
+  ModJson? project;
+
+  @override
+  void initState() {
+    super.initState();
+    scroll.addListener(loadNextPage);
+    instance = widget.gameVersion;
+    game = instance;
+    gameOptions = {
+      game,
+      '1.21.1',
+      '1.20.1',
+      '1.19.2',
+      '1.18.2',
+      '1.16.5',
+      '1.12.2',
+      '1.7.10',
+    }.toList();
+    initialize();
+  }
+
+  Future<void> initialize() async {
+    setState(() => busy = true);
+    final target = await bridgeMap('modTarget', {'version': instance});
+    if (!mounted) return;
+    setState(() {
+      instanceGame = target['game'] as String?;
+      game = instanceGame ?? game;
+      final preferred = target['loader'] as String?;
+      if (modLoaders.containsKey(preferred)) loader = preferred!;
+      gameOptions = {
+        game,
+        ...gameOptions.where((version) => version != instance),
+      }.toList();
+      busy = false;
+    });
+    unawaited(fetchGameOptions());
+    await search();
+  }
+
+  Future<void> fetchGameOptions() async {
+    try {
+      final data =
+          await client.jsonGet(modrinthApi('/tag/game_version')) as List;
+      if (!mounted) return;
+      setState(
+        () => gameOptions = {
+          game,
+          for (final item in data)
+            if (item is Map &&
+                item['version'] is String &&
+                item['version_type'] == 'release')
+              item['version'] as String,
+          ...gameOptions,
+        }.toList(),
+      );
+    } catch (_) {
+      // Keep the bundled game choices while offline.
+    }
+  }
+
+  @override
+  void dispose() {
+    client.close();
+    query.dispose();
+    scroll.dispose();
+    super.dispose();
+  }
+
+  Future<Map<Object?, Object?>> bridgeMap(String method, ModJson args) async {
+    if (!fclBackend) return {};
+    try {
+      return await fclChannel.invokeMapMethod<Object?, Object?>(method, args) ??
+          {};
+    } on PlatformException {
+      return {};
+    }
+  }
+
+  String title(ModJson item) =>
+      item['localized_title'] as String? ??
+      names[item['slug']] ??
+      item['title'] as String;
+
+  bool get searchingMods =>
+      section == CatalogSection.mods && activeQuery.isNotEmpty;
+
+  List<ModJson> directoryProjects(Map<Object?, Object?> catalog) => [
+    for (final row in (catalog['projects'] as List? ?? []).whereType<Map>())
+      if ((row['modrinth'] as String).isEmpty &&
+          ((row['curseforge'] as String).isNotEmpty ||
+              (row['mcmod'] as String).isNotEmpty))
+        {
+          'project_id': (row['curseforge'] as String).isNotEmpty
+              ? 'curseforge:${row['curseforge']}'
+              : row['mcmod'],
+          'slug': row['curseforge'],
+          'title': (row['original'] as String).isNotEmpty
+              ? row['original']
+              : row['title'],
+          'localized_title': row['title'],
+          'description': (row['curseforge'] as String).isNotEmpty
+              ? 'CurseForge · 查看发布页'
+              : 'MC百科 · 查看项目资料',
+          'curseforge': row['curseforge'],
+          'mcmod': row['mcmod'],
+        },
+  ];
+
+  void loadNextPage() {
+    if (project == null &&
+        scroll.hasClients &&
+        scroll.position.extentAfter < 480 &&
+        !pageFailed &&
+        offset > 0 &&
+        offset < totalHits) {
+      search(more: true);
+    }
+  }
+
+  Future<void> search({bool more = false}) async {
+    if (busy || installing || (more && offset >= totalHits)) return;
+    setState(() {
+      busy = true;
+      pageFailed = false;
+      message = '';
+      project = null;
+      versions = [];
+      if (!more) {
+        hits = [];
+        offset = 0;
+        totalHits = 0;
+        modrinthUnavailable = false;
+        activeQuery = query.text.trim();
+      }
+    });
+    if (!more) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      if (scroll.hasClients) scroll.jumpTo(0);
+      listPosition = 0;
+    }
+    try {
+      final catalog =
+          section == CatalogSection.mods && !more && activeQuery.isNotEmpty
+          ? await bridgeMap('modCatalog', {'query': activeQuery})
+          : const <Object?, Object?>{};
+      final matches = (catalog['matches'] as List? ?? []).cast<String>();
+      if (!more)
+        remoteQuery =
+            (section == CatalogSection.mods ? _aliases[activeQuery] : null) ??
+            (matches.firstOrNull ?? activeQuery);
+      final results = await Future.wait([
+        client
+            .jsonGet(
+              modrinthApi('/search', {
+                'query': remoteQuery,
+                'limit': '$modPageSize',
+                'offset': '$offset',
+                'index': activeQuery.isEmpty ? 'downloads' : 'relevance',
+                'facets': jsonEncode([
+                  ['project_type:${section.type}'],
+                  if (!searchingMods) ['versions:$game'],
+                  if (!searchingMods &&
+                      loader.isNotEmpty &&
+                      section != CatalogSection.shaders)
+                    ['categories:$loader'],
+                ]),
+              }),
+            )
+            .onError<Object>((error, _) {
+              if (more || section != CatalogSection.mods) throw error;
+              return <String, dynamic>{
+                'hits': [],
+                'total_hits': 0,
+                'unavailable': true,
+              };
+            }),
+        if (!more && matches.isNotEmpty) localizedProjects(matches),
+      ]);
+      final response = results.first as ModJson;
+      final remote = (response['hits'] as List).cast<ModJson>();
+      final featured = [
+        for (final result in results.skip(1)) ...(result as List<ModJson>),
+      ];
+      final page = [
+        if (!more &&
+            section == CatalogSection.mods &&
+            (activeQuery.isEmpty || remoteQuery.toLowerCase() == 'sodium'))
+          sodiumProject,
+        if (!more &&
+            section == CatalogSection.mods &&
+            (activeQuery.isEmpty || remoteQuery.toLowerCase() == 'projecte'))
+          projectE,
+        ...featured,
+        ...remote,
+        ...directoryProjects(catalog),
+      ];
+      final localNames = await bridgeMap('modCatalog', {
+        'slugs': page.map((item) => item['slug']).whereType<String>().toList(),
+      });
+      if (!mounted) return;
+      setState(() {
+        names.addAll(
+          (localNames['names'] as Map? ?? {}).cast<String, String>(),
+        );
+        final ids = hits.map((item) => item['project_id']).toSet();
+        hits = [...hits, ...page.where((item) => ids.add(item['project_id']))];
+        modrinthUnavailable = response['unavailable'] == true;
+        offset += remote.length;
+        totalHits = remote.isEmpty ? offset : response['total_hits'] as int;
+      });
+    } catch (failure) {
+      if (mounted)
+        setState(() {
+          pageFailed = true;
+          message = '加载失败：${errorText(failure)}';
+        });
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<List<ModJson>> localizedProjects(List<String> slugs) async {
+    try {
+      final data = await client.jsonGet(
+        modrinthApi('/projects', {'ids': jsonEncode(slugs)}),
+      ) as List;
+      return data
+          .cast<ModJson>()
+          .where(
+            (item) =>
+                item['project_type'] == 'mod' &&
+                item['client_side'] != 'unsupported' &&
+                (searchingMods ||
+                    ((item['game_versions'] as List).contains(game) &&
+                        (loader.isEmpty ||
+                            (item['loaders'] as List).contains(loader)))),
+          )
+          .map((item) => {...item, 'project_id': item['id']})
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> openProject(ModJson item) async {
+    if (busy || installing) return;
+    listPosition = scroll.hasClients ? scroll.offset : 0;
+    setState(() {
+      busy = !directoryEntry(item);
+      project = item;
+      versions = [];
+      showOtherVersions = false;
+      message = '';
+    });
+    if (directoryEntry(item)) return;
+    try {
+      final data = await client.jsonGet(
+        modrinthVersions(
+          item['project_id'] as String,
+          section == CatalogSection.mods ? '' : game,
+          section == CatalogSection.mods || section == CatalogSection.shaders
+              ? ''
+              : loader,
+        ),
+      ) as List;
+      if (!mounted) return;
+      final matching = data
+          .cast<ModJson>()
+          .where(
+            (version) =>
+                (version['game_versions'] as List).isNotEmpty &&
+                (section == CatalogSection.mods ||
+                    isCompatibleModVersion(
+                      version,
+                      game,
+                      section == CatalogSection.shaders ? '' : loader,
+                    )) &&
+                (section != CatalogSection.mods ||
+                    (version['loaders'] as List).any(modLoaders.containsKey)) &&
+                primaryModFile(version, extension: section.extension) != null,
+          )
+          .toList();
+      setState(
+        () => versions = [
+          for (final priority in [0, 1, 2])
+            for (final release in [true, false])
+              ...matching.where(
+                (version) =>
+                    ((section != CatalogSection.mods ||
+                                isCompatibleModVersion(version, game, loader))
+                            ? 0
+                            : (version['game_versions'] as List).contains(game)
+                            ? 1
+                            : 2) ==
+                        priority &&
+                    (version['version_type'] == 'release') == release,
+              ),
+        ],
+      );
+    } catch (failure) {
+      if (mounted) setState(() => message = '版本获取失败：${errorText(failure)}');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  bool directoryEntry(ModJson item) =>
+      item.containsKey('curseforge') || item.containsKey('mcmod');
+
+  Future<void> openPublisher(ModJson item) async {
+    final curse = item['curseforge'] as String? ?? '';
+    final encyclopedia = Uri.tryParse(item['mcmod'] as String? ?? '');
+    final uri = curse.isNotEmpty
+        ? Uri.https(
+            'www.curseforge.com',
+            '/minecraft/mc-mods/${modrinthSegment(curse)}/files/all',
+            {'version': game},
+          )
+        : encyclopedia?.scheme == 'https' &&
+              encyclopedia?.host == 'www.mcmod.cn'
+        ? encyclopedia
+        : null;
+    if (uri != null) await openExternal(uri);
+  }
+
+  Future<void> openExternal(Uri uri) async {
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        throw StateError('无法打开发布页面');
+      }
+    } catch (_) {
+      if (mounted) setState(() => message = '无法打开发布页面');
+    }
+  }
+
+  String errorText(Object error) => switch (error) {
+    PlatformException() => error.message ?? error.code,
+    FormatException() => error.message,
+    HttpException() => error.message,
+    _ => error.toString(),
+  };
+
+  Future<void> installFiles(
+    List<File> files,
+    String targetLoader, {
+    bool local = false,
+    String? targetGame,
+  }) async {
+    final selectedGame = targetGame ?? game;
+    setState(() {
+      progress = null;
+      message = '正在准备 $selectedGame / ${modLoaders[targetLoader]} 实例并安装模组…';
+    });
+    final result = await fclChannel.invokeMapMethod<String, Object>(
+      'installMods',
+      {
+        'version': instance,
+        'game': selectedGame,
+        'loader': targetLoader,
+        'files': files.map((file) => file.path).toList(),
+        'local': local,
+      },
+    );
+    instance = result!['instance'] as String;
+    instanceGame = selectedGame;
+    widget.onInstalled(instance);
+    if (!mounted) return;
+    setState(() {
+      final count = result['count'] as int;
+      progress = 1;
+      message = count == 0
+          ? '模组已在 $instance 中。返回首页即可启动。'
+          : '已把 $count 个文件安装到 $instance。返回首页即可启动。';
+    });
+  }
+
+  Future<void> installVersion(ModJson version) async {
+    if (busy || installing) return;
+    if (section != CatalogSection.mods) {
+      await installArchive(version);
+      return;
+    }
+    final available = (version['loaders'] as List)
+        .whereType<String>()
+        .where(modLoaders.containsKey)
+        .toList();
+    final supported = (version['game_versions'] as List)
+        .whereType<String>()
+        .toList();
+    final sameGame = supported.contains(game);
+    var targetGame = sameGame ? game : supported.last;
+    var targetLoader = available.contains(loader)
+        ? loader
+        : (available.contains('fabric') ? 'fabric' : available.first);
+    if (!sameGame ||
+        (loader.isNotEmpty && !available.contains(loader)) ||
+        (loader.isEmpty && available.length > 1)) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => StatefulBuilder(
+          builder: (context, refresh) => AlertDialog(
+            title: const Text('选择安装实例'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!isCompatibleModVersion(version, game, loader))
+                    const Text('此文件与当前筛选的版本或加载器不同，会安装到匹配的实例。'),
+                  DropdownButtonFormField<String>(
+                    initialValue: targetGame,
+                    decoration: const InputDecoration(
+                      labelText: 'Minecraft 版本',
+                    ),
+                    items: [
+                      for (final id in supported)
+                        DropdownMenuItem(value: id, child: Text(id)),
+                    ],
+                    onChanged: (id) {
+                      if (id != null) refresh(() => targetGame = id);
+                    },
+                  ),
+                  DropdownButtonFormField<String>(
+                    initialValue: targetLoader,
+                    decoration: const InputDecoration(labelText: '加载器'),
+                    items: [
+                      for (final id in available)
+                        DropdownMenuItem(
+                          value: id,
+                          child: Text(modLoaders[id]!),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      if (id != null) refresh(() => targetLoader = id);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('取消'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: const Text('继续安装'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || proceed != true) return;
+    }
+    setState(() {
+      installing = true;
+      progress = null;
+      message = '正在检查必需依赖…';
+    });
+    try {
+      final plan = await client.dependencyTree(
+        version,
+        targetGame,
+        targetLoader,
+      );
+      final files = <File>[];
+      for (var index = 0; index < plan.length; index++) {
+        final item = plan[index];
+        final jar = primaryModFile(item)!;
+        setState(
+          () => message =
+              '正在下载并校验 ${index + 1}/${plan.length} · ${jar['filename']}',
+        );
+        files.add(
+          await client.download(item, jar, (value) {
+            if (mounted)
+              setState(() => progress = (index + value) / plan.length);
+          }),
+        );
+      }
+      await installFiles(files, targetLoader, targetGame: targetGame);
+    } catch (failure) {
+      if (mounted)
+        setState(() {
+          message = '安装失败：${errorText(failure)}';
+          progress = null;
+        });
+    } finally {
+      if (mounted) setState(() => installing = false);
+    }
+  }
+
+  Future<void> installArchive(ModJson version) async {
+    final extension = section.extension!;
+    final item = primaryModFile(version, extension: extension)!;
+    setState(() {
+      installing = true;
+      progress = null;
+      message = '正在下载并校验 ${item['filename']}';
+    });
+    try {
+      final file = await client.download(version, item, (value) {
+        if (mounted) setState(() => progress = value);
+      }, extension: extension);
+      final slug = modrinthSegment(
+        (project?['slug'] ?? version['project_id']) as String,
+      );
+      final label = slug.length > 42 ? slug.substring(0, 42) : slug;
+      final id = '$label-${modrinthSegment(version['id'] as String)}';
+      await applyArchive(file, packId: id);
+    } catch (failure) {
+      if (mounted) setState(() => message = '安装失败：${errorText(failure)}');
+    } finally {
+      if (mounted) setState(() => installing = false);
+    }
+  }
+
+  Future<void> applyArchive(File file, {required String packId}) async {
+    if (section == CatalogSection.shaders && instanceGame != game) {
+      throw const FormatException('请先在首页选择已安装的对应版本，再安装光影');
+    }
+    setState(() {
+      progress = null;
+      message = section == CatalogSection.packs
+          ? '正在安装独立整合包实例及其依赖…'
+          : '正在安装光影包…';
+    });
+    final pack = section == CatalogSection.packs;
+    final id = await fclChannel.invokeMethod<String>(
+      pack ? 'installPack' : 'installShader',
+      {'version': pack ? packId : instance, 'file': file.path},
+    );
+    if (id == null) throw StateError('未返回游戏实例');
+    if (pack) {
+      instance = id;
+      final target = await bridgeMap('modTarget', {'version': id});
+      instanceGame = target['game'] as String?;
+      widget.onInstalled(id);
+    }
+    if (mounted)
+      setState(
+        () => message = pack ? '整合包已安装。返回首页即可启动。' : '光影包已加入 $id。可在游戏的光影设置中启用。',
+      );
+  }
+
+  Future<void> installPublisher(PublisherFile file) async {
+    if (busy || installing) return;
+    setState(() {
+      installing = true;
+      progress = null;
+      message = '正在从发布者下载 ${file.fileName}…';
+    });
+    Directory? staging;
+    try {
+      final root = await (await client.cacheRoot()).create(recursive: true);
+      staging = await root.createTemp('.publisher-');
+      final destination = File('${staging.path}/${file.fileName}');
+      final request = http.Request('GET', file.cdnUri)..followRedirects = false;
+      final response = await request.send().timeout(const Duration(seconds: 45));
+      if (response.statusCode != 200) {
+        await response.stream.listen((_) {}).cancel();
+        throw HttpException('发布者下载 HTTP ${response.statusCode}');
+      }
+      var bytes = 0;
+      final sink = destination.openWrite();
+      try {
+        await sink.addStream(response.stream
+          .timeout(const Duration(seconds: 45)).map((chunk) {
+        bytes += chunk.length;
+        if (bytes > maxModFileSize) throw const FormatException('文件超出大小限制');
+        return chunk;
+        }));
+      } finally {
+        await sink.close();
+      }
+      final digest = await sha256.bind(destination.openRead()).first;
+      if (digest.toString() != file.sha256) throw const FormatException('文件校验失败');
+      if (mounted) await installFiles([destination], file.loader, local: true, targetGame: file.game);
+    } catch (failure) {
+      if (mounted) setState(() => message = '安装失败：${errorText(failure)}');
+    } finally {
+      try { await staging?.delete(recursive: true); } on FileSystemException { /* Staging is isolated. */ }
+      if (mounted) setState(() => installing = false);
+    }
+  }
+
+  Future<void> manageMods() async {
+    final target = instance;
+    try {
+      var files = await fclChannel.invokeListMethod<String>('listInstanceMods', {'version': target}) ?? [];
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (dialog) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: Text('管理 Mod · $target'),
+          content: SizedBox(width: 520, child: files.isEmpty
+              ? const Text('这个实例还没有安装 Mod。')
+              : ListView(shrinkWrap: true, children: [
+                for (final name in files)
+                  ListTile(title: Text(name), trailing: TextButton(
+                    child: const Text('卸载'),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(context: dialog, builder: (confirm) =>
+                        AlertDialog(title: const Text('卸载 Mod'), content: Text(name),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(confirm), child: const Text('取消')),
+                            FilledButton(onPressed: () => Navigator.pop(confirm, true), child: const Text('卸载')),
+                          ]));
+                      if (confirmed != true || !dialog.mounted) return;
+                      try {
+                        await fclChannel.invokeMethod<bool>('uninstallInstanceMod', {'version': target, 'name': name});
+                        if (dialog.mounted) update(() => files = files.where((file) => file != name).toList());
+                      } catch (failure) {
+                        if (mounted) setState(() => message = '卸载失败：${errorText(failure)}');
+                      }
+                    },
+                  )),
+              ])),
+          actions: [
+            TextButton(onPressed: () { Navigator.pop(dialog); importLocal(); }, child: const Text('导入文件')),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('关闭')),
+          ],
+        ),
+      ));
+    } catch (failure) {
+      if (mounted) setState(() => message = '读取实例失败：${errorText(failure)}');
+    }
+  }
+
+  Future<void> importLocal({PublisherFile? publisherFile}) async {
+    if (busy || installing) return;
+    final isMod = section == CatalogSection.mods;
+    final selected =
+        publisherFile?.loader ??
+        (!isMod || loader.isNotEmpty
+            ? loader
+            : await showDialog<String>(
+                context: context,
+                builder: (dialog) => SimpleDialog(
+                  title: Text('为 $game 选择模组加载器'),
+                  children: [
+                    for (final entry in modLoaders.entries)
+                      SimpleDialogOption(
+                        onPressed: () => Navigator.pop(dialog, entry.key),
+                        child: Text(entry.value),
+                      ),
+                  ],
+                ),
+              ));
+    if (!mounted || selected == null) return;
+    setState(() {
+      installing = true;
+      progress = null;
+      message = '';
+    });
+    Directory? staging;
+    try {
+      final source = await openFile(
+        acceptedTypeGroups: [
+          XTypeGroup(
+            label: section.label,
+            extensions: isMod
+                ? ['jar', 'litemod']
+                : [section.extension!.substring(1)],
+            mimeTypes: const ['*/*'],
+          ),
+        ],
+      );
+      if (source == null) return;
+      final selectedName = modrinthFileName(
+        source.name,
+        extension: section.extension,
+      );
+      if (publisherFile != null && !publisherFile.matches(selectedName)) {
+        throw FormatException('请选择 ${publisherFile.fileName}。其他版本可用顶部的「导入文件」。');
+      }
+      final name = publisherFile?.fileName ?? selectedName;
+      final size = await source.length();
+      if (size <= 0 || size > maxModFileSize)
+        throw const FormatException('文件超出大小限制');
+      final root = await (await client.cacheRoot()).create(recursive: true);
+      staging = await root.createTemp('.import-');
+      final file = File('${staging.path}/$name');
+      await source.saveTo(file.path);
+      if (isMod) {
+        await installFiles(
+          [file],
+          selected,
+          local: true,
+          targetGame: publisherFile?.game,
+        );
+      } else {
+        final digest = await sha256.bind(file.openRead()).first;
+        await applyArchive(
+          file,
+          packId: 'pack-local-${digest.toString().substring(0, 16)}',
+        );
+      }
+    } catch (failure) {
+      if (mounted) setState(() => message = '导入失败：${errorText(failure)}');
+    } finally {
+      try {
+        await staging?.delete(recursive: true);
+      } on FileSystemException {
+        // A later import uses a separate staging directory.
+      }
+      if (mounted) setState(() => installing = false);
+    }
+  }
+
+  Future<void> filters() async {
+    var nextGame = game;
+    var nextLoader = loader;
+    final applied = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('筛选下载', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: nextGame,
+                  decoration: const InputDecoration(labelText: 'Minecraft 版本'),
+                  menuMaxHeight: 280,
+                  items: [
+                    for (final version in gameOptions)
+                      DropdownMenuItem(value: version, child: Text(version)),
+                  ],
+                  onChanged: (version) {
+                    if (version != null) refresh(() => nextGame = version);
+                  },
+                ),
+                if (section != CatalogSection.shaders)
+                  DropdownButtonFormField<String>(
+                    initialValue: nextLoader,
+                    decoration: const InputDecoration(labelText: '加载器'),
+                    menuMaxHeight: 280,
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('任何适用加载器')),
+                      for (final entry in modLoaders.entries)
+                        DropdownMenuItem(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      if (id != null) refresh(() => nextLoader = id);
+                    },
+                  ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => Navigator.pop(sheet, true),
+                  child: const Text('应用筛选'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (applied == true && mounted) {
+      setState(() {
+        game = nextGame;
+        loader = nextLoader;
+      });
+      search();
+    }
+  }
+
+  Future<void> chooseShaderEngine() async {
+    final target = await bridgeMap('modTarget', {'version': instance});
+    if (!mounted) return;
+    final currentLoader = target['loader'];
+    final currentVersion = target['loaderVersion'];
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ComponentInstallPage(
+          game: game,
+          initial: {
+            if (target['game'] == game &&
+                currentLoader is String &&
+                currentVersion is String)
+              currentLoader: currentVersion,
+          },
+        ),
+      ),
+    );
+    if (!mounted || id == null) return;
+    widget.onInstalled(id);
+    setState(() {
+      instance = id;
+      instanceGame = game;
+      message = '光影加载器已装好，可以为 $id 安装光影包。';
+    });
+  }
+
+  Future<void> openGameDownloads() async {
+    final selected = await widget.onGameDownloads?.call();
+    if (!mounted || selected == null || selected == instance) return;
+    setState(() {
+      instance = selected;
+      game = selected;
+      instanceGame = null;
+      loader = '';
+    });
+    await initialize();
+  }
+
+  void closeProject() {
+    setState(() {
+      project = null;
+      message = '';
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && scroll.hasClients) {
+        scroll.jumpTo(
+          listPosition.clamp(0, scroll.position.maxScrollExtent).toDouble(),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = (busy && (project != null || offset == 0)) || installing;
+    final theme = Theme.of(context);
+    final detail = project;
+    final otherSource = detail != null && directoryEntry(detail);
+    final compatible = section == CatalogSection.mods
+        ? versions
+              .where((version) => isCompatibleModVersion(version, game, loader))
+              .toList()
+        : versions;
+    final visibleVersions = showOtherVersions || compatible.isEmpty
+        ? versions
+        : compatible;
+    return PopScope(
+      canPop: !installing && detail == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !installing && !busy && detail != null) closeProject();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 48,
+          title: Text(detail == null ? '下载中心' : title(detail)),
+          leading: detail == null
+              ? null
+              : BackButton(onPressed: disabled ? null : closeProject),
+          actions: [
+            if (detail == null && widget.onGameDownloads != null)
+              TextButton.icon(
+                onPressed: disabled || busy ? null : openGameDownloads,
+                icon: const Icon(Icons.download_outlined),
+                label: const Text('游戏下载'),
+              ),
+            if (fclBackend && section == CatalogSection.shaders)
+              IconButton(
+                tooltip: '安装光影加载器',
+                onPressed: disabled || busy ? null : chooseShaderEngine,
+                icon: const Icon(Icons.tune),
+              ),
+            if (fclBackend && detail == null && section == CatalogSection.mods)
+              TextButton.icon(
+                onPressed: disabled || busy ? null : manageMods,
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const Text('管理 Mod'),
+              ),
+            if (fclBackend && (detail == null || otherSource))
+              TextButton.icon(
+                onPressed: disabled || busy ? null : importLocal,
+                icon: const Icon(Icons.file_open_outlined),
+                label: const Text('导入文件'),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              if (detail == null) catalogToolbar(disabled),
+              if (installing || (busy && (detail != null || offset == 0)))
+                LinearProgressIndicator(value: installing ? progress : null),
+              if (message.isNotEmpty && !pageFailed)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Text(message),
+                ),
+              Expanded(
+                child: detail == null
+                    ? CustomScrollView(
+                        key: const PageStorageKey('catalog'),
+                        controller: scroll,
+                        slivers: [
+                          if (modrinthUnavailable && !busy)
+                            SliverToBoxAdapter(
+                              child: TextButton(
+                                onPressed: () => search(),
+                                child: const Text('Modrinth 暂时不可用 · 重试'),
+                              ),
+                            ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            sliver: SliverGrid.builder(
+                              gridDelegate:
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 415,
+                                    mainAxisExtent: 108,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 10,
+                                  ),
+                              itemCount: hits.length,
+                              itemBuilder: (context, index) => projectCard(
+                                hits[index],
+                                disabled || busy,
+                                theme,
+                              ),
+                            ),
+                          ),
+                          if (!busy && hits.isEmpty && !pageFailed)
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Center(
+                                child: Text('没有匹配的${section.label}'),
+                              ),
+                            ),
+                          if (busy && offset > 0)
+                            const SliverToBoxAdapter(
+                              child: Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(18),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              ),
+                            ),
+                          if (searchingMods && !busy)
+                            SliverToBoxAdapter(
+                              child: Center(
+                                child: TextButton.icon(
+                                  onPressed: () => openExternal(
+                                    Uri.https(
+                                      'www.curseforge.com',
+                                      '/minecraft/search',
+                                      {
+                                        'class': 'mc-mods',
+                                        'search': remoteQuery,
+                                      },
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.open_in_new, size: 16),
+                                  label: const Text('在 CurseForge 继续搜索'),
+                                ),
+                              ),
+                            ),
+                          if (pageFailed)
+                            SliverToBoxAdapter(
+                              child: Center(
+                                child: TextButton(
+                                  onPressed: () => search(more: offset > 0),
+                                  child: Text('$message · 重试'),
+                                ),
+                              ),
+                            ),
+                        ],
+                      )
+                    : ListView.builder(
+                        key: const PageStorageKey('project-versions'),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        itemCount: visibleVersions.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index == 0)
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  projectSummary(detail),
+                                  const SizedBox(height: 12),
+                                  if (otherSource) ...[
+                                    ...publisherFiles(detail, disabled),
+                                  ] else ...[
+                                    Text(
+                                      !busy && versions.isEmpty
+                                          ? '没有找到适用版本'
+                                          : compatible.isEmpty && !busy
+                                          ? '当前 $game${loader.isEmpty ? '' : ' / ${modLoaders[loader]}'} 无适用版本，以下是其他版本'
+                                          : '可安装版本',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                    if (compatible.isNotEmpty &&
+                                        versions.length > compatible.length)
+                                      TextButton(
+                                        onPressed: () => setState(
+                                          () => showOtherVersions =
+                                              !showOtherVersions,
+                                        ),
+                                        child: Text(
+                                          showOtherVersions
+                                              ? '只看当前配置'
+                                              : '查看其他版本和加载器',
+                                        ),
+                                      ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          final version = visibleVersions[index - 1];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Card.filled(
+                              child: ListTile(
+                                title: Text(
+                                  version['version_number'] as String,
+                                ),
+                                subtitle: Text(
+                                  [
+                                    ...(version['loaders'] as List).map(
+                                      (name) => modLoaders[name] ?? name,
+                                    ),
+                                    if (section == CatalogSection.mods &&
+                                        !isCompatibleModVersion(
+                                          version,
+                                          game,
+                                          loader,
+                                        ))
+                                      (version['game_versions'] as List)
+                                          .reversed
+                                          .take(3)
+                                          .join(', '),
+                                    if (version['version_type'] != 'release')
+                                      '测试版',
+                                  ].join(' · '),
+                                ),
+                                trailing: FilledButton.tonal(
+                                  onPressed: disabled || !fclBackend
+                                      ? null
+                                      : () => installVersion(version),
+                                  child: const Text('安装'),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget catalogToolbar(bool disabled) {
+    final locked = busy || disabled;
+    final category = SegmentedButton<CatalogSection>(
+      segments: [
+        for (final tab in CatalogSection.values)
+          ButtonSegment(
+            value: tab,
+            label: Text(tab.label),
+            icon: Icon(tab.icon, size: 18),
+          ),
+      ],
+      selected: {section},
+      showSelectedIcon: false,
+      onSelectionChanged: locked
+          ? null
+          : (value) {
+              if (value.single == section) return;
+              setState(() => section = value.single);
+              search();
+            },
+    );
+    final controls = Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: query,
+            enabled: !locked,
+            onSubmitted: (_) => search(),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: section == CatalogSection.mods
+                  ? '搜索中文或英文模组名'
+                  : '搜索${section.label}',
+              prefixIcon: IconButton(
+                onPressed: locked ? null : () => search(),
+                icon: const Icon(Icons.search),
+                tooltip: '搜索',
+              ),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(18)),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton.icon(
+          onPressed: locked ? null : filters,
+          icon: const Icon(Icons.tune, size: 18),
+          label: Text(game),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: LayoutBuilder(
+        builder: (_, box) => box.maxWidth >= 560
+            ? Row(
+                children: [
+                  Expanded(child: category),
+                  const SizedBox(width: 14),
+                  Expanded(child: controls),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [category, const SizedBox(height: 6), controls],
+              ),
+      ),
+    );
+  }
+
+  Widget projectImage(ModJson item, double size) {
+    final asset = featuredIconAsset(item) ?? (item['icon_asset'] as String?);
+    final url = item['icon_url'] as String?;
+    final uri = url == null ? null : Uri.tryParse(url);
+    final theme = Theme.of(context);
+    final fallback = ColoredBox(
+      color: theme.colorScheme.secondaryContainer,
+      child: Icon(section.icon, color: theme.colorScheme.primary),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: asset != null
+            ? Image.asset(asset, fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) => fallback)
+            : uri?.scheme == 'https' && uri?.host == 'cdn.modrinth.com'
+            ? Image.network(
+                uri.toString(),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => fallback,
+              )
+            : fallback,
+      ),
+    );
+  }
+
+  Widget projectSummary(ModJson detail) {
+    final pictures =
+        (detail['screenshots'] as List<(String, String)>? ??
+        const <(String, String)>[]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            projectImage(detail, 56),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      if (title(detail) != detail['title'])
+                        detail['title'] as String,
+                      if (detail['author'] is String)
+                        detail['author'] as String,
+                      if (directoryEntry(detail) &&
+                          (detail['curseforge'] as String? ?? '').isNotEmpty)
+                        'CurseForge',
+                    ].join(' · '),
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  Text(detail['description']?.toString() ?? ''),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (pictures.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              itemCount: pictures.length,
+              scrollDirection: Axis.horizontal,
+              separatorBuilder: (context, index) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final (url, description) = pictures[index];
+                return Tooltip(
+                  message: description,
+                  child: InkWell(
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (dialog) => Dialog(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Image.network(
+                                  url,
+                                  fit: BoxFit.contain,
+                                  semanticLabel: description,
+                                  errorBuilder: (context, error, stack) =>
+                                      const Text('无法读取图片'),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog),
+                                child: const Text('关闭'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.network(
+                        url,
+                        width: 160,
+                        height: 92,
+                        fit: BoxFit.cover,
+                        semanticLabel: description,
+                        errorBuilder: (context, error, stack) => SizedBox(
+                          width: 160,
+                          child: Center(child: Text(description)),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> publisherFiles(ModJson item, bool disabled) {
+    final files = item['project_id'] == projectE['project_id']
+        ? [
+            ...projectEFiles.where((file) => file.game == game),
+            ...projectEFiles.where((file) => file.game != game),
+          ]
+        : const <PublisherFile>[];
+    return [
+      if (files.isNotEmpty) ...[
+        Text('官方文件', style: Theme.of(context).textTheme.titleMedium),
+        const Text('选择对应的游戏版本和加载器。'),
+        const SizedBox(height: 6),
+        for (final file in files)
+          Card.filled(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 6,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Minecraft ${file.game} · ${modLoaders[file.loader]}',
+                      ),
+                      Text(
+                        file.fileName,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                  if (fclBackend)
+                    FilledButton(onPressed: disabled ? null : () => installPublisher(file),
+                        child: const Text('下载并安装')),
+                  OutlinedButton.icon(
+                    onPressed: disabled ? null : () => openExternal(file.downloadUri('projecte')),
+                    icon: const Icon(Icons.download_outlined, size: 20),
+                    label: const Text('浏览器下载'),
+                  ),
+                  if (fclBackend)
+                    OutlinedButton(
+                      onPressed: disabled
+                          ? null
+                          : () => importLocal(publisherFile: file),
+                      child: const Text('导入'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ] else
+        const Text('在发布页下载匹配的文件后，可用「导入文件」加入 Cheems。'),
+      const SizedBox(height: 4),
+      TextButton.icon(
+        onPressed: disabled ? null : () => openPublisher(item),
+        icon: const Icon(Icons.open_in_new),
+        label: Text(
+          (item['curseforge'] as String? ?? '').isNotEmpty
+              ? '查看 CurseForge 文件'
+              : '查看 MC百科资料',
+        ),
+      ),
+    ];
+  }
+
+  Widget projectCard(ModJson item, bool disabled, ThemeData theme) {
+    return Card.filled(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: disabled ? null : () => openProject(item),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              projectImage(item, 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title(item),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (title(item) != item['title'])
+                      Text(
+                        item['title'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    Text(
+                      item['description']?.toString() ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staging="$1"
+abi="${2:-x86_64}"
+case "$abi" in arm64-v8a|x86_64) ;; *) exit 2 ;; esac
+commit=9423d6054115767b56de7ed0b83ed18fc1eba3c2
+base="https://raw.githubusercontent.com/AngelAuraMC/Amethyst-Android/$commit"
+mkdir -p "$staging/graphics"
+fetch() {
+  curl -fLsS --retry 2 --max-time 90 "$base/$1" -o "$staging/$2"
+  printf '%s  %s\n' "$3" "$staging/$2" | sha256sum -c
+}
+fetch app_pojavlauncher/libs/MobileGlues-release.aar mobileglues.aar 08e901726be96558c3193ec61aad1d0543c7fb237fcbe5a553e4ac8e07f17612
+fetch app_pojavlauncher/libs/lwjgl-3.3.3-natives-release.aar lwjgl.aar 3ec756806be63e5446964464777146d7c87660d3d4e238d5b74c76d68d6070d7
+# Prefer the exact Java modules listed by Mojang for 1.21.1.
+fetch_mojang() {
+  curl -fLsS --retry 2 --max-time 90 "$1" -o "$staging/$2"
+  printf '%s  %s\n' "$3" "$staging/$2" | sha1sum -c
+}
+fetch_mojang https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar graphics/lwjgl.jar 29589b5f87ed335a6c7e7ee6a5775f81f97ecb84
+fetch_mojang https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar graphics/lwjgl-opengl.jar 02f6b0147078396a58979125a4c947664e98293a
+fetch_mojang https://libraries.minecraft.net/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar graphics/lwjgl-glfw.jar efa1eb78c5ccd840e9f329717109b5e892d72f8e
+unzip -p "$staging/mobileglues.aar" "jni/$abi/libmobileglues.so" > "$staging/graphics/libmobileglues.so"
+for component in liblwjgl.so liblwjgl_opengl.so liblwjgl_stb.so liblwjgl_tinyfd.so libfreetype.so; do
+  unzip -p "$staging/lwjgl.aar" "assets/components/lwjgl-3.3.3-natives/$abi/$component" > "$staging/graphics/$component"
+done
+
+fetch app_pojavlauncher/libs/openal-soft-release.aar openal.aar 45e630695b6b4c6506704330bf4da80a605b445ea5d187d7b71a370aab5494ea
+unzip -p "$staging/openal.aar" "jni/$abi/libopenal.so" > "$staging/graphics/libopenal.so"
+curl -fLsS --retry 2 --max-time 90 https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.14.0/jna-5.14.0.aar -o "$staging/jna.aar"
+printf '%s  %s\n' 81a8b9afc65f9d6b205338c25908af8de0ff8411a00985104c9d83fffdfab380 "$staging/jna.aar" | sha256sum -c
+unzip -p "$staging/jna.aar" "jni/$abi/libjnidispatch.so" > "$staging/graphics/libjnidispatch.so"
+
+# Exercise the official entry point in the same JVM, using Mojang's pinned 1.21.1 bytes.
+# The file is staged on CI only and is excluded from the APK.
+if [[ "${3:-probe}" == probe ]]; then
+  client=30c73b1c5da787909b2f73340419fdf13b9def88
+  fetch_mojang "https://piston-data.mojang.com/v1/objects/$client/client.jar" graphics/client.jar "$client"
+fi

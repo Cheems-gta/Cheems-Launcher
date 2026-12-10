@@ -1,0 +1,49 @@
+name: Cheems sidebar standalone Android
+on:
+  push:
+    branches: [sidebar-native]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Test sidebar, authentication and verified game plan
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          flutter test test/launcher_scenery_test.dart test/microsoft_auth_test.dart test/game_launch_plan_test.dart test/game_install_test.dart test/mod_center_test.dart
+      - name: Build standalone Cheems from the original Flutter frontend
+        run: bash host/build.sh "$RUNNER_TEMP/cheems-app"
+      - name: Verify app contents
+        run: |
+          cp "$RUNNER_TEMP/cheems-app/build/app/outputs/flutter-apk/app-release.apk" Cheems-Launcher-cheems.19.apk
+          python3 host/verify-apk.py Cheems-Launcher-cheems.19.apk
+          sha256sum Cheems-Launcher-cheems.19.apk > SHA256SUMS
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: bash host/smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Launcher-cheems.19
+          path: |
+            Cheems-Launcher-cheems.19.apk
+            SHA256SUMS
+            cheems-home.png

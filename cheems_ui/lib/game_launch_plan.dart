@@ -1,0 +1,166 @@
+// Phase 5: verified local data -> credential-free launch preparation.
+// Does not execute Minecraft or authorize any account.
+import 'dart:convert';
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'catalog.dart';
+import 'downloads.dart';
+import 'game_install.dart';
+import 'launch_preflight.dart';
+import 'microsoft_auth.dart';
+
+class LaunchPlanFailure implements Exception {
+  final String reason;
+  final String? detail;
+  const LaunchPlanFailure(this.reason,{this.detail});
+  @override
+  String toString() => 'LaunchPlanFailure: $reason';
+}
+
+class AndroidLaunchPlan {
+  final String version, mainClass, gameDirectory, assetsDirectory, assetIndex;
+  final int javaMajor;
+  final List<String> portableClasspath, gameArgumentTemplates;
+  final String? loggingConfig;
+  AndroidLaunchPlan._({
+    required this.version, required this.mainClass, required this.gameDirectory,
+    required this.assetsDirectory, required this.assetIndex, required this.javaMajor,
+    required List<String> portableClasspath, required List<String> gameArgumentTemplates,
+    required this.loggingConfig,
+  }) : portableClasspath = List.unmodifiable(portableClasspath),
+      gameArgumentTemplates = List.unmodifiable(gameArgumentTemplates);
+
+  // Necessary but not sufficient for launch. The future audited native bridge
+  // must also check live authorization; no credentials are stored in this plan.
+  void requireVerifiedSession(VerifiedSession? session) {
+    if (session == null || session.isExpired) {
+      throw const LaunchPlanFailure('verified_live_session_required');
+    }
+  }
+
+  List<String> argumentsFor(VerifiedSession session) {
+    requireVerifiedSession(session);
+    return _resolveArguments(session.offlineProfile,
+        accessToken: session.accessTokenForLaunch(), clientId: session.clientId,
+        xboxUserId: session.xboxUserId);
+  }
+
+  List<String> argumentsForOffline(OfflineGameProfile profile) => [
+    ..._resolveArguments(profile, accessToken: '0', clientId: '', userType: 'legacy'),
+    if (profile.demo) '--demo',
+    '--disableMultiplayer', '--disableChat',
+  ];
+
+  List<String> _resolveArguments(OfflineGameProfile profile, {
+    required String accessToken, required String clientId, String? xboxUserId,
+    String userType = 'msa',
+  }) {
+    final fields = <String,String>{
+      'user_properties':'{}', 'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
+      'auth_access_token':accessToken, 'clientid':clientId,
+      'version_name':version, 'version_type':'release', 'user_type':userType,
+      'game_directory':gameDirectory, 'assets_root':assetsDirectory,
+      'assets_index_name':assetIndex, if (xboxUserId != null) 'auth_xuid':xboxUserId,
+    };
+    final values = <String>[];
+    for (var i = 0; i < gameArgumentTemplates.length; i++) {
+      final template = gameArgumentTemplates[i];
+      if (template == '--xuid' && xboxUserId == null &&
+          i + 1 < gameArgumentTemplates.length && gameArgumentTemplates[i+1] == r'${auth_xuid}') {
+        i++;
+        continue;
+      }
+      values.add(template.replaceAllMapped(RegExp(r'\$\{([^}]+)\}'),
+          (m) => fields[m.group(1)] ?? (throw const LaunchPlanFailure('missing_argument'))));
+    }
+    return values;
+  }
+
+  @override
+  String toString() => 'AndroidLaunchPlan($version, Java $javaMajor, credentials excluded)';
+}
+
+const _allowedGameFields = {
+  'user_properties', 'auth_player_name', 'version_name', 'game_directory', 'assets_root',
+  'assets_index_name', 'auth_uuid', 'auth_access_token', 'clientid',
+  'auth_xuid', 'user_type', 'version_type',
+};
+const _disabledFeatures = {
+  'is_demo_user', 'has_custom_resolution', 'has_quick_plays_support',
+  'is_quick_play_singleplayer', 'is_quick_play_multiplayer', 'is_quick_play_realms',
+};
+
+Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Directory root, {
+  void Function(int,int)? onProgress,
+}) async {
+  final status = await inspectLocalGame(version, root,onProgress:onProgress);
+  if (!status.dataReady) throw LaunchPlanFailure('game_data_not_verified',detail:status.message);
+  final id = safeVersionId(version.id);
+  final canonicalRoot = await root.resolveSymbolicLinks();
+  final file = File('$canonicalRoot/versions/$id/$id.json');
+  if (await file.length() > 8 * 1024 * 1024) {
+    throw const LaunchPlanFailure('metadata_too_large');
+  }
+  final bytes = await file.readAsBytes();
+  if (sha1.convert(bytes).toString() != version.sha1.toLowerCase()) {
+    throw const LaunchPlanFailure('metadata_changed');
+  }
+  final details = VersionDetails.parse(bytes, id);
+  final requiredMajor = details.javaMajor ?? 8;
+  final runtimeMajor = requiredMajor == 16 ? 17 : requiredMajor;
+  if (![8,17,21].contains(runtimeMajor) || details.mainClass != 'net.minecraft.client.main.Main') {
+    throw LaunchPlanFailure('暂不支持此版本的 Java 或游戏入口（Java $requiredMajor）');
+  }
+  final metadata = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+  final plan = AndroidGamePlan.parse(bytes);
+  final paths = <String>[];
+  // Use Mojang's verified Java modules with the bundled Android native libraries.
+  for (final item in plan.libraries) {
+    paths.add('$canonicalRoot/' + safeInstallPath(item.path));
+  }
+  paths.add('$canonicalRoot/versions/$id/$id.jar');
+  final index = metadata['assetIndex'] as Map<String,dynamic>;
+  final arguments = metadata['arguments'];
+  final gameArgs = arguments is Map ? arguments['game'] :
+      (metadata['minecraftArguments'] as String?)?.trim().split(RegExp(r'\s+'));
+  if (gameArgs is! List) {
+    throw const LaunchPlanFailure('unsupported_game_arguments');
+  }
+  final templates = <String>[];
+  for (final arg in gameArgs) {
+    if (arg is String) {
+      templates.add(arg);
+    } else if (arg is Map && arg['rules'] is List) {
+      // This first target disables all known optional features.
+      final rules = arg['rules'] as List;
+      if (rules.isEmpty || rules.any((r) => r is! Map ||
+          r['action'] != 'allow' || r['features'] is! Map ||
+          (r['features'] as Map).isEmpty ||
+          (r['features'] as Map).entries.any((e) =>
+            !_disabledFeatures.contains(e.key) || e.value != true))) {
+        throw const LaunchPlanFailure('unsupported_conditional_game_argument');
+      }
+    } else {
+      throw const LaunchPlanFailure('invalid_game_argument');
+    }
+  }
+  final placeholders = RegExp(r'\$\{([^}]+)\}');
+  for (final arg in templates) {
+    if (arg.contains('\u0000') || arg.length > 4096 ||
+        placeholders.allMatches(arg).any((m) => !_allowedGameFields.contains(m.group(1)))) {
+      throw const LaunchPlanFailure('unknown_game_argument_placeholder');
+    }
+  }
+  if (!templates.contains('--accessToken') ||
+      !templates.contains(r'${auth_access_token}') ||
+      !templates.contains(r'${auth_uuid}')) {
+    throw const LaunchPlanFailure('required_auth_arguments_missing');
+  }
+  return AndroidLaunchPlan._(
+    version:id, mainClass:details.mainClass, javaMajor:runtimeMajor,
+    gameDirectory:'$canonicalRoot/instances/$id',
+    assetsDirectory:'$canonicalRoot/assets', assetIndex:safeVersionId(index['id'] as String),
+    portableClasspath:paths, gameArgumentTemplates:templates,
+    loggingConfig:plan.logging == null ? null : '$canonicalRoot/' + plan.logging!.path,
+  );
+}

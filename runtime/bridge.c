@@ -1,0 +1,240 @@
+#include "window.h"
+#include "glfw-surface.h"
+
+#include <android/native_window_jni.h>
+#include <dlfcn.h>
+#include <stdint.h>
+#include <limits.h>
+#include <errno.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <string.h>
+#include <jni.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef jint (*CreateVm)(JavaVM **, void **, void *);
+
+typedef void (*AttachGlfw)(const CheemsGlfwSurface *);
+
+static bool bind_surface(void *handle, bool current) {
+    CheemsWindow *window = handle;
+    EGLSurface surface = current ? window->surface : EGL_NO_SURFACE;
+    EGLContext context = current ? window->context : EGL_NO_CONTEXT;
+    return window->make_current(window->display, surface, surface, context) == EGL_TRUE;
+}
+
+static bool swap_surface(void *handle) {
+    return cheems_window_swap(handle);
+}
+
+static void set_interval(void *handle, int interval) {
+    CheemsWindow *window = handle;
+    PFNEGLSWAPINTERVALPROC swap = dlsym(window->renderer, "eglSwapInterval");
+    if (swap) swap(window->display, interval);
+}
+
+static void (*find_graphics_proc(void *handle, const char *name))(void) {
+    CheemsWindow *window = handle;
+    void (*direct)(void) = dlsym(window->renderer, name);
+    if (direct) return direct;
+    PFNEGLGETPROCADDRESSPROC proc = dlsym(window->renderer, "eglGetProcAddress");
+    return proc ? proc(name) : NULL;
+}
+
+static void report_exception(JNIEnv *env, const char *root) {
+    jthrowable throwable = (*env)->ExceptionOccurred(env);
+    (*env)->ExceptionClear(env);
+    jclass type = (*env)->GetObjectClass(env, throwable);
+    jmethodID message = type == NULL ? NULL :
+            (*env)->GetMethodID(env, type, "toString", "()Ljava/lang/String;");
+    jstring reason = message == NULL ? NULL : (*env)->CallObjectMethod(env, throwable, message);
+    const char *text = reason == NULL ? NULL : (*env)->GetStringUTFChars(env, reason, NULL);
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/graphics/native-failure.txt", root);
+    FILE *report = fopen(path, "w");
+    if (report != NULL) {
+        fprintf(report, "%s\n", text == NULL ? "Java exception without a printable message" : text);
+        fclose(report);
+    }
+    if (text != NULL) (*env)->ReleaseStringUTFChars(env, reason, text);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+
+static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments) {
+    jclass entry = (*hotspot)->FindClass(hotspot, "net/minecraft/client/main/Main");
+    if (entry == NULL) return -31;
+    jmethodID main = (*hotspot)->GetStaticMethodID(hotspot, entry, "main", "([Ljava/lang/String;)V");
+    jclass string_class = (*hotspot)->FindClass(hotspot, "java/lang/String");
+    if (main == NULL || string_class == NULL) return -32;
+
+    jsize count = (*android)->GetArrayLength(android, arguments);
+    jobjectArray args = (*hotspot)->NewObjectArray(hotspot, count, string_class, NULL);
+    if (args == NULL) return -33;
+    for (jsize i = 0; i < count; ++i) {
+        jstring source = (*android)->GetObjectArrayElement(android, arguments, i);
+        if (source == NULL) return -34;
+        const jchar *chars = (*android)->GetStringChars(android, source, NULL);
+        if (chars == NULL) return -34;
+        jstring converted = (*hotspot)->NewString(hotspot, chars, (*android)->GetStringLength(android, source));
+        (*android)->ReleaseStringChars(android, source, chars);
+        (*android)->DeleteLocalRef(android, source);
+        if (converted == NULL) return -34;
+        (*hotspot)->SetObjectArrayElement(hotspot, args, i, converted);
+        (*hotspot)->DeleteLocalRef(hotspot, converted);
+        if ((*hotspot)->ExceptionCheck(hotspot)) return -34;
+    }
+    (*hotspot)->CallStaticVoidMethod(hotspot, entry, main, args);
+    return 0;
+}
+
+static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpath,
+                    jobjectArray arguments, const char *game_log, bool entry_check) {
+    char jvm_path[1024], java_path[1024], home[1024], probe_classpath[4096];
+    char *game_option = NULL;
+    char jna_path[1024], audio_path[1024];
+    char library_path[1024], gl_library[1024], glfw_library[1024];
+    snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
+    snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
+    snprintf(home, sizeof(home), "-Djava.home=%s/jre", root);
+    snprintf(probe_classpath, sizeof(probe_classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar:%s/graphics/client.jar:%s/graphics/lwjgl-glfw.jar",
+            root, root, root, root, root);
+    snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
+    snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/libmobileglues.so", root);
+    snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
+    snprintf(jna_path, sizeof(jna_path), "-Djna.boot.library.path=%s/graphics", root);
+    snprintf(audio_path, sizeof(audio_path), "-Dorg.lwjgl.openal.libname=%s/graphics/libopenal.so", root);
+    void *library = dlopen(jvm_path, RTLD_NOW | RTLD_GLOBAL);
+    if (library == NULL) return -11;
+    if (dlopen(java_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -12;
+    // Android's linker does not search the adjacent JRE directory for libnio's dependency.
+    char net_path[1024];
+    snprintf(net_path, sizeof(net_path), "%s/jre/lib/libnet.so", root);
+    if (dlopen(net_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -22;
+    CreateVm create = (CreateVm)dlsym(library, "JNI_CreateJavaVM");
+    if (create == NULL) return -13;
+
+    // The dedicated game process needs writable locations for logs, saves and library caches.
+    char working_path[PATH_MAX], working[PATH_MAX], temporary[PATH_MAX];
+    char user_home[PATH_MAX + 32], java_tmp[PATH_MAX + 32];
+    if (snprintf(working_path, sizeof(working_path), "%s%s", root,
+                 game_classpath && !entry_check ? "/../instances/1.21.1" : "") >= (int)sizeof(working_path)
+            || !realpath(working_path, working) || chdir(working) != 0
+            || snprintf(temporary, sizeof(temporary), "%s/tmp", working) >= (int)sizeof(temporary)
+            || (mkdir(temporary, 0700) != 0 && errno != EEXIST)
+            || setenv("TMPDIR", temporary, 1) != 0 || setenv("HOME", working, 1) != 0) return -35;
+    snprintf(user_home, sizeof(user_home), "-Duser.home=%s", working);
+    snprintf(java_tmp, sizeof(java_tmp), "-Djava.io.tmpdir=%s", temporary);
+    if (game_classpath) {
+        static const char prefix[] = "-Djava.class.path=";
+        size_t bytes = sizeof(prefix) + strlen(game_classpath);
+        game_option = malloc(bytes);
+        if (game_option == NULL) return -33;
+        snprintf(game_option, bytes, "%s%s", prefix, game_classpath);
+    }
+    JavaVMOption options[] = {
+        {user_home, NULL}, {java_tmp, NULL}, {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
+        {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
+        {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
+        {"-Xms16m", NULL}, {game_classpath && !entry_check ? "-Xmx768m" : "-Xmx128m", NULL},
+        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}
+    };
+    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 1;
+    if (game_log && *game_log) options[option_count++].optionString = (char *)game_log;
+    JavaVMInitArgs args = {JNI_VERSION_1_6, option_count, options, JNI_FALSE};
+    JavaVM *vm;
+    JNIEnv *env;
+    jint created = create(&vm, (void **)&env, &args);
+    free(game_option);
+    if (created != JNI_OK) return -14;
+
+    jint result = -15;
+    if (game_classpath) {
+        result = invoke_client(env, android, arguments);
+    } else {
+        jclass probe = (*env)->FindClass(env, "Probe");
+        if (probe != NULL) {
+            jmethodID check = (*env)->GetStaticMethodID(env, probe, "check", "()I");
+            if (check != NULL) result = (*env)->CallStaticIntMethod(env, probe, check);
+        }
+    }
+    if ((*env)->ExceptionCheck(env)) {
+        if (!game_classpath || entry_check) report_exception(env, root);
+        else (*env)->ExceptionClear(env);
+        result = -16;
+    }
+    (*vm)->DestroyJavaVM(vm);
+    return result;
+}
+
+static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const char *classpath,
+                           jobjectArray arguments, const char *log_option, bool entry_check) {
+    jint result = -17;
+    ANativeWindow *native_window = ANativeWindow_fromSurface(env, surface);
+    if (native_window != NULL) {
+        CheemsWindow window;
+        char renderer[1024], cache[1024];
+        snprintf(renderer, sizeof(renderer), "%s/graphics/libmobileglues.so", root);
+        snprintf(cache, sizeof(cache), "%s/mobileglues", root);
+        setenv("MG_DIR_PATH", cache, 1);
+        if (cheems_window_open(&window, native_window, renderer)) {
+            char glfw_path[1024];
+            snprintf(glfw_path, sizeof(glfw_path), "%s/graphics/libglfw.so", root);
+            void *glfw = dlopen(glfw_path, RTLD_NOW | RTLD_LOCAL);
+            AttachGlfw attach = glfw == NULL ? NULL : (AttachGlfw)dlsym(glfw, "cheemsGlfwAttach");
+            if (attach == NULL) {
+                result = -23;
+            } else {
+                CheemsGlfwSurface target = {
+                    &window, bind_surface, swap_surface, set_interval, find_graphics_proc,
+                    ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window)
+                };
+                attach(&target);
+                result = run_jvm(root, env, classpath, arguments, log_option, entry_check);
+                attach(NULL);
+            }
+            if (glfw != NULL) dlclose(glfw);
+        }
+        cheems_window_close(&window);
+        ANativeWindow_release(native_window);
+    }
+    return result;
+}
+
+JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
+        JNIEnv *env, jclass type, jstring directory, jobject surface) {
+    (void)type;
+    const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
+    if (root == NULL) return -10;
+    jint result = run_on_surface(env, root, surface, NULL, NULL, NULL, false);
+    (*env)->ReleaseStringUTFChars(env, directory, root);
+    return result;
+}
+
+static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring classpath,
+                   jobjectArray arguments, jstring logging, bool entry_check) {
+    if (!directory || !surface || !classpath || !arguments || !logging) return -10;
+    const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
+    if (root == NULL) return -10;
+    const char *jars = (*env)->GetStringUTFChars(env, classpath, NULL);
+    const char *log = jars ? (*env)->GetStringUTFChars(env, logging, NULL) : NULL;
+    jint result = log ? run_on_surface(env, root, surface, jars, arguments, log, entry_check) : -10;
+    if (log) (*env)->ReleaseStringUTFChars(env, logging, log);
+    if (jars) (*env)->ReleaseStringUTFChars(env, classpath, jars);
+    (*env)->ReleaseStringUTFChars(env, directory, root);
+    return result;
+}
+
+JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchVanilla(
+        JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
+        jobjectArray arguments, jstring logging) {
+    (void)type;
+    return launch(env, directory, surface, classpath, arguments, logging, false);
+}
+
+JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeClientEntry(
+        JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
+        jobjectArray arguments, jstring logging) {
+    (void)type;
+    return launch(env, directory, surface, classpath, arguments, logging, true);
+}

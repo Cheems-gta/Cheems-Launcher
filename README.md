@@ -1,10 +1,7 @@
-# Cheems Launcher Android ARM64 测试版
+# Cheems Launcher 侧栏版 · 运行层迁移
 
-- [下载 APK（cheems.17）](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-Launcher-1.3.5.0-cheems.17-arm64.apk)
-- [下载对应源码](https://media.githubusercontent.com/media/Cheems-gta/Cheems-Launcher/android-fcl-preview-download/Cheems-FCL-base-source-cheems.17.tar.gz)
+本分支从 cheems.18 构建提交 0c35538 开始。cheems_ui 来自该版 Flutter 源码，沿用草原首页、侧栏、微软设备码登录和已有正版验证逻辑。Android 入口是 CheemsActivity，游戏在私有 :game 进程加载 Cheems 的 Java 21、GLFW 和 Android Surface 桥。构建只使用这里列入源码的模块。
 
-适用于 Android 8.0 及以上的 ARM64 手机，可覆盖安装 `.16`。运行层基于 FCL 提交 `fc3cfc5`，许可为 GPL-3.0。
+当前目标为 Minecraft Java 1.21.1 原版。APK 使用单独的 win.cheems.migration 包名，便于与稳定版并排验证。两者的账号缓存、存档和游戏文件各自在应用私有目录。稳定版的 Forge、NeoForge 等实例与 Mod 加载能力仍需迁移。
 
-- 钠和 ProjectE 的列表卡片、详情页使用发布者图标，详情页可以浏览项目截图。
-- ProjectE 详情列出已核对的三份官方文件。对于 1.21.1，选择 NeoForge 文件所在的行，点「浏览器下载」。完成后点同一行的「导入」并选该 JAR，Cheems 会使用匹配的 Minecraft 版本和加载器。
-- 「查看 CurseForge 文件」可浏览该项目更多版本。Modrinth 的版本继续支持应用内安装。
+构建步骤与测试见 .github/workflows/sidebar.yml。该构建需要 Cheems 注册的公共客户端 ID。运行时组件来源与许可证随各 ABI 的资源包提供。

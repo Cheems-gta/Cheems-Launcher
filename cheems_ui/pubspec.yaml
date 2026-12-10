@@ -1,0 +1,28 @@
+name: cheems_launcher
+description: Unofficial Minecraft Java Edition launcher development preview.
+publish_to: none
+version: 0.1.6+7
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.1
+  http: ^1.5.0
+  shared_preferences: ^2.3.2
+  crypto: ^3.0.3
+  path_provider: ^2.1.4
+  file_selector: ^1.0.3
+  image_picker: ^1.1.2
+# Keep these plugins on their Android SDK implementations for the AAR host.
+dependency_overrides:
+  path_provider_android: 2.2.19
+  shared_preferences_android: 2.4.18
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/scenery/
+    - assets/project_icons/
