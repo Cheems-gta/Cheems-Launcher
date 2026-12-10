@@ -19,6 +19,9 @@ import java.util.concurrent.Future;
 
 public final class HomeActivity extends Activity {
     private final ExecutorService authWorker = Executors.newSingleThreadExecutor();
+    private final ExecutorService installWorker = Executors.newSingleThreadExecutor();
+    private Button install;
+    private TextView gameProgress;
     private Future<?> pendingLogin;
     private MicrosoftLogin.Session session;
     private AlertDialog loginDialog;
@@ -87,6 +90,7 @@ public final class HomeActivity extends Activity {
     @Override protected void onDestroy() {
         if (loginDialog != null) loginDialog.dismiss();
         authWorker.shutdownNow();
+        installWorker.shutdownNow();
         super.onDestroy();
     }
 
@@ -104,7 +108,7 @@ public final class HomeActivity extends Activity {
         title.setTextColor(0xff204b3c);
         home.addView(title);
         TextView status = new TextView(this);
-        status.setText("开发预览 0.5 · 游戏运行环境待接入");
+        status.setText("开发预览 0.6 · 游戏运行环境待接入");
         status.setTextSize(16);
         status.setTextColor(0xff395949);
         home.addView(status);
@@ -125,10 +129,40 @@ public final class HomeActivity extends Activity {
         mods.setOnClickListener(v -> startActivity(new Intent(this, ModActivity.class)));
         actions.addView(mods);
 
-        android.widget.Button controls = new android.widget.Button(this);
-        controls.setText("虚拟按键练习");
-        controls.setOnClickListener(v -> startActivity(new android.content.Intent(this, TouchActivity.class)));
-        actions.addView(controls);
+        install = new Button(this);
+        install.setText("下载正版游戏文件");
+        install.setOnClickListener(v -> installGame());
+        actions.addView(install);
+
+        gameProgress = new TextView(this);
+        gameProgress.setText("Minecraft Java 版 · " + GameInstaller.VERSION);
+        home.addView(gameProgress);
         setContentView(home);
     }
+
+    private void installGame() {
+        install.setEnabled(false);
+        GameInstaller installer = new GameInstaller(new java.io.File(getFilesDir(), "minecraft"));
+        installWorker.submit(() -> {
+            String message;
+            try {
+                installer.install(text -> runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) gameProgress.setText(text);
+                }));
+                message = "官方游戏文件已校验 · 等待 Android 运行层";
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Exception failure) {
+                message = "下载未完成，可重试并复用已校验文件";
+            }
+            String outcome = message;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                gameProgress.setText(outcome);
+                install.setEnabled(true);
+            });
+        });
+    }
+
 }
