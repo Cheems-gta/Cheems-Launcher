@@ -25,6 +25,8 @@ public final class TouchActivity extends Activity {
     }
 
     final class Pad extends View {
+        private static final int SPRINT_BUTTON = 2;
+        private static final int SNEAK_BUTTON = 5;
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         final PracticeScene scene = new PracticeScene();
         int stick = -1, jump = -1, attack = -1, look = -1;
@@ -147,13 +149,23 @@ public final class TouchActivity extends Activity {
             return new android.graphics.RectF(cx-half, cy-half, cx+half, cy+half);
         }
 
+        void advanceMovement(float elapsedSeconds) {
+            if (bag) return;
+            float speed = 3f;
+            if (owners[SNEAK_BUTTON] >= 0) {
+                speed = 1f;
+            } else if (owners[SPRINT_BUTTON] >= 0) {
+                speed = 5f;
+            }
+            scene.move(dx, -dy, elapsedSeconds * speed);
+        }
+
         @Override protected void onDraw(Canvas c) {
             long now = SystemClock.uptimeMillis();
             float dt = lastFrame == 0 ? 0 : Math.min(now - lastFrame, 40) / 1000f;
             lastFrame = now;
             float r = radius();
-            float speed = owners[5] >= 0 ? 1 : owners[2] >= 0 ? 5 : 3;
-            if (!bag) scene.move(dx, -dy, dt * speed);
+            advanceMovement(dt);
             float t = Math.min(1, (now - jumpedAt) / 480f);
             scene.draw(c, getWidth(), getHeight(), 4 * t * (1 - t) * .55f,
                     lit, attack >= 0 || now - attackedAt < 280);

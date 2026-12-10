@@ -36,6 +36,18 @@ public final class PadCheck extends Instrumentation {
         try { pad.dispatchTouchEvent(e); } finally { e.recycle(); }
     }
 
+    private static float movementStep(TouchActivity.Pad pad) {
+        float before = pad.scene.x;
+        pad.advanceMovement(.1f);
+        return pad.scene.x - before;
+    }
+
+    private static void checkWalking(TouchActivity.Pad pad, float walking) {
+        if (Math.abs(movementStep(pad) - walking) > .0001f) {
+            throw new AssertionError("continue walking at normal speed after releasing sprint");
+        }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -63,10 +75,21 @@ public final class PadCheck extends Instrumentation {
                 send(pad, MotionEvent.ACTION_UP, 13);
                 if (!pad.lit) throw new AssertionError("interact");
                 send(pad, MotionEvent.ACTION_DOWN, 4);
-                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1<<8), 4, 12);
-                if (pad.owners[2] != 12 || pad.dx <= 0) throw new AssertionError("sprint and move");
+                float walking = movementStep(pad);
+                if (walking <= 0) throw new AssertionError("walk");
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1 << 8), 4, 12);
+                if (movementStep(pad) <= walking) throw new AssertionError("sprint while held");
+                send(pad, MotionEvent.ACTION_POINTER_UP | (1 << 8), 4, 12);
+                checkWalking(pad, walking);
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1 << 8), 4, 12);
+                send(pad, MotionEvent.ACTION_POINTER_UP | (1 << 8), 4, 12);
+                checkWalking(pad, walking);
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1 << 8), 4, 12);
                 send(pad, MotionEvent.ACTION_CANCEL, 4, 12);
-                if (pad.owners[2] != -1) throw new AssertionError("release sprint");
+                if (movementStep(pad) != 0) throw new AssertionError("stop on cancel");
+                send(pad, MotionEvent.ACTION_DOWN, 4);
+                checkWalking(pad, walking);
+                send(pad, MotionEvent.ACTION_UP, 4);
                 send(pad, MotionEvent.ACTION_DOWN, 4);
                 send(pad, MotionEvent.ACTION_POINTER_DOWN | (1 << 8), 4, 5);
                 send(pad, MotionEvent.ACTION_POINTER_DOWN | (2 << 8), 4, 5, 7);
