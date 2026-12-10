@@ -118,6 +118,9 @@ void cheemsGlfwPollInput(void) {
                 for (int b = 0; b <= GLFW_MOUSE_BUTTON_LAST; b++)
                     if (game_window->mouseButtons[b] == GLFW_PRESS) _glfwInputMouseClick(game_window, b, GLFW_RELEASE, 0);
                 break;
+            case 6:
+                glfwSetWindowShouldClose((GLFWwindow *)game_window, GLFW_TRUE);
+                break;
             case 5:
                 if (!grabbed) _glfwInputMouseClick(game_window, GLFW_MOUSE_BUTTON_LEFT,
                                                    e.x ? GLFW_PRESS : GLFW_RELEASE, 0);

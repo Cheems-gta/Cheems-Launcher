@@ -53,6 +53,24 @@ public final class Probe {
                     || !near(pixel.get(1), 159) || !near(pixel.get(2), 223)) return -18;
             GLFW.glfwSwapBuffers(window);
             if (GLFW.glfwGetError(null) != GLFW.GLFW_NO_ERROR) return -26;
+            int[] sprint = {0}, clicks = {0};
+            var keyboard = org.lwjgl.glfw.GLFWKeyCallback.create((w, key, scan, action, mods) -> {
+                if (key == GLFW.GLFW_KEY_LEFT_CONTROL) sprint[0] = 2 * sprint[0] + action;
+            });
+            var mouse = org.lwjgl.glfw.GLFWMouseButtonCallback.create((w, button, action, mods) -> {
+                if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) clicks[0] = 2 * clicks[0] + action;
+            });
+            try {
+                GLFW.glfwSetKeyCallback(window, keyboard);
+                GLFW.glfwSetMouseButtonCallback(window, mouse);
+                GLFW.glfwPollEvents();
+                if (sprint[0] != 2 || clicks[0] != 2) return -27;
+            } finally {
+                GLFW.glfwSetKeyCallback(window, null);
+                GLFW.glfwSetMouseButtonCallback(window, null);
+                keyboard.free();
+                mouse.free();
+            }
             System.out.println("Cheems renderer: " + version);
             System.out.println("Cheems resolved the official 1.21.1 client entry point");
             return Runtime.version().feature();

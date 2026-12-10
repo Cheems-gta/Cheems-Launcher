@@ -122,7 +122,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {game_classpath && !entry_check ? "-Xmx768m" : "-Xmx128m", NULL},
-        {"-Xrs", NULL}, {NULL, NULL}
+        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}
     };
     jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 1;
     if (game_log && *game_log) options[option_count++].optionString = (char *)game_log;

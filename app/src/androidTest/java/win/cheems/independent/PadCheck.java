@@ -169,6 +169,12 @@ public final class PadCheck extends Instrumentation {
                     finish(-1, result);
                     return;
                 }
+                System.load(new java.io.File(directory, "graphics/libglfw.so").getAbsolutePath());
+                GameControls.send(0, 341, 1, 0);
+                GameControls.send(0, 341, 0, 0);
+                GameControls.send(2, 0, 110, 80);
+                GameControls.send(5, 0, 1, 0);
+                GameControls.send(5, 0, 0, 0);
                 int feature = probeJava(directory.getAbsolutePath(), surface);
                 runOnMainSync(activity::finish);
                 if (feature != 21) throw new AssertionError("OpenJDK probe returned " + feature);

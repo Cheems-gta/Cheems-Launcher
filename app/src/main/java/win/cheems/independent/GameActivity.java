@@ -50,7 +50,7 @@ public final class GameActivity extends Activity {
             }
 
             @Override public void surfaceDestroyed(SurfaceHolder holder) {
-                if (started && !completed) finish();
+                if (started && !completed) GameControls.send(6, 0, 0, 0);
             }
         });
         android.widget.FrameLayout layer = new android.widget.FrameLayout(this);
@@ -94,6 +94,15 @@ public final class GameActivity extends Activity {
     private void showResult(String message) {
         new AlertDialog.Builder(this).setMessage(message).setPositiveButton("返回首页", (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish()).show();
+    }
+
+    @Override public void onBackPressed() {
+        if (controls != null && started && !completed) {
+            GameControls.send(0, 256, 1, 0);
+            GameControls.send(0, 256, 0, 0);
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override protected void onPause() {
