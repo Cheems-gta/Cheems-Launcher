@@ -24,6 +24,7 @@ public final class HomeActivity extends Activity {
     private TextView gameProgress;
     private Future<?> pendingLogin;
     private MicrosoftLogin.Session session;
+    private VanillaLaunch.Installation gameFiles;
     private AlertDialog loginDialog;
     private TextView account;
     private Button login;
@@ -40,6 +41,7 @@ public final class HomeActivity extends Activity {
                     if (!loginActive()) return;
                     session = verified;
                     completeLogin("已验证 Java 版角色 " + session.name);
+                    if (gameFiles != null) showGameReadiness();
                 });
             } catch (InterruptedException cancelled) {
                 Thread.currentThread().interrupt();
@@ -144,25 +146,39 @@ public final class HomeActivity extends Activity {
         install.setEnabled(false);
         GameInstaller installer = new GameInstaller(new java.io.File(getFilesDir(), "minecraft"));
         installWorker.submit(() -> {
-            String message;
             try {
-                installer.install(text -> runOnUiThread(() -> {
+                VanillaLaunch.Installation completed = installer.install(text -> runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) gameProgress.setText(text);
                 }));
-                message = "官方游戏文件已校验 · 等待 Android 运行层";
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    gameFiles = completed;
+                    showGameReadiness();
+                    install.setEnabled(true);
+                });
             } catch (InterruptedException stopped) {
                 Thread.currentThread().interrupt();
                 return;
             } catch (Exception failure) {
-                message = "下载未完成，可重试并复用已校验文件";
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    gameProgress.setText("下载未完成，可重试并复用已校验文件");
+                    install.setEnabled(true);
+                });
             }
-            String outcome = message;
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                gameProgress.setText(outcome);
-                install.setEnabled(true);
-            });
         });
     }
 
+    private void showGameReadiness() {
+        if (session == null || !session.isCurrent()) {
+            gameProgress.setText("官方游戏文件已校验 · 请登录正版账号");
+            return;
+        }
+        try {
+            VanillaLaunch.prepare(gameFiles, session);
+            gameProgress.setText("文件和账号已就绪 · 等待安卓游戏运行层");
+        } catch (Exception failure) {
+            gameProgress.setText("游戏启动资料未通过检查");
+        }
+    }
 }

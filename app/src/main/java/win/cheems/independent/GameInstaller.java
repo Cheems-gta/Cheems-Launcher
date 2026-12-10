@@ -38,14 +38,14 @@ final class GameInstaller {
         this.root = root;
     }
 
-    void install(Progress progress) throws Exception {
+    VanillaLaunch.Installation install(Progress progress) throws Exception {
         synchronized (INSTALL_LOCK) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
-            installFiles(progress);
+            return installFiles(progress);
         }
     }
 
-    private void installFiles(Progress progress) throws Exception {
+    private VanillaLaunch.Installation installFiles(Progress progress) throws Exception {
         progress.update("正在读取 Mojang 版本清单…");
         LauncherHttp.Response response = LauncherHttp.request(MANIFEST, null, null, null);
         if (response.status != 200) throw new IOException("版本清单 HTTP " + response.status);
@@ -95,6 +95,14 @@ final class GameInstaller {
                     "https://resources.download.minecraft.net/" + path, hash, info.getLong("size")));
         }
         fetchAll(new ArrayList<>(files.values()), progress);
+        List<File> jars = new ArrayList<>();
+        jars.add(new File(root, directory + VERSION + ".jar"));
+        for (GameFile file : files.values()) {
+            if (file.path.startsWith("libraries/") && file.path.endsWith(".jar")) {
+                jars.add(new File(root, file.path));
+            }
+        }
+        return new VanillaLaunch.Installation(root, details, jars);
     }
 
     private static void add(Map<String, GameFile> files, GameFile file) throws IOException {

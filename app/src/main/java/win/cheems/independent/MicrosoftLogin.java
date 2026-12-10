@@ -16,14 +16,20 @@ final class MicrosoftLogin {
     interface CodeListener { void onCode(String userCode, Uri verification); }
 
     static final class Session {
-        final String name, id, accessToken;
+        final String name, id, accessToken, xboxUserId, clientId;
         final long expiresAt;
 
-        Session(String name, String id, String accessToken, long expiresAt) {
+        Session(String name, String id, String accessToken, String xboxUserId, String clientId, long expiresAt) {
             this.name = name;
             this.id = id;
             this.accessToken = accessToken;
+            this.xboxUserId = xboxUserId;
+            this.clientId = clientId;
             this.expiresAt = expiresAt;
+        }
+
+        boolean isCurrent() {
+            return SystemClock.elapsedRealtime() < expiresAt;
         }
     }
 
@@ -59,7 +65,7 @@ final class MicrosoftLogin {
                     "grant_type", "urn:ietf:params:oauth:grant-type:device_code",
                     "device_code", device.getString("device_code"));
             if (token.status == 200) {
-                return verify(new JSONObject(token.body).getString("access_token"));
+                return verify(new JSONObject(token.body).getString("access_token"), clientId);
             }
             JSONObject error = token.status == 400 ? new JSONObject(token.body) : new JSONObject();
             String code = error.optString("error");
@@ -79,7 +85,7 @@ final class MicrosoftLogin {
                 form.build().getEncodedQuery(), null);
     }
 
-    private static Session verify(String msa) throws Exception {
+    private static Session verify(String msa, String clientId) throws Exception {
         JSONObject xbox = post("Xbox 登录", "https://user.auth.xboxlive.com/user/authenticate",
                 object("Properties", object("AuthMethod", "RPS", "SiteName", "user.auth.xboxlive.com",
                         "RpsTicket", "d=" + msa), "RelyingParty", "http://auth.xboxlive.com", "TokenType", "JWT"));
@@ -107,7 +113,8 @@ final class MicrosoftLogin {
         if (!id.matches("[a-fA-F0-9]{32}") || !name.matches("[A-Za-z0-9_]{1,16}")) {
             throw new Failure("Minecraft 角色资料无效");
         }
-        return new Session(name, id, token, expiresAt);
+        String xid = xsts.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).optString("xid");
+        return new Session(name, id, token, xid.matches("[0-9]{1,24}") ? xid : "", clientId, expiresAt);
     }
 
     private static String userHash(JSONObject token) throws Exception {
