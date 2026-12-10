@@ -48,6 +48,10 @@ static jint run_probe(const char *root, CheemsWindow *window) {
     void *library = dlopen(jvm_path, RTLD_NOW | RTLD_GLOBAL);
     if (library == NULL) return -11;
     if (dlopen(java_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -12;
+    // Android's linker does not search the adjacent JRE directory for libnio's dependency.
+    char net_path[1024];
+    snprintf(net_path, sizeof(net_path), "%s/jre/lib/libnet.so", root);
+    if (dlopen(net_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -22;
     CreateVm create = (CreateVm)dlsym(library, "JNI_CreateJavaVM");
     if (create == NULL) return -13;
 
