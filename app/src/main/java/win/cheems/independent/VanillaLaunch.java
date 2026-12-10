@@ -29,10 +29,12 @@ final class VanillaLaunch {
         final String classpath;
         // Contains the Minecraft session token. Keep in memory for the game process.
         final String[] gameArguments;
+        final String logOption;
 
-        Plan(String classpath, String[] gameArguments) {
+        Plan(String classpath, String[] gameArguments, String logOption) {
             this.classpath = classpath;
             this.gameArguments = gameArguments;
+            this.logOption = logOption;
         }
     }
 
@@ -86,6 +88,18 @@ final class VanillaLaunch {
             classpath.add(jar.getPath());
         }
         if (classpath.isEmpty()) throw new IOException("Missing game client");
-        return new Plan(String.join(File.pathSeparator, classpath), resolved.toArray(new String[0]));
+        String loggingOption = "";
+        JSONObject logging = meta.optJSONObject("logging");
+        if (logging != null && logging.has("client")) {
+            JSONObject config = logging.getJSONObject("client").getJSONObject("file");
+            String name = config.getString("id");
+            if (!name.matches("[A-Za-z0-9_.-]{1,80}") || name.contains("..")) {
+                throw new IOException("Invalid logging configuration");
+            }
+            File verified = new File(root, "assets/log_configs/" + name);
+            if (!verified.isFile()) throw new IOException("Missing logging configuration");
+            loggingOption = "-Dlog4j.configurationFile=" + verified.toURI().toASCIIString();
+        }
+        return new Plan(String.join(File.pathSeparator, classpath), resolved.toArray(new String[0]), loggingOption);
     }
 }

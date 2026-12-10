@@ -1,0 +1,94 @@
+package win.cheems.independent;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.os.Bundle;
+import android.view.Surface;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import java.io.File;
+
+public final class GameActivity extends Activity {
+    static final String HANDOFF = "win.cheems.independent.GAME_HANDOFF";
+    private VanillaLaunch.Plan pending;
+    private boolean started;
+    private boolean completed;
+
+    static File runtimeFolder(File files) {
+        return new File(files, "game-runtime");
+    }
+
+    static boolean hasRuntime(File folder) {
+        String[] required = {"libcheemsprobe.so", "jre/lib/server/libjvm.so", "jre/lib/modules",
+                "graphics/liblwjgl.so", "graphics/liblwjgl_opengl.so", "graphics/libglfw.so",
+                "graphics/libmobileglues.so"};
+        for (String path : required) {
+            if (!new File(folder, path).isFile()) return false;
+        }
+        return true;
+    }
+
+    private static native int launchVanilla(String directory, Surface surface, String classpath,
+                                            String[] arguments, String logOption);
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Bundle extras = getIntent().getExtras();
+        try {
+            pending = GameHandoff.take(extras == null ? null : extras.getBinder(HANDOFF));
+        } catch (Exception failure) {
+            showResult("游戏会话已失效，请回首页重新启动。");
+            return;
+        }
+        SurfaceView game = new SurfaceView(this);
+        game.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(SurfaceHolder holder) { }
+
+            @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+                if (!started && width > 0 && height > 0) startGame(holder.getSurface());
+            }
+
+            @Override public void surfaceDestroyed(SurfaceHolder holder) {
+                if (started && !completed) finish();
+            }
+        });
+        setContentView(game);
+    }
+
+    private void startGame(Surface surface) {
+        started = true;
+        VanillaLaunch.Plan plan = pending;
+        pending = null;
+        File directory = runtimeFolder(getFilesDir());
+        new Thread(() -> {
+            int result;
+            try {
+                System.load(new File(directory, "libcheemsprobe.so").getAbsolutePath());
+                result = launchVanilla(directory.getAbsolutePath(), surface, plan.classpath,
+                        plan.gameArguments, plan.logOption);
+            } catch (LinkageError failure) {
+                result = -30;
+            } finally {
+                java.util.Arrays.fill(plan.gameArguments, null);
+            }
+            int outcome = result;
+            runOnUiThread(() -> {
+                completed = true;
+                if (isFinishing() || isDestroyed()) return;
+                if (outcome == 0) finish();
+                else showResult("游戏进程启动失败（" + outcome + "）。");
+            });
+        }, "CheemsGame").start();
+    }
+
+    private void showResult(String message) {
+        new AlertDialog.Builder(this).setMessage(message).setPositiveButton("返回首页", (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish()).show();
+    }
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        // HotSpot runs once in this private process. Relaunches get a fresh process.
+        if (started) android.os.Process.killProcess(android.os.Process.myPid());
+    }
+}

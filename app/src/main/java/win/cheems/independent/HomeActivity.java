@@ -20,7 +20,7 @@ import java.util.concurrent.Future;
 public final class HomeActivity extends Activity {
     private final ExecutorService authWorker = Executors.newSingleThreadExecutor();
     private final ExecutorService installWorker = Executors.newSingleThreadExecutor();
-    private Button install;
+    private Button install, play;
     private TextView gameProgress;
     private Future<?> pendingLogin;
     private MicrosoftLogin.Session session;
@@ -136,6 +136,12 @@ public final class HomeActivity extends Activity {
         install.setOnClickListener(v -> installGame());
         actions.addView(install);
 
+        play = new Button(this);
+        play.setText("开始游戏");
+        play.setEnabled(false);
+        play.setOnClickListener(v -> launchGame());
+        actions.addView(play);
+
         gameProgress = new TextView(this);
         gameProgress.setText("Minecraft Java 版 · " + GameInstaller.VERSION);
         home.addView(gameProgress);
@@ -144,6 +150,7 @@ public final class HomeActivity extends Activity {
 
     private void installGame() {
         install.setEnabled(false);
+        play.setEnabled(false);
         GameInstaller installer = new GameInstaller(new java.io.File(getFilesDir(), "minecraft"));
         installWorker.submit(() -> {
             try {
@@ -169,14 +176,33 @@ public final class HomeActivity extends Activity {
         });
     }
 
+    private void launchGame() {
+        if (gameFiles == null || session == null || !session.isCurrent()
+                || !GameActivity.hasRuntime(GameActivity.runtimeFolder(getFilesDir()))) {
+            showGameReadiness();
+            return;
+        }
+        try {
+            VanillaLaunch.Plan plan = VanillaLaunch.prepare(gameFiles, session);
+            Bundle extras = new Bundle();
+            extras.putBinder(GameActivity.HANDOFF, new GameHandoff(plan, session.expiresAt));
+            startActivity(new Intent(this, GameActivity.class).putExtras(extras));
+        } catch (Exception failure) {
+            gameProgress.setText("游戏启动资料未通过检查");
+        }
+    }
+
     private void showGameReadiness() {
+        play.setEnabled(false);
         if (session == null || !session.isCurrent()) {
             gameProgress.setText("官方游戏文件已校验 · 请登录正版账号");
             return;
         }
         try {
             VanillaLaunch.prepare(gameFiles, session);
-            gameProgress.setText("文件和账号已就绪 · 等待安卓游戏运行层");
+            boolean installed = GameActivity.hasRuntime(GameActivity.runtimeFolder(getFilesDir()));
+            play.setEnabled(installed);
+            gameProgress.setText(installed ? "文件和账号已就绪" : "文件和账号已就绪 · 等待安卓游戏运行层");
         } catch (Exception failure) {
             gameProgress.setText("游戏启动资料未通过检查");
         }
