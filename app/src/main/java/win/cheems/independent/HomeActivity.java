@@ -121,6 +121,7 @@ public final class HomeActivity extends Activity {
         actions.addView(login);
         Button mods = new Button(this);
         mods.setText("Mod 中心");
+        mods.setAllCaps(false);
         mods.setOnClickListener(v -> startActivity(new Intent(this, ModActivity.class)));
         actions.addView(mods);
 

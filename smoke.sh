@@ -20,4 +20,5 @@ for attempt in {1..10}; do
   fi
   sleep 1
 done
+adb shell cat /sdcard/home.xml || true
 exit 1
