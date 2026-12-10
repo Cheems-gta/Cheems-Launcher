@@ -18,7 +18,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: |
+          if [[ -n "$CHEEMS_MICROSOFT_CLIENT_ID" ]]; then
+            echo "Microsoft public client configured"
+          else
+            echo "::warning::Microsoft public client is unavailable for this build"
+          fi
+          gradle :app:assembleDebug :app:assembleDebugAndroidTest
+        env:
+          CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID }}
       - name: Inspect APK and runtime dependencies
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
@@ -26,8 +34,8 @@ jobs:
           grep -F 'No dependencies' deps.txt
           ! unzip -Z1 "$apk" | grep -E '^(lib/|assets/)'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
-          cp "$apk" Cheems-Independent-0.4.apk
-          sha256sum Cheems-Independent-0.4.apk > SHA256SUMS
+          cp "$apk" Cheems-Independent-0.5.apk
+          sha256sum Cheems-Independent-0.5.apk > SHA256SUMS
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -37,8 +45,8 @@ jobs:
           script: bash smoke.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Independent-0.4
+          name: Cheems-Independent-0.5
           path: |
-            Cheems-Independent-0.4.apk
+            Cheems-Independent-0.5.apk
             SHA256SUMS
             home.png

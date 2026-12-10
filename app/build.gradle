@@ -1,15 +1,22 @@
 plugins {
     id 'com.android.application' version '8.7.3'
 }
+def microsoftId = providers.environmentVariable('CHEEMS_MICROSOFT_CLIENT_ID').orElse('').get()
+if (microsoftId && !(microsoftId ==~ /(?i)[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/)) {
+    throw new GradleException('CHEEMS_MICROSOFT_CLIENT_ID must be an application UUID')
+}
+
 android {
+    buildFeatures { buildConfig true }
     namespace 'win.cheems.independent'
     compileSdk 35
     defaultConfig {
         applicationId 'win.cheems.independent'
         minSdk 26
         targetSdk 35
-        versionCode 4
+        buildConfigField 'String', 'MICROSOFT_CLIENT_ID', '"' + microsoftId + '"'
+        versionCode 5
         testInstrumentationRunner "win.cheems.independent.PadCheck"
-        versionName '0.4-independent'
+        versionName '0.5-independent'
     }
 }
