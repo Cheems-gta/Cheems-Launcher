@@ -32,8 +32,12 @@ jobs:
           printf '%s  %s\n' cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b "$staging/jre.tar.xz" | sha256sum -c
           tar -xJf "$staging/jre.tar.xz" -C "$staging/jre"
           find "$staging/jre" -type d -exec chmod u+rwx {} +
-          sdkmanager "ndk;27.2.12479018"
-          cc="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang"
+          ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          cc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang"
+          if [[ ! -x "$cc" ]]; then
+            cc=$(find "$ANDROID_HOME/ndk" -name x86_64-linux-android26-clang | sort -V | tail -1)
+          fi
+          test -x "$cc"
           "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c -o "$staging/libcheemsprobe.so"
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
