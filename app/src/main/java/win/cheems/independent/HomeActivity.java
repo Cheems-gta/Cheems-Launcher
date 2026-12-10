@@ -110,7 +110,7 @@ public final class HomeActivity extends Activity {
         title.setTextColor(0xff204b3c);
         home.addView(title);
         TextView status = new TextView(this);
-        status.setText("开发预览 0.8 · 游戏运行环境待接入");
+        status.setText("开发预览 0.9 · Minecraft Java 1.21.1");
         status.setTextSize(16);
         status.setTextColor(0xff395949);
         home.addView(status);
@@ -146,6 +146,27 @@ public final class HomeActivity extends Activity {
         gameProgress.setText("Minecraft Java 版 · " + GameInstaller.VERSION);
         home.addView(gameProgress);
         setContentView(home);
+        prepareRuntime();
+    }
+
+    private void prepareRuntime() {
+        install.setEnabled(false);
+        gameProgress.setText("正在准备手机运行组件…");
+        installWorker.submit(() -> {
+            try {
+                BundledRuntime.install(this);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    gameProgress.setText("运行组件已就绪 · Minecraft " + GameInstaller.VERSION);
+                    install.setEnabled(true);
+                });
+            } catch (java.io.IOException error) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    gameProgress.setText("运行组件准备失败，请检查存储空间和设备架构");
+                });
+            }
+        });
     }
 
     private void installGame() {

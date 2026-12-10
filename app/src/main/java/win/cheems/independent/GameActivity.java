@@ -15,7 +15,7 @@ public final class GameActivity extends Activity {
     private boolean completed;
 
     static File runtimeFolder(File files) {
-        return new File(files, "game-runtime");
+        return new File(files, "game-runtime-" + BuildConfig.VERSION_CODE);
     }
 
     static boolean hasRuntime(File folder) {

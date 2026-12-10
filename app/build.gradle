@@ -8,6 +8,7 @@ if (microsoftId && !(microsoftId ==~ /(?i)[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{
 
 android {
     buildFeatures { buildConfig true }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir("runtimeAssets"))
     namespace 'win.cheems.independent'
     compileSdk 35
     defaultConfig {
@@ -15,8 +16,8 @@ android {
         minSdk 26
         targetSdk 35
         buildConfigField 'String', 'MICROSOFT_CLIENT_ID', '"' + microsoftId + '"'
-        versionCode 8
+        versionCode 9
         testInstrumentationRunner "win.cheems.independent.PadCheck"
-        versionName '0.8-independent'
+        versionName '0.9-independent'
     }
 }
