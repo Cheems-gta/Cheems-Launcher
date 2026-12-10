@@ -4,7 +4,7 @@ if adb shell pm list packages | grep -Ei 'fcl|pojav|win\.cheems'; then
   echo 'Expected a fresh emulator'
   exit 1
 fi
-adb install Cheems-Independent-0.2.apk
+adb install Cheems-Independent-0.3.apk
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell am start -W -n win.cheems.independent/.HomeActivity

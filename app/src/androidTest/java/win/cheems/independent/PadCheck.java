@@ -19,7 +19,7 @@ public final class PadCheck extends Instrumentation {
             props[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
             coords[i] = new MotionEvent.PointerCoords();
             coords[i].x = ids[i] == 4 ? pad.stickX()+pad.radius()*.7f : pad.actionX(ids[i]==7);
-            coords[i].y = pad.baseY();
+            coords[i].y = ids[i] == 4 ? pad.baseY() : ids[i] == 7 ? pad.jumpY() : pad.attackY();
         }
         long now = SystemClock.uptimeMillis();
         MotionEvent e = MotionEvent.obtain(now, now, action, ids.length, props, coords,
