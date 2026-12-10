@@ -18,8 +18,7 @@ case "$abi" in
     ;;
   *) echo "Unsupported device ABI: $abi" >&2; exit 2 ;;
 esac
-toolchain=$(find "$ndk/toolchains/llvm/prebuilt" -type d -name bin | head -1)
-compiler="$toolchain/$target-linux-android26-clang"
+compiler=$(find "$ndk/toolchains/llvm/prebuilt" -name "$target-linux-android26-clang" -print -quit)
 test -x "$compiler"
 mkdir -p "$directory/jre"
 url=https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21
