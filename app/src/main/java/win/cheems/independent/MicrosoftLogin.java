@@ -13,7 +13,7 @@ final class MicrosoftLogin {
     private static final String AUTH = "https://login.microsoftonline.com/consumers/oauth2/v2.0/";
     private static final String MC = "https://api.minecraftservices.com";
 
-    interface CodeListener { void onCode(String userCode); }
+    interface CodeListener { void onCode(String userCode, Uri verification); }
 
     static final class Session {
         final String name, id, accessToken;
@@ -36,11 +36,20 @@ final class MicrosoftLogin {
         JSONObject device = checked("微软设备码", form("devicecode", "client_id", clientId,
                 "scope", "XboxLive.signin"));
         String userCode = device.getString("user_code");
+        Uri verification = Uri.parse(device.getString("verification_uri"));
+        String host = verification.getHost();
+        boolean trusted = "microsoft.com".equals(host) || "www.microsoft.com".equals(host)
+                || "login.microsoftonline.com".equals(host) || "login.live.com".equals(host);
+        if (!trusted || !"https".equals(verification.getScheme()) || verification.getUserInfo() != null
+                || (verification.getPort() != -1 && verification.getPort() != 443)
+                || verification.getQuery() != null || verification.getFragment() != null) {
+            throw new Failure("微软验证页面地址无效");
+        }
         int interval = device.getInt("interval");
         int expires = device.getInt("expires_in");
         if (!userCode.matches("[A-Za-z0-9-]{1,32}") || interval < 1 || interval > 60
                 || expires < 1 || expires > 1800) throw new Failure("设备码响应无效");
-        listener.onCode(userCode);
+        listener.onCode(userCode, verification);
         long deadline = SystemClock.elapsedRealtime() + expires * 1000L;
         while (true) {
             long delay = interval * 1000L;

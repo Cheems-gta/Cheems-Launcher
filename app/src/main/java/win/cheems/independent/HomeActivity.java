@@ -32,7 +32,7 @@ public final class HomeActivity extends Activity {
         pendingLogin = authWorker.submit(() -> {
             try {
                 MicrosoftLogin.Session verified = MicrosoftLogin.signIn(BuildConfig.MICROSOFT_CLIENT_ID,
-                        code -> runOnUiThread(() -> showDeviceCode(code)));
+                        (code, verification) -> runOnUiThread(() -> showDeviceCode(code, verification)));
                 runOnUiThread(() -> {
                     if (!loginActive()) return;
                     session = verified;
@@ -54,7 +54,7 @@ public final class HomeActivity extends Activity {
         return !isDestroyed() && !isFinishing() && pendingLogin != null && !pendingLogin.isCancelled();
     }
 
-    private void showDeviceCode(String code) {
+    private void showDeviceCode(String code, Uri verification) {
         if (!loginActive()) return;
         account.setText("等待微软和 Minecraft 完成验证…");
         loginDialog = new AlertDialog.Builder(this).setTitle("微软设备码登录")
@@ -66,7 +66,7 @@ public final class HomeActivity extends Activity {
         loginDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             ClipboardManager clipboard = getSystemService(ClipboardManager.class);
             clipboard.setPrimaryClip(ClipData.newPlainText("微软设备码", code));
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.microsoft.com/link")));
+            startActivity(new Intent(Intent.ACTION_VIEW, verification));
         });
     }
 
