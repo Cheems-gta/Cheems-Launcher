@@ -1,4 +1,5 @@
 #include "window.h"
+#include "glfw-surface.h"
 
 #include <android/native_window_jni.h>
 #include <dlfcn.h>
@@ -9,7 +10,32 @@
 
 typedef jint (*CreateVm)(JavaVM **, void **, void *);
 
-typedef void (*AttachGlfw)(CheemsWindow *, int, int);
+typedef void (*AttachGlfw)(const CheemsGlfwSurface *);
+
+static bool bind_surface(void *handle, bool current) {
+    CheemsWindow *window = handle;
+    EGLSurface surface = current ? window->surface : EGL_NO_SURFACE;
+    EGLContext context = current ? window->context : EGL_NO_CONTEXT;
+    return window->make_current(window->display, surface, surface, context) == EGL_TRUE;
+}
+
+static bool swap_surface(void *handle) {
+    return cheems_window_swap(handle);
+}
+
+static void set_interval(void *handle, int interval) {
+    CheemsWindow *window = handle;
+    PFNEGLSWAPINTERVALPROC swap = dlsym(window->renderer, "eglSwapInterval");
+    if (swap) swap(window->display, interval);
+}
+
+static void (*find_graphics_proc(void *handle, const char *name))(void) {
+    CheemsWindow *window = handle;
+    void (*direct)(void) = dlsym(window->renderer, name);
+    if (direct) return direct;
+    PFNEGLGETPROCADDRESSPROC proc = dlsym(window->renderer, "eglGetProcAddress");
+    return proc ? proc(name) : NULL;
+}
 
 static void report_exception(JNIEnv *env, const char *root) {
     jthrowable throwable = (*env)->ExceptionOccurred(env);
@@ -98,9 +124,13 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
             if (attach == NULL) {
                 result = -23;
             } else {
-                attach(&window, ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window));
+                CheemsGlfwSurface target = {
+                    &window, bind_surface, swap_surface, set_interval, find_graphics_proc,
+                    ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window)
+                };
+                attach(&target);
                 result = run_probe(root);
-                attach(NULL, 0, 0);
+                attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);
         }

@@ -18,7 +18,7 @@ end = text.index('        if (!_glfwRefreshContextAttribs', start)
 text = text[:start] + '        if (!cheemsGlfwContext(window, ctxconfig))\n            return GLFW_FALSE;\n\n' + text[end:]
 window.write_text(text)
 PY
-cp runtime/glfw-android.c runtime/window.h "$staging/glfw-3.4/src/"
+cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"
 printf '\ntarget_sources(glfw PRIVATE glfw-android.c)\ntarget_link_libraries(glfw PRIVATE dl)\n' >> "$staging/glfw-3.4/src/CMakeLists.txt"
 cmake -S "$staging/glfw-3.4" -B "$staging/glfw-build" \
   -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \

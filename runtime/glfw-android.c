@@ -1,32 +1,22 @@
 /* Cheems Android surface adapter for the GLFW 3.4 Null platform. */
 #include "internal.h"
-#include "window.h"
+#include "glfw-surface.h"
 
-#include <dlfcn.h>
-
-static CheemsWindow *android_window;
+static CheemsGlfwSurface android_surface;
 static _GLFWwindow *game_window;
-static int surface_width, surface_height;
 
 /* Called on the embedded JVM's render thread before GLFW starts. */
-GLFWAPI void cheemsGlfwAttach(CheemsWindow *window, int width, int height) {
-    android_window = window;
-    surface_width = width;
-    surface_height = height;
-    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
+GLFWAPI void cheemsGlfwAttach(const CheemsGlfwSurface *surface) {
+    android_surface = surface ? *surface : (CheemsGlfwSurface){0};
+    if (surface) glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
 }
 
 static GLFWglproc get_proc_address(const char *name) {
-    GLFWglproc direct = (GLFWglproc)dlsym(android_window->renderer, name);
-    if (direct != NULL) return direct;
-    PFNEGLGETPROCADDRESSPROC proc = dlsym(android_window->renderer, "eglGetProcAddress");
-    return proc == NULL ? NULL : (GLFWglproc)proc(name);
+    return android_surface.proc(android_surface.window, name);
 }
 
 static void make_current(_GLFWwindow *window) {
-    const EGLSurface surface = window ? android_window->surface : EGL_NO_SURFACE;
-    const EGLContext context = window ? android_window->context : EGL_NO_CONTEXT;
-    if (!android_window->make_current(android_window->display, surface, surface, context)) {
+    if (!android_surface.bind(android_surface.window, window != NULL)) {
         _glfwInputError(GLFW_PLATFORM_ERROR, "Cheems: could not bind the Android context");
         return;
     }
@@ -35,14 +25,13 @@ static void make_current(_GLFWwindow *window) {
 
 static void swap_buffers(_GLFWwindow *window) {
     (void)window;
-    if (!android_window->swap(android_window->display, android_window->surface)) {
+    if (!android_surface.swap(android_surface.window)) {
         _glfwInputError(GLFW_PLATFORM_ERROR, "Cheems: could not present the Android surface");
     }
 }
 
 static void swap_interval(int interval) {
-    PFNEGLSWAPINTERVALPROC swap = dlsym(android_window->renderer, "eglSwapInterval");
-    if (swap != NULL) swap(android_window->display, interval);
+    android_surface.interval(android_surface.window, interval);
 }
 
 static int extension_supported(const char *extension) {
@@ -56,13 +45,13 @@ static void release_window(_GLFWwindow *window) {
 }
 
 GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig) {
-    if (android_window == NULL || game_window != NULL || ctxconfig->share != NULL) {
+    if (android_surface.window == NULL || game_window != NULL || ctxconfig->share != NULL) {
         _glfwInputError(GLFW_PLATFORM_ERROR, "Cheems: only one Android game window is available");
         return GLFW_FALSE;
     }
     game_window = window;
-    window->null.width = surface_width;
-    window->null.height = surface_height;
+    window->null.width = android_surface.width;
+    window->null.height = android_surface.height;
     window->context.makeCurrent = make_current;
     window->context.swapBuffers = swap_buffers;
     window->context.swapInterval = swap_interval;
