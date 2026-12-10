@@ -42,16 +42,12 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 ndk;27.0.12077973 cmake;3.22.1"
       - name: Prepare Android SDK
         shell: bash
         run: |
-          if [[ ! -r "$ANDROID_HOME/platforms/android-36/android.jar" || ! -r "$ANDROID_HOME/ndk/27.0.12077973/source.properties" ]]; then
-            yes | sdkmanager --licenses > /tmp/cheems-sdk-licenses.log || test "${PIPESTATUS[1]}" -eq 0
-            for attempt in 1 2 3; do
-              sdkmanager "platforms;android-36" "ndk;27.0.12077973" && break
-              sleep 10
-            done
-          fi
           test -r "$ANDROID_HOME/platforms/android-36/android.jar"
           test -r "$ANDROID_HOME/ndk/27.0.12077973/source.properties"
       - name: Test affected frontend
