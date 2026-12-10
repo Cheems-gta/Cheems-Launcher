@@ -23,7 +23,8 @@ jobs:
         run: |
           gradle :app:assembleDebug :app:assembleDebugAndroidTest
           mkdir -p "$RUNNER_TEMP/cheems-probe"/{classes,jre}
-          javac --release 21 -d "$RUNNER_TEMP/cheems-probe/classes" runtime/Probe.java
+          bash runtime/stage-graphics.sh "$RUNNER_TEMP/cheems-probe"
+          javac --release 21 -cp "$RUNNER_TEMP/cheems-probe/graphics/*" -d "$RUNNER_TEMP/cheems-probe/classes" runtime/Probe.java
       - name: Stage pinned OpenJDK for Android and compile Cheems bridge
         run: |
           staging="$RUNNER_TEMP/cheems-probe"
@@ -38,7 +39,7 @@ jobs:
             cc=$(find "$ANDROID_HOME/ndk" -name x86_64-linux-android26-clang | sort -V | tail -1)
           fi
           test -x "$cc"
-          "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c -landroid -lEGL -lGLESv3 -ldl -o "$staging/libcheemsprobe.so"
+          "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c -landroid -ldl -o "$staging/libcheemsprobe.so"
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:

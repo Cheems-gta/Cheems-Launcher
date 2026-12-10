@@ -100,7 +100,7 @@ public final class PadCheck extends Instrumentation {
                 int feature = probeJava(directory.getAbsolutePath(), surface);
                 runOnMainSync(activity::finish);
                 if (feature != 21) throw new AssertionError("OpenJDK probe returned " + feature);
-                result.putString("result", "CHEEMS_JAVA_21_WINDOW_OK");
+                result.putString("result", "CHEEMS_LWJGL_MOBILEGLUES_OK");
                 finish(-1, result);
                 return;
             }

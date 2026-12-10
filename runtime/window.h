@@ -6,12 +6,19 @@
 #include <stdbool.h>
 
 typedef struct {
+    void *renderer;
     EGLDisplay display;
     EGLContext context;
     EGLSurface surface;
+    PFNEGLMAKECURRENTPROC make_current;
+    PFNEGLDESTROYCONTEXTPROC destroy_context;
+    PFNEGLDESTROYSURFACEPROC destroy_surface;
+    PFNEGLTERMINATEPROC terminate;
+    PFNEGLRELEASETHREADPROC release_thread;
+    PFNEGLSWAPBUFFERSPROC swap;
 } CheemsWindow;
 
-bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window);
+bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer);
 void cheems_window_close(CheemsWindow *window);
 bool cheems_window_swap(const CheemsWindow *window);
 
