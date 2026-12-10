@@ -86,6 +86,39 @@ public final class PadCheck extends Instrumentation {
         }
     }
 
+    private void checkLaunchArguments() throws Exception {
+        java.io.File root = getTargetContext().getCacheDir();
+        java.io.File client = java.io.File.createTempFile("launch-client", ".jar", root);
+        try {
+            org.json.JSONObject metadata = new org.json.JSONObject(
+                    "{\"id\":\"1.21.1\",\"type\":\"release\",\"mainClass\":\"net.minecraft.client.main.Main\","
+                    + "\"javaVersion\":{\"majorVersion\":21},\"assetIndex\":{\"id\":\"17\"},"
+                    + "\"arguments\":{\"game\":[\"--username\",\"${auth_player_name}\","
+                    + "\"--accessToken\",\"${auth_access_token}\",\"--gameDir\",\"${game_directory}\","
+                    + "{\"value\":\"--demo\"}]}}");
+            VanillaLaunch.Installation files = new VanillaLaunch.Installation(root, metadata,
+                    java.util.Collections.singletonList(client));
+            MicrosoftLogin.Session profile = new MicrosoftLogin.Session("TestPlayer", "id", "fixture-token",
+                    "", "public-fixture-id", SystemClock.elapsedRealtime() + 10000);
+            VanillaLaunch.Plan plan = VanillaLaunch.prepare(files, profile);
+            if (!java.util.Arrays.equals(plan.gameArguments, new String[] {
+                    "--username", "TestPlayer", "--accessToken", "fixture-token",
+                    "--gameDir", root.getCanonicalPath()}) || !client.getCanonicalPath().equals(plan.classpath)) {
+                throw new AssertionError("incorrect official launch argument resolution");
+            }
+            MicrosoftLogin.Session expired = new MicrosoftLogin.Session("TestPlayer", "id", "old-token",
+                    "", "public-fixture-id", 0);
+            try {
+                VanillaLaunch.prepare(files, expired);
+                throw new AssertionError("expired session accepted");
+            } catch (java.io.IOException expected) {
+                // The game must never receive an expired session.
+            }
+        } finally {
+            client.delete();
+        }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -105,6 +138,7 @@ public final class PadCheck extends Instrumentation {
                 return;
             }
             checkModFiles();
+            checkLaunchArguments();
             TouchActivity activity = (TouchActivity)startActivitySync(new Intent(getTargetContext(), TouchActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             waitForIdleSync();
