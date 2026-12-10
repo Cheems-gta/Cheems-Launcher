@@ -1,0 +1,46 @@
+name: Cheems official demo menu
+on:
+  push:
+    branches: [sidebar-device-test]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Stage Mojang data with the Cheems installer
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data"
+      - name: Fetch the publicly distributed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..45}; do
+            if gh release download cheems-sidebar-native-19 --pattern '*.apk' --skip-existing; then break; fi
+            sleep 15
+          done
+          test -s Cheems-Launcher-cheems.19.apk
+      - run: sudo chmod a+rw /dev/kvm && sudo apt-get install -y tesseract-ocr
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          ram-size: 4096M
+          disk-size: 8192M
+          script: bash host/game-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-game-screen
+          path: game-test.png
+          if-no-files-found: ignore
