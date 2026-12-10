@@ -1,0 +1,14 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+android {
+    namespace 'win.cheems.independent'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'win.cheems.independent'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-independent'
+    }
+}

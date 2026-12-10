@@ -1,0 +1,44 @@
+name: Independent Android shell
+on:
+  push:
+    branches: [independent-android]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  home:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug
+      - name: Inspect APK and runtime dependencies
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          gradle :app:dependencies --configuration debugRuntimeClasspath > deps.txt
+          grep -F 'No dependencies' deps.txt
+          ! unzip -Z1 "$apk" | grep -E '^(lib/|assets/)'
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          cp "$apk" Cheems-Independent-0.1.apk
+          sha256sum Cheems-Independent-0.1.apk > SHA256SUMS
+      - name: Enable emulator acceleration
+        run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: bash smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Independent-0.1
+          path: |
+            Cheems-Independent-0.1.apk
+            SHA256SUMS
+            home.png
