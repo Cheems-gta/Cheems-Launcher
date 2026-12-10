@@ -17,6 +17,7 @@ text = text.replace('#include "internal.h"', '#include "internal.h"\n\n/* Cheems
 start = text.index('        if (ctxconfig->source == GLFW_NATIVE_CONTEXT_API')
 end = text.index('        if (!_glfwRefreshContextAttribs', start)
 text = text[:start] + '        if (!cheemsGlfwContext(window, ctxconfig))\n            return GLFW_FALSE;\n\n' + text[end:]
+text = text.replace('void _glfwPollEventsNull(void)\n{\n}', 'void cheemsGlfwPollInput(void);\nvoid _glfwPollEventsNull(void)\n{\n    cheemsGlfwPollInput();\n}')
 window.write_text(text)
 PY
 cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"

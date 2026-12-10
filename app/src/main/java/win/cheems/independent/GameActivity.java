@@ -11,6 +11,7 @@ import java.io.File;
 public final class GameActivity extends Activity {
     static final String HANDOFF = "win.cheems.independent.GAME_HANDOFF";
     private VanillaLaunch.Plan pending;
+    private GameControls controls;
     private boolean started;
     private boolean completed;
 
@@ -52,7 +53,16 @@ public final class GameActivity extends Activity {
                 if (started && !completed) finish();
             }
         });
-        setContentView(game);
+        android.widget.FrameLayout layer = new android.widget.FrameLayout(this);
+        layer.addView(game);
+        try {
+            System.load(new File(runtimeFolder(getFilesDir()), "graphics/libglfw.so").getAbsolutePath());
+        } catch (LinkageError error) {
+            showResult("设备无法加载游戏窗口组件。");
+            return;
+        }
+        controls = new GameControls(this, layer, game);
+        setContentView(layer);
     }
 
     private void startGame(Surface surface) {
@@ -84,6 +94,11 @@ public final class GameActivity extends Activity {
     private void showResult(String message) {
         new AlertDialog.Builder(this).setMessage(message).setPositiveButton("返回首页", (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish()).show();
+    }
+
+    @Override protected void onPause() {
+        if (controls != null) controls.release();
+        super.onPause();
     }
 
     @Override protected void onDestroy() {

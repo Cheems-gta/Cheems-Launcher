@@ -60,3 +60,68 @@ GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig)
     window->context.destroy = release_window;
     return GLFW_TRUE;
 }
+
+#include <jni.h>
+#include <pthread.h>
+#include <string.h>
+
+/* Android writes touch events. Only the GLFW polling thread invokes the game's callbacks. */
+typedef struct { int kind, code; float x, y; } TouchEvent;
+static pthread_mutex_t input_lock = PTHREAD_MUTEX_INITIALIZER;
+static TouchEvent input[256];
+static int pending_count;
+
+JNIEXPORT void JNICALL Java_win_cheems_independent_GameControls_send(
+        JNIEnv *env, jclass type, jint kind, jint code, jfloat x, jfloat y) {
+    (void)env;
+    (void)type;
+    pthread_mutex_lock(&input_lock);
+    if (pending_count == 256) {
+        pending_count = 1;
+        input[0] = (TouchEvent){4, 0, 0, 0};
+    }
+    input[pending_count++] = (TouchEvent){kind, code, x, y};
+    pthread_mutex_unlock(&input_lock);
+}
+
+void cheemsGlfwPollInput(void) {
+    TouchEvent events[256];
+    pthread_mutex_lock(&input_lock);
+    int count = pending_count;
+    memcpy(events, input, sizeof(TouchEvent) * count);
+    pending_count = 0;
+    pthread_mutex_unlock(&input_lock);
+
+    for (int i = 0; i < count && game_window; i++) {
+        TouchEvent e = events[i];
+        int grabbed = game_window->cursorMode == GLFW_CURSOR_DISABLED;
+        switch (e.kind) {
+            case 0:
+                _glfwInputKey(game_window, e.code, 0, e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
+                break;
+            case 1:
+                _glfwInputMouseClick(game_window, e.code, e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
+                break;
+            case 2:
+                if (!grabbed) {
+                    _glfwSetCursorPosNull(game_window, e.x, e.y);
+                    _glfwInputCursorPos(game_window, e.x, e.y);
+                }
+                break;
+            case 3:
+                if (grabbed) _glfwInputCursorPos(game_window, game_window->virtualCursorPosX + e.x,
+                                                 game_window->virtualCursorPosY + e.y);
+                break;
+            case 4:
+                for (int k = 0; k <= GLFW_KEY_LAST; k++)
+                    if (game_window->keys[k] == GLFW_PRESS) _glfwInputKey(game_window, k, 0, GLFW_RELEASE, 0);
+                for (int b = 0; b <= GLFW_MOUSE_BUTTON_LAST; b++)
+                    if (game_window->mouseButtons[b] == GLFW_PRESS) _glfwInputMouseClick(game_window, b, GLFW_RELEASE, 0);
+                break;
+            case 5:
+                if (!grabbed) _glfwInputMouseClick(game_window, GLFW_MOUSE_BUTTON_LEFT,
+                                                   e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
+                break;
+        }
+    }
+}
