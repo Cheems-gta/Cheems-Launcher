@@ -138,6 +138,13 @@ final class MicrosoftLogin {
         long xerr = 0;
         try { xerr = new JSONObject(response.body).optLong("XErr"); }
         catch (org.json.JSONException ignored) {}
+        if ("Xbox 游戏授权".equals(stage) && response.status == 401) {
+            String action = "";
+            if (xerr == 2148916233L) action = "。请用同一微软账号在 Xbox 官网完成玩家档案设置，然后回到 Cheems 登录。";
+            if (xerr == 2148916238L) action = "。请让家庭组织者在微软家庭设置中检查此账号的 Xbox 使用权限，然后重新登录。";
+            return new Failure("微软登录成功，Xbox 游戏授权未通过（HTTP 401"
+                    + (xerr > 0 ? "，XErr " + xerr : "") + "）" + action);
+        }
         return new Failure(stage + "失败（HTTP " + response.status + (xerr > 0 ? "，XErr " + xerr : "") + "）");
     }
 }

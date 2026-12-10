@@ -19,6 +19,10 @@ public final class Probe {
     }
 
     private static int render() throws Exception {
+        var temp = java.nio.file.Files.createTempFile("cheems-", ".tmp");
+        java.nio.file.Files.delete(temp);
+        if (!java.nio.file.Files.isSameFile(java.nio.file.Path.of("."),
+                java.nio.file.Path.of(System.getProperty("user.home")))) return -35;
         Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, Probe.class.getClassLoader());
         java.nio.file.Path client = java.nio.file.Path.of(
                 entry.getProtectionDomain().getCodeSource().getLocation().toURI());

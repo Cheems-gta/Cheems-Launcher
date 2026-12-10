@@ -4,6 +4,10 @@
 #include <android/native_window_jni.h>
 #include <dlfcn.h>
 #include <stdint.h>
+#include <limits.h>
+#include <errno.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <string.h>
 #include <jni.h>
 #include <stdio.h>
@@ -110,6 +114,17 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     CreateVm create = (CreateVm)dlsym(library, "JNI_CreateJavaVM");
     if (create == NULL) return -13;
 
+    // The dedicated game process needs writable locations for logs, saves and library caches.
+    char working_path[PATH_MAX], working[PATH_MAX], temporary[PATH_MAX];
+    char user_home[PATH_MAX + 32], java_tmp[PATH_MAX + 32];
+    if (snprintf(working_path, sizeof(working_path), "%s%s", root,
+                 game_classpath && !entry_check ? "/../minecraft" : "") >= (int)sizeof(working_path)
+            || !realpath(working_path, working) || chdir(working) != 0
+            || snprintf(temporary, sizeof(temporary), "%s/tmp", working) >= (int)sizeof(temporary)
+            || (mkdir(temporary, 0700) != 0 && errno != EEXIST)
+            || setenv("TMPDIR", temporary, 1) != 0 || setenv("HOME", working, 1) != 0) return -35;
+    snprintf(user_home, sizeof(user_home), "-Duser.home=%s", working);
+    snprintf(java_tmp, sizeof(java_tmp), "-Djava.io.tmpdir=%s", temporary);
     if (game_classpath) {
         static const char prefix[] = "-Djava.class.path=";
         size_t bytes = sizeof(prefix) + strlen(game_classpath);
@@ -118,7 +133,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         snprintf(game_option, bytes, "%s%s", prefix, game_classpath);
     }
     JavaVMOption options[] = {
-        {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
+        {user_home, NULL}, {java_tmp, NULL}, {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {game_classpath && !entry_check ? "-Xmx768m" : "-Xmx128m", NULL},
