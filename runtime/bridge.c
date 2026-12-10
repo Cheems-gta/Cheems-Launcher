@@ -9,12 +9,7 @@
 
 typedef jint (*CreateVm)(JavaVM **, void **, void *);
 
-static jboolean swap_frame(JNIEnv *env, jclass type, jlong handle) {
-    (void)env;
-    (void)type;
-    CheemsWindow *window = (CheemsWindow *)(intptr_t)handle;
-    return cheems_window_swap(window) ? JNI_TRUE : JNI_FALSE;
-}
+typedef void (*AttachGlfw)(CheemsWindow *, int, int);
 
 static void report_exception(JNIEnv *env, const char *root) {
     jthrowable throwable = (*env)->ExceptionOccurred(env);
@@ -35,16 +30,17 @@ static void report_exception(JNIEnv *env, const char *root) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
 }
 
-static jint run_probe(const char *root, CheemsWindow *window) {
+static jint run_probe(const char *root) {
     char jvm_path[1024], java_path[1024], home[1024], classpath[4096];
-    char library_path[1024], gl_library[1024];
+    char library_path[1024], gl_library[1024], glfw_library[1024];
     snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
     snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
     snprintf(home, sizeof(home), "-Djava.home=%s/jre", root);
-    snprintf(classpath, sizeof(classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar:%s/graphics/client.jar",
-            root, root, root, root);
+    snprintf(classpath, sizeof(classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar:%s/graphics/client.jar:%s/graphics/lwjgl-glfw.jar",
+            root, root, root, root, root);
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/libmobileglues.so", root);
+    snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
     void *library = dlopen(jvm_path, RTLD_NOW | RTLD_GLOBAL);
     if (library == NULL) return -11;
     if (dlopen(java_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -12;
@@ -56,7 +52,7 @@ static jint run_probe(const char *root, CheemsWindow *window) {
     if (create == NULL) return -13;
 
     JavaVMOption options[] = {
-        {home, NULL}, {classpath, NULL}, {library_path, NULL}, {gl_library, NULL}, {"-Djava.awt.headless=true", NULL},
+        {home, NULL}, {classpath, NULL}, {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {"-Xmx128m", NULL}, {"-XX:+UseSerialGC", NULL},
         {"-Xrs", NULL}
     };
@@ -70,13 +66,8 @@ static jint run_probe(const char *root, CheemsWindow *window) {
     jint result = -15;
     jclass probe = (*env)->FindClass(env, "Probe");
     if (probe != NULL) {
-        JNINativeMethod methods[] = {{"swapFrame", "(J)Z", (void *)swap_frame}};
-        if ((*env)->RegisterNatives(env, probe, methods, 1) == JNI_OK) {
-            jmethodID check = (*env)->GetStaticMethodID(env, probe, "check", "(J)I");
-            if (check != NULL) {
-                result = (*env)->CallStaticIntMethod(env, probe, check, (jlong)(intptr_t)window);
-            }
-        }
+        jmethodID check = (*env)->GetStaticMethodID(env, probe, "check", "()I");
+        if (check != NULL) result = (*env)->CallStaticIntMethod(env, probe, check);
     }
     if ((*env)->ExceptionCheck(env)) {
         report_exception(env, root);
@@ -100,7 +91,18 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
         snprintf(cache, sizeof(cache), "%s/mobileglues", root);
         setenv("MG_DIR_PATH", cache, 1);
         if (cheems_window_open(&window, native_window, renderer)) {
-            result = run_probe(root, &window);
+            char glfw_path[1024];
+            snprintf(glfw_path, sizeof(glfw_path), "%s/graphics/libglfw.so", root);
+            void *glfw = dlopen(glfw_path, RTLD_NOW | RTLD_LOCAL);
+            AttachGlfw attach = glfw == NULL ? NULL : (AttachGlfw)dlsym(glfw, "cheemsGlfwAttach");
+            if (attach == NULL) {
+                result = -23;
+            } else {
+                attach(&window, ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window));
+                result = run_probe(root);
+                attach(NULL, 0, 0);
+            }
+            if (glfw != NULL) dlclose(glfw);
         }
         cheems_window_close(&window);
         ANativeWindow_release(native_window);

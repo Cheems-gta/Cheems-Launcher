@@ -1,15 +1,14 @@
 import java.nio.ByteBuffer;
 import org.lwjgl.BufferUtils;
+import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
 public final class Probe {
-    private static native boolean swapFrame(long window);
-
-    public static int check(long window) throws Exception {
+    public static int check() throws Exception {
         try {
-            return render(window);
+            return render();
         } catch (Throwable failure) {
             java.nio.file.Path report = java.nio.file.Path.of(System.getProperty("org.lwjgl.librarypath"), "failure.txt");
             try (java.io.PrintStream log = new java.io.PrintStream(java.nio.file.Files.newOutputStream(report))) {
@@ -19,13 +18,21 @@ public final class Probe {
         }
     }
 
-    private static int render(long window) throws Exception {
+    private static int render() throws Exception {
         Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, Probe.class.getClassLoader());
         java.nio.file.Path client = java.nio.file.Path.of(
                 entry.getProtectionDomain().getCodeSource().getLocation().toURI());
         if (!client.getFileName().toString().equals("client.jar")) return -20;
-        GL.createCapabilities();
+        if (!GLFW.glfwInit()) return -24;
+        long window = 0;
         try {
+            GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 3);
+            GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MINOR, 2);
+            GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_PROFILE, GLFW.GLFW_OPENGL_CORE_PROFILE);
+            window = GLFW.glfwCreateWindow(320, 240, "Cheems", 0, 0);
+            if (window == 0) return -25;
+            GLFW.glfwMakeContextCurrent(window);
+            GL.createCapabilities();
             String version = GL11.glGetString(GL11.GL_VERSION);
             if (version == null || !version.contains("MobileGlues")) return -19;
             int shader = GL20.glCreateShader(GL20.GL_VERTEX_SHADER);
@@ -43,12 +50,16 @@ public final class Probe {
             ByteBuffer pixel = BufferUtils.createByteBuffer(4);
             GL11.glReadPixels(0, 0, 1, 1, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixel);
             if (GL11.glGetError() != GL11.GL_NO_ERROR || !near(pixel.get(0), 32)
-                    || !near(pixel.get(1), 159) || !near(pixel.get(2), 223) || !swapFrame(window)) return -18;
+                    || !near(pixel.get(1), 159) || !near(pixel.get(2), 223)) return -18;
+            GLFW.glfwSwapBuffers(window);
+            if (GLFW.glfwGetError(null) != GLFW.GLFW_NO_ERROR) return -26;
             System.out.println("Cheems renderer: " + version);
             System.out.println("Cheems resolved the official 1.21.1 client entry point");
             return Runtime.version().feature();
         } finally {
             GL.setCapabilities(null);
+            if (window != 0) GLFW.glfwDestroyWindow(window);
+            GLFW.glfwTerminate();
         }
     }
 

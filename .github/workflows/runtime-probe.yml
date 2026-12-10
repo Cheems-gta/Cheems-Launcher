@@ -37,8 +37,10 @@ jobs:
           cc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang"
           if [[ ! -x "$cc" ]]; then
             cc=$(find "$ANDROID_HOME/ndk" -name x86_64-linux-android26-clang | sort -V | tail -1)
+            ndk=${cc%%/toolchains/*}
           fi
           test -x "$cc"
+          bash runtime/build-glfw.sh "$staging" "$ndk"
           "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c -landroid -ldl -o "$staging/libcheemsprobe.so"
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
