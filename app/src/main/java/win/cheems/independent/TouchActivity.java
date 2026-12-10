@@ -35,8 +35,6 @@ public final class TouchActivity extends Activity {
         final float[] keyY = {.09f, .09f, .48f, .51f, .88f, .88f, .88f, .65f};
         final int[] owners = new int[names.length];
         boolean bag, lit;
-        float jumpY() { return getHeight() * keyY[6]; }
-        float attackY() { return getHeight() * keyY[7]; }
 
         Pad() {
             super(TouchActivity.this);
@@ -47,7 +45,6 @@ public final class TouchActivity extends Activity {
         float radius() { return Math.min(getHeight() * .16f, getWidth() * .09f); }
         float stickX() { return getWidth() * .17f; }
         float baseY() { return getHeight() * .73f; }
-        float actionX(boolean jumping) { return getWidth() * keyX[jumping ? 6 : 7]; }
 
         void release() {
             java.util.Arrays.fill(owners, -1);

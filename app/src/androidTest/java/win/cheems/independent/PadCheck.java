@@ -18,8 +18,14 @@ public final class PadCheck extends Instrumentation {
             props[i].id = ids[i];
             props[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
             coords[i] = new MotionEvent.PointerCoords();
-            coords[i].x = ids[i] == 4 ? pad.stickX()+pad.radius()*.7f : pad.actionX(ids[i]==7);
-            coords[i].y = ids[i] == 4 ? pad.baseY() : ids[i] == 7 ? pad.jumpY() : pad.attackY();
+            if (ids[i] == 4) {
+                coords[i].x = pad.stickX() + pad.radius() * .7f;
+                coords[i].y = pad.baseY();
+            } else {
+                int key = ids[i] == 7 ? 6 : ids[i] == 9 ? 7 : ids[i] - 10;
+                coords[i].x = pad.bounds(key).centerX();
+                coords[i].y = pad.bounds(key).centerY();
+            }
         }
         long now = SystemClock.uptimeMillis();
         MotionEvent e = MotionEvent.obtain(now, now, action, ids.length, props, coords,
@@ -44,6 +50,20 @@ public final class PadCheck extends Instrumentation {
                 if (pad.jump != -1 || pad.attack != 9 || pad.dx <= 0) throw new AssertionError("individual release");
                 send(pad, MotionEvent.ACTION_CANCEL, 4, 9);
                 if (pad.stick != -1 || pad.attack != -1 || pad.dx != 0) throw new AssertionError("cancel");
+                send(pad, MotionEvent.ACTION_DOWN, 14);
+                send(pad, MotionEvent.ACTION_UP, 14);
+                if (!pad.bag) throw new AssertionError("bag key");
+                send(pad, MotionEvent.ACTION_DOWN, 10);
+                send(pad, MotionEvent.ACTION_UP, 10);
+                if (pad.bag || activity.isFinishing()) throw new AssertionError("close bag");
+                send(pad, MotionEvent.ACTION_DOWN, 13);
+                send(pad, MotionEvent.ACTION_UP, 13);
+                if (!pad.lit) throw new AssertionError("interact");
+                send(pad, MotionEvent.ACTION_DOWN, 4);
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1<<8), 4, 12);
+                if (pad.owners[2] != 12 || pad.dx <= 0) throw new AssertionError("sprint and move");
+                send(pad, MotionEvent.ACTION_CANCEL, 4, 12);
+                if (pad.owners[2] != -1) throw new AssertionError("release sprint");
                 activity.finish();
             });
             result.putString("result", "CHEEMS_PAD_OK");
