@@ -23,7 +23,7 @@ static jint run_probe(const char *root) {
         {"-Xrs", NULL}
     };
     JavaVMInitArgs args = {
-        JNI_VERSION_1_8, sizeof(options) / sizeof(options[0]), options, JNI_FALSE
+        JNI_VERSION_1_6, sizeof(options) / sizeof(options[0]), options, JNI_FALSE
     };
     JavaVM *vm;
     JNIEnv *env;
