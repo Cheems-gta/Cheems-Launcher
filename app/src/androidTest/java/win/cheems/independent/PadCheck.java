@@ -21,6 +21,9 @@ public final class PadCheck extends Instrumentation {
             if (ids[i] == 4) {
                 coords[i].x = pad.stickX() + pad.radius() * .7f;
                 coords[i].y = pad.baseY();
+            } else if (ids[i] == 5) {
+                coords[i].x = pad.getWidth() * (action == MotionEvent.ACTION_MOVE ? .72f : .65f);
+                coords[i].y = pad.getHeight() * (action == MotionEvent.ACTION_MOVE ? .36f : .30f);
             } else {
                 int key = ids[i] == 7 ? 6 : ids[i] == 9 ? 7 : ids[i] - 10;
                 coords[i].x = pad.bounds(key).centerX();
@@ -64,6 +67,24 @@ public final class PadCheck extends Instrumentation {
                 if (pad.owners[2] != 12 || pad.dx <= 0) throw new AssertionError("sprint and move");
                 send(pad, MotionEvent.ACTION_CANCEL, 4, 12);
                 if (pad.owners[2] != -1) throw new AssertionError("release sprint");
+                send(pad, MotionEvent.ACTION_DOWN, 4);
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (1 << 8), 4, 5);
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (2 << 8), 4, 5, 7);
+                send(pad, MotionEvent.ACTION_MOVE, 4, 5, 7);
+                if (pad.scene.yaw <= 0 || pad.scene.pitch <= 0 || pad.dx <= 0 || pad.jump != 7) {
+                    throw new AssertionError("look while moving and jumping");
+                }
+                float yaw = pad.scene.yaw;
+                send(pad, MotionEvent.ACTION_POINTER_UP | (1 << 8), 4, 5, 7);
+                send(pad, MotionEvent.ACTION_MOVE, 4, 7);
+                if (pad.look != -1 || pad.scene.yaw != yaw || pad.dx <= 0 || pad.jump != 7) {
+                    throw new AssertionError("release look independently");
+                }
+                send(pad, MotionEvent.ACTION_POINTER_DOWN | (2 << 8), 4, 7, 5);
+                send(pad, MotionEvent.ACTION_CANCEL, 4, 7, 5);
+                if (pad.look != -1 || pad.dx != 0 || pad.jump != -1) {
+                    throw new AssertionError("cancel movement, look and jump");
+                }
                 activity.finish();
             });
             result.putString("result", "CHEEMS_PAD_OK");

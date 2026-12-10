@@ -26,8 +26,9 @@ public final class TouchActivity extends Activity {
 
     final class Pad extends View {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int stick = -1, jump = -1, attack = -1;
-        float dx, dy, x = .5f, y = .45f;
+        final PracticeScene scene = new PracticeScene();
+        int stick = -1, jump = -1, attack = -1, look = -1;
+        float dx, dy, lookX, lookY;
         long lastFrame, jumpedAt = -1000, attackedAt = -1000;
 
         final String[] names = {"Esc", "键盘", "疾跑", "交互", "背包", "潜行", "跳跃", "攻击"};
@@ -48,7 +49,7 @@ public final class TouchActivity extends Activity {
 
         void release() {
             java.util.Arrays.fill(owners, -1);
-            stick = jump = attack = -1;
+            stick = jump = attack = look = -1;
             dx = dy = 0;
             lastFrame = 0;
             invalidate();
@@ -71,7 +72,8 @@ public final class TouchActivity extends Activity {
                 if (stick == -1 && Math.hypot(px - stickX(), py) <= radius()) stick = id;
                 else {
                     for (int k = 0; k < names.length; k++) {
-                        if (owners[k] >= 0 || !bounds(k).contains(px, event.getY(index))) continue;
+                        if (!bounds(k).contains(px, event.getY(index))) continue;
+                        if (owners[k] >= 0) return true;
                         owners[k] = id;
                         switch (k) {
                             case 0: if (bag) bag = false; else finish(); break;
@@ -85,19 +87,35 @@ public final class TouchActivity extends Activity {
                                 dialog.show();
                                 break;
                             case 3: lit = !lit; break;
-                            case 4: bag = !bag; break;
+                            case 4: bag = !bag; look = -1; break;
                             case 6: jump = id; jumpedAt = SystemClock.uptimeMillis(); break;
                             case 7: attack = id; attackedAt = SystemClock.uptimeMillis(); break;
                         }
-                        break;
+                        invalidate();
+                        return true;
+                    }
+                    if (!bag && look == -1 && px >= getWidth() / 2f) {
+                        look = id;
+                        lookX = px;
+                        lookY = event.getY(index);
                     }
                 }
             }
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
                 for (int k = 0; k < owners.length; k++) if (owners[k] == id) owners[k] = -1;
                 if (stick == id) { stick = -1; dx = dy = 0; }
+                if (look == id) look = -1;
                 if (jump == id) jump = -1;
                 if (attack == id) attack = -1;
+            }
+            if (action == MotionEvent.ACTION_MOVE && look >= 0 && getHeight() > 0) {
+                int finger = event.findPointerIndex(look);
+                if (finger >= 0) {
+                    float px = event.getX(finger), py = event.getY(finger);
+                    scene.look(px - lookX, py - lookY, getHeight());
+                    lookX = px;
+                    lookY = py;
+                }
             }
             int owner = stick >= 0 ? event.findPointerIndex(stick) : -1;
             if (stick >= 0 && owner >= 0 && radius() > 0) {
@@ -135,16 +153,11 @@ public final class TouchActivity extends Activity {
             lastFrame = now;
             float r = radius();
             float speed = owners[5] >= 0 ? 1 : owners[2] >= 0 ? 5 : 3;
-            x = Math.max(.04f, Math.min(.96f, x + dx * dt * r * speed / getWidth()));
-            y = Math.max(.20f, Math.min(.89f, y + dy * dt * r * speed / getHeight()));
-            c.drawColor(lit ? 0xff58746b : 0xff354b46);
-            label(c, "触控练习", getWidth()/2f, r*.55f, r*.38f, 0xffeffaf4);
-            float cx = x * getWidth(), cy = y * getHeight();
-            float t = Math.min(1, (now - jumpedAt)/480f);
-            float lift = 4*t*(1-t)*r*.75f;
-            circle(c, cx, cy, r*.19f, 0xffa8bcb1);
-            if (now - attackedAt < 280) circle(c, cx, cy-lift, r*.48f, 0xffffc76a);
-            circle(c, cx, cy-lift, r*.22f, 0xff9fe6bf);
+            if (!bag) scene.move(dx, -dy, dt * speed);
+            float t = Math.min(1, (now - jumpedAt) / 480f);
+            scene.draw(c, getWidth(), getHeight(), 4 * t * (1 - t) * .55f,
+                    lit, attack >= 0 || now - attackedAt < 280);
+            label(c, "第一人称触控练习", getWidth() / 2f, r * .55f, r * .32f, 0xffeffaf4);
             circle(c, stickX(), baseY(), r, 0x99406d60);
             circle(c, stickX()+dx*r*.58f, baseY()+dy*r*.58f, r*.38f, 0xff83b4a3);
             if (bag) {

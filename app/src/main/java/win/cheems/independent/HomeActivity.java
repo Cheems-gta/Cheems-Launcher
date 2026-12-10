@@ -22,7 +22,7 @@ public final class HomeActivity extends Activity {
         title.setTextColor(0xff204b3c);
         home.addView(title);
         TextView status = new TextView(this);
-        status.setText("开发预览 0.3 · 游戏运行环境待接入");
+        status.setText("开发预览 0.4 · 游戏运行环境待接入");
         status.setTextSize(16);
         status.setTextColor(0xff395949);
         home.addView(status);
