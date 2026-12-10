@@ -61,7 +61,7 @@ public final class GameActivity extends Activity {
             showResult("设备无法加载游戏窗口组件。");
             return;
         }
-        controls = new GameControls(this, layer, game);
+        controls = new GameControls(this, layer, game, extras.getString("controlLayout"));
         setContentView(layer);
     }
 

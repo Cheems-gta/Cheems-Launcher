@@ -16,6 +16,7 @@ import 'modrinth_client.dart';
 export 'modrinth_client.dart' show isCompatibleModVersion;
 
 const modPageSize = 30;
+const _modLibrary = MethodChannel('win.cheems/mod-library');
 const _aliases = {
   '无尽贪婪': 'Avaritia',
   '无极贪婪': 'Avaritia',
@@ -440,37 +441,25 @@ class _ModCenterState extends State<ModCenter> {
     final selectedGame = targetGame ?? game;
     setState(() {
       progress = null;
-      message = '正在准备 $selectedGame / ${modLoaders[targetLoader]} 实例并安装模组…';
+      message = '正在保存 $selectedGame / ${modLoaders[targetLoader]} 模组文件…';
     });
-    final result = await fclChannel.invokeMapMethod<String, Object>(
-      'installMods',
-      {
-        'version': instance,
-        'game': selectedGame,
-        'loader': targetLoader,
-        'files': files.map((file) => file.path).toList(),
-        'local': local,
-      },
-    );
-    instance = result!['instance'] as String;
-    instanceGame = selectedGame;
-    widget.onInstalled(instance);
+    final count = await _modLibrary.invokeMethod<int>('import', {
+      'game': selectedGame,
+      'loader': targetLoader,
+      'files': files.map((file) => file.path).toList(),
+    });
     if (!mounted) return;
     setState(() {
-      final count = result['count'] as int;
+      game = selectedGame;
+      loader = targetLoader;
       progress = 1;
-      message = count == 0
-          ? '模组已在 $instance 中。返回首页即可启动。'
-          : '已把 $count 个文件安装到 $instance。返回首页即可启动。';
+      message = '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。当前游戏启动配置为原版。';
     });
   }
 
   Future<void> installVersion(ModJson version) async {
     if (busy || installing) return;
-    if (section != CatalogSection.mods) {
-      await installArchive(version);
-      return;
-    }
+    if (section != CatalogSection.mods) return;
     final available = (version['loaders'] as List)
         .whereType<String>()
         .where(modLoaders.containsKey)
@@ -580,59 +569,6 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
-  Future<void> installArchive(ModJson version) async {
-    final extension = section.extension!;
-    final item = primaryModFile(version, extension: extension)!;
-    setState(() {
-      installing = true;
-      progress = null;
-      message = '正在下载并校验 ${item['filename']}';
-    });
-    try {
-      final file = await client.download(version, item, (value) {
-        if (mounted) setState(() => progress = value);
-      }, extension: extension);
-      final slug = modrinthSegment(
-        (project?['slug'] ?? version['project_id']) as String,
-      );
-      final label = slug.length > 42 ? slug.substring(0, 42) : slug;
-      final id = '$label-${modrinthSegment(version['id'] as String)}';
-      await applyArchive(file, packId: id);
-    } catch (failure) {
-      if (mounted) setState(() => message = '安装失败：${errorText(failure)}');
-    } finally {
-      if (mounted) setState(() => installing = false);
-    }
-  }
-
-  Future<void> applyArchive(File file, {required String packId}) async {
-    if (section == CatalogSection.shaders && instanceGame != game) {
-      throw const FormatException('请先在首页选择已安装的对应版本，再安装光影');
-    }
-    setState(() {
-      progress = null;
-      message = section == CatalogSection.packs
-          ? '正在安装独立整合包实例及其依赖…'
-          : '正在安装光影包…';
-    });
-    final pack = section == CatalogSection.packs;
-    final id = await fclChannel.invokeMethod<String>(
-      pack ? 'installPack' : 'installShader',
-      {'version': pack ? packId : instance, 'file': file.path},
-    );
-    if (id == null) throw StateError('未返回游戏实例');
-    if (pack) {
-      instance = id;
-      final target = await bridgeMap('modTarget', {'version': id});
-      instanceGame = target['game'] as String?;
-      widget.onInstalled(id);
-    }
-    if (mounted)
-      setState(
-        () => message = pack ? '整合包已安装。返回首页即可启动。' : '光影包已加入 $id。可在游戏的光影设置中启用。',
-      );
-  }
-
   Future<void> installPublisher(PublisherFile file) async {
     if (busy || installing) return;
     setState(() {
@@ -675,9 +611,9 @@ class _ModCenterState extends State<ModCenter> {
   }
 
   Future<void> manageMods() async {
-    final target = instance;
+    final target = game;
     try {
-      var files = await fclChannel.invokeListMethod<String>('listInstanceMods', {'version': target}) ?? [];
+      var files = await _modLibrary.invokeListMethod<String>('list', {'game': target}) ?? [];
       if (!mounted) return;
       await showDialog<void>(context: context, builder: (dialog) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
@@ -697,7 +633,7 @@ class _ModCenterState extends State<ModCenter> {
                           ]));
                       if (confirmed != true || !dialog.mounted) return;
                       try {
-                        await fclChannel.invokeMethod<bool>('uninstallInstanceMod', {'version': target, 'name': name});
+                        await _modLibrary.invokeMethod<bool>('remove', {'game': target, 'name': name});
                         if (dialog.mounted) update(() => files = files.where((file) => file != name).toList());
                       } catch (failure) {
                         if (mounted) setState(() => message = '卸载失败：${errorText(failure)}');
@@ -718,10 +654,10 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> importLocal({PublisherFile? publisherFile}) async {
     if (busy || installing) return;
-    final isMod = section == CatalogSection.mods;
+    if (section != CatalogSection.mods) return;
     final selected =
         publisherFile?.loader ??
-        (!isMod || loader.isNotEmpty
+        (loader.isNotEmpty
             ? loader
             : await showDialog<String>(
                 context: context,
@@ -748,9 +684,7 @@ class _ModCenterState extends State<ModCenter> {
         acceptedTypeGroups: [
           XTypeGroup(
             label: section.label,
-            extensions: isMod
-                ? ['jar', 'litemod']
-                : [section.extension!.substring(1)],
+            extensions: const ['jar'],
             mimeTypes: const ['*/*'],
           ),
         ],
@@ -771,20 +705,7 @@ class _ModCenterState extends State<ModCenter> {
       staging = await root.createTemp('.import-');
       final file = File('${staging.path}/$name');
       await source.saveTo(file.path);
-      if (isMod) {
-        await installFiles(
-          [file],
-          selected,
-          local: true,
-          targetGame: publisherFile?.game,
-        );
-      } else {
-        final digest = await sha256.bind(file.openRead()).first;
-        await applyArchive(
-          file,
-          packId: 'pack-local-${digest.toString().substring(0, 16)}',
-        );
-      }
+      await installFiles([file], selected, local: true, targetGame: publisherFile?.game);
     } catch (failure) {
       if (mounted) setState(() => message = '导入失败：${errorText(failure)}');
     } finally {
@@ -955,13 +876,13 @@ class _ModCenterState extends State<ModCenter> {
                 onPressed: disabled || busy ? null : chooseShaderEngine,
                 icon: const Icon(Icons.tune),
               ),
-            if (fclBackend && detail == null && section == CatalogSection.mods)
+            if (detail == null && section == CatalogSection.mods)
               TextButton.icon(
                 onPressed: disabled || busy ? null : manageMods,
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: const Text('管理 Mod'),
               ),
-            if (fclBackend && (detail == null || otherSource))
+            if (section == CatalogSection.mods && (detail == null || otherSource))
               TextButton.icon(
                 onPressed: disabled || busy ? null : importLocal,
                 icon: const Icon(Icons.file_open_outlined),
@@ -1127,7 +1048,7 @@ class _ModCenterState extends State<ModCenter> {
                                   ].join(' · '),
                                 ),
                                 trailing: FilledButton.tonal(
-                                  onPressed: disabled || !fclBackend
+                                  onPressed: disabled || section != CatalogSection.mods
                                       ? null
                                       : () => installVersion(version),
                                   child: const Text('安装'),
@@ -1373,16 +1294,14 @@ class _ModCenterState extends State<ModCenter> {
                       ),
                     ],
                   ),
-                  if (fclBackend)
-                    FilledButton(onPressed: disabled ? null : () => installPublisher(file),
+                  FilledButton(onPressed: disabled ? null : () => installPublisher(file),
                         child: const Text('下载并安装')),
                   OutlinedButton.icon(
                     onPressed: disabled ? null : () => openExternal(file.downloadUri('projecte')),
                     icon: const Icon(Icons.download_outlined, size: 20),
                     label: const Text('浏览器下载'),
                   ),
-                  if (fclBackend)
-                    OutlinedButton(
+                  OutlinedButton(
                       onPressed: disabled
                           ? null
                           : () => importLocal(publisherFile: file),

@@ -1,0 +1,96 @@
+package win.cheems.independent;
+
+import java.util.Map;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.zip.ZipFile;
+
+/** Stores mods separately for each game version and loader while loaders are migrated. */
+final class ModLibrary {
+    private static String segment(String value) throws IOException {
+        if (value == null || !value.matches("[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,127}"))
+            throw new IOException("无效的版本或加载器名称");
+        return value;
+    }
+
+    static Object handle(File root, String method, Map<String, Object> arguments) throws Exception {
+        File base = new File(root, "mod-library/" + segment((String) arguments.get("game")));
+        if (method.equals("list")) {
+            List<String> entries = new ArrayList<>();
+            File[] folders = base.listFiles(File::isDirectory);
+            if (folders != null) for (File folder : folders) {
+                File[] jars = folder.listFiles(f -> f.isFile() && f.getName().endsWith(".jar"));
+                if (jars != null) for (File jar : jars) entries.add(folder.getName() + "/" + jar.getName());
+            }
+            Collections.sort(entries);
+            return entries;
+        }
+        if (method.equals("remove")) {
+            String name = (String) arguments.get("name");
+            File jar = new File(base, name).getCanonicalFile();
+            if (!jar.getParentFile().getParentFile().equals(base.getCanonicalFile()) ||
+                    !jar.getName().endsWith(".jar") || !jar.isFile()) throw new IOException("找不到这个 Mod");
+            Files.delete(jar.toPath());
+            return true;
+        }
+        if (!method.equals("import")) throw new IOException("不支持的操作");
+        String loader = segment((String) arguments.get("loader"));
+        File destination = new File(base, loader);
+        Files.createDirectories(destination.toPath());
+        File cache = new File(root, "mod-cache").getCanonicalFile();
+        List<?> paths = (List<?>) arguments.get("files");
+        if (paths == null || paths.isEmpty()) throw new IOException("请选择文件");
+        List<File> added = new ArrayList<>();
+        try {
+            for (Object path : paths) {
+                File source = new File((String) path).getCanonicalFile();
+                if (!source.getPath().startsWith(cache.getPath() + "/") || !source.isFile()
+                        || source.length() > 268435456L || !source.getName().endsWith(".jar"))
+                    throw new IOException("请选择有效的 Mod JAR");
+                try (ZipFile jar = new ZipFile(source)) {
+                    boolean valid;
+                    switch (loader) {
+                        case "fabric": valid = jar.getEntry("fabric.mod.json") != null; break;
+                        case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
+                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null; break;
+                        case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;
+                        default: throw new IOException("此加载器的 Mod 文件管理尚未迁移");
+                    }
+                    if (!valid) throw new IOException("模组声明与所选加载器不符");
+                }
+                File target = new File(destination, source.getName());
+                if (target.exists()) {
+                    if (!Arrays.equals(digest(source), digest(target))) throw new IOException("已存在同名的不同文件");
+                    continue;
+                }
+                File temp = File.createTempFile(".import-", ".part", destination);
+                try {
+                    Files.copy(source.toPath(), temp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                    added.add(target);
+                } finally {
+                    Files.deleteIfExists(temp.toPath());
+                }
+            }
+            return added.size();
+        } catch (Exception failure) {
+            for (File file : added) Files.deleteIfExists(file.toPath());
+            throw failure;
+        }
+    }
+
+    private static byte[] digest(File file) throws Exception {
+        MessageDigest hash = MessageDigest.getInstance("SHA-256");
+        try (var in = Files.newInputStream(file.toPath())) {
+            byte[] buffer = new byte[32768];
+            for (int n; (n = in.read(buffer)) != -1;) hash.update(buffer, 0, n);
+        }
+        return hash.digest();
+    }
+}

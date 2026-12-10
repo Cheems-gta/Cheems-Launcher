@@ -22,11 +22,15 @@ jobs:
           flutter-version: '3.50.1'
           channel: stable
           cache: true
+      - name: Test mod import, removal and failed batch recovery
+        run: |
+          javac -d "$RUNNER_TEMP/cheems-mod-test" host/java/ModLibrary.java host/test/ModLibraryCheck.java
+          java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.ModLibraryCheck
       - name: Test sidebar, authentication and verified game plan
         working-directory: cheems_ui
         run: |
           flutter pub get
-          flutter test test/launcher_scenery_test.dart test/microsoft_auth_test.dart test/game_launch_plan_test.dart test/game_install_test.dart test/mod_center_test.dart
+          flutter test test/launcher_scenery_test.dart test/microsoft_auth_test.dart test/game_launch_plan_test.dart test/game_install_test.dart test/mod_center_test.dart test/control_runtime_layout_test.dart test/control_layout_test.dart
       - name: Build standalone Cheems from the original Flutter frontend
         run: bash host/build.sh "$RUNNER_TEMP/cheems-app"
       - name: Verify app contents
@@ -47,3 +51,23 @@ jobs:
             Cheems-Launcher-cheems.19.apk
             SHA256SUMS
             cheems-home.png
+
+  release:
+    if: contains(github.event.head_commit.message, '[preview]')
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cheems-Launcher-cheems.19
+      - name: Attach the smoke-tested migration APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create cheems-sidebar-native-19 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Cheems Launcher · 侧栏版自研运行层迁移预览 19" \
+            --notes "基于 cheems.18 的原版界面和微软登录，可与稳定版并排安装。本次迁移面向原版 Java 1.21.1，包含独立 Mod 文件管理。Forge 和 NeoForge 游戏实例仍在迁移。首次下载请选 APK。" \
+            Cheems-Launcher-cheems.19.apk SHA256SUMS cheems-home.png

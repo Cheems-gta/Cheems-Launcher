@@ -47,6 +47,15 @@ public final class CheemsActivity extends FlutterActivity {
                 default: result.notImplemented();
             }
         });
+        new MethodChannel(messenger, "win.cheems/mod-library").setMethodCallHandler((call, result) ->
+            worker.execute(() -> {
+                try {
+                    Object response = ModLibrary.handle(getFilesDir(), call.method, call.arguments());
+                    runOnUiThread(() -> result.success(response));
+                } catch (Exception failure) {
+                    runOnUiThread(() -> result.error("mod_library", failure.getMessage(), null));
+                }
+            }));
         new MethodChannel(messenger, "win.cheems/runtime_probe").setMethodCallHandler((call, result) -> {
             if (call.method.equals("status") || call.method.equals("runProbe")) {
                 result.success(GameActivity.hasRuntime(GameActivity.runtimeFolder(getFilesDir()))
@@ -87,6 +96,9 @@ public final class CheemsActivity extends FlutterActivity {
         long remaining = expires.longValue() - System.currentTimeMillis();
         Bundle extras = new Bundle();
         extras.putBinder(GameActivity.HANDOFF, new GameHandoff(plan, SystemClock.elapsedRealtime() + remaining));
+        String layout = call.argument("controls");
+        if (layout == null || layout.length() > 65536) throw new IOException();
+        extras.putString("controlLayout", layout);
         startActivity(new Intent(this, GameActivity.class).putExtras(extras));
     }
 

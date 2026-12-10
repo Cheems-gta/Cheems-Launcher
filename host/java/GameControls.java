@@ -20,7 +20,9 @@ final class GameControls {
     private float lastX, lastY;
     private int pointer = -1;
 
-    GameControls(Activity activity, FrameLayout overlay, SurfaceView game) {
+    private final java.util.Map<String, Integer> pressed = new java.util.HashMap<>();
+
+    GameControls(Activity activity, FrameLayout overlay, SurfaceView game, String layout) {
         this.activity = activity;
         this.overlay = overlay;
         game.setOnTouchListener((view, event) -> look(event));
@@ -28,13 +30,17 @@ final class GameControls {
         overlay.post(() -> {
             if (activity.isDestroyed()) return;
             int unit = Math.max(36, (int)(overlay.getHeight() * .115f));
-            key("Esc", KEY, 256, .06f, .10f, unit);
-            key("背包", KEY, 69, .77f, .86f, unit);
-            key("疾跑", KEY, 341, .78f, .49f, unit);
-            key("攻击", BUTTON, 0, .85f, .65f, unit);
-            key("交互", BUTTON, 1, .95f, .50f, unit);
-            key("跳跃", KEY, 32, .86f, .86f, unit);
-            key("潜行", KEY, 340, .95f, .86f, unit);
+            try {
+                org.json.JSONArray controls = new org.json.JSONArray(layout);
+                for (int i = 0; i < controls.length(); i++) {
+                    org.json.JSONObject item = controls.getJSONObject(i);
+                    key(item.getString("label"), item.getString("action").split("[+]"),
+                            (float)item.getDouble("x"), (float)item.getDouble("y"),
+                            Math.round(unit * (float)item.getDouble("size")));
+                }
+            } catch (org.json.JSONException invalid) {
+                android.widget.Toast.makeText(activity, "按键布局无法读取，请回设置重置", 1).show();
+            }
             place(new Stick(), .16f, .73f, unit * 2);
         });
     }
@@ -46,7 +52,35 @@ final class GameControls {
         overlay.addView(view, params);
     }
 
-    private void key(String label, int kind, int code, float x, float y, int size) {
+    private void changeBinding(String key, boolean down) {
+        if (key.equals("SCROLL_UP") || key.equals("SCROLL_DOWN")) {
+            if (down) send(7, 0, key.equals("SCROLL_UP") ? 1 : -1, 0);
+            return;
+        }
+        int before = pressed.getOrDefault(key, 0);
+        int after = down ? before + 1 : Math.max(0, before - 1);
+        if (after == 0) pressed.remove(key); else pressed.put(key, after);
+        if ((before == 0) == (after == 0)) return;
+        if (key.startsWith("MOUSE_")) {
+            send(BUTTON, key.equals("MOUSE_LEFT") ? 0 : 1, down ? 1 : 0, 0);
+            return;
+        }
+        int code;
+        switch (key) {
+            case "SPACE": code = 32; break;
+            case "ESC": case "ESCAPE": code = 256; break;
+            case "ENTER": code = 257; break;
+            case "TAB": code = 258; break;
+            case "BACKSPACE": code = 259; break;
+            case "SHIFT": code = 340; break;
+            case "CTRL": code = 341; break;
+            case "ALT": code = 342; break;
+            default: if (key.length() != 1) return; code = key.charAt(0);
+        }
+        send(KEY, code, down ? 1 : 0, 0);
+    }
+
+    private void key(String label, String[] keys, float x, float y, int size) {
         TextView view = new TextView(activity);
         GradientDrawable background = new GradientDrawable();
         background.setColor(0xaa28534c);
@@ -58,9 +92,9 @@ final class GameControls {
         view.setGravity(Gravity.CENTER);
         view.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: send(kind, code, 1, 0); v.setAlpha(.75f); break;
+                case MotionEvent.ACTION_DOWN: for (String key : keys) changeBinding(key, true); v.setAlpha(.75f); break;
                 case MotionEvent.ACTION_CANCEL:
-                case MotionEvent.ACTION_UP: send(kind, code, 0, 0); v.setAlpha(1); break;
+                case MotionEvent.ACTION_UP: for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false); v.setAlpha(1); break;
             }
             return true;
         });
@@ -93,6 +127,7 @@ final class GameControls {
 
     void release() {
         pointer = -1;
+        pressed.clear();
         send(RESET, 0, 0, 0);
     }
 

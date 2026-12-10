@@ -73,6 +73,7 @@ String encodeLayout(List<VirtualControl> controls) => jsonEncode(controls.map((c
 List<VirtualControl> decodeLayout(String source) => (jsonDecode(source) as List)
   .map((j) => VirtualControl.fromJson(j as Map<String, dynamic>)).toList();
 List<VirtualControl> defaultControls() => [
+  const VirtualControl(id:'sprint', label:'疾跑', action:'CTRL', x:.78, y:.50),
   const VirtualControl(id:'sneak', label:'蹲', action:'SHIFT', x:.30, y:.88),
   const VirtualControl(id:'jump', label:'跳跃', action:'SPACE', x:.92, y:.77),
   const VirtualControl(id:'attack', label:'破坏', action:'MOUSE_LEFT', x:.92, y:.43),
