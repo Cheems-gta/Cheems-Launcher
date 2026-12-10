@@ -38,7 +38,7 @@ jobs:
             cc=$(find "$ANDROID_HOME/ndk" -name x86_64-linux-android26-clang | sort -V | tail -1)
           fi
           test -x "$cc"
-          "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c -ldl -o "$staging/libcheemsprobe.so"
+          "$cc" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c -landroid -lEGL -lGLESv3 -ldl -o "$staging/libcheemsprobe.so"
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:

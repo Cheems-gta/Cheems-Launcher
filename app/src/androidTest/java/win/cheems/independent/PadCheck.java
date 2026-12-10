@@ -9,7 +9,7 @@ import android.view.ViewGroup;
 
 public final class PadCheck extends Instrumentation {
     private boolean runJavaProbe;
-    private static native int probeJava(String path);
+    private static native int probeJava(String path, android.view.Surface surface);
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
@@ -92,9 +92,15 @@ public final class PadCheck extends Instrumentation {
             if (runJavaProbe) {
                 java.io.File directory = new java.io.File(getTargetContext().getFilesDir(), "java-probe");
                 System.load(new java.io.File(directory, "libcheemsprobe.so").getAbsolutePath());
-                int feature = probeJava(directory.getAbsolutePath());
+                RuntimeSurfaceActivity activity = (RuntimeSurfaceActivity) startActivitySync(
+                        new Intent(getTargetContext(), RuntimeSurfaceActivity.class)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                android.view.Surface surface = activity.ready.get(15, java.util.concurrent.TimeUnit.SECONDS);
+                if (!surface.isValid()) throw new AssertionError("Android surface is invalid");
+                int feature = probeJava(directory.getAbsolutePath(), surface);
+                runOnMainSync(activity::finish);
                 if (feature != 21) throw new AssertionError("OpenJDK probe returned " + feature);
-                result.putString("result", "CHEEMS_JAVA_21_OK");
+                result.putString("result", "CHEEMS_JAVA_21_WINDOW_OK");
                 finish(-1, result);
                 return;
             }

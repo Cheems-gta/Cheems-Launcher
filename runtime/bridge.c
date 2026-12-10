@@ -1,11 +1,29 @@
+#include "window.h"
+
+#include <GLES3/gl3.h>
+#include <android/native_window_jni.h>
 #include <dlfcn.h>
+#include <stdint.h>
 #include <jni.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 typedef jint (*CreateVm)(JavaVM **, void **, void *);
 
-static jint run_probe(const char *root) {
+static jboolean draw_frame(JNIEnv *env, jclass type, jlong handle) {
+    (void)env;
+    (void)type;
+    CheemsWindow *window = (CheemsWindow *)(intptr_t)handle;
+    glClearColor(0.125f, 0.625f, 0.875f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    GLubyte pixel[4];
+    glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+    if (glGetError() != GL_NO_ERROR || pixel[0] < 30 || pixel[0] > 34
+            || pixel[1] < 157 || pixel[1] > 162 || pixel[2] < 220 || pixel[2] > 226) return JNI_FALSE;
+    return cheems_window_swap(window) ? JNI_TRUE : JNI_FALSE;
+}
+
+static jint run_probe(const char *root, CheemsWindow *window) {
     char jvm_path[1024], java_path[1024], home[1024], classpath[1024];
     snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
     snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
@@ -32,8 +50,13 @@ static jint run_probe(const char *root) {
     jint result = -15;
     jclass probe = (*env)->FindClass(env, "Probe");
     if (probe != NULL) {
-        jmethodID check = (*env)->GetStaticMethodID(env, probe, "check", "()I");
-        if (check != NULL) result = (*env)->CallStaticIntMethod(env, probe, check);
+        JNINativeMethod methods[] = {{"drawFrame", "(J)Z", (void *)draw_frame}};
+        if ((*env)->RegisterNatives(env, probe, methods, 1) == JNI_OK) {
+            jmethodID check = (*env)->GetStaticMethodID(env, probe, "check", "(J)I");
+            if (check != NULL) {
+                result = (*env)->CallStaticIntMethod(env, probe, check, (jlong)(intptr_t)window);
+            }
+        }
     }
     if ((*env)->ExceptionCheck(env)) {
         (*env)->ExceptionDescribe(env);
@@ -45,11 +68,20 @@ static jint run_probe(const char *root) {
 }
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
-        JNIEnv *env, jclass type, jstring directory) {
+        JNIEnv *env, jclass type, jstring directory, jobject surface) {
     (void)type;
     const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
     if (root == NULL) return -10;
-    jint result = run_probe(root);
+    jint result = -17;
+    ANativeWindow *native_window = ANativeWindow_fromSurface(env, surface);
+    if (native_window != NULL) {
+        CheemsWindow window;
+        if (cheems_window_open(&window, native_window)) {
+            result = run_probe(root, &window);
+        }
+        cheems_window_close(&window);
+        ANativeWindow_release(native_window);
+    }
     (*env)->ReleaseStringUTFChars(env, directory, root);
     return result;
 }
