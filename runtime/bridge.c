@@ -88,6 +88,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
                     jobjectArray arguments, const char *game_log, bool entry_check) {
     char jvm_path[1024], java_path[1024], home[1024], probe_classpath[4096];
     char *game_option = NULL;
+    char jna_path[1024], audio_path[1024];
     char library_path[1024], gl_library[1024], glfw_library[1024];
     snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
     snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
@@ -97,6 +98,8 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/libmobileglues.so", root);
     snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
+    snprintf(jna_path, sizeof(jna_path), "-Djna.boot.library.path=%s/graphics", root);
+    snprintf(audio_path, sizeof(audio_path), "-Dorg.lwjgl.openal.libname=%s/graphics/libopenal.so", root);
     void *library = dlopen(jvm_path, RTLD_NOW | RTLD_GLOBAL);
     if (library == NULL) return -11;
     if (dlopen(java_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -12;
@@ -116,7 +119,8 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     }
     JavaVMOption options[] = {
         {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
-        {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {"-Djava.awt.headless=true", NULL},
+        {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
+        {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {game_classpath && !entry_check ? "-Xmx768m" : "-Xmx128m", NULL},
         {"-Xrs", NULL}, {NULL, NULL}
     };

@@ -2,6 +2,7 @@
 set -euo pipefail
 staging="$1"
 ndk="$2"
+abi="${3:-x86_64}"
 archive="$staging/glfw.tar.gz"
 curl -fLsS --retry 2 --max-time 90 https://codeload.github.com/glfw/glfw/tar.gz/refs/tags/3.4 -o "$archive"
 printf '%s  %s\n' c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01 "$archive" | sha256sum -c
@@ -22,7 +23,7 @@ cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"
 printf '\ntarget_sources(glfw PRIVATE glfw-android.c)\ntarget_link_libraries(glfw PRIVATE dl)\n' >> "$staging/glfw-3.4/src/CMakeLists.txt"
 cmake -S "$staging/glfw-3.4" -B "$staging/glfw-build" \
   -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
-  -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=26 -DCMAKE_BUILD_TYPE=Release \
+  -DANDROID_ABI="$abi" -DANDROID_PLATFORM=26 -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_SHARED_LIBS=ON -DGLFW_BUILD_X11=OFF -DGLFW_BUILD_WAYLAND=OFF \
   -DGLFW_BUILD_DOCS=OFF -DGLFW_BUILD_TESTS=OFF -DGLFW_BUILD_EXAMPLES=OFF
 cmake --build "$staging/glfw-build" --parallel 2
