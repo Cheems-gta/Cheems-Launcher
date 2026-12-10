@@ -7,7 +7,11 @@ import org.lwjgl.opengl.GL20;
 public final class Probe {
     private static native boolean swapFrame(long window);
 
-    public static int check(long window) {
+    public static int check(long window) throws Exception {
+        Class<?> entry = Class.forName("net.minecraft.client.main.Main", false, Probe.class.getClassLoader());
+        java.nio.file.Path client = java.nio.file.Path.of(
+                entry.getProtectionDomain().getCodeSource().getLocation().toURI());
+        if (!client.getFileName().toString().equals("client.jar")) return -20;
         GL.createCapabilities();
         try {
             String version = GL11.glGetString(GL11.GL_VERSION);
@@ -29,6 +33,7 @@ public final class Probe {
             if (GL11.glGetError() != GL11.GL_NO_ERROR || !near(pixel.get(0), 32)
                     || !near(pixel.get(1), 159) || !near(pixel.get(2), 223) || !swapFrame(window)) return -18;
             System.out.println("Cheems renderer: " + version);
+            System.out.println("Cheems resolved the official 1.21.1 client entry point");
             return Runtime.version().feature();
         } finally {
             GL.setCapabilities(null);

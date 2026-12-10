@@ -18,3 +18,9 @@ unzip -p "$staging/mobileglues.aar" jni/x86_64/libmobileglues.so > "$staging/gra
 for component in liblwjgl.so liblwjgl_opengl.so; do
   unzip -p "$staging/lwjgl.aar" "assets/components/lwjgl-3.3.3-natives/x86_64/$component" > "$staging/graphics/$component"
 done
+
+# Exercise the official entry point in the same JVM, using Mojang's pinned 1.21.1 bytes.
+# The file is staged on CI only and is excluded from the APK.
+client=30c73b1c5da787909b2f73340419fdf13b9def88
+curl -fLsS --retry 2 --max-time 90 "https://piston-data.mojang.com/v1/objects/$client/client.jar" -o "$staging/graphics/client.jar"
+printf '%s  %s\n' "$client" "$staging/graphics/client.jar" | sha1sum -c

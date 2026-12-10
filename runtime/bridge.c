@@ -22,8 +22,8 @@ static jint run_probe(const char *root, CheemsWindow *window) {
     snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
     snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
     snprintf(home, sizeof(home), "-Djava.home=%s/jre", root);
-    snprintf(classpath, sizeof(classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar",
-            root, root, root);
+    snprintf(classpath, sizeof(classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar:%s/graphics/client.jar",
+            root, root, root, root);
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/libmobileglues.so", root);
     void *library = dlopen(jvm_path, RTLD_NOW | RTLD_GLOBAL);
