@@ -69,6 +69,38 @@ else:
     fail(f"{version} demo menu unavailable. Screen text: {' | '.join(labels)[:400]}")
 
 if version == "1.21.1":
+    if os.environ["CHEEMS_TEST_PAGES"] == "4096":
+        import csv
+        import io
+
+        tsv = subprocess.run(
+            ["tesseract", "game-test.png", "stdout", "--psm", "11", "tsv"],
+            capture_output=True, text=True, check=True).stdout
+        lines = {}
+        for word in csv.DictReader(io.StringIO(tsv), delimiter="\t"):
+            if word["text"]:
+                key = (word["block_num"], word["par_num"], word["line_num"])
+                lines.setdefault(key, []).append(word)
+        for row in lines.values():
+            label = " ".join(word["text"] for word in row)
+            if re.search(r"play\s+demo", label, re.I):
+                first = row[0]
+                x = int(first["left"]) + int(first["width"]) // 2
+                y = int(first["top"]) + int(first["height"]) // 2
+                adb("shell", "input", "tap", str(x), str(y))
+                break
+        else:
+            fail("Unable to locate the Play Demo World button")
+        log = f"/data/user/0/win.cheems.standalone.compat/files/instances/{version}/logs/latest.log"
+        for _ in range(25):
+            latest = adb("shell", "tail", "-100", log, check=False)
+            if "joined the game" in latest:
+                screenshot("demo-world.png")
+                print("Low-resolution touch input opened the official demo world", flush=True)
+                break
+            time.sleep(2)
+        else:
+            fail("The low-resolution touch test did not enter the official demo world")
     pid = adb("shell", "pidof", "win.cheems.standalone.compat:game").strip()
     # Simulate the game process being terminated while the launcher stays alive.
     adb("shell", "kill", "-KILL", pid)

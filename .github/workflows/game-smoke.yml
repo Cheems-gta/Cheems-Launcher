@@ -60,5 +60,6 @@ jobs:
           name: real-game-screen-${{ matrix.version }}-${{ matrix.pages }}
           path: |
             game-test.png
+            demo-world.png
             crash-report.png
           if-no-files-found: ignore
