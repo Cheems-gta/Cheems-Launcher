@@ -11,9 +11,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['1.20.6', '1.21.1', '1.21.4']
+        include:
+          - version: '1.20.6'
+            api: 34
+            target: default
+            pages: 4096
+          - version: '1.21.1'
+            api: 34
+            target: default
+            pages: 4096
+          - version: '1.21.4'
+            api: 34
+            target: default
+            pages: 4096
+          - version: '1.21.1'
+            api: 36
+            target: google_apis_ps16k
+            pages: 16384
     env:
       CHEEMS_TEST_VERSION: ${{ matrix.version }}
+      CHEEMS_TEST_PAGES: ${{ matrix.pages }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -38,16 +55,16 @@ jobs:
       - run: sudo chmod a+rw /dev/kvm && sudo apt-get install -y tesseract-ocr
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: default
+          target: ${{ matrix.target }}
           ram-size: 4096M
           disk-size: 8192M
           script: bash host/game-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: real-game-screen-${{ matrix.version }}
+          name: real-game-screen-${{ matrix.version }}-${{ matrix.pages }}
           path: |
             game-test.png
             crash-report.png

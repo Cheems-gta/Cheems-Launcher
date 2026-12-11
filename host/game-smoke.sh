@@ -2,6 +2,7 @@
 set -eu
 adb root
 adb wait-for-device
+adb shell getconf PAGE_SIZE | tr -d '\r' | grep -Fx "$CHEEMS_TEST_PAGES"
 adb install Cheems-Launcher-cheems.20.apk
 
 base=/data/user/0/win.cheems.standalone.preview
