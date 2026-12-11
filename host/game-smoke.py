@@ -1,6 +1,7 @@
 """Start from the ordinary home screen and verify a rendered demo menu."""
 import os
 import re
+import sys
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -8,17 +9,27 @@ import xml.etree.ElementTree as ET
 def adb(*args, check=True):
     return subprocess.run(["adb", *args], capture_output=True, text=True, check=check).stdout
 
+def fail(message):
+    print(f"::error title=Cheems game smoke::{message}", flush=True)
+    sys.exit(1)
+
 def screenshot(name):
     with open(name, "wb") as target:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=target, check=True)
 
 version = os.environ["CHEEMS_TEST_VERSION"]
 
+# The default 1.21.1 card renders immediately, before the official catalog
+# replaces its built-in metadata with the SHA used by this fixture.
 for _ in range(40):
     adb("shell", "uiautomator", "dump", "/sdcard/home.xml", check=False)
     xml = adb("shell", "cat", "/sdcard/home.xml")
     if "开始游戏" in xml and f"{version} ·" in xml:
-        for node in ET.fromstring(xml).iter("node"):
+        nodes = list(ET.fromstring(xml).iter("node"))
+        if not any("刷新版本" in node.get("content-desc", "") and node.get("enabled") == "true" for node in nodes):
+            time.sleep(1)
+            continue
+        for node in nodes:
             if "开始游戏" in node.get("content-desc", ""):
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get("bounds")))
                 adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
@@ -26,9 +37,9 @@ for _ in range(40):
         break
     time.sleep(1)
 else:
-    raise RuntimeError("Cheems home unavailable")
+    fail("The Cheems home and refreshed catalog were not available")
 
-for _ in range(110):
+for _ in range(70):
     screenshot("game-test.png")
     words = subprocess.run(["tesseract","game-test.png","stdout","--psm","11"],capture_output=True,text=True).stdout
     if re.search(r'play\s+demo|reset\s+demo', words, re.I):
@@ -43,12 +54,18 @@ else:
     log = f"/data/user/0/win.cheems.standalone.preview/files/instances/{version}/logs/latest.log"
     print(adb("shell", "tail", "-80", log, check=False)[-4000:])
     print(adb("shell","dumpsys","activity","activities",check=False).split("mResumedActivity")[-1][:220])
-    raise RuntimeError("Minecraft demo menu not verified")
+    adb("shell", "uiautomator", "dump", "/sdcard/launch-result.xml", check=False)
+    outcome = adb("shell", "cat", "/sdcard/launch-result.xml", check=False)
+    labels = []
+    if outcome.startswith("<?xml"):
+        labels = [node.get("text", "") for node in ET.fromstring(outcome).iter("node")
+                  if node.get("text", "").strip()]
+    fail(f"{version} demo menu unavailable. Screen text: {' | '.join(labels)[:400]}")
 
 if version == "1.21.1":
     pid = adb("shell", "pidof", "win.cheems.standalone.preview:game").strip()
-    # Simulate a native crash in the dedicated game process on this disposable emulator.
-    adb("shell", "kill", "-SEGV", pid)
+    # Simulate the game process being terminated while the launcher stays alive.
+    adb("shell", "kill", "-KILL", pid)
     for _ in range(12):
         adb("shell", "uiautomator", "dump", "/sdcard/report.xml", check=False)
         report = adb("shell", "cat", "/sdcard/report.xml", check=False)
@@ -57,4 +74,4 @@ if version == "1.21.1":
             break
         time.sleep(2)
     else:
-        raise RuntimeError("Cheems did not report the terminated game process")
+        fail("The game menu rendered, but the launcher did not report the terminated game process")
