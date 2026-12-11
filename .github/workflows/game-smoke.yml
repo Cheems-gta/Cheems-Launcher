@@ -3,6 +3,7 @@ on:
   push:
     branches: [sidebar-device-test]
 permissions:
+  actions: read
   contents: read
 jobs:
   demo:
