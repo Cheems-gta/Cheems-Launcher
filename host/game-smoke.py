@@ -1,5 +1,8 @@
 """Start from the ordinary home screen and verify a rendered demo menu."""
+import csv
+import io
 import os
+import struct
 import re
 import sys
 import subprocess
@@ -16,6 +19,19 @@ def fail(message):
 def screenshot(name):
     with open(name, "wb") as target:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=target, check=True)
+
+def image_size():
+    with open("game-test.png", "rb") as image:
+        return struct.unpack(">II", image.read(24)[16:24])
+
+def find_label(label):
+    tsv = subprocess.run(
+        ["tesseract", "game-test.png", "stdout", "--psm", "11", "tsv"],
+        capture_output=True, text=True, check=True).stdout
+    for word in csv.DictReader(io.StringIO(tsv), delimiter="\t"):
+        if word["text"].strip(".:").casefold() == label:
+            return int(word["top"]) + int(word["height"]) // 2
+    return None
 
 version = os.environ["CHEEMS_TEST_VERSION"]
 
@@ -45,9 +61,12 @@ for _ in range(70):
     if re.search(r'play\s+demo|reset\s+demo', words, re.I):
         print(f"Official Minecraft {version} demo menu rendered from Cheems home")
         break
-    # Accessibility onboarding on first start. Use the native Android back key mapped to Escape.
+    # Advance Minecraft's first-run screen without issuing Android Back.
     if "accessibility" in words.lower() or "narrator" in words.lower():
-        adb("shell","input","keyevent","KEYCODE_BACK")
+        width, _ = image_size()
+        position = find_label("continue")
+        if position is not None:
+            adb("shell", "input", "tap", str(width // 2), str(position))
     time.sleep(3)
 else:
     print(words[-800:])
@@ -70,27 +89,17 @@ else:
 
 if version == "1.21.1":
     if os.environ["CHEEMS_TEST_PAGES"] == "4096":
-        import csv
-        import io
-
-        tsv = subprocess.run(
-            ["tesseract", "game-test.png", "stdout", "--psm", "11", "tsv"],
-            capture_output=True, text=True, check=True).stdout
-        lines = {}
-        for word in csv.DictReader(io.StringIO(tsv), delimiter="\t"):
-            if word["text"]:
-                key = (word["block_num"], word["par_num"], word["line_num"])
-                lines.setdefault(key, []).append(word)
-        for row in lines.values():
-            label = " ".join(word["text"] for word in row)
-            if re.search(r"play\s+demo", label, re.I):
-                first = row[0]
-                x = int(first["left"]) + int(first["width"]) // 2
-                y = int(first["top"]) + int(first["height"]) // 2
-                adb("shell", "input", "tap", str(x), str(y))
-                break
-        else:
+        width, height = image_size()
+        position = find_label("play")
+        if position is None and (width, height) == (640, 320):
+            # In this fixed emulator viewport the disabled Reset Demo World
+            # label is one button below Play Demo World.
+            reset = find_label("reset")
+            if reset is not None:
+                position = reset - 36
+        if position is None:
             fail("Unable to locate the Play Demo World button")
+        adb("shell", "input", "tap", str(width // 2), str(position))
         log = f"/data/user/0/win.cheems.standalone.compatibility/files/instances/{version}/logs/latest.log"
         for _ in range(45):
             latest = adb("shell", "tail", "-100", log, check=False)
