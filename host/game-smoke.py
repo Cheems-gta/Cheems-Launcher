@@ -51,7 +51,7 @@ for _ in range(70):
     time.sleep(3)
 else:
     print(words[-800:])
-    log = f"/data/user/0/win.cheems.standalone.preview/files/instances/{version}/logs/latest.log"
+    log = f"/data/user/0/win.cheems.standalone.compat/files/instances/{version}/logs/latest.log"
     print(adb("shell", "tail", "-80", log, check=False)[-4000:])
     print(adb("shell","dumpsys","activity","activities",check=False).split("mResumedActivity")[-1][:220])
     adb("shell", "uiautomator", "dump", "/sdcard/launch-result.xml", check=False)
@@ -64,12 +64,12 @@ else:
     print(anr[:4500])
     dump = adb("shell", "logcat", "-d", "-b", "events", "-t", "1500", check=False)
     for row in dump.splitlines():
-        if "win.cheems.standalone.preview" in row and re.search(r'am_(?:anr|crash|kill|proc_died|low_memory)', row):
+        if "win.cheems.standalone.compat" in row and re.search(r'am_(?:anr|crash|kill|proc_died|low_memory)', row):
             print(row)
     fail(f"{version} demo menu unavailable. Screen text: {' | '.join(labels)[:400]}")
 
 if version == "1.21.1":
-    pid = adb("shell", "pidof", "win.cheems.standalone.preview:game").strip()
+    pid = adb("shell", "pidof", "win.cheems.standalone.compat:game").strip()
     # Simulate the game process being terminated while the launcher stays alive.
     adb("shell", "kill", "-KILL", pid)
     for _ in range(12):
@@ -77,6 +77,8 @@ if version == "1.21.1":
         report = adb("shell", "cat", "/sdcard/report.xml", check=False)
         if "Minecraft 启动中断" in report and "复制诊断" in report:
             screenshot("crash-report.png")
+            if "运行 Minecraft 客户端（低分辨率）" not in report or "Java 堆上限" not in report:
+                fail("The game crash dialog did not contain the low-resolution stage and Java heap limit")
             break
         time.sleep(2)
     else:

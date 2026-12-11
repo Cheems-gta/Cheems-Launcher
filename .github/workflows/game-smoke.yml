@@ -36,12 +36,12 @@ jobs:
         run: |
           flutter pub get
           dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$CHEEMS_TEST_VERSION"
-      - name: Fetch the APK with background startup preparation
+      - name: Fetch the compatibility preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..45}; do
-            if gh run download 48717899263 --name Cheems-Launcher-cheems.20; then break; fi
+            if gh release download cheems-sidebar-native-21 --pattern '*.apk' --pattern SHA256SUMS --skip-existing; then break; fi
             sleep 15
           done
           sha256sum -c SHA256SUMS
