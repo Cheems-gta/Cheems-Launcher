@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.widget.FrameLayout;
 import java.io.File;
 
 public final class GameActivity extends Activity {
@@ -41,31 +42,28 @@ public final class GameActivity extends Activity {
             showResult("游戏会话已失效，请回首页重新启动。");
             return;
         }
+        FrameLayout layer = new FrameLayout(this);
         SurfaceView game = new SurfaceView(this);
+        layer.addView(game);
         game.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override public void surfaceCreated(SurfaceHolder holder) { }
 
             @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
-                if (!started && width > 0 && height > 0) startGame(holder.getSurface(), extras.getString("workingDirectory"));
+                if (!started && width > 0 && height > 0) {
+                    startGame(holder.getSurface(), extras.getString("workingDirectory"),
+                            layer, game, extras.getString("controlLayout"));
+                }
             }
 
             @Override public void surfaceDestroyed(SurfaceHolder holder) {
-                if (started && !completed) GameControls.send(6, 0, 0, 0);
+                if (controls != null && !completed) GameControls.send(6, 0, 0, 0);
             }
         });
-        android.widget.FrameLayout layer = new android.widget.FrameLayout(this);
-        layer.addView(game);
-        try {
-            System.load(new File(runtimeFolder(getFilesDir()), "graphics/libglfw.so").getAbsolutePath());
-        } catch (LinkageError error) {
-            showResult("设备无法加载 GLFW 窗口组件（-36）\n" + GameExitReport.describe(this, 0));
-            return;
-        }
-        controls = new GameControls(this, layer, game, extras.getString("controlLayout"));
         setContentView(layer);
     }
 
-    private void startGame(Surface surface, String workingDirectory) {
+    private void startGame(Surface surface, String workingDirectory, FrameLayout layer,
+                           SurfaceView game, String layout) {
         started = true;
         GameHandoff.Plan plan = pending;
         pending = null;
@@ -73,7 +71,21 @@ public final class GameActivity extends Activity {
         new Thread(() -> {
             int result;
             try {
+                System.load(new File(directory, "graphics/libglfw.so").getAbsolutePath());
+            } catch (LinkageError failure) {
+                java.util.Arrays.fill(plan.gameArguments, null);
+                complete(-36);
+                return;
+            }
+            try {
                 System.load(new File(directory, "libcheemsprobe.so").getAbsolutePath());
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) controls = new GameControls(this, layer, game, layout);
+                });
+                if (!surface.isValid()) {
+                    complete(-17);
+                    return;
+                }
                 result = launchVanilla(directory.getAbsolutePath(), surface, plan.classpath,
                         plan.gameArguments, plan.logOption, workingDirectory);
             } catch (LinkageError failure) {
@@ -81,22 +93,27 @@ public final class GameActivity extends Activity {
             } finally {
                 java.util.Arrays.fill(plan.gameArguments, null);
             }
-            int outcome = result;
-            runOnUiThread(() -> {
-                completed = true;
-                if (isFinishing() || isDestroyed()) return;
-                if (outcome == 0) finishNormally();
-                else {
-                    String detail = switch (outcome) {
-                        case -11, -12, -13, -14, -22, -30 -> "Java 21 运行环境初始化失败";
-                        case -17, -23 -> "游戏图形窗口初始化失败";
-                        case -35 -> "无法打开游戏目录";
-                        default -> "Minecraft 客户端启动失败";
-                    };
-                    showResult(detail + "（" + outcome + "）\n" + GameExitReport.describe(this, 0));
-                }
-            });
+            complete(result);
         }, "CheemsGame").start();
+    }
+
+    private void complete(int outcome) {
+        runOnUiThread(() -> {
+            completed = true;
+            if (isFinishing() || isDestroyed()) return;
+            if (outcome == 0) {
+                finishNormally();
+            } else {
+                String detail = switch (outcome) {
+                    case -11, -12, -13, -14, -22, -30 -> "Java 21 运行环境初始化失败";
+                    case -17, -23 -> "游戏图形窗口初始化失败";
+                    case -35 -> "无法打开游戏目录";
+                    case -36 -> "设备无法加载 GLFW 窗口组件";
+                    default -> "Minecraft 客户端启动失败";
+                };
+                showResult(detail + "（" + outcome + "）\n" + GameExitReport.describe(this, 0));
+            }
+        });
     }
 
     private void finishNormally() {

@@ -72,12 +72,27 @@ public final class CheemsActivity extends FlutterActivity {
                     });
                     break;
                 case "launch":
-                    try {
-                        launch(call);
-                        result.success(null);
-                    } catch (Exception failure) {
-                        result.error("launch_failed", "启动资料无效或账号会话已过期", null);
-                    }
+                    worker.execute(() -> {
+                        try {
+                            Intent game = prepareGameLaunch(call);
+                            runOnUiThread(() -> {
+                                if (isFinishing() || isDestroyed()) {
+                                    result.error("launch_cancelled", "启动请求已取消", null);
+                                    return;
+                                }
+                                try {
+                                    gameStartedAt = System.currentTimeMillis();
+                                    startActivityForResult(game, GAME_REQUEST);
+                                    result.success(null);
+                                } catch (RuntimeException failure) {
+                                    result.error("launch_failed", "无法打开游戏进程", null);
+                                }
+                            });
+                        } catch (Exception failure) {
+                            runOnUiThread(() ->
+                                result.error("launch_failed", "启动资料无效或账号会话已过期", null));
+                        }
+                    });
                     break;
                 default: result.notImplemented();
             }
@@ -99,7 +114,7 @@ public final class CheemsActivity extends FlutterActivity {
         });
     }
 
-    private void launch(MethodCall call) throws IOException {
+    private Intent prepareGameLaunch(MethodCall call) throws IOException {
         List<String> jars = call.argument("classpath");
         List<String> arguments = call.argument("arguments");
         Number expires = call.argument("expires");
@@ -138,8 +153,7 @@ public final class CheemsActivity extends FlutterActivity {
         if (layout == null || layout.length() > 65536) throw new IOException();
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
-        gameStartedAt = System.currentTimeMillis();
-        startActivityForResult(new Intent(this, GameActivity.class).putExtras(extras), GAME_REQUEST);
+        return new Intent(this, GameActivity.class).putExtras(extras);
     }
 
     @Override protected void onDestroy() {
