@@ -3,6 +3,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
 import 'catalog.dart';
 import 'game_launch_plan.dart';
+import 'game_start_settings.dart';
 import 'browser_sign_in.dart';
 import 'microsoft_auth.dart';
 import 'runtime_probe.dart';
@@ -68,6 +69,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
+    'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
     'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
     'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
     'expires': (offlineProfile == null ? session!.expiresAt :

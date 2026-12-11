@@ -17,6 +17,19 @@ typedef jint (*CreateVm)(JavaVM **, void **, void *);
 
 typedef void (*AttachGlfw)(const CheemsGlfwSurface *);
 
+typedef struct {
+    jobject activity;
+    jmethodID stage;
+    int heap_mib;
+    bool compatibility;
+} GameStartup;
+
+static void record_stage(JNIEnv *env, const GameStartup *startup, int stage) {
+    if (startup->stage == NULL) return;
+    (*env)->CallVoidMethod(env, startup->activity, startup->stage, (jint)stage);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+
 static bool bind_surface(void *handle, bool current) {
     CheemsWindow *window = handle;
     EGLSurface surface = current ? window->surface : EGL_NO_SURFACE;
@@ -89,11 +102,14 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
 }
 
 static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpath,
-                    jobjectArray arguments, const char *game_log, const char *working_directory, bool entry_check) {
+                    jobjectArray arguments, const char *game_log, const char *working_directory, bool entry_check,
+                    const GameStartup *startup) {
     char jvm_path[1024], java_path[1024], home[1024], probe_classpath[4096];
     char *game_option = NULL;
     char jna_path[1024], audio_path[1024];
-    char library_path[1024], gl_library[1024], glfw_library[1024];
+    char library_path[1024], gl_library[1024], glfw_library[1024], heap[32];
+    record_stage(android, startup, startup->compatibility ? 7 : 4);
+    snprintf(heap, sizeof(heap), "-Xmx%dm", startup->heap_mib);
     snprintf(jvm_path, sizeof(jvm_path), "%s/jre/lib/server/libjvm.so", root);
     snprintf(java_path, sizeof(java_path), "%s/jre/lib/libjava.so", root);
     snprintf(home, sizeof(home), "-Djava.home=%s/jre", root);
@@ -134,7 +150,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         {user_home, NULL}, {java_tmp, NULL}, {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
-        {"-Xms16m", NULL}, {game_classpath && !entry_check ? "-Xmx768m" : "-Xmx128m", NULL},
+        {"-Xms16m", NULL}, {heap, NULL},
         {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}
     };
     jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 1;
@@ -148,6 +164,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
 
     jint result = -15;
     if (game_classpath) {
+        record_stage(android, startup, startup->compatibility ? 6 : 5);
         result = invoke_client(env, android, arguments);
     } else {
         jclass probe = (*env)->FindClass(env, "Probe");
@@ -166,16 +183,34 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
 }
 
 static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const char *classpath,
-                           jobjectArray arguments, const char *log_option, const char *working_directory, bool entry_check) {
+                           jobjectArray arguments, const char *log_option, const char *working_directory, bool entry_check,
+                           GameStartup startup) {
     jint result = -17;
     ANativeWindow *native_window = ANativeWindow_fromSurface(env, surface);
     if (native_window != NULL) {
-        CheemsWindow window;
+        CheemsWindow window = {0};
         char renderer[1024], cache[1024];
         snprintf(renderer, sizeof(renderer), "%s/graphics/libmobileglues.so", root);
         snprintf(cache, sizeof(cache), "%s/mobileglues", root);
         setenv("MG_DIR_PATH", cache, 1);
-        if (cheems_window_open(&window, native_window, renderer)) {
+        int view_width = ANativeWindow_getWidth(native_window);
+        int view_height = ANativeWindow_getHeight(native_window);
+        int target_width = view_width;
+        int target_height = view_height;
+        bool ready = false;
+        if (!startup.compatibility && view_width > 0 && view_height > 0) {
+            record_stage(env, &startup, 2);
+            ready = cheems_window_open(&window, native_window, renderer, 0, 0);
+            if (!ready) cheems_window_close(&window);
+        }
+        if (!ready && view_width > 0 && view_height > 0) {
+            startup.compatibility = true;
+            target_width = (view_width * 2 + 2) / 3;
+            target_height = (view_height * 2 + 2) / 3;
+            record_stage(env, &startup, 3);
+            ready = cheems_window_open(&window, native_window, renderer, target_width, target_height);
+        }
+        if (ready) {
             char glfw_path[1024];
             snprintf(glfw_path, sizeof(glfw_path), "%s/graphics/libglfw.so", root);
             void *glfw = dlopen(glfw_path, RTLD_NOW | RTLD_LOCAL);
@@ -185,10 +220,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
             } else {
                 CheemsGlfwSurface target = {
                     &window, bind_surface, swap_surface, set_interval, find_graphics_proc,
-                    ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window)
+                    target_width, target_height,
+                    (double)target_width / view_width, (double)target_height / view_height
                 };
                 attach(&target);
-                result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check);
+                result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
                 attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);
@@ -204,13 +240,13 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
     (void)type;
     const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
     if (root == NULL) return -10;
-    jint result = run_on_surface(env, root, surface, NULL, NULL, NULL, NULL, false);
+    jint result = run_on_surface(env, root, surface, NULL, NULL, NULL, NULL, false, (GameStartup){.heap_mib = 128});
     (*env)->ReleaseStringUTFChars(env, directory, root);
     return result;
 }
 
 static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring classpath,
-                   jobjectArray arguments, jstring logging, jstring working_directory, bool entry_check) {
+                   jobjectArray arguments, jstring logging, jstring working_directory, bool entry_check, GameStartup startup) {
     if (!directory || !surface || !classpath || !arguments || !logging) return -10;
     const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
     if (root == NULL) return -10;
@@ -218,7 +254,7 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
     const char *log = jars ? (*env)->GetStringUTFChars(env, logging, NULL) : NULL;
     const char *working = log && working_directory ? (*env)->GetStringUTFChars(env, working_directory, NULL) : NULL;
     jint result = log && (!working_directory || working)
-        ? run_on_surface(env, root, surface, jars, arguments, log, working, entry_check) : -10;
+        ? run_on_surface(env, root, surface, jars, arguments, log, working, entry_check, startup) : -10;
     if (working) (*env)->ReleaseStringUTFChars(env, working_directory, working);
     if (log) (*env)->ReleaseStringUTFChars(env, logging, log);
     if (jars) (*env)->ReleaseStringUTFChars(env, classpath, jars);
@@ -227,15 +263,19 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
 }
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchVanilla(
-        JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging, jstring working_directory) {
-    (void)type;
-    return launch(env, directory, surface, classpath, arguments, logging, working_directory, false);
+        JNIEnv *env, jobject activity, jstring directory, jobject surface, jstring classpath,
+        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility) {
+    jclass type = (*env)->GetObjectClass(env, activity);
+    if (!type) return -10;
+    jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
+    if (!stage) return -10;
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility};
+    return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeClientEntry(
         JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
         jobjectArray arguments, jstring logging) {
     (void)type;
-    return launch(env, directory, surface, classpath, arguments, logging, NULL, true);
+    return launch(env, directory, surface, classpath, arguments, logging, NULL, true, (GameStartup){.heap_mib = 128});
 }

@@ -10,6 +10,7 @@ typedef struct {
     void (*interval)(void *window, int interval);
     void (*(*proc)(void *window, const char *name))(void);
     int width, height;
+    double cursor_scale_x, cursor_scale_y;
 } CheemsGlfwSurface;
 
 #endif

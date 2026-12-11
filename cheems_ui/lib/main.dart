@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog.dart';
 import 'build_info.dart';
+import 'game_start_settings.dart';
 import 'controls_editor.dart';
 import 'version_details_page.dart';
 import 'start_game_button.dart';
@@ -503,7 +504,9 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
     ListTile(title: const Text('构建版本'), subtitle: Text(launcherVersion)),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
-    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21')),
+    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 · 自动分配内存')),
+    GameStartSettings(key: ValueKey(defaultVersion?.id ?? runtimeVersion.id),
+      version: defaultVersion?.id ?? runtimeVersion.id),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
 }
 

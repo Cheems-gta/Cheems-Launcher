@@ -1,14 +1,44 @@
 package win.cheems.independent;
 
+import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.app.ApplicationExitInfo;
 import android.content.Context;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.os.Build;
 import android.system.Os;
 import android.system.OsConstants;
 
 final class GameExitReport {
     private GameExitReport() {}
+
+    static void show(Activity activity, String report, Runnable close) {
+        var dialog = new AlertDialog.Builder(activity).setTitle("Minecraft 启动中断")
+                .setMessage(report)
+                .setNeutralButton("复制诊断", (window, which) -> {
+                    ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
+                    if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Cheems 启动诊断", report));
+                    if (close != null) close.run();
+                })
+                .setPositiveButton("关闭", (window, which) -> { if (close != null) close.run(); });
+        if (close != null) dialog.setOnCancelListener(window -> close.run());
+        dialog.show();
+    }
+
+    static String stage(int value) {
+        return switch (value) {
+            case 1 -> "载入 Android 窗口库";
+            case 2 -> "初始化 MobileGlues 图形窗口";
+            case 3 -> "使用低分辨率重新初始化图形窗口";
+            case 4 -> "启动 Java 21";
+            case 5 -> "运行 Minecraft 客户端";
+            case 6 -> "运行 Minecraft 客户端（低分辨率）";
+            case 7 -> "启动 Java 21（低分辨率）";
+            default -> "未记录到启动阶段";
+        };
+    }
 
     static String describe(Context context, long startedAt) {
         String reason = "未取得安卓退出记录";
@@ -28,6 +58,11 @@ final class GameExitReport {
                             default -> "游戏进程退出";
                         };
                         reason += "（退出类型 " + exit.getReason() + "，状态 " + exit.getStatus() + "）";
+                        byte[] summary = exit.getProcessStateSummary();
+                        if (summary != null && summary.length == 3) {
+                            int heap = Byte.toUnsignedInt(summary[1]) * 256 + Byte.toUnsignedInt(summary[2]);
+                            reason += "\n" + stage(summary[0]) + " · Java 堆上限 " + heap + " MiB";
+                        }
                         break;
                     }
                 }

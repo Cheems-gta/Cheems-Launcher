@@ -1,7 +1,9 @@
 package win.cheems.independent;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.os.Build;
+import androidx.annotation.Keep;
 import android.os.Bundle;
 import android.view.Surface;
 import android.view.SurfaceHolder;
@@ -15,9 +17,27 @@ public final class GameActivity extends Activity {
     private GameControls controls;
     private boolean started;
     private boolean completed;
+    private int stage;
+    private int heapMiB;
+    private boolean compatibilityGraphics;
+
+    @Keep
+    private void recordStage(int value) {
+        stage = value;
+        if (Build.VERSION.SDK_INT >= 30) {
+            ActivityManager manager = getSystemService(ActivityManager.class);
+            if (manager != null) {
+                try {
+                    manager.setProcessStateSummary(new byte[]{(byte)value, (byte)(heapMiB >> 8), (byte)heapMiB});
+                } catch (RuntimeException unavailable) {
+                    // Process summaries are diagnostic only. The local stage still applies.
+                }
+            }
+        }
+    }
 
     static File runtimeFolder(File files) {
-        return new File(files, "game-runtime-2");
+        return new File(files, "game-runtime-3");
     }
 
     static boolean hasRuntime(File folder) {
@@ -30,8 +50,9 @@ public final class GameActivity extends Activity {
         return true;
     }
 
-    private static native int launchVanilla(String directory, Surface surface, String classpath,
-                                            String[] arguments, String logOption, String workingDirectory);
+    private native int launchVanilla(String directory, Surface surface, String classpath,
+                                            String[] arguments, String logOption, String workingDirectory,
+                                            int heapMiB, boolean compatibilityGraphics);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,6 +63,8 @@ public final class GameActivity extends Activity {
             showResult("游戏会话已失效，请回首页重新启动。");
             return;
         }
+        heapMiB = extras.getInt("heapMiB", 768);
+        compatibilityGraphics = extras.getBoolean("compatibilityGraphics");
         FrameLayout layer = new FrameLayout(this);
         SurfaceView game = new SurfaceView(this);
         layer.addView(game);
@@ -70,6 +93,7 @@ public final class GameActivity extends Activity {
         File directory = runtimeFolder(getFilesDir());
         new Thread(() -> {
             int result;
+            recordStage(1);
             try {
                 System.load(new File(directory, "graphics/libglfw.so").getAbsolutePath());
             } catch (LinkageError failure) {
@@ -87,7 +111,7 @@ public final class GameActivity extends Activity {
                     return;
                 }
                 result = launchVanilla(directory.getAbsolutePath(), surface, plan.classpath,
-                        plan.gameArguments, plan.logOption, workingDirectory);
+                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics);
             } catch (LinkageError failure) {
                 result = -30;
             } finally {
@@ -111,7 +135,8 @@ public final class GameActivity extends Activity {
                     case -36 -> "设备无法加载 GLFW 窗口组件";
                     default -> "Minecraft 客户端启动失败";
                 };
-                showResult(detail + "（" + outcome + "）\n" + GameExitReport.describe(this, 0));
+                showResult(detail + "（" + outcome + "）\n" + GameExitReport.stage(stage)
+                        + " · Java 堆上限 " + heapMiB + " MiB\n" + GameExitReport.describe(this, 0));
             }
         });
     }
@@ -123,8 +148,7 @@ public final class GameActivity extends Activity {
 
     private void showResult(String message) {
         setResult(RESULT_OK);
-        new AlertDialog.Builder(this).setMessage(message).setPositiveButton("返回首页", (dialog, which) -> finish())
-                .setOnCancelListener(dialog -> finish()).show();
+        GameExitReport.show(this, message, this::finish);
     }
 
     @Override public void onBackPressed() {

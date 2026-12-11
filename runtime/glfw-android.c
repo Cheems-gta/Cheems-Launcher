@@ -104,8 +104,10 @@ void cheemsGlfwPollInput(void) {
                 break;
             case 2:
                 if (!grabbed) {
-                    _glfwSetCursorPosNull(game_window, e.x, e.y);
-                    _glfwInputCursorPos(game_window, e.x, e.y);
+                    double x = e.x * android_surface.cursor_scale_x;
+                    double y = e.y * android_surface.cursor_scale_y;
+                    _glfwSetCursorPosNull(game_window, x, y);
+                    _glfwInputCursorPos(game_window, x, y);
                 }
                 break;
             case 3:

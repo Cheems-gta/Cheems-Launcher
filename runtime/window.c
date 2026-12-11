@@ -2,7 +2,7 @@
 
 #include <dlfcn.h>
 
-bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer) {
+bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height) {
     static const EGLint config_attributes[] = {
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE
@@ -38,7 +38,7 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
             || !choose_config(window->display, config_attributes, &config, 1, &matches)
             || matches != 1
             || !config_attrib(window->display, config, EGL_NATIVE_VISUAL_ID, &format)
-            || ANativeWindow_setBuffersGeometry(native_window, 0, 0, format) != 0) return false;
+            || ANativeWindow_setBuffersGeometry(native_window, width, height, format) != 0) return false;
 
     window->surface = create_surface(window->display, config, native_window, NULL);
     if (window->surface == EGL_NO_SURFACE) return false;

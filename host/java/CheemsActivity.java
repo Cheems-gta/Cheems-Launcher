@@ -1,8 +1,6 @@
 package win.cheems.independent;
 
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -39,14 +37,7 @@ public final class CheemsActivity extends FlutterActivity {
         getWindow().getDecorView().postDelayed(() -> {
             if (isFinishing() || isDestroyed() || attempt != gameStartedAt) return;
             String report = GameExitReport.describe(this, attempt);
-            new AlertDialog.Builder(this).setTitle("Minecraft 启动中断")
-                    .setMessage(report)
-                    .setNeutralButton("复制诊断", (dialog, which) -> {
-                        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
-                        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Cheems 启动诊断", report));
-                    })
-                    .setPositiveButton("关闭", null)
-                    .show();
+            GameExitReport.show(this, report, null);
         }, 800);
     }
 
@@ -153,6 +144,14 @@ public final class CheemsActivity extends FlutterActivity {
         if (layout == null || layout.length() > 65536) throw new IOException();
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
+        extras.putString("gameVersion", version);
+        boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
+        extras.putBoolean("compatibilityGraphics", compatibility);
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ActivityManager manager = getSystemService(ActivityManager.class);
+        if (manager != null) manager.getMemoryInfo(memory);
+        extras.putInt("heapMiB", GameMemory.heapMiB(
+                memory.totalMem, memory.availMem, memory.threshold, compatibility));
         return new Intent(this, GameActivity.class).putExtras(extras);
     }
 
