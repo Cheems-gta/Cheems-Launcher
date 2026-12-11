@@ -30,21 +30,19 @@ Future<void> main() async {
       ));
     }
   }
-  if (fclBackend) listenToFcl();
   runApp(const CheemsApp());
 }
 class CheemsApp extends StatelessWidget {
   const CheemsApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Cheems Launcher', debugShowCheckedModeBanner: false,
-    navigatorKey: cheemsNavigator,
+    title: standaloneAppName, debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff397b60)),
       scaffoldBackgroundColor: const Color(0xfff5f9f7),
       cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.all(4)),
       appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0)),
-    home: fclBackend ? const FclSetup(child: LauncherHome()) : const LauncherHome());
+    home: const LauncherHome());
 }
 class LauncherHome extends StatefulWidget {
   const LauncherHome({super.key});
@@ -273,7 +271,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       extendBodyBehindAppBar: true,
       appBar:AppBar(toolbarHeight:toolbarHeight,
         flexibleSpace: ColoredBox(color: Colors.white.withValues(alpha:.42)),
-        title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Text('Cheems Launcher',style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))]),
+        title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Text(standaloneAppName,style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))]),
         actions:[IconButton(onPressed:()=>setState(()=>page=3),tooltip:'外观设置',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
       body: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(child: LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath)),
@@ -502,14 +500,9 @@ class _LauncherHomeState extends State<LauncherHome> {
     ListTile(leading:const Icon(Icons.person_outline),title:const Text('本地昵称'),subtitle:Text(profileName.isEmpty?'尚未创建':profileName),onTap:editProfile),
     const Divider(),
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
-    ListTile(title: const Text('构建版本'), subtitle: Text('v$launcherVersion · $shortBuildSha')),
+    ListTile(title: const Text('构建版本'), subtitle: Text(launcherVersion)),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
-    const ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
-    if (fclBackend) ...[
-      const ListTile(title: Text('游戏运行环境'), subtitle: Text('启动时自动准备 Java 8、17、21 或 25')),
-      const ListTile(leading: Icon(Icons.gamepad_outlined), title: Text('虚拟按键'),
-        subtitle: Text('启动游戏后，可在游戏内菜单编辑触屏布局')),
-    ] else
+    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 · Minecraft 1.21.1')),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
 }
 
