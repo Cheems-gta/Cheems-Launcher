@@ -18,14 +18,19 @@ import io.flutter.plugin.common.MethodChannel;
 public final class CheemsActivity extends FlutterActivity {
     private static final int GAME_REQUEST = 21;
     private long gameStartedAt;
+    private String gameVersion;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state != null) gameStartedAt = state.getLong("gameStartedAt");
+        if (state != null) {
+            gameStartedAt = state.getLong("gameStartedAt");
+            gameVersion = state.getString("gameVersion");
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putLong("gameStartedAt", gameStartedAt);
+        state.putString("gameVersion", gameVersion);
         super.onSaveInstanceState(state);
     }
 
@@ -34,11 +39,20 @@ public final class CheemsActivity extends FlutterActivity {
         if (request != GAME_REQUEST || result == RESULT_OK) return;
         long attempt = gameStartedAt;
         // The activity result can arrive just before Android records the process exit.
+        String version = gameVersion;
         getWindow().getDecorView().postDelayed(() -> {
             if (isFinishing() || isDestroyed() || attempt != gameStartedAt) return;
-            String report = GameExitReport.describe(this, attempt);
-            GameExitReport.show(this, report, null);
-        }, 800);
+            worker.execute(() -> {
+                String reason = GameExitReport.describe(this, attempt);
+                String hint = version == null ? "" :
+                        GameExitReport.logHint(new File(getFilesDir(), "instances/" + version), attempt);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed() && attempt == gameStartedAt) {
+                        GameExitReport.show(this, reason + hint, null);
+                    }
+                });
+            });
+        }, 1500);
     }
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -73,6 +87,7 @@ public final class CheemsActivity extends FlutterActivity {
                                 }
                                 try {
                                     gameStartedAt = System.currentTimeMillis();
+                                    gameVersion = game.getStringExtra("gameVersion");
                                     startActivityForResult(game, GAME_REQUEST);
                                     result.success(null);
                                 } catch (RuntimeException failure) {

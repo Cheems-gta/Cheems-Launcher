@@ -10,6 +10,10 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import android.system.Os;
 import android.system.OsConstants;
+import java.io.File;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
 
 final class GameExitReport {
     private GameExitReport() {}
@@ -38,6 +42,30 @@ final class GameExitReport {
             case 7 -> "启动 Java 21（低分辨率）";
             default -> "未记录到启动阶段";
         };
+    }
+
+    static String logHint(File gameDirectory, long startedAt) {
+        File log = new File(gameDirectory, "logs/latest.log");
+        if (startedAt <= 0 || !log.isFile() || log.lastModified() < startedAt) return "";
+        try (var stream = new RandomAccessFile(log, "r")) {
+            long end = stream.length();
+            long start = Math.max(0, end - 65536);
+            stream.seek(start);
+            byte[] tail = new byte[(int)(end - start)];
+            stream.readFully(tail);
+            String logText = new String(tail, StandardCharsets.UTF_8);
+            String marker = "";
+            if (logText.contains("java.lang.OutOfMemoryError")) marker = "Java 内存分配失败";
+            else if (logText.contains("GLFW error") && logText.contains("Failed to create window")) {
+                marker = "GLFW 窗口创建失败";
+            } else if (logText.contains("java.lang.UnsatisfiedLinkError")) {
+                marker = "至少一个原生库加载失败";
+            }
+            // Report only fixed categories. The original log can contain account and server details.
+            return marker.isEmpty() ? "" : "\n游戏日志线索 · " + marker;
+        } catch (IOException unavailable) {
+            return "";
+        }
     }
 
     static String describe(Context context, long startedAt) {
