@@ -63,8 +63,12 @@ for _ in range(70):
         break
     # Advance Minecraft's first-run screen without issuing Android Back.
     if "accessibility" in words.lower() or "narrator" in words.lower():
-        width, _ = image_size()
+        width, height = image_size()
         position = find_label("continue")
+        if position is None and (width, height) == (640, 320):
+            # The Continue button is centered at y=296 in the fixed emulator
+            # viewport. The pixelated label frequently disappears from OCR.
+            position = 296
         if position is not None:
             adb("shell", "input", "tap", str(width // 2), str(position))
     time.sleep(3)
