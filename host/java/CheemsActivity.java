@@ -44,11 +44,13 @@ public final class CheemsActivity extends FlutterActivity {
             if (isFinishing() || isDestroyed() || attempt != gameStartedAt) return;
             worker.execute(() -> {
                 String reason = GameExitReport.describe(this, attempt);
-                String hint = version == null ? "" :
-                        GameExitReport.logHint(new File(getFilesDir(), "instances/" + version), attempt);
+                File instance = version == null ? null : new File(getFilesDir(), "instances/" + version);
+                String stage = instance == null || reason.contains("Java 堆上限") ? "" :
+                        GameExitReport.lastStage(instance, attempt);
+                String hint = instance == null ? "" : GameExitReport.logHint(instance, attempt);
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed() && attempt == gameStartedAt) {
-                        GameExitReport.show(this, reason + hint, null);
+                        GameExitReport.show(this, reason + stage + hint, null);
                     }
                 });
             });
@@ -88,6 +90,7 @@ public final class CheemsActivity extends FlutterActivity {
                                 try {
                                     gameStartedAt = System.currentTimeMillis();
                                     gameVersion = game.getStringExtra("gameVersion");
+                                    game.putExtra("gameAttempt", gameStartedAt);
                                     startActivityForResult(game, GAME_REQUEST);
                                     result.success(null);
                                 } catch (RuntimeException failure) {

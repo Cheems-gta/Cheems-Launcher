@@ -10,6 +10,10 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import android.system.Os;
 import android.system.OsConstants;
+import android.util.AtomicFile;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.FileOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -42,6 +46,32 @@ final class GameExitReport {
             case 7 -> "启动 Java 21（低分辨率）";
             default -> "未记录到启动阶段";
         };
+    }
+
+    static void rememberStage(File instance, long attempt, int stage, int heap) {
+        AtomicFile state = new AtomicFile(new File(instance, ".cheems-launch-state"));
+        FileOutputStream output = null;
+        try {
+            output = state.startWrite();
+            DataOutputStream data = new DataOutputStream(output);
+            data.writeLong(attempt);
+            data.writeInt(stage);
+            data.writeInt(heap);
+            data.flush();
+            state.finishWrite(output);
+        } catch (IOException ignored) {
+            if (output != null) state.failWrite(output);
+        }
+    }
+
+    static String lastStage(File instance, long attempt) {
+        AtomicFile state = new AtomicFile(new File(instance, ".cheems-launch-state"));
+        try (var input = new DataInputStream(state.openRead())) {
+            if (attempt <= 0 || input.readLong() != attempt) return "";
+            return "\n最后启动阶段 · " + stage(input.readInt()) + " · Java 堆上限 " + input.readInt() + " MiB";
+        } catch (IOException unavailable) {
+            return "";
+        }
     }
 
     static String logHint(File gameDirectory, long startedAt) {

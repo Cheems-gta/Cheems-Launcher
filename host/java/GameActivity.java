@@ -26,6 +26,9 @@ public final class GameActivity extends Activity {
     @Keep
     private void recordStage(int value) {
         stage = value;
+        if (workingDirectory != null) {
+            GameExitReport.rememberStage(new File(workingDirectory), startedAt, stage, heapMiB);
+        }
         if (Build.VERSION.SDK_INT >= 30) {
             ActivityManager manager = getSystemService(ActivityManager.class);
             if (manager != null) {
@@ -91,7 +94,7 @@ public final class GameActivity extends Activity {
                            SurfaceView game, String layout) {
         started = true;
         this.workingDirectory = workingDirectory;
-        startedAt = System.currentTimeMillis();
+        startedAt = getIntent().getLongExtra("gameAttempt", 0);
         GameHandoff.Plan plan = pending;
         pending = null;
         File directory = runtimeFolder(getFilesDir());
