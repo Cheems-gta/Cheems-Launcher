@@ -1,4 +1,4 @@
-name: Cheems diagnostic after game exit
+name: Cheems Android 37 ARM64 game diagnostics
 on:
   push:
     branches: [sidebar-device-test]
@@ -6,59 +6,53 @@ permissions:
   actions: read
   contents: read
 jobs:
-  demo:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - version: '1.21.1'
-            api: 34
-            target: default
-            pages: 4096
-          - version: '1.21.1'
-            api: 36
-            target: google_apis_ps16k
-            pages: 16384
+  device:
+    runs-on: macos-15
+    timeout-minutes: 35
     env:
-      CHEEMS_TEST_VERSION: ${{ matrix.version }}
-      CHEEMS_TEST_PAGES: ${{ matrix.pages }}
+      CHEEMS_TEST_VERSION: '1.21.1'
+      CHEEMS_TEST_PAGES: '4096'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 1899b8e6b4547cc192b7173d6d4ccccc44d05cc1
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
           channel: stable
+          architecture: arm64
           cache: true
-      - name: Stage Mojang data with the Cheems installer
+      - name: Stage verified game files
         working-directory: cheems_ui
         run: |
           flutter pub get
           dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$CHEEMS_TEST_VERSION"
-      - name: Fetch the compatibility preview
+      - name: Fetch the exact tested binary
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in {1..45}; do
-            if gh release download cheems-sidebar-native-22 --pattern '*.apk' --pattern SHA256SUMS --skip-existing; then break; fi
+          for i in {1..40}; do
+            if gh run download 48787268132 -n Cheems-Launcher-cheems.23; then break; fi
             sleep 15
           done
-          sha256sum -c SHA256SUMS
-      - run: sudo chmod a+rw /dev/kvm
+          shasum -a 256 -c SHA256SUMS
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
-          arch: x86_64
-          target: ${{ matrix.target }}
+          api-level: '37.0'
+          arch: arm64-v8a
+          target: google_apis
           ram-size: 4096M
           disk-size: 8192M
-          script: bash host/game-smoke.sh
+          emulator-boot-timeout: 650
+          emulator-options: -accel off -no-snapshot -no-window -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none
+          script: |
+            adb shell getprop ro.product.cpu.abi | tr -d '\r' | grep -Fx arm64-v8a
+            bash host/game-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: real-game-screen-${{ matrix.version }}-${{ matrix.pages }}
+          name: arm64-client-and-trace
           path: |
-            game-test.png
             crash-report.png
+            game-test.png
           if-no-files-found: ignore
