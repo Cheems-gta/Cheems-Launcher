@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="Cheems 游戏测试版" android:icon="@drawable/cheems_launcher"
-        android:allowBackup="false">
+        android:allowBackup="false" android:pageSizeCompat="enabled">
         <activity android:name="win.cheems.independent.CheemsActivity" android:exported="true"
             android:launchMode="singleTop" android:screenOrientation="sensorLandscape"
             android:theme="@style/LaunchTheme" android:hardwareAccelerated="true"
