@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 app = Path(sys.argv[1]) / "android/app/build.gradle.kts"
 s = app.read_text().replace("minSdk = flutter.minSdkVersion", "minSdk = 26").replace(
-    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.standalone.compat"')
-assert 'applicationId = "win.cheems.standalone.compat"' in s
+    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.standalone.compatibility"')
+assert 'applicationId = "win.cheems.standalone.compatibility"' in s
 assert 'minSdk = 26' in s
 app.write_text(s)
 PY
@@ -29,6 +29,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.5.0-cheems.21 --build-number 1371 \
-  --dart-define=BUILD_SHA=cheems21 --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
+  --build-name 1.3.5.0-cheems.21.1 --build-number 1372 \
+  --dart-define=BUILD_SHA=cheems211 --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"

@@ -36,17 +36,17 @@ jobs:
         run: bash host/build.sh "$RUNNER_TEMP/cheems-app"
       - name: Verify app contents
         run: |
-          cp "$RUNNER_TEMP/cheems-app/build/app/outputs/flutter-apk/app-release.apk" Cheems-Launcher-cheems.21.apk
-          python3 host/verify-apk.py Cheems-Launcher-cheems.21.apk
+          cp "$RUNNER_TEMP/cheems-app/build/app/outputs/flutter-apk/app-release.apk" Cheems-Launcher-cheems.21.1.apk
+          python3 host/verify-apk.py Cheems-Launcher-cheems.21.1.apk
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
-          "$aapt" dump badging Cheems-Launcher-cheems.21.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='win.cheems.standalone.compat'" "$RUNNER_TEMP/badging.txt"
+          "$aapt" dump badging Cheems-Launcher-cheems.21.1.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='win.cheems.standalone.compatibility'" "$RUNNER_TEMP/badging.txt"
           grep -F "application-label:'Cheems 兼容测试版'" "$RUNNER_TEMP/badging.txt"
           if grep -Fq 'android.permission.MANAGE_EXTERNAL_STORAGE' "$RUNNER_TEMP/badging.txt"; then
             echo 'All-files permission must be absent from the standalone APK'
             exit 1
           fi
-          sha256sum Cheems-Launcher-cheems.21.apk > SHA256SUMS
+          sha256sum Cheems-Launcher-cheems.21.1.apk > SHA256SUMS
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -55,9 +55,9 @@ jobs:
           script: bash host/smoke.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.21
+          name: Cheems-Launcher-cheems.21.1
           path: |
-            Cheems-Launcher-cheems.21.apk
+            Cheems-Launcher-cheems.21.1.apk
             SHA256SUMS
             cheems-home.png
             cheems-settings.png
@@ -71,13 +71,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.21
+          name: Cheems-Launcher-cheems.21.1
       - name: Attach the smoke-tested migration APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release create cheems-sidebar-native-21 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Cheems Launcher · 侧栏版图形兼容预览 21" \
-            --notes "安装后从桌面打开「Cheems 兼容测试版」，设置里的构建版本是 cheems.21。沿用原侧栏界面和微软登录，可与稳定版并排安装。可为每个版本选低分辨率兼容模式。自动分配 Java 内存，诊断包含退出原因、阶段和内存上限。Forge 和 NeoForge 仍在迁移。" \
-            Cheems-Launcher-cheems.21.apk SHA256SUMS cheems-home.png cheems-settings.png
+          gh release create cheems-sidebar-native-21.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Cheems Launcher · 侧栏版图形兼容预览 21.1" \
+            --notes "安装后从桌面打开「Cheems 兼容测试版」，设置里的构建版本是 cheems.21.1。沿用原侧栏界面和微软登录，可与稳定版并排安装。可为每个版本选低分辨率兼容模式。自动分配 Java 内存，诊断包含退出原因、阶段和内存上限。Forge 和 NeoForge 仍在迁移。" \
+            Cheems-Launcher-cheems.21.1.apk SHA256SUMS cheems-home.png cheems-settings.png

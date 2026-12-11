@@ -18,6 +18,14 @@ start = text.index('        if (ctxconfig->source == GLFW_NATIVE_CONTEXT_API')
 end = text.index('        if (!_glfwRefreshContextAttribs', start)
 text = text[:start] + '        if (!cheemsGlfwContext(window, ctxconfig))\n            return GLFW_FALSE;\n\n' + text[end:]
 text = text.replace('void _glfwPollEventsNull(void)\n{\n}', 'void cheemsGlfwPollInput(void);\nvoid _glfwPollEventsNull(void)\n{\n    cheemsGlfwPollInput();\n}')
+# Minecraft can request a desktop window size or fullscreen monitor mode.
+# Android owns the buffer size of the one Surface supplied to the bridge.
+for name in ("_glfwSetWindowSizeNull", "_glfwSetWindowMonitorNull"):
+    begin = text.index("{", text.index("void " + name + "(")) + 1
+    text = text[:begin] + "\n    if (cheemsGlfwHasSurface(window))\n        return;\n" + text[begin:]
+text = text.replace("GLFWbool cheemsGlfwContext(_GLFWwindow*, const _GLFWctxconfig*);",
+                    "GLFWbool cheemsGlfwContext(_GLFWwindow*, const _GLFWctxconfig*);\n"
+                    "GLFWbool cheemsGlfwHasSurface(_GLFWwindow*);")
 window.write_text(text)
 PY
 cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"

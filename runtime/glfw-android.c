@@ -11,6 +11,10 @@ GLFWAPI void cheemsGlfwAttach(const CheemsGlfwSurface *surface) {
     if (surface) glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
 }
 
+GLFWbool cheemsGlfwHasSurface(_GLFWwindow *window) {
+    return game_window == window && android_surface.window != NULL;
+}
+
 static GLFWglproc get_proc_address(const char *name) {
     return android_surface.proc(android_surface.window, name);
 }

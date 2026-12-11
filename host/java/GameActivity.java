@@ -37,7 +37,7 @@ public final class GameActivity extends Activity {
     }
 
     static File runtimeFolder(File files) {
-        return new File(files, "game-runtime-3");
+        return new File(files, "game-runtime-4");
     }
 
     static boolean hasRuntime(File folder) {

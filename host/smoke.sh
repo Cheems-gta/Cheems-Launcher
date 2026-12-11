@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -eu
-adb install Cheems-Launcher-cheems.21.apk
+adb install Cheems-Launcher-cheems.21.1.apk
 adb shell wm size 1280x720
 adb shell wm density 160
-adb shell am start -W -n win.cheems.standalone.compat/win.cheems.independent.CheemsActivity
+adb shell am start -W -n win.cheems.standalone.compatibility/win.cheems.independent.CheemsActivity
 for i in {1..30}; do
   adb shell uiautomator dump /sdcard/cheems.xml >/dev/null 2>&1 || continue
   adb shell cat /sdcard/cheems.xml > "$RUNNER_TEMP/cheems-ui.xml"
@@ -28,7 +28,7 @@ PY_SMOKE
     adb shell input swipe 950 560 950 310 350
     adb shell uiautomator dump /sdcard/cheems-settings.xml >/dev/null
     adb shell cat /sdcard/cheems-settings.xml > "$RUNNER_TEMP/cheems-settings.xml"
-    grep -Fq 'cheems.21' "$RUNNER_TEMP/cheems-settings.xml"
+    grep -Fq 'cheems.21.1' "$RUNNER_TEMP/cheems-settings.xml"
     adb exec-out screencap -p > cheems-settings.png
     exit 0
   fi
