@@ -39,7 +39,7 @@ for _ in range(110):
     time.sleep(3)
 else:
     print(words[-800:])
-    log = "/data/user/0/win.cheems.migration/files/instances/1.21.1/logs/latest.log"
+    log = "/data/user/0/win.cheems.standalone/files/instances/1.21.1/logs/latest.log"
     print(adb("shell", "tail", "-80", log, check=False)[-4000:])
     print(adb("shell","dumpsys","activity","activities",check=False).split("mResumedActivity")[-1][:220])
     raise RuntimeError("Minecraft demo menu not verified")
