@@ -60,6 +60,12 @@ else:
     if outcome.startswith("<?xml"):
         labels = [node.get("text", "") for node in ET.fromstring(outcome).iter("node")
                   if node.get("text", "").strip()]
+    anr = adb("shell", "dumpsys", "activity", "lastanr", check=False)
+    print(anr[:4500])
+    dump = adb("shell", "logcat", "-d", "-b", "events", "-t", "1500", check=False)
+    for row in dump.splitlines():
+        if "win.cheems.standalone.preview" in row and re.search(r'am_(?:anr|crash|kill|proc_died|low_memory)', row):
+            print(row)
     fail(f"{version} demo menu unavailable. Screen text: {' | '.join(labels)[:400]}")
 
 if version == "1.21.1":
