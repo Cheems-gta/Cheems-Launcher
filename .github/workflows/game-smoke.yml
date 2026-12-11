@@ -35,15 +35,15 @@ jobs:
         run: |
           flutter pub get
           dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$CHEEMS_TEST_VERSION"
-      - name: Fetch the publicly distributed build
+      - name: Fetch the APK with background startup preparation
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..45}; do
-            if gh release download cheems-sidebar-native-20 --pattern '*.apk' --skip-existing; then break; fi
+            if gh run download 48717899263 --name Cheems-Launcher-cheems.20; then break; fi
             sleep 15
           done
-          test -s Cheems-Launcher-cheems.20.apk
+          sha256sum -c SHA256SUMS
       - run: sudo chmod a+rw /dev/kvm && sudo apt-get install -y tesseract-ocr
       - uses: reactivecircus/android-emulator-runner@v2
         with:
