@@ -107,9 +107,11 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
   }
   final details = VersionDetails.parse(bytes, id);
   final requiredMajor = details.javaMajor ?? 8;
-  final runtimeMajor = requiredMajor == 16 ? 17 : requiredMajor;
-  if (![8,17,21].contains(runtimeMajor) || details.mainClass != 'net.minecraft.client.main.Main') {
-    throw LaunchPlanFailure('暂不支持此版本的 Java 或游戏入口（Java $requiredMajor）');
+  if (requiredMajor != 21) {
+    throw LaunchPlanFailure('该版本要求 Java $requiredMajor，当前内置 Java 21。请从支持的版本列表选择。');
+  }
+  if (details.mainClass != 'net.minecraft.client.main.Main') {
+    throw const LaunchPlanFailure('当前运行层仅支持原版 Minecraft 游戏入口。');
   }
   final metadata = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
   final plan = AndroidGamePlan.parse(bytes);
@@ -157,7 +159,7 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
     throw const LaunchPlanFailure('required_auth_arguments_missing');
   }
   return AndroidLaunchPlan._(
-    version:id, mainClass:details.mainClass, javaMajor:runtimeMajor,
+    version:id, mainClass:details.mainClass, javaMajor:requiredMajor,
     gameDirectory:'$canonicalRoot/instances/$id',
     assetsDirectory:'$canonicalRoot/assets', assetIndex:safeVersionId(index['id'] as String),
     portableClasspath:paths, gameArgumentTemplates:templates,

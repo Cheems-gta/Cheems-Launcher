@@ -18,6 +18,8 @@ public final class GameActivity extends Activity {
     private boolean started;
     private boolean completed;
     private int stage;
+    private long startedAt;
+    private String workingDirectory;
     private int heapMiB;
     private boolean compatibilityGraphics;
 
@@ -88,6 +90,8 @@ public final class GameActivity extends Activity {
     private void startGame(Surface surface, String workingDirectory, FrameLayout layer,
                            SurfaceView game, String layout) {
         started = true;
+        this.workingDirectory = workingDirectory;
+        startedAt = System.currentTimeMillis();
         GameHandoff.Plan plan = pending;
         pending = null;
         File directory = runtimeFolder(getFilesDir());
@@ -122,6 +126,8 @@ public final class GameActivity extends Activity {
     }
 
     private void complete(int outcome) {
+        String hint = outcome == 0 || workingDirectory == null ? "" :
+                GameExitReport.logHint(new File(workingDirectory), startedAt);
         runOnUiThread(() -> {
             completed = true;
             if (isFinishing() || isDestroyed()) return;
@@ -136,7 +142,7 @@ public final class GameActivity extends Activity {
                     default -> "Minecraft 客户端启动失败";
                 };
                 showResult(detail + "（" + outcome + "）\n" + GameExitReport.stage(stage)
-                        + " · Java 堆上限 " + heapMiB + " MiB\n" + GameExitReport.describe(this, 0));
+                        + " · Java 堆上限 " + heapMiB + " MiB\n" + GameExitReport.describe(this, 0) + hint);
             }
         });
     }

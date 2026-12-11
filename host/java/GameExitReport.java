@@ -53,16 +53,8 @@ final class GameExitReport {
             stream.seek(start);
             byte[] tail = new byte[(int)(end - start)];
             stream.readFully(tail);
-            String logText = new String(tail, StandardCharsets.UTF_8);
-            String marker = "";
-            if (logText.contains("java.lang.OutOfMemoryError")) marker = "Java 内存分配失败";
-            else if (logText.contains("GLFW error") && logText.contains("Failed to create window")) {
-                marker = "GLFW 窗口创建失败";
-            } else if (logText.contains("java.lang.UnsatisfiedLinkError")) {
-                marker = "至少一个原生库加载失败";
-            }
-            // Report only fixed categories. The original log can contain account and server details.
-            return marker.isEmpty() ? "" : "\n游戏日志线索 · " + marker;
+            GameCrashAnalysis cause = GameCrashAnalysis.fromLog(new String(tail, StandardCharsets.UTF_8));
+            return cause == null ? "" : cause.report();
         } catch (IOException unavailable) {
             return "";
         }

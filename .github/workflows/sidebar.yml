@@ -24,9 +24,10 @@ jobs:
           cache: true
       - name: Test mod import, removal and failed batch recovery
         run: |
-          javac -d "$RUNNER_TEMP/cheems-mod-test" host/java/{ModLibrary,GameMemory}.java host/test/{ModLibraryCheck,GameMemoryCheck}.java
+          javac -d "$RUNNER_TEMP/cheems-mod-test" host/java/{ModLibrary,GameMemory,GameCrashAnalysis}.java host/test/{ModLibraryCheck,GameMemoryCheck,GameCrashAnalysisCheck}.java
           java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.ModLibraryCheck
           java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.GameMemoryCheck
+          java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.GameCrashAnalysisCheck
       - name: Test sidebar, authentication and verified game plan
         working-directory: cheems_ui
         run: |
