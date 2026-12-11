@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 app = Path(sys.argv[1]) / "android/app/build.gradle.kts"
 s = app.read_text().replace("minSdk = flutter.minSdkVersion", "minSdk = 26").replace(
-    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.standalone.diagnostics"')
-assert 'applicationId = "win.cheems.standalone.diagnostics"' in s
+    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.standalone.nativetrace"')
+assert 'applicationId = "win.cheems.standalone.nativetrace"' in s
 assert 'minSdk = 26' in s
+s += '\ndependencies { implementation("com.google.protobuf:protobuf-javalite:4.33.5") }\n'
 app.write_text(s)
 PY
 ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
@@ -29,6 +30,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.5.0-cheems.22 --build-number 1373 \
-  --dart-define=BUILD_SHA=cheems22 --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
+  --build-name 1.3.5.0-cheems.23 --build-number 1374 \
+  --dart-define=BUILD_SHA=cheems23 --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"

@@ -28,6 +28,13 @@ jobs:
           java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.ModLibraryCheck
           java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.GameMemoryCheck
           java -ea -cp "$RUNNER_TEMP/cheems-mod-test" win.cheems.independent.GameCrashAnalysisCheck
+      - name: Test native tombstone decoding
+        run: |
+          jar="$RUNNER_TEMP/protobuf.jar"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar -o "$jar"
+          echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
+          javac -cp "$jar" -d "$RUNNER_TEMP/cheems-mod-test" host/java/NativeCrashTrace.java host/test/NativeCrashTraceCheck.java
+          java -ea -cp "$RUNNER_TEMP/cheems-mod-test:$jar" win.cheems.independent.NativeCrashTraceCheck
       - name: Test sidebar, authentication and verified game plan
         working-directory: cheems_ui
         run: |
@@ -37,17 +44,17 @@ jobs:
         run: bash host/build.sh "$RUNNER_TEMP/cheems-app"
       - name: Verify app contents
         run: |
-          cp "$RUNNER_TEMP/cheems-app/build/app/outputs/flutter-apk/app-release.apk" Cheems-Launcher-cheems.22.apk
-          python3 host/verify-apk.py Cheems-Launcher-cheems.22.apk
+          cp "$RUNNER_TEMP/cheems-app/build/app/outputs/flutter-apk/app-release.apk" Cheems-Launcher-cheems.23.apk
+          python3 host/verify-apk.py Cheems-Launcher-cheems.23.apk
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
-          "$aapt" dump badging Cheems-Launcher-cheems.22.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='win.cheems.standalone.diagnostics'" "$RUNNER_TEMP/badging.txt"
-          grep -F "application-label:'Cheems 稳定性测试版'" "$RUNNER_TEMP/badging.txt"
+          "$aapt" dump badging Cheems-Launcher-cheems.23.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='win.cheems.standalone.nativetrace'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'Cheems 原生诊断版'" "$RUNNER_TEMP/badging.txt"
           if grep -Fq 'android.permission.MANAGE_EXTERNAL_STORAGE' "$RUNNER_TEMP/badging.txt"; then
             echo 'All-files permission must be absent from the standalone APK'
             exit 1
           fi
-          sha256sum Cheems-Launcher-cheems.22.apk > SHA256SUMS
+          sha256sum Cheems-Launcher-cheems.23.apk > SHA256SUMS
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -56,29 +63,69 @@ jobs:
           script: bash host/smoke.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.22
+          name: Cheems-Launcher-cheems.23
           path: |
-            Cheems-Launcher-cheems.22.apk
+            Cheems-Launcher-cheems.23.apk
             SHA256SUMS
             cheems-home.png
             cheems-settings.png
 
+  native-trace:
+    runs-on: ubuntu-latest
+    needs: android
+    timeout-minutes: 35
+    env:
+      CHEEMS_TEST_VERSION: '1.21.1'
+      CHEEMS_TEST_PAGES: '4096'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cheems-Launcher-cheems.23
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Stage verified official client files
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$CHEEMS_TEST_VERSION"
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8192M
+          script: bash host/game-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-crash-screen
+          path: |
+            crash-report.png
+            game-test.png
+          if-no-files-found: ignore
+
   release:
     if: contains(github.event.head_commit.message, '[preview]')
-    needs: android
+    needs: [android, native-trace]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.22
+          name: Cheems-Launcher-cheems.23
       - name: Attach the smoke-tested migration APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          gh release create cheems-sidebar-native-22 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Cheems Launcher · 侧栏版稳定性测试版 22" \
-            --notes "安装后从桌面打开「Cheems 稳定性测试版」，设置里的构建版本是 cheems.22。沿用原侧栏界面和微软登录，可与稳定版并排安装。可为每个版本选低分辨率兼容模式。自动分配 Java 内存，诊断包含退出原因、阶段和内存上限，并针对可识别的日志原因给出处理办法。Forge 和 NeoForge 仍在迁移。" \
-            Cheems-Launcher-cheems.22.apk SHA256SUMS cheems-home.png cheems-settings.png
+          gh release create cheems-sidebar-native-23 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Cheems Launcher · 原生崩溃诊断版 23" \
+            --notes "在 Android 12 及更新系统上，游戏发生原生崩溃时可复制系统提供的崩溃线程库名、相对偏移和已识别的终止原因。本诊断版与 cheems.22 并排安装，存档和账号缓存各自独立。" \
+            Cheems-Launcher-cheems.23.apk SHA256SUMS cheems-home.png cheems-settings.png

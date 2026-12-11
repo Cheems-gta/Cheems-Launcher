@@ -90,35 +90,62 @@ final class GameExitReport {
         }
     }
 
+    private static final String MISSING_TRACE = "\n系统未提供可读取的原生调用栈";
+
+    private static String nativeDetail(ApplicationExitInfo exit) {
+        if (Build.VERSION.SDK_INT < 31 || exit.getReason() != ApplicationExitInfo.REASON_CRASH_NATIVE) return "";
+        try (var trace = exit.getTraceInputStream()) {
+            if (trace != null) {
+                String detail = NativeCrashTrace.read(trace);
+                if (!detail.isEmpty()) return detail;
+            }
+        } catch (IOException | RuntimeException unavailable) {
+            // Android may rotate the tombstone independently of the process exit record.
+        }
+        return MISSING_TRACE;
+    }
+
     static String describe(Context context, long startedAt) {
+        String device = "\nAndroid API " + Build.VERSION.SDK_INT + " · " + Build.SUPPORTED_ABIS[0]
+                + " · 内存页 " + Os.sysconf(OsConstants._SC_PAGESIZE) + " 字节";
         String reason = "未取得安卓退出记录";
         if (Build.VERSION.SDK_INT >= 30 && startedAt > 0) {
             ActivityManager manager = context.getSystemService(ActivityManager.class);
             if (manager != null) {
                 String gameProcess = context.getPackageName() + ":game";
-                for (ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 16)) {
-                    if (gameProcess.equals(exit.getProcessName()) && exit.getTimestamp() >= startedAt) {
-                        reason = switch (exit.getReason()) {
-                            case ApplicationExitInfo.REASON_CRASH -> "Java 崩溃";
-                            case ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生组件崩溃";
-                            case ApplicationExitInfo.REASON_LOW_MEMORY -> "系统因内存不足结束了游戏";
-                            case ApplicationExitInfo.REASON_ANR -> "游戏无响应";
-                            case ApplicationExitInfo.REASON_SIGNALED -> "游戏被系统信号终止";
-                            case ApplicationExitInfo.REASON_EXIT_SELF -> "游戏进程主动退出";
-                            default -> "游戏进程退出";
-                        };
-                        reason += "（退出类型 " + exit.getReason() + "，状态 " + exit.getStatus() + "）";
-                        byte[] summary = exit.getProcessStateSummary();
-                        if (summary != null && summary.length == 3) {
-                            int heap = Byte.toUnsignedInt(summary[1]) * 256 + Byte.toUnsignedInt(summary[2]);
-                            reason += "\n" + stage(summary[0]) + " · Java 堆上限 " + heap + " MiB";
+                for (int poll = 0; poll < 5; poll++) {
+                    for (ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 16)) {
+                        if (gameProcess.equals(exit.getProcessName()) && exit.getTimestamp() >= startedAt) {
+                            reason = switch (exit.getReason()) {
+                                case ApplicationExitInfo.REASON_CRASH -> "Java 崩溃";
+                                case ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生组件崩溃";
+                                case ApplicationExitInfo.REASON_LOW_MEMORY -> "系统因内存不足结束了游戏";
+                                case ApplicationExitInfo.REASON_ANR -> "游戏无响应";
+                                case ApplicationExitInfo.REASON_SIGNALED -> "游戏被系统信号终止";
+                                case ApplicationExitInfo.REASON_EXIT_SELF -> "游戏进程主动退出";
+                                default -> "游戏进程退出";
+                            };
+                            reason += "（退出类型 " + exit.getReason() + "，状态 " + exit.getStatus() + "）";
+                            byte[] summary = exit.getProcessStateSummary();
+                            if (summary != null && summary.length == 3) {
+                                int heap = Byte.toUnsignedInt(summary[1]) * 256 + Byte.toUnsignedInt(summary[2]);
+                                reason += "\n" + stage(summary[0]) + " · Java 堆上限 " + heap + " MiB";
+                            }
+                            String trace = nativeDetail(exit);
+                            reason += trace;
+                            if (exit.getReason() == ApplicationExitInfo.REASON_SIGNALED
+                                    && exit.getStatus() == OsConstants.SIGABRT) {
+                                // The debuggerd tombstone can arrive after the initial signal record.
+                                break;
+                            }
+                            if (MISSING_TRACE.equals(trace)) break;
+                            return reason + device;
                         }
-                        break;
                     }
+                    if (poll < 4) android.os.SystemClock.sleep(750);
                 }
             }
         }
-        return reason + "\nAndroid API " + Build.VERSION.SDK_INT + " · " + Build.SUPPORTED_ABIS[0]
-                + " · 内存页 " + Os.sysconf(OsConstants._SC_PAGESIZE) + " 字节";
+        return reason + device;
     }
 }
