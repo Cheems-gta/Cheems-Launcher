@@ -89,7 +89,7 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
 }
 
 static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpath,
-                    jobjectArray arguments, const char *game_log, bool entry_check) {
+                    jobjectArray arguments, const char *game_log, const char *working_directory, bool entry_check) {
     char jvm_path[1024], java_path[1024], home[1024], probe_classpath[4096];
     char *game_option = NULL;
     char jna_path[1024], audio_path[1024];
@@ -115,11 +115,9 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     if (create == NULL) return -13;
 
     // The dedicated game process needs writable locations for logs, saves and library caches.
-    char working_path[PATH_MAX], working[PATH_MAX], temporary[PATH_MAX];
+    char working[PATH_MAX], temporary[PATH_MAX];
     char user_home[PATH_MAX + 32], java_tmp[PATH_MAX + 32];
-    if (snprintf(working_path, sizeof(working_path), "%s%s", root,
-                 game_classpath && !entry_check ? "/../instances/1.21.1" : "") >= (int)sizeof(working_path)
-            || !realpath(working_path, working) || chdir(working) != 0
+    if (!realpath(working_directory == NULL ? root : working_directory, working) || chdir(working) != 0
             || snprintf(temporary, sizeof(temporary), "%s/tmp", working) >= (int)sizeof(temporary)
             || (mkdir(temporary, 0700) != 0 && errno != EEXIST)
             || setenv("TMPDIR", temporary, 1) != 0 || setenv("HOME", working, 1) != 0) return -35;
@@ -168,7 +166,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
 }
 
 static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const char *classpath,
-                           jobjectArray arguments, const char *log_option, bool entry_check) {
+                           jobjectArray arguments, const char *log_option, const char *working_directory, bool entry_check) {
     jint result = -17;
     ANativeWindow *native_window = ANativeWindow_fromSurface(env, surface);
     if (native_window != NULL) {
@@ -190,7 +188,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     ANativeWindow_getWidth(native_window), ANativeWindow_getHeight(native_window)
                 };
                 attach(&target);
-                result = run_jvm(root, env, classpath, arguments, log_option, entry_check);
+                result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check);
                 attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);
@@ -206,19 +204,22 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeJava(
     (void)type;
     const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
     if (root == NULL) return -10;
-    jint result = run_on_surface(env, root, surface, NULL, NULL, NULL, false);
+    jint result = run_on_surface(env, root, surface, NULL, NULL, NULL, NULL, false);
     (*env)->ReleaseStringUTFChars(env, directory, root);
     return result;
 }
 
 static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring classpath,
-                   jobjectArray arguments, jstring logging, bool entry_check) {
+                   jobjectArray arguments, jstring logging, jstring working_directory, bool entry_check) {
     if (!directory || !surface || !classpath || !arguments || !logging) return -10;
     const char *root = (*env)->GetStringUTFChars(env, directory, NULL);
     if (root == NULL) return -10;
     const char *jars = (*env)->GetStringUTFChars(env, classpath, NULL);
     const char *log = jars ? (*env)->GetStringUTFChars(env, logging, NULL) : NULL;
-    jint result = log ? run_on_surface(env, root, surface, jars, arguments, log, entry_check) : -10;
+    const char *working = log && working_directory ? (*env)->GetStringUTFChars(env, working_directory, NULL) : NULL;
+    jint result = log && (!working_directory || working)
+        ? run_on_surface(env, root, surface, jars, arguments, log, working, entry_check) : -10;
+    if (working) (*env)->ReleaseStringUTFChars(env, working_directory, working);
     if (log) (*env)->ReleaseStringUTFChars(env, logging, log);
     if (jars) (*env)->ReleaseStringUTFChars(env, classpath, jars);
     (*env)->ReleaseStringUTFChars(env, directory, root);
@@ -227,14 +228,14 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchVanilla(
         JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging) {
+        jobjectArray arguments, jstring logging, jstring working_directory) {
     (void)type;
-    return launch(env, directory, surface, classpath, arguments, logging, false);
+    return launch(env, directory, surface, classpath, arguments, logging, working_directory, false);
 }
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_PadCheck_probeClientEntry(
         JNIEnv *env, jclass type, jstring directory, jobject surface, jstring classpath,
         jobjectArray arguments, jstring logging) {
     (void)type;
-    return launch(env, directory, surface, classpath, arguments, logging, true);
+    return launch(env, directory, surface, classpath, arguments, logging, NULL, true);
 }

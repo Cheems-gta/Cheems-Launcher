@@ -176,7 +176,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         if (!fclBackend) {
           final savedVersionId = selected?.id ?? saved;
           for(final v in result.versions) {
-            if(v.id==savedVersionId){selected=v;break;}
+            if(v.id==savedVersionId && standaloneVersions.contains(v.id)){selected=v;break;}
           }
         }
       });
@@ -426,8 +426,9 @@ class _LauncherHomeState extends State<LauncherHome> {
     if (fclBackend) return installedVersions();
     final list = [
       ...localVersions.where((version) => version.id.toLowerCase().contains(query.trim().toLowerCase())),
-      ...(catalog?.search(query,releasesOnly) ?? []).where((version) =>
-        localVersions.every((installed) => installed.id != version.id)),
+      ...(catalog?.search(query,releasesOnly) ??
+        [if (runtimeVersion.id.contains(query.trim())) runtimeVersion]).where((version) =>
+        standaloneVersions.contains(version.id) && localVersions.every((installed) => installed.id != version.id)),
     ];
     final search=TextField(controller:searchController,onChanged:(value)=>setState(()=>query=value),
       decoration:const InputDecoration(isDense:true,prefixIcon:Icon(Icons.search),hintText:'搜索版本号',border:OutlineInputBorder()));
@@ -502,7 +503,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
     ListTile(title: const Text('构建版本'), subtitle: Text(launcherVersion)),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
-    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 · Minecraft 1.21.1')),
+    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21')),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
 }
 

@@ -35,8 +35,8 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
     }
     return;
   }
-  if (version.id != runtimeVersion.id) {
-    throw const LaunchPlanFailure('此迁移版支持启动原版 1.21.1');
+  if (!standaloneVersions.contains(version.id)) {
+    throw const LaunchPlanFailure('此版本还未适配 Cheems 安卓运行层');
   }
   const channel = MethodChannel('win.cheems/game');
   final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory(),
@@ -67,6 +67,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   }
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
+    'version': version.id,
     'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
     'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
     'expires': (offlineProfile == null ? session!.expiresAt :

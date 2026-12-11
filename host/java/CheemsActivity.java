@@ -1,5 +1,8 @@
 package win.cheems.independent;
 
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -15,6 +18,38 @@ import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 
 public final class CheemsActivity extends FlutterActivity {
+    private static final int GAME_REQUEST = 21;
+    private long gameStartedAt;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (state != null) gameStartedAt = state.getLong("gameStartedAt");
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putLong("gameStartedAt", gameStartedAt);
+        super.onSaveInstanceState(state);
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != GAME_REQUEST || result == RESULT_OK) return;
+        long attempt = gameStartedAt;
+        // The activity result can arrive just before Android records the process exit.
+        getWindow().getDecorView().postDelayed(() -> {
+            if (isFinishing() || isDestroyed() || attempt != gameStartedAt) return;
+            String report = GameExitReport.describe(this, attempt);
+            new AlertDialog.Builder(this).setTitle("Minecraft 启动中断")
+                    .setMessage(report)
+                    .setNeutralButton("复制诊断", (dialog, which) -> {
+                        ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+                        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Cheems 启动诊断", report));
+                    })
+                    .setPositiveButton("关闭", null)
+                    .show();
+        }, 800);
+    }
+
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
     @Override public void configureFlutterEngine(FlutterEngine engine) {
@@ -69,7 +104,10 @@ public final class CheemsActivity extends FlutterActivity {
         List<String> arguments = call.argument("arguments");
         Number expires = call.argument("expires");
         File root = getFilesDir().getCanonicalFile();
-        File instance = new File(root, "instances/1.21.1");
+        String version = call.argument("version");
+        if (!"1.20.6".equals(version) && !"1.21.1".equals(version) && !"1.21.4".equals(version)) throw new IOException();
+        File instance = new File(root, "instances/" + version).getCanonicalFile();
+        if (!instance.getParentFile().equals(new File(root, "instances"))) throw new IOException();
         if (!instance.getPath().equals(call.argument("instance")) || jars == null || jars.isEmpty()
                 || arguments == null || expires == null || expires.longValue() <= System.currentTimeMillis()
                 || !GameActivity.hasRuntime(GameActivity.runtimeFolder(root))) throw new IOException();
@@ -99,7 +137,9 @@ public final class CheemsActivity extends FlutterActivity {
         String layout = call.argument("controls");
         if (layout == null || layout.length() > 65536) throw new IOException();
         extras.putString("controlLayout", layout);
-        startActivity(new Intent(this, GameActivity.class).putExtras(extras));
+        extras.putString("workingDirectory", instance.getPath());
+        gameStartedAt = System.currentTimeMillis();
+        startActivityForResult(new Intent(this, GameActivity.class).putExtras(extras), GAME_REQUEST);
     }
 
     @Override protected void onDestroy() {
