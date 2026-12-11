@@ -1,4 +1,4 @@
-name: Cheems official demo menu
+name: Cheems diagnostic after game exit
 on:
   push:
     branches: [sidebar-device-test]
@@ -45,7 +45,7 @@ jobs:
             sleep 15
           done
           sha256sum -c SHA256SUMS
-      - run: sudo chmod a+rw /dev/kvm && sudo apt-get install -y tesseract-ocr
+      - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -60,6 +60,5 @@ jobs:
           name: real-game-screen-${{ matrix.version }}-${{ matrix.pages }}
           path: |
             game-test.png
-            demo-world.png
             crash-report.png
           if-no-files-found: ignore
