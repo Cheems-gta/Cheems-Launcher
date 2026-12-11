@@ -8,6 +8,12 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.20.6', '1.21.1', '1.21.4']
+    env:
+      CHEEMS_TEST_VERSION: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -19,16 +25,16 @@ jobs:
         working-directory: cheems_ui
         run: |
           flutter pub get
-          dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data"
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$CHEEMS_TEST_VERSION"
       - name: Fetch the publicly distributed build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..45}; do
-            if gh release download cheems-sidebar-native-19.1 --pattern '*.apk' --skip-existing; then break; fi
+            if gh release download cheems-sidebar-native-20 --pattern '*.apk' --skip-existing; then break; fi
             sleep 15
           done
-          test -s Cheems-Launcher-cheems.19.1.apk
+          test -s Cheems-Launcher-cheems.20.apk
       - run: sudo chmod a+rw /dev/kvm && sudo apt-get install -y tesseract-ocr
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -41,6 +47,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: real-game-screen
-          path: game-test.png
+          name: real-game-screen-${{ matrix.version }}
+          path: |
+            game-test.png
+            crash-report.png
           if-no-files-found: ignore
