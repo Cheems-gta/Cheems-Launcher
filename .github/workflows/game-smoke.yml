@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..45}; do
-            if gh release download cheems-sidebar-native-21 --pattern '*.apk' --pattern SHA256SUMS --skip-existing; then break; fi
+            if gh release download cheems-sidebar-native-21.1 --pattern '*.apk' --pattern SHA256SUMS --skip-existing; then break; fi
             sleep 15
           done
           sha256sum -c SHA256SUMS

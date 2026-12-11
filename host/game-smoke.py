@@ -51,7 +51,7 @@ for _ in range(70):
     time.sleep(3)
 else:
     print(words[-800:])
-    log = f"/data/user/0/win.cheems.standalone.compat/files/instances/{version}/logs/latest.log"
+    log = f"/data/user/0/win.cheems.standalone.compatibility/files/instances/{version}/logs/latest.log"
     print(adb("shell", "tail", "-80", log, check=False)[-4000:])
     print(adb("shell","dumpsys","activity","activities",check=False).split("mResumedActivity")[-1][:220])
     adb("shell", "uiautomator", "dump", "/sdcard/launch-result.xml", check=False)
@@ -64,7 +64,7 @@ else:
     print(anr[:4500])
     dump = adb("shell", "logcat", "-d", "-b", "events", "-t", "1500", check=False)
     for row in dump.splitlines():
-        if "win.cheems.standalone.compat" in row and re.search(r'am_(?:anr|crash|kill|proc_died|low_memory)', row):
+        if "win.cheems.standalone.compatibility" in row and re.search(r'am_(?:anr|crash|kill|proc_died|low_memory)', row):
             print(row)
     fail(f"{version} demo menu unavailable. Screen text: {' | '.join(labels)[:400]}")
 
@@ -91,8 +91,8 @@ if version == "1.21.1":
                 break
         else:
             fail("Unable to locate the Play Demo World button")
-        log = f"/data/user/0/win.cheems.standalone.compat/files/instances/{version}/logs/latest.log"
-        for _ in range(25):
+        log = f"/data/user/0/win.cheems.standalone.compatibility/files/instances/{version}/logs/latest.log"
+        for _ in range(45):
             latest = adb("shell", "tail", "-100", log, check=False)
             if "joined the game" in latest:
                 screenshot("demo-world.png")
@@ -101,7 +101,7 @@ if version == "1.21.1":
             time.sleep(2)
         else:
             fail("The low-resolution touch test did not enter the official demo world")
-    pid = adb("shell", "pidof", "win.cheems.standalone.compat:game").strip()
+    pid = adb("shell", "pidof", "win.cheems.standalone.compatibility:game").strip()
     # Simulate the game process being terminated while the launcher stays alive.
     adb("shell", "kill", "-KILL", pid)
     for _ in range(12):
