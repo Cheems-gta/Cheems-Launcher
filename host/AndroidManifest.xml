@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="Cheems 原生诊断版" android:icon="@drawable/cheems_launcher"
+    <application android:label="Cheems Launcher" android:icon="@drawable/cheems_launcher"
         android:allowBackup="false" android:pageSizeCompat="enabled">
         <activity android:name="win.cheems.independent.CheemsActivity" android:exported="true"
             android:launchMode="singleTop" android:screenOrientation="sensorLandscape"

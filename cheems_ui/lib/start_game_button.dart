@@ -71,7 +71,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
     'version': version.id,
     'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
     'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
-    'arguments': offlineProfile == null ? plan.argumentsFor(session!) : plan.argumentsForOffline(offlineProfile),
+    ...plan.androidArguments(session, offlineProfile),
     'expires': (offlineProfile == null ? session!.expiresAt :
         DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
   });

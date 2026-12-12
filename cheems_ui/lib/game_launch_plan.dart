@@ -51,17 +51,39 @@ class AndroidLaunchPlan {
     '--disableMultiplayer', '--disableChat',
   ];
 
-  List<String> _resolveArguments(OfflineGameProfile profile, {
+  Map<String,String> _fields(OfflineGameProfile profile, {
     required String accessToken, required String clientId, String? xboxUserId,
     String userType = 'msa',
   }) {
-    final fields = <String,String>{
+    return <String,String>{
       'user_properties':'{}', 'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
       'auth_access_token':accessToken, 'clientid':clientId,
       'version_name':version, 'version_type':'release', 'user_type':userType,
       'game_directory':gameDirectory, 'assets_root':assetsDirectory,
       'assets_index_name':assetIndex, if (xboxUserId != null) 'auth_xuid':xboxUserId,
     };
+  }
+
+  // The Android host uses HMCLCore to expand these verified templates.
+  // No token is serialized in the plan, intent, profile list or logs.
+  Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline) {
+    if (offline == null) requireVerifiedSession(session);
+    return {
+      'templates': gameArgumentTemplates,
+      'mode': offline == null ? 'online' : offline.demo ? 'trial' : 'owned',
+      'fields': offline != null
+          ? _fields(offline, accessToken:'0', clientId:'', userType:'legacy')
+          : _fields(session!.offlineProfile, accessToken:session.accessTokenForLaunch(),
+              clientId:session.clientId, xboxUserId:session.xboxUserId),
+    };
+  }
+
+  List<String> _resolveArguments(OfflineGameProfile profile, {
+    required String accessToken, required String clientId, String? xboxUserId,
+    String userType = 'msa',
+  }) {
+    final fields = _fields(profile, accessToken:accessToken, clientId:clientId,
+        xboxUserId:xboxUserId, userType:userType);
     final values = <String>[];
     for (var i = 0; i < gameArgumentTemplates.length; i++) {
       final template = gameArgumentTemplates[i];

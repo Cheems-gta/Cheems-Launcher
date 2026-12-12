@@ -43,7 +43,8 @@ public final class CheemsActivity extends FlutterActivity {
         getWindow().getDecorView().postDelayed(() -> {
             if (isFinishing() || isDestroyed() || attempt != gameStartedAt) return;
             worker.execute(() -> {
-                String reason = GameExitReport.describe(this, attempt);
+                String reason = GameExitReport.describe(this, attempt, true);
+                if (reason.isEmpty()) return;
                 File instance = version == null ? null : new File(getFilesDir(), "instances/" + version);
                 String stage = instance == null || reason.contains("Java 堆上限") ? "" :
                         GameExitReport.lastStage(instance, attempt);
@@ -125,7 +126,8 @@ public final class CheemsActivity extends FlutterActivity {
 
     private Intent prepareGameLaunch(MethodCall call) throws IOException {
         List<String> jars = call.argument("classpath");
-        List<String> arguments = call.argument("arguments");
+        List<String> arguments = LaunchArguments.resolve(call.argument("templates"),
+                call.argument("fields"), call.argument("mode"));
         Number expires = call.argument("expires");
         File root = getFilesDir().getCanonicalFile();
         String version = call.argument("version");

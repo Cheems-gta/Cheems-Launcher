@@ -9,16 +9,29 @@ main="$project/android/app/src/main"
 cp host/AndroidManifest.xml "$main/AndroidManifest.xml"
 mkdir -p "$main/java/win/cheems/independent" "$main/assets/runtime"
 cp host/java/*.java "$main/java/win/cheems/independent/"
+mkdir -p "$main/java/org/jackhuang/hmcl/game" "$main/assets/notices"
+cp host/hmcl/*.java "$main/java/org/jackhuang/hmcl/game/"
+cp host/hmcl/LICENSE "$main/assets/notices/HMCL-LICENSE"
+cp host/hmcl/README.md "$main/assets/notices/HMCL.md"
+cp LICENSE "$main/assets/notices/Cheems-LICENSE"
 cp host/launcher.webp "$main/res/drawable/cheems_launcher.webp"
 python3 - "$project" <<'PY'
 import sys
 from pathlib import Path
 app = Path(sys.argv[1]) / "android/app/build.gradle.kts"
 s = app.read_text().replace("minSdk = flutter.minSdkVersion", "minSdk = 26").replace(
-    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.standalone.nativetrace"')
-assert 'applicationId = "win.cheems.standalone.nativetrace"' in s
+    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.launcher.autonomous"')
+assert 'applicationId = "win.cheems.launcher.autonomous"' in s
 assert 'minSdk = 26' in s
 s += '\ndependencies { implementation("com.google.protobuf:protobuf-javalite:4.33.5") }\n'
+s += """
+android {
+    buildTypes.getByName("release") {
+        proguardFiles("cheems.pro")
+    }
+}
+"""
+(app.parent/"cheems.pro").write_text("-keep class org.jackhuang.hmcl.game.** { *; }\n-keep class win.cheems.independent.** { *; }\n")
 app.write_text(s)
 PY
 ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
@@ -30,6 +43,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.5.0-cheems.23 --build-number 1374 \
-  --dart-define=BUILD_SHA=cheems23 --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
+  --build-name 1.3.5.0-cheems.25 --build-number 1377 \
+  --dart-define=BUILD_SHA="${GITHUB_SHA:-local}" --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"
