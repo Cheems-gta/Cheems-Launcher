@@ -1,0 +1,364 @@
+--- a/FCL/build.gradle.kts
++++ b/FCL/build.gradle.kts
+@@ -80,8 +80,8 @@
+         applicationId = "win.cheems.launcher"
+         minSdk = libs.versions.minSdk.get().toInt()
+         targetSdk = libs.versions.targetSdk.get().toInt()
+-        versionCode = 1367
+-        versionName = "1.3.5.0-cheems.18"
++        versionCode = 1375
++        versionName = "1.3.5.0-cheems.24"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+         externalNativeBuild {
+             cmake {
+@@ -295,6 +295,7 @@
+ }
+ 
+ dependencies {
++    implementation("com.google.protobuf:protobuf-javalite:4.33.5")
+     add("fordebugImplementation", "win.cheems.cheems_launcher:flutter_debug:1.0")
+     add("debugImplementation", "win.cheems.cheems_launcher:flutter_debug:1.0")
+     add("releaseImplementation", "win.cheems.cheems_launcher:flutter_release:1.0")
+--- a/FCL/src/main/AndroidManifest.xml
++++ b/FCL/src/main/AndroidManifest.xml
+@@ -80,6 +80,14 @@
+             android:screenOrientation="sensorPortrait"
+             android:windowSoftInputMode="adjustResize"
+             tools:ignore="LockedOrientationActivity" />
++        <activity android:name=".activity.GameBootstrap"
++            android:exported="false" android:process=":game"
++            android:screenOrientation="sensorLandscape"
++            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" />
++        <activity android:name=".activity.CheemsGameWindow"
++            android:exported="false" android:process=":game"
++            android:screenOrientation="sensorLandscape"
++            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" />
+         <activity
+             android:name=".activity.JVMActivity"
+             android:alwaysRetainTaskState="true"
+@@ -113,6 +121,7 @@
+             android:foregroundServiceType="dataSync" />
+         <service
+             android:name="com.mio.service.GameService"
++            android:process=":game"
+             android:enabled="true"
+             android:exported="false"
+             android:foregroundServiceType="specialUse">
+--- a/FCL/src/main/java/com/tungsten/fcl/activity/CheemsActivity.kt
++++ b/FCL/src/main/java/com/tungsten/fcl/activity/CheemsActivity.kt
+@@ -70,6 +70,25 @@
+     private companion object {
+         const val LEGAL_VERSION = 1
+         const val LEGAL_KEY = "cheems_legal_agreement_version"
++    }
++
++    private val launchResult = LaunchResult(this)
++
++    override fun onCreate(state: android.os.Bundle?) {
++        super.onCreate(state)
++        launchResult.restore(state)
++    }
++
++    override fun onSaveInstanceState(state: android.os.Bundle) {
++        launchResult.save(state)
++        super.onSaveInstanceState(state)
++    }
++
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        if (requestCode == 2401 && resultCode != RESULT_OK) {
++            launchResult.report(data?.getStringExtra("failure"))
++        }
+     }
+ 
+     private lateinit var channel: MethodChannel
+@@ -248,21 +267,15 @@
+                                     reply.error("version_not_installed", null, null)
+                                     return@launch
+                                 }
+-                                val gameVersion = withContext(Dispatchers.IO) {
+-                                    repo.getGameVersion(repo.getResolvedVersion(version)).orElse(version)
+-                                }
+-                                val auth = authentication(call, gameVersion)
+                                 progress("准备 Java 运行环境")
+                                 prepareRuntime()
+-                                val setting = profile.getVersionSetting(version)
+-                                DriverPlugin.selected = DriverPlugin.driverList.find { it.driver == setting.driver }
+-                                    ?: DriverPlugin.driverList.first()
+-                                DisplayUtil.updateWindowSize(this@CheemsActivity)
+-                                val display = DisplayUtil.currentDisplayMetrics
+-                                DisplayUtil.screenWidth = window.decorView.width.takeIf { it > 0 } ?: display.widthPixels
+-                                DisplayUtil.screenHeight = window.decorView.height.takeIf { it > 0 } ?: display.heightPixels
+-                                LauncherHelper(this@CheemsActivity, profile, null, version)
+-                                    .launchFromCheems(auth, call.argument<String>("scenery") ?: "meadow", ::progress, ::choose)
++                                val directory = repo.getRunDirectory(version).absolutePath
++                                val game = Intent(this@CheemsActivity, GameBootstrap::class.java)
++                                game.putExtras(android.os.Bundle().apply {
++                                    putBinder("session", GameSession(call))
++                                    putLong("attempt", launchResult.start(directory))
++                                })
++                                startActivityForResult(game, 2401)
+                                 reply.success(null)
+                             }
+                         }
+@@ -371,44 +384,9 @@
+         version.length in 1..100 && version != "." && version != ".." &&
+             version.matches(Regex("[A-Za-z0-9_.+\\-]+"))
+ 
+-    private fun authentication(call: MethodCall, gameVersion: String): AuthInfo {
+-        val name = requireNotNull(call.argument<String>("name"))
+-        require(name.matches(Regex("[A-Za-z0-9_]{1,16}")))
+-        val id = requireNotNull(call.argument<String>("profileId")).replace("-", "")
+-        require(id.matches(Regex("[A-Fa-f0-9]{32}")))
+-        val uuid = UUID.fromString(id.replace(Regex("(.{8})(.{4})(.{4})(.{4})(.{12})"), "$1-$2-$3-$4-$5"))
+-        val token = call.argument<String>("token")
+-        if (token != null) {
+-            require(token.isNotBlank() && (call.argument<Number>("expires")?.toLong() ?: 0) > System.currentTimeMillis())
+-            return AuthInfo(name, uuid, token, AuthInfo.USER_TYPE_MSA, "{}")
+-        }
+-        val demo = call.argument<Boolean>("demo") == true
+-        val restrictOnline = GameVersionNumber.compare(gameVersion, "1.17") >= 0
+-        return object : AuthInfo(name, uuid, "0", AuthInfo.USER_TYPE_LEGACY, "{}") {
+-            override fun getLaunchArguments(options: LaunchOptions): Arguments {
+-                val arguments = Arguments()
+-                if (demo) arguments.addGameArguments("--demo")
+-                if (restrictOnline) arguments.addGameArguments("--disableMultiplayer", "--disableChat")
+-                return arguments
+-            }
+-        }
+-    }
+-
+     private fun progress(value: String) {
+         channel.invokeMethod("progress", value)
+     }
+-
+-    private suspend fun choose(message: String, buttons: List<String>): Int =
+-        suspendCancellableCoroutine { continuation ->
+-            channel.invokeMethod("choice", mapOf("message" to message, "buttons" to buttons),
+-                object : MethodChannel.Result {
+-                    override fun success(result: Any?) {
+-                        if (continuation.isActive) continuation.resume((result as? Number)?.toInt() ?: 0)
+-                    }
+-                    override fun error(code: String, message: String?, detail: Any?) = success(0)
+-                    override fun notImplemented() = success(0)
+-                })
+-        }
+ 
+     private fun archiveVersion(profile: Profile, id: String): String {
+         val repo = profile.repository
+--- a/FCL/src/main/java/com/tungsten/fcl/game/LauncherHelper.kt
++++ b/FCL/src/main/java/com/tungsten/fcl/game/LauncherHelper.kt
+@@ -36,6 +36,9 @@
+ import com.tungsten.fcl.FCLApp
+ import com.tungsten.fcl.R
+ import com.tungsten.fcl.activity.JVMActivity
++import com.tungsten.fcl.activity.GameBootstrap
++import com.tungsten.fcl.activity.GameDiagnostics
++import com.tungsten.fcl.activity.CheemsGameWindow
+ import com.tungsten.fcl.activity.MainActivity
+ import com.tungsten.fcl.control.MenuType
+ import com.tungsten.fcl.setting.DownloadProviders
+@@ -352,7 +355,12 @@
+             cursorOffset = 0.0
+         }
+         // 强制分辨率已迁移到游戏内菜单（MenuSetting），启动前同步进静态配置
+-        FCLBridge.initForceResolution(menuSetting)
++        if (context is GameBootstrap && context.lowResolution) {
++            scaleFactor = minOf(scaleFactor, 2.0 / 3.0)
++            FCLBridge.initForceResolution(null)
++        } else {
++            FCLBridge.initForceResolution(menuSetting)
++        }
+         val launchOptions =
+             repository.getLaunchOptions(
+                 selectedVersion,
+@@ -361,6 +369,9 @@
+                 scaleFactor,
+                 cursorOffset
+             )
++        if (context is GameBootstrap) {
++            GameDiagnostics.begin(context, launchOptions.maxMemory ?: 0)
++        }
+         val launcher = FCLGameLauncher(context, repository, version, authInfo, launchOptions, setting)
+ 
+         var jnaVersion: String? = null
+@@ -423,7 +434,9 @@
+     ) {
+         withContext(Dispatchers.Main) {
+             CallbackBridge.nativeSetUseInputStackQueue(version.arguments.isPresent)
+-            val intent = Intent(context, JVMActivity::class.java)
++            val intent = if (context is GameBootstrap) {
++                Intent(context, CheemsGameWindow::class.java).addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
++            } else Intent(context, JVMActivity::class.java)
+             fclBridge.scaleFactor = scaleFactor
+             fclBridge.controller = setting.controller
+             fclBridge.gameDir = repository.getRunDirectory(selectedVersion).absolutePath
+--- a/FCL/src/main/java/com/tungsten/fclauncher/FCLauncher.java
++++ b/FCL/src/main/java/com/tungsten/fclauncher/FCLauncher.java
+@@ -708,6 +708,9 @@
+         bridge.setupExitTrap(bridge);
+         FCLBridge.initializeHooks();
+         log(bridge, "Hook success");
++        if (task.equals("Minecraft")) {
++            com.tungsten.fcl.activity.GameDiagnostics.stage(config.getContext(), 10);
++        }
+         int exitCode = VMLauncher.launchJVM(args);
+         bridge.onExit(exitCode);
+     }
+@@ -735,6 +738,9 @@
+         bridge.setLogPath(config.getLogDir() + "/" + logName);
+         Thread thread = new Thread(() -> {
+             try {
++                if (task.equals("Minecraft")) {
++                    com.tungsten.fcl.activity.GameDiagnostics.stage(config.getContext(), 9);
++                }
+                 logStartInfo(config, bridge, task);
+                 if (logModList) {
+                     logModList(bridge);
+@@ -757,7 +763,12 @@
+ 
+                 // launch
+                 launch(config, bridge, task);
+-            } catch (IOException e) {
++            } catch (IOException | LinkageError | RuntimeException e) {
++                if (task.equals("Minecraft")) {
++                    bridge.onExit(-1);
++                    return;
++                }
++                if (!(e instanceof IOException)) throw new IllegalStateException(e);
+                 Logging.LOG.log(Level.SEVERE, e.toString());
+             }
+         });
+--- a/FCL/src/main/java/com/tungsten/fcl/control/GameMenu.java
++++ b/FCL/src/main/java/com/tungsten/fcl/control/GameMenu.java
+@@ -1092,6 +1092,7 @@
+ 
+     @Override
+     public void onGraphicOutput() {
++        com.tungsten.fcl.activity.GameDiagnostics.stage(activity, 11);
+         graphicOutput = true;
+         if (launchCover != null) {
+             ImageView artwork = launchCover.findViewById(R.id.cheems_loading_image);
+@@ -1169,6 +1170,11 @@
+ 
+     @Override
+     public void onExit(int exitCode) {
++        if (activity instanceof com.tungsten.fcl.activity.CheemsGameWindow) {
++            com.tungsten.fcl.activity.GameDiagnostics.finish(activity, exitCode);
++            android.os.Process.killProcess(android.os.Process.myPid());
++            return;
++        }
+         if (exitCode != 0 && fclBridge != null) {
+             JVMCrashActivity.startCrashActivity(true, activity, exitCode, fclBridge.getLogPath());
+             Logging.LOG.log(Level.INFO, "JVM crashed, start jvm crash activity to show errors now!");
+@@ -1343,7 +1349,10 @@
+                 FCLAlertDialog.Builder builder = new FCLAlertDialog.Builder(activity);
+                 builder.setAlertLevel(FCLAlertDialog.AlertLevel.ALERT);
+                 builder.setMessage(activity.getString(R.string.menu_settings_force_exit_msg));
+-                builder.setPositiveButton(() -> android.os.Process.killProcess(android.os.Process.myPid()));
++                builder.setPositiveButton(() -> {
++                    com.tungsten.fcl.activity.GameDiagnostics.finish(activity, 0);
++                    android.os.Process.killProcess(android.os.Process.myPid());
++                });
+                 builder.setNegativeButton(null);
+                 builder.setCancelable(false);
+                 builder.create().show();
+--- a/FCL/src/main/java/com/mio/service/GameService.kt
++++ b/FCL/src/main/java/com/mio/service/GameService.kt
+@@ -48,7 +48,7 @@
+     }
+ 
+     private fun buildContentIntent(): PendingIntent {
+-        val intent = Intent(this, JVMActivity::class.java).apply {
++        val intent = Intent(this, com.tungsten.fcl.activity.CheemsGameWindow::class.java).apply {
+             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+         }
+         return PendingIntent.getActivity(
+--- a/FCL/src/main/jni/jre_launcher.c
++++ b/FCL/src/main/jni/jre_launcher.c
+@@ -29,6 +29,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <pthread.h>
++#include <stdbool.h>
+ #include <unistd.h>
+ // Boardwalk: missing include
+ #include <string.h>
+@@ -123,10 +124,13 @@
+ static jint launchJVM(int margc, char **margv) {
+     void *libjli = dlopen("libjli.so", RTLD_LAZY | RTLD_GLOBAL);
+ 
++    // Keep Android debuggerd's SIGABRT handler in the isolated game process.
++    const bool android_abort = getenv("CHEEMS_ANDROID_ABORT") != NULL;
+     // Unset all signal handlers to create a good slate for JVM signal detection.
+     struct sigaction clean_sa;
+     memset(&clean_sa, 0, sizeof(struct sigaction));
+     for (int sigid = SIGHUP; sigid < NSIG; sigid++) {
++        if (android_abort && sigid == SIGABRT) continue;
+         // For some reason Android specifically checks if you set SIGSEGV to SIG_DFL.
+         // There's probably a good reason for that but the signal handler here is
+         // temporary and will be replaced by the Java VM's signal/crash handler.
+@@ -136,7 +140,7 @@
+         sigaction(sigid, &clean_sa, NULL);
+     }
+     // Set up the thread that will abort the launcher with an user-facing dialog on a signal.
+-    abort_waiter_setup();
++    if (!android_abort) abort_waiter_setup();
+ 
+     // Boardwalk: silence
+     // LOGD("JLI lib = %x", (int)libjli);
+--- a/cheems_ui/lib/main.dart
++++ b/cheems_ui/lib/main.dart
+@@ -9,6 +9,7 @@
+ import 'package:shared_preferences/shared_preferences.dart';
+ import 'catalog.dart';
+ import 'build_info.dart';
++import 'game_start_settings.dart';
+ import 'controls_editor.dart';
+ import 'version_details_page.dart';
+ import 'start_game_button.dart';
+@@ -506,6 +507,8 @@
+     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
+     const ListTile(title: Text('目标平台'), subtitle: Text('Windows / Android / Linux / iOS / iPadOS / macOS')),
+     if (fclBackend) ...[
++      if (defaultVersion != null)
++        GameStartSettings(key: ValueKey(defaultVersion!.id), version: defaultVersion!.id),
+       const ListTile(title: Text('游戏运行环境'), subtitle: Text('启动时自动准备 Java 8、17、21 或 25')),
+       const ListTile(leading: Icon(Icons.gamepad_outlined), title: Text('虚拟按键'),
+         subtitle: Text('启动游戏后，可在游戏内菜单编辑触屏布局')),
+--- a/cheems_ui/lib/start_game_button.dart
++++ b/cheems_ui/lib/start_game_button.dart
+@@ -3,6 +3,7 @@
+ import 'package:flutter/services.dart';
+ import 'catalog.dart';
+ import 'game_launch_plan.dart';
++import 'game_start_settings.dart';
+ import 'browser_sign_in.dart';
+ import 'microsoft_auth.dart';
+ import 'runtime_probe.dart';
+@@ -23,6 +24,7 @@
+       if (!active()) return;
+       await fclChannel.invokeMethod<void>('launch', {
+         'version': version.id,
++        'compatibilityGraphics': appearance.getBool(graphicsKey(version.id)) ?? false,
+         'scenery': appearance.getString('launcher_scenery') ?? 'meadow',
+         'profileId': offlineProfile?.profileId ?? session!.profileId,
+         'name': offlineProfile?.playerName ?? session!.playerName,
+--- a/cheems_ui/lib/build_info.dart
++++ b/cheems_ui/lib/build_info.dart
+@@ -1,3 +1,3 @@
+-const launcherVersion = '0.1.6-runtime';
++const launcherVersion = 'cheems.24';
+ const buildSha = String.fromEnvironment('BUILD_SHA', defaultValue: 'local');
+ String get shortBuildSha => buildSha.length > 7 ? buildSha.substring(0,7) : buildSha;
+--- a/cheems_ui/build-android-aar.sh
++++ b/cheems_ui/build-android-aar.sh
+@@ -34,7 +34,7 @@
+ keys = tuple(value.split('=')[0] + '=' for value in memory)
+ properties.write_text('\n'.join([line for line in settings if not line.startswith(keys)] + list(memory)) + '\n')
+ PY_MEMORY
+-flutter build aar --no-profile --no-release --target-platform=android-arm64 \
++flutter build aar --no-profile --no-release --target-platform=${CHEEMS_FLUTTER_ABI:-android-arm64} \
+     --dart-define=CHEEMS_FCL_BACKEND=true \
+     --dart-define=BUILD_SHA="${CHEEMS_BUILD_ID:-cheems-fcl-ui}" \
+     --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="${CHEEMS_MICROSOFT_CLIENT_ID:-}"

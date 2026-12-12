@@ -1,0 +1,650 @@
+--- a/FCL/build.gradle.kts
++++ b/FCL/build.gradle.kts
+@@ -80,8 +80,8 @@
+         applicationId = "win.cheems.launcher"
+         minSdk = libs.versions.minSdk.get().toInt()
+         targetSdk = libs.versions.targetSdk.get().toInt()
+-        versionCode = 1366
+-        versionName = "1.3.5.0-cheems.17"
++        versionCode = 1367
++        versionName = "1.3.5.0-cheems.18"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+         externalNativeBuild {
+             cmake {
+--- a/FCL/src/main/java/com/tungsten/fcl/activity/CheemsActivity.kt
++++ b/FCL/src/main/java/com/tungsten/fcl/activity/CheemsActivity.kt
+@@ -139,7 +139,7 @@
+                     reply.error("mod_catalog_failed", null, null)
+                 }
+             }
+-            "install", "launch", "installed", "localVersions", "localVersionStates", "archiveVersion", "modTarget", "installMods",
++            "install", "launch", "installed", "localVersions", "localVersionStates", "archiveVersion", "modTarget", "installMods", "listInstanceMods", "uninstallInstanceMod",
+             "loaderVersions", "installLoader", "installComponents", "installShader", "installPack" -> {
+                 if (!acceptedCheemsTerms || !hasStorage()) {
+                     reply.error("setup_required", null, null)
+@@ -217,6 +217,12 @@
+                             })
+                             "installPack" -> reply.success(installPack(profile, version, call))
+                             "installMods" -> reply.success(installMods(profile, version, call))
++                            "listInstanceMods", "uninstallInstanceMod" -> reply.success(withContext(Dispatchers.IO) {
++                                check(repo.hasVersion(version)) { "请先选择已安装的游戏实例" }
++                                val mods = repo.getModsDirectory(version)
++                                if (call.method == "listInstanceMods") CheemsMods.listInstalled(mods)
++                                else CheemsMods.uninstall(mods, requireNotNull(call.argument<String>("name")))
++                            })
+                             "installed" -> reply.success(withContext(Dispatchers.IO) {
+                                 if (repo.hasVersion(version) && !repo.getVersionRoot(version).exists()) {
+                                     repo.refreshVersions()
+--- a/FCL/src/main/java/com/tungsten/fcl/activity/CheemsMods.kt
++++ b/FCL/src/main/java/com/tungsten/fcl/activity/CheemsMods.kt
+@@ -138,6 +138,32 @@
+         }
+     }
+ 
++    private fun managedFile(name: String): Boolean =
++        fileName.matches(name.removeSuffix(".disabled"))
++
++    fun listInstalled(mods: Path): List<String> {
++        if (!Files.isDirectory(mods)) return emptyList()
++        return Files.newDirectoryStream(mods).use { entries ->
++            entries.filter { Files.isRegularFile(it, NOFOLLOW_LINKS) && managedFile(it.fileName.toString()) }
++                .map { it.fileName.toString() }.sorted()
++        }
++    }
++
++    fun uninstall(mods: Path, name: String): Boolean {
++        require(managedFile(name)) { "无效的模组文件名" }
++        val source = mods.resolve(name)
++        check(Files.isRegularFile(source, NOFOLLOW_LINKS)) { "该模组已经移除" }
++        val backup = Files.createTempDirectory(mods.resolveSibling("cheems-removed-mods")
++            .also { Files.createDirectories(it) }, "mod-")
++        try {
++            Files.move(source, backup.resolve(name))
++        } catch (failure: Exception) {
++            Files.deleteIfExists(backup)
++            throw failure
++        }
++        return true
++    }
++
+     fun install(mods: Path, files: List<File>): Int {
+         Files.createDirectories(mods)
+         val pending = files.mapNotNull { file ->
+--- a/cheems_ui/lib/featured_mods.dart
++++ b/cheems_ui/lib/featured_mods.dart
+@@ -38,12 +38,16 @@
+ };
+ 
+ class PublisherFile {
+-  const PublisherFile(this.id, this.game, this.loader, this.fileName);
++  const PublisherFile(this.id, this.game, this.loader, this.fileName, this.sha256);
+ 
+   final int id;
+   final String game;
+   final String loader;
+   final String fileName;
++  final String sha256;
++
++  Uri get cdnUri => Uri.https('mediafilez.forgecdn.net',
++      '/files/${id ~/ 1000}/${id % 1000}/$fileName');
+ 
+   Uri downloadUri(String slug) =>
+       Uri.https('www.curseforge.com', '/minecraft/mc-mods/$slug/download/$id');
+@@ -54,7 +58,23 @@
+ }
+ 
+ const projectEFiles = [
+-  PublisherFile(6611984, '1.21.1', 'neoforge', 'ProjectE-1.21.1-PE1.1.0.jar'),
+-  PublisherFile(4901949, '1.20.1', 'forge', 'ProjectE-1.20.1-PE1.0.1.jar'),
+-  PublisherFile(4860858, '1.19.2', 'forge', 'ProjectE-1.19.2-PE1.1.0.jar'),
++  PublisherFile(6611984, '1.21.1', 'neoforge', 'ProjectE-1.21.1-PE1.1.0.jar',
++      'fec9389d8b70fcf87331a0bcc41b78ada79c1e6326ef02a7bb6db9a1d5a4c48b'),
++  PublisherFile(4901949, '1.20.1', 'forge', 'ProjectE-1.20.1-PE1.0.1.jar',
++      'f51f387e56307e7cda26915ca0c789760d85e97a8b40b8bfa0988be66371d018'),
++  PublisherFile(4860858, '1.19.2', 'forge', 'ProjectE-1.19.2-PE1.1.0.jar',
++      '8dcbb2f30e6350e31a5b14b902a9c4b0e5d47f0e82eb99e374b333ce1a2ccec5'),
+ ];
++
++// Search results from Modrinth and the local catalog need not carry icon_asset.
++// Match the exact publisher project identifiers/slugs on every rendering path.
++String? featuredIconAsset(Map<String, dynamic> item) {
++  final id = item['project_id']?.toString().toLowerCase();
++  final slug = item['slug']?.toString().toLowerCase();
++  final curse = item['curseforge']?.toString().toLowerCase();
++  if (id == 'aanobbmi' || slug == 'sodium') return 'assets/project_icons/sodium.webp';
++  if (id == 'curseforge:projecte' || slug == 'projecte' || curse == 'projecte') {
++    return 'assets/project_icons/projecte.png';
++  }
++  return null;
++}
+--- a/cheems_ui/lib/main.dart
++++ b/cheems_ui/lib/main.dart
+@@ -61,6 +61,8 @@
+   String? error;
+   bool loading = true;
+   List<GameVersion> localVersions = const [];
++  bool localRefreshing = false;
++  String? localError;
+   String profileName = '';
+   OfflineGameProfile? offlineGameProfile;
+   String scenery = 'meadow';
+@@ -143,27 +145,22 @@
+     } catch (_) { if (mounted) notify('无法保存本地档案'); }
+   }
+   Future<void> refreshLocalVersions(String? saved) async {
+-    if (fclBackend) {
+-      try {
+-        final states = await fclChannel.invokeMapMethod<String, bool>('localVersionStates') ?? {};
+-        if (!mounted) return;
+-        setState(() {
+-          localVersions = [for (final entry in states.entries)
+-            GameVersion(entry.key, entry.value ? 'installed' : 'incomplete', '')];
+-          final previous = selected;
+-          final id = previous?.id ?? saved;
+-          final matching = localVersions.where((v) => v.id == id).firstOrNull;
+-          if (matching != null) {
+-            selected = matching;
+-          } else if (previous == null || previous.kind == 'installed' || previous.kind == 'incomplete') {
+-            selected = catalog?.versions.where((v) => v.id == id).firstOrNull ??
+-                localVersions.where((v) => v.kind == 'installed').firstOrNull ??
+-                localVersions.firstOrNull;
+-          }
+-        });
+-      } on PlatformException {
+-        // The online catalog is still usable if the native repository cannot be read.
+-      }
++    if (!fclBackend || localRefreshing) return;
++    setState(() { localRefreshing = true; localError = null; });
++    try {
++      final states = await fclChannel.invokeMapMethod<String, bool>('localVersionStates') ?? {};
++      if (!mounted) return;
++      setState(() {
++        localVersions = [for (final entry in states.entries)
++          GameVersion(entry.key, entry.value ? 'installed' : 'incomplete', '')];
++        final id = selected?.id ?? saved;
++        final ready = localVersions.where((v) => v.kind == 'installed');
++        selected = ready.where((v) => v.id == id).firstOrNull ?? ready.firstOrNull;
++      });
++    } on PlatformException {
++      if (mounted) setState(() => localError = '无法读取本地版本，点击重试。');
++    } finally {
++      if (mounted) setState(() => localRefreshing = false);
+     }
+   }
+ 
+@@ -178,9 +175,11 @@
+       if (!mounted) return;
+       setState(() {
+         catalog=result; loading=false;
+-        final savedVersionId = selected?.id ?? saved;
+-        for(final v in result.versions) {
+-          if(v.id==savedVersionId && localVersions.every((local) => local.id != v.id)){selected=v;break;}
++        if (!fclBackend) {
++          final savedVersionId = selected?.id ?? saved;
++          for(final v in result.versions) {
++            if(v.id==savedVersionId){selected=v;break;}
++          }
+         }
+       });
+     } catch (_) {
+@@ -208,7 +207,9 @@
+     final official = catalog?.versions.where((version) => version.id == id).firstOrNull;
+     setState(() {
+       localVersions = localVersions.where((version) => version.id != id).toList();
+-      if (selected?.id == id) selected = official ?? localVersions.firstOrNull;
++      if (selected?.id == id) selected = fclBackend
++          ? localVersions.where((version) => version.kind == 'installed').firstOrNull
++          : official ?? localVersions.firstOrNull;
+     });
+     final current = selected;
+     if (current != null) {
+@@ -219,25 +220,43 @@
+   }
+ 
+   Future<void> openDetails(GameVersion version) async {
+-    selectVersion(version);
++    if (!fclBackend) selectVersion(version);
+     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+       VersionDetailsPage(version: version, onAccountChanged: refreshOfflineGameProfile,
+         onInstalled: selectInstalled, onArchived: removeLocalSelection)));
+     if (mounted) await refreshLocalVersions(selected?.id);
+   }
+-  void navigateTo(int index) {
++  Future<void> navigateTo(int index) async {
+     if (index != 2) {
+-      setState(() => page = index);
++      setState(() {
++        page = index;
++        if (index == 1) { query = ''; searchController.clear(); }
++      });
++      if (index == 1 && fclBackend) await refreshLocalVersions(selected?.id);
+       return;
+     }
+     final version = defaultVersion;
+-    if (version == null) {
++    if (version == null && !fclBackend) {
+       setState(() => page = 1);
+       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先选择游戏版本')));
+       return;
+     }
+-    Navigator.of(context).push(MaterialPageRoute<void>(
+-      builder: (_) => ModCenter(gameVersion: version.id, onInstalled: selectInstalled)));
++    await Navigator.of(context).push(MaterialPageRoute<void>(
++      builder: (_) => ModCenter(
++        gameVersion: version?.id ?? catalog?.release ?? runtimeVersion.id,
++        onInstalled: selectInstalled,
++        onGameDownloads: fclBackend ? openGameDownloads : null)));
++    if (mounted && fclBackend) await refreshLocalVersions(selected?.id);
++  }
++
++  Future<String?> openGameDownloads() async {
++    await Navigator.of(context).push(MaterialPageRoute<void>(
++      builder: (_) => _GameDownloadsPage(
++        initialCatalog: catalog,
++        onOpen: (version) => openDetails(localVersions.where((v) => v.id == version.id).firstOrNull ?? version))));
++    if (!mounted) return null;
++    await refreshLocalVersions(selected?.id);
++    return mounted ? defaultVersion?.id : null;
+   }
+   @override
+   Widget build(BuildContext context) {
+@@ -277,6 +296,7 @@
+       bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:navigateTo));
+   }
+   GameVersion? get defaultVersion {
++    if (fclBackend) return selected?.kind == 'installed' ? selected : null;
+     if (selected != null) return selected;
+     final current = catalog;
+     if (current == null) return embeddedRuntime ? runtimeVersion : null;
+@@ -389,10 +409,10 @@
+       Align(alignment:Alignment.centerRight,child:GlassPanel(opacity:.57,radius:14,child:Padding(
+         padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
+         child:Wrap(alignment:WrapAlignment.end,spacing:8,runSpacing:4,children:[
+-          OutlinedButton.icon(onPressed:()=>setState(()=>page=1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
+-          OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
++          OutlinedButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
++          if (!fclBackend) OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
+           OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('下载中心')),
+-          StartGameButton(version: current?.kind == 'incomplete' ? null : current, onAccountChanged: refreshOfflineGameProfile),
++          StartGameButton(version: localRefreshing || current?.kind == 'incomplete' ? null : current, onAccountChanged: refreshOfflineGameProfile),
+         ]),
+       ))),
+     ]);
+@@ -405,6 +425,7 @@
+   };
+ 
+   Widget versions() {
++    if (fclBackend) return installedVersions();
+     final list = [
+       ...localVersions.where((version) => version.id.toLowerCase().contains(query.trim().toLowerCase())),
+       ...(catalog?.search(query,releasesOnly) ?? []).where((version) =>
+@@ -430,6 +451,43 @@
+         })),
+     ]);
+   }
++  Widget installedVersions() {
++    final list = localVersions.where((version) =>
++      version.id.toLowerCase().contains(query.trim().toLowerCase())).toList();
++    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
++      Row(children: [
++        Expanded(child: TextField(controller: searchController,
++          onChanged: (value) => setState(() => query = value),
++          decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search),
++            hintText: '搜索已安装版本', border: OutlineInputBorder()))),
++        IconButton(tooltip: '刷新本地版本', onPressed: localRefreshing ? null :
++          () => refreshLocalVersions(selected?.id), icon: const Icon(Icons.refresh)),
++      ]),
++      if (localRefreshing) const LinearProgressIndicator(),
++      if (localError != null) TextButton(onPressed: localRefreshing ? null :
++        () => refreshLocalVersions(selected?.id), child: Text(localError!)),
++      Expanded(child: list.isEmpty ? Center(child: Text(localRefreshing ? '正在读取本地版本…' :
++        localVersions.isEmpty ? '暂无已安装版本，请前往下载中心安装游戏。' : '没有匹配的本地版本')) :
++        ListView.builder(itemCount: list.length, itemBuilder: (context, index) {
++          final version = list[index];
++          final ready = version.kind == 'installed';
++          final active = ready && selected?.id == version.id;
++          return ListTile(dense: true,
++            leading: Icon(ready ? Icons.check_circle_outline : Icons.pending_outlined),
++            title: Text(version.id), subtitle: Text(versionKind(version)), selected: active,
++            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
++              if (active) const Icon(Icons.check, color: Color(0xff397b60)),
++              IconButton(tooltip: '管理版本', icon: const Icon(Icons.settings_outlined),
++                onPressed: localRefreshing ? null : () => openDetails(version)),
++            ]),
++            onTap: localRefreshing ? null : ready ? () {
++              selectVersion(version);
++              setState(() => page = 0);
++            } : () => openDetails(version));
++        })),
++    ]);
++  }
++
+   Widget settings() => ListView(children: [
+     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
+     const SizedBox(height:6),
+@@ -454,3 +512,64 @@
+     ] else
+       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
+ }
++
++// Online game downloads are reached from the download center, not the local picker.
++class _GameDownloadsPage extends StatefulWidget {
++  final Catalog? initialCatalog;
++  final Future<void> Function(GameVersion) onOpen;
++  const _GameDownloadsPage({required this.initialCatalog, required this.onOpen});
++  @override
++  State<_GameDownloadsPage> createState() => _GameDownloadsPageState();
++}
++
++class _GameDownloadsPageState extends State<_GameDownloadsPage> {
++  Catalog? catalog;
++  String query = '';
++  bool releasesOnly = false;
++  bool loading = false;
++  String? error;
++  @override
++  void initState() {
++    super.initState();
++    catalog = widget.initialCatalog;
++    if (catalog == null) refresh();
++  }
++  Future<void> refresh() async {
++    setState(() { loading = true; error = null; });
++    try {
++      final result = await fetchCatalog();
++      if (mounted) setState(() => catalog = result);
++    } catch (_) {
++      if (mounted) setState(() => error = '无法获取官方版本列表，请检查网络后重试。');
++    } finally {
++      if (mounted) setState(() => loading = false);
++    }
++  }
++  @override
++  Widget build(BuildContext context) {
++    final versions = catalog?.search(query, releasesOnly) ?? [];
++    return Scaffold(appBar: AppBar(toolbarHeight: 48, title: const Text('游戏下载'), actions: [
++      IconButton(tooltip: '刷新官方版本', onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh)),
++    ]), body: SafeArea(child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [
++      Row(children: [
++        Expanded(child: TextField(onChanged: (value) => setState(() => query = value),
++          decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search),
++            hintText: '搜索版本号', border: OutlineInputBorder()))),
++        const SizedBox(width: 8),
++        FilterChip(label: const Text('仅正式版'), selected: releasesOnly,
++          onSelected: (value) => setState(() => releasesOnly = value)),
++      ]),
++      if (loading) const LinearProgressIndicator(),
++      if (error != null) TextButton(onPressed: loading ? null : refresh, child: Text(error!)),
++      Expanded(child: versions.isEmpty ? Center(child: Text(loading ? '正在加载' : '暂无匹配版本')) :
++        ListView.builder(itemCount: versions.length, itemBuilder: (context, index) {
++          final version = versions[index];
++          return ListTile(dense: true,
++            leading: Icon(version.kind == 'release' ? Icons.inventory_2_outlined : Icons.science_outlined),
++            title: Text(version.id), subtitle: Text(version.kind == 'release' ? '正式版' : version.kind),
++            trailing: IconButton(tooltip: '下载版本', icon: const Icon(Icons.download_outlined),
++              onPressed: () => widget.onOpen(version)), onTap: () => widget.onOpen(version));
++        })),
++    ]))));
++  }
++}
+--- a/cheems_ui/lib/mod_center.dart
++++ b/cheems_ui/lib/mod_center.dart
+@@ -49,11 +49,13 @@
+ class ModCenter extends StatefulWidget {
+   final String gameVersion;
+   final ValueChanged<String> onInstalled;
++  final Future<String?> Function()? onGameDownloads;
+   final http.Client? httpClient;
+   const ModCenter({
+     super.key,
+     required this.gameVersion,
+     required this.onInstalled,
++    this.onGameDownloads,
+     this.httpClient,
+   });
+ 
+@@ -631,6 +633,89 @@
+       );
+   }
+ 
++  Future<void> installPublisher(PublisherFile file) async {
++    if (busy || installing) return;
++    setState(() {
++      installing = true;
++      progress = null;
++      message = '正在从发布者下载 ${file.fileName}…';
++    });
++    Directory? staging;
++    try {
++      final root = await (await client.cacheRoot()).create(recursive: true);
++      staging = await root.createTemp('.publisher-');
++      final destination = File('${staging.path}/${file.fileName}');
++      final request = http.Request('GET', file.cdnUri)..followRedirects = false;
++      final response = await request.send().timeout(const Duration(seconds: 45));
++      if (response.statusCode != 200) {
++        await response.stream.listen((_) {}).cancel();
++        throw HttpException('发布者下载 HTTP ${response.statusCode}');
++      }
++      var bytes = 0;
++      final sink = destination.openWrite();
++      try {
++        await sink.addStream(response.stream
++          .timeout(const Duration(seconds: 45)).map((chunk) {
++        bytes += chunk.length;
++        if (bytes > maxModFileSize) throw const FormatException('文件超出大小限制');
++        return chunk;
++        }));
++      } finally {
++        await sink.close();
++      }
++      final digest = await sha256.bind(destination.openRead()).first;
++      if (digest.toString() != file.sha256) throw const FormatException('文件校验失败');
++      if (mounted) await installFiles([destination], file.loader, local: true, targetGame: file.game);
++    } catch (failure) {
++      if (mounted) setState(() => message = '安装失败：${errorText(failure)}');
++    } finally {
++      try { await staging?.delete(recursive: true); } on FileSystemException { /* Staging is isolated. */ }
++      if (mounted) setState(() => installing = false);
++    }
++  }
++
++  Future<void> manageMods() async {
++    final target = instance;
++    try {
++      var files = await fclChannel.invokeListMethod<String>('listInstanceMods', {'version': target}) ?? [];
++      if (!mounted) return;
++      await showDialog<void>(context: context, builder: (dialog) => StatefulBuilder(
++        builder: (context, update) => AlertDialog(
++          title: Text('管理 Mod · $target'),
++          content: SizedBox(width: 520, child: files.isEmpty
++              ? const Text('这个实例还没有安装 Mod。')
++              : ListView(shrinkWrap: true, children: [
++                for (final name in files)
++                  ListTile(title: Text(name), trailing: TextButton(
++                    child: const Text('卸载'),
++                    onPressed: () async {
++                      final confirmed = await showDialog<bool>(context: dialog, builder: (confirm) =>
++                        AlertDialog(title: const Text('卸载 Mod'), content: Text(name),
++                          actions: [
++                            TextButton(onPressed: () => Navigator.pop(confirm), child: const Text('取消')),
++                            FilledButton(onPressed: () => Navigator.pop(confirm, true), child: const Text('卸载')),
++                          ]));
++                      if (confirmed != true || !dialog.mounted) return;
++                      try {
++                        await fclChannel.invokeMethod<bool>('uninstallInstanceMod', {'version': target, 'name': name});
++                        if (dialog.mounted) update(() => files = files.where((file) => file != name).toList());
++                      } catch (failure) {
++                        if (mounted) setState(() => message = '卸载失败：${errorText(failure)}');
++                      }
++                    },
++                  )),
++              ])),
++          actions: [
++            TextButton(onPressed: () { Navigator.pop(dialog); importLocal(); }, child: const Text('导入文件')),
++            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('关闭')),
++          ],
++        ),
++      ));
++    } catch (failure) {
++      if (mounted) setState(() => message = '读取实例失败：${errorText(failure)}');
++    }
++  }
++
+   Future<void> importLocal({PublisherFile? publisherFile}) async {
+     if (busy || installing) return;
+     final isMod = section == CatalogSection.mods;
+@@ -805,6 +890,18 @@
+     });
+   }
+ 
++  Future<void> openGameDownloads() async {
++    final selected = await widget.onGameDownloads?.call();
++    if (!mounted || selected == null || selected == instance) return;
++    setState(() {
++      instance = selected;
++      game = selected;
++      instanceGame = null;
++      loader = '';
++    });
++    await initialize();
++  }
++
+   void closeProject() {
+     setState(() {
+       project = null;
+@@ -846,11 +943,23 @@
+               ? null
+               : BackButton(onPressed: disabled ? null : closeProject),
+           actions: [
++            if (detail == null && widget.onGameDownloads != null)
++              TextButton.icon(
++                onPressed: disabled || busy ? null : openGameDownloads,
++                icon: const Icon(Icons.download_outlined),
++                label: const Text('游戏下载'),
++              ),
+             if (fclBackend && section == CatalogSection.shaders)
+               IconButton(
+                 tooltip: '安装光影加载器',
+                 onPressed: disabled || busy ? null : chooseShaderEngine,
+                 icon: const Icon(Icons.tune),
++              ),
++            if (fclBackend && detail == null && section == CatalogSection.mods)
++              TextButton.icon(
++                onPressed: disabled || busy ? null : manageMods,
++                icon: const Icon(Icons.inventory_2_outlined),
++                label: const Text('管理 Mod'),
+               ),
+             if (fclBackend && (detail == null || otherSource))
+               TextButton.icon(
+@@ -1109,7 +1218,7 @@
+   }
+ 
+   Widget projectImage(ModJson item, double size) {
+-    final asset = item['icon_asset'] as String?;
++    final asset = featuredIconAsset(item) ?? (item['icon_asset'] as String?);
+     final url = item['icon_url'] as String?;
+     final uri = url == null ? null : Uri.tryParse(url);
+     final theme = Theme.of(context);
+@@ -1122,7 +1231,8 @@
+       child: ClipRRect(
+         borderRadius: BorderRadius.circular(12),
+         child: asset != null
+-            ? Image.asset(asset, fit: BoxFit.cover)
++            ? Image.asset(asset, fit: BoxFit.contain,
++                errorBuilder: (context, error, stack) => fallback)
+             : uri?.scheme == 'https' && uri?.host == 'cdn.modrinth.com'
+             ? Image.network(
+                 uri.toString(),
+@@ -1240,7 +1350,7 @@
+     return [
+       if (files.isNotEmpty) ...[
+         Text('官方文件', style: Theme.of(context).textTheme.titleMedium),
+-        const Text('下载完成后，在同一行点「导入」加入匹配的游戏实例。'),
++        const Text('选择对应的游戏版本和加载器。'),
+         const SizedBox(height: 6),
+         for (final file in files)
+           Card.filled(
+@@ -1263,10 +1373,11 @@
+                       ),
+                     ],
+                   ),
+-                  FilledButton.tonalIcon(
+-                    onPressed: disabled
+-                        ? null
+-                        : () => openExternal(file.downloadUri('projecte')),
++                  if (fclBackend)
++                    FilledButton(onPressed: disabled ? null : () => installPublisher(file),
++                        child: const Text('下载并安装')),
++                  OutlinedButton.icon(
++                    onPressed: disabled ? null : () => openExternal(file.downloadUri('projecte')),
+                     icon: const Icon(Icons.download_outlined, size: 20),
+                     label: const Text('浏览器下载'),
+                   ),
+--- a/cheems_ui/test/download_center_test.dart
++++ b/cheems_ui/test/download_center_test.dart
+@@ -190,6 +190,14 @@
+     },
+     skip: !fclBackend,
+   );
++  test('publisher artwork survives search results without icon metadata', () {
++    expect(featuredIconAsset({'project_id': 'AANobbMI'}), sodiumProject['icon_asset']);
++    expect(featuredIconAsset({'slug': 'sodium'}), sodiumProject['icon_asset']);
++    expect(featuredIconAsset({'slug': 'projecte'}), projectE['icon_asset']);
++    expect(featuredIconAsset({'curseforge': 'projecte'}), projectE['icon_asset']);
++    expect(featuredIconAsset({'slug': 'sodium-extra'}), isNull);
++    expect(featuredIconAsset({'slug': 'projecte-addon'}), isNull);
++  });
+   test('ProjectE download uses the official file and checks the selected filename', () {
+     final file = projectEFiles.first;
+     expect(
+--- a/cheems_ui/test/fcl_frontend_test.dart
++++ b/cheems_ui/test/fcl_frontend_test.dart
+@@ -55,6 +55,48 @@
+     await tester.tap(find.text('更换背景').first);
+     await tester.pumpAndSettle();
+     expect(find.text('外观与背景'), findsOneWidget);
++  }, skip: !fclBackend);
++
++  testWidgets('local picker keeps selected instance, starts it and restores it', (tester) async {
++    SharedPreferences.setMockInitialValues({
++      'launcher_local_login': true,
++      'launcher_local_profile': 'AB',
++      'selected_game_version': '1.20.1-forge',
++    });
++    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++    MethodCall? launch;
++    messenger.setMockMethodCallHandler(fclChannel, (call) async {
++      switch (call.method) {
++        case 'localVersionStates':
++          return {'1.21.1-fabric': true, '1.20.1-forge': true, '1.19.2-incomplete': false};
++        case 'launch':
++          launch = call;
++          return null;
++        default:
++          throw PlatformException(code: 'unexpected_method');
++      }
++    });
++    addTearDown(() => messenger.setMockMethodCallHandler(fclChannel, null));
++    await tester.pumpWidget(const MaterialApp(home: LauncherHome()));
++    await tester.pumpAndSettle();
++    expect(find.text('1.20.1-forge · 已安装'), findsOneWidget);
++    expect(find.widgetWithText(OutlinedButton, '下载'), findsNothing);
++    await tester.tap(find.widgetWithText(OutlinedButton, '版本'));
++    await tester.pumpAndSettle();
++    expect(find.text('1.20.1-forge'), findsOneWidget);
++    expect(find.text('1.21.1-fabric'), findsOneWidget);
++    expect(find.text('待补全'), findsOneWidget);
++    await tester.tap(find.text('1.21.1-fabric'));
++    await tester.pumpAndSettle();
++    expect(find.text('1.21.1-fabric · 已安装'), findsOneWidget);
++    expect((await SharedPreferences.getInstance()).getString('selected_game_version'), '1.21.1-fabric');
++    await tester.tap(find.widgetWithText(FilledButton, '开始游戏'));
++    await tester.pumpAndSettle();
++    expect(launch?.arguments, containsPair('version', '1.21.1-fabric'));
++    await tester.pumpWidget(const SizedBox());
++    await tester.pumpWidget(const MaterialApp(home: LauncherHome()));
++    await tester.pumpAndSettle();
++    expect(find.text('1.21.1-fabric · 已安装'), findsOneWidget);
+   }, skip: !fclBackend);
+ 
+   testWidgets('FCL install reports progress and can cancel or retry', (tester) async {

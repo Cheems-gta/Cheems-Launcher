@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'fcl_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String graphicsKey(String version) => 'game_compatibility_graphics.$version';
@@ -46,7 +47,7 @@ class _GameStartSettingsState extends State<GameStartSettings> {
   @override
   Widget build(BuildContext context) => ListTile(
     title: Text('图形设置 · ${widget.version}'),
-    subtitle: Text(compatibility == true ? '兼容模式 · 降低渲染分辨率' : '自动 · 图形窗口初始化失败时尝试兼容模式'),
+    subtitle: Text(compatibility == true ? '兼容模式 · 降低渲染分辨率' : (fclBackend ? '自动 · 使用游戏内分辨率设置' : '自动 · 图形窗口初始化失败时尝试兼容模式')),
     onTap: saving || compatibility == null ? null : () async {
       final value = await showDialog<bool>(context: context, builder: (dialog) =>
         SimpleDialog(title: const Text('选择图形模式'), children: [

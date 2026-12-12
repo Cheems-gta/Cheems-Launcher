@@ -19,10 +19,10 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 
-final class GameExitReport {
+public final class GameExitReport {
     private GameExitReport() {}
 
-    static void show(Activity activity, String report, Runnable close) {
+    public static void show(Activity activity, String report, Runnable close) {
         var dialog = new AlertDialog.Builder(activity).setTitle("Minecraft 启动中断")
                 .setMessage(report)
                 .setNeutralButton("复制诊断", (window, which) -> {
@@ -35,7 +35,7 @@ final class GameExitReport {
         dialog.show();
     }
 
-    static String stage(int value) {
+    public static String stage(int value) {
         return switch (value) {
             case 1 -> "载入 Android 窗口库";
             case 2 -> "初始化 MobileGlues 图形窗口";
@@ -43,12 +43,16 @@ final class GameExitReport {
             case 4 -> "启动 Java 21";
             case 5 -> "运行 Minecraft 客户端";
             case 6 -> "运行 Minecraft 客户端（低分辨率）";
+            case 8 -> "准备游戏窗口";
+            case 9 -> "装载原生库与渲染器";
+            case 10 -> "进入 JLI 启动流程";
+            case 11 -> "运行 Minecraft 客户端";
             case 7 -> "启动 Java 21（低分辨率）";
             default -> "未记录到启动阶段";
         };
     }
 
-    static void rememberStage(File instance, long attempt, int stage, int heap) {
+    public static void rememberStage(File instance, long attempt, int stage, int heap) {
         AtomicFile state = new AtomicFile(new File(instance, ".cheems-launch-state"));
         FileOutputStream output = null;
         try {
@@ -64,7 +68,7 @@ final class GameExitReport {
         }
     }
 
-    static String lastStage(File instance, long attempt) {
+    public static String lastStage(File instance, long attempt) {
         AtomicFile state = new AtomicFile(new File(instance, ".cheems-launch-state"));
         try (var input = new DataInputStream(state.openRead())) {
             if (attempt <= 0 || input.readLong() != attempt) return "";
@@ -74,7 +78,7 @@ final class GameExitReport {
         }
     }
 
-    static String logHint(File gameDirectory, long startedAt) {
+    public static String logHint(File gameDirectory, long startedAt) {
         File log = new File(gameDirectory, "logs/latest.log");
         if (startedAt <= 0 || !log.isFile() || log.lastModified() < startedAt) return "";
         try (var stream = new RandomAccessFile(log, "r")) {
@@ -105,7 +109,11 @@ final class GameExitReport {
         return MISSING_TRACE;
     }
 
-    static String describe(Context context, long startedAt) {
+    public static String describe(Context context, long startedAt) {
+        return describe(context, startedAt, false);
+    }
+
+    public static String describe(Context context, long startedAt, boolean allowNormalExit) {
         String device = "\nAndroid API " + Build.VERSION.SDK_INT + " · " + Build.SUPPORTED_ABIS[0]
                 + " · 内存页 " + Os.sysconf(OsConstants._SC_PAGESIZE) + " 字节";
         String reason = "未取得安卓退出记录";
@@ -116,6 +124,8 @@ final class GameExitReport {
                 for (int poll = 0; poll < 5; poll++) {
                     for (ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 16)) {
                         if (gameProcess.equals(exit.getProcessName()) && exit.getTimestamp() >= startedAt) {
+                            if (allowNormalExit && exit.getReason() == ApplicationExitInfo.REASON_EXIT_SELF
+                                    && exit.getStatus() == 0) return "";
                             reason = switch (exit.getReason()) {
                                 case ApplicationExitInfo.REASON_CRASH -> "Java 崩溃";
                                 case ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生组件崩溃";
