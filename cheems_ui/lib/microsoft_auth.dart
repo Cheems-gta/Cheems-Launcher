@@ -63,7 +63,7 @@ class OfflineGameProfile {
     return match == null ? null : OfflineGameProfile._(match[1]!, match[2]!);
   }
 
-  String encode() => '$profileId:$playerName';
+  String encode() => demo ? 'trial:$playerName' : '$profileId:$playerName';
 }
 
 class VerifiedSession {

@@ -5,6 +5,7 @@ import 'catalog.dart';
 import 'game_launch_plan.dart';
 import 'game_start_settings.dart';
 import 'browser_sign_in.dart';
+import 'offline_picker.dart';
 import 'microsoft_auth.dart';
 import 'runtime_probe.dart';
 import 'control_layout.dart';
@@ -99,8 +100,8 @@ class _StartGameButtonState extends State<StartGameButton> {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
       if (BrowserSignIn.session == null && offlineProfile == null) {
-        offlineProfile = await BrowserSignIn.switchToOffline(preferences);
-        if (!mounted) return;
+        offlineProfile = await chooseOffline(context);
+        if (!mounted || offlineProfile == null) return;
         widget.onAccountChanged?.call();
       }
       setState(() => progress = '校验游戏文件');

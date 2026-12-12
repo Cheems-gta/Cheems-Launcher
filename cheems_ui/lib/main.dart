@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'browser_sign_in.dart';
+import 'offline_picker.dart';
+import 'first_run.dart';
 import 'microsoft_auth.dart';
 import 'launcher_scenery.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +45,7 @@ class CheemsApp extends StatelessWidget {
       scaffoldBackgroundColor: const Color(0xfff5f9f7),
       cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.all(4)),
       appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0)),
-    home: const LauncherHome());
+    home: const FirstRun(child: LauncherHome()));
 }
 class LauncherHome extends StatefulWidget {
   const LauncherHome({super.key});
@@ -62,7 +64,6 @@ class _LauncherHomeState extends State<LauncherHome> {
   List<GameVersion> localVersions = const [];
   bool localRefreshing = false;
   String? localError;
-  String profileName = '';
   OfflineGameProfile? offlineGameProfile;
   String scenery = 'meadow';
   String? wallpaperPath;
@@ -79,7 +80,6 @@ class _LauncherHomeState extends State<LauncherHome> {
       final exists = await file.exists();
       if (!mounted) return;
       setState(() {
-        profileName = p.getString('launcher_local_profile') ?? '';
         offlineGameProfile = BrowserSignIn.offlineProfile(p);
         wallpaperPath = exists ? file.path : null;
         scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
@@ -117,32 +117,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     } catch (_) { if (mounted) notify('无法导入图片，请尝试 JPG 或 PNG'); }
     finally { if (mounted) setState(() => pickingWallpaper = false); }
   }
-  Future<void> editProfile() async {
-    String candidate = profileName;
-    final value = await showDialog<String>(context: context, builder: (ctx) {
-      final form = GlobalKey<FormState>();
-      return AlertDialog(
-        title: const Text('编辑本地昵称'),
-        content: Form(key: form, child: TextFormField(
-          initialValue: candidate, maxLength: 16, autofocus: true,
-          decoration: const InputDecoration(labelText:'用户名', helperText:'3–16 位字母、数字或下划线'),
-          onChanged: (v) => candidate = v.trim(),
-          validator: (_) => RegExp(r'^[A-Za-z0-9_]{3,16}$').hasMatch(candidate) ? null : '请输入有效用户名',
-        )),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
-          if (profileName.isNotEmpty) TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('清除昵称')),
-          FilledButton(onPressed: () { if (form.currentState?.validate() == true) Navigator.pop(ctx, candidate); }, child: const Text('保存')),
-        ],
-      );
-    });
-    if (value == null || !mounted) return;
-    try {
-      await (await SharedPreferences.getInstance()).setString('launcher_local_profile',value);
-      if (mounted) setState(() => profileName = value);
-      await refreshOfflineGameProfile();
-    } catch (_) { if (mounted) notify('无法保存本地档案'); }
-  }
   Future<void> refreshLocalVersions(String? saved) async {
     if (!fclBackend || localRefreshing) return;
     setState(() { localRefreshing = true; localError = null; });
@@ -167,6 +141,10 @@ class _LauncherHomeState extends State<LauncherHome> {
     setState(() { loading = true; error = null; });
     String? saved;
     try { saved = (await SharedPreferences.getInstance()).getString('selected_game_version'); } catch (_) {}
+    if (!fclBackend && saved != null && mounted) {
+      final cached = cachedVersions.where((v) => v.id == saved).firstOrNull;
+      if (cached != null) setState(() => selected = cached);
+    }
     await refreshLocalVersions(saved);
     if (!mounted) return;
     try {
@@ -184,7 +162,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        error = localVersions.isEmpty ? '无法获取官方版本列表，请检查网络后重试。' : '当前离线，可使用本机已安装的版本。';
+        error = '版本列表暂不可用，可启动已下载的游戏。';
         loading = false;
       });
     }
@@ -272,12 +250,12 @@ class _LauncherHomeState extends State<LauncherHome> {
       extendBodyBehindAppBar: true,
       appBar:AppBar(toolbarHeight:toolbarHeight,
         flexibleSpace: ColoredBox(color: Colors.white.withValues(alpha:.42)),
-        title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Text(standaloneAppName,style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))]),
+        title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:Text(standaloneAppName,style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))))]),
         actions:[IconButton(onPressed:()=>setState(()=>page=3),tooltip:'外观设置',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
       body: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(child: LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath)),
         SafeArea(child:wide?Row(children:[
-        SizedBox(width:compact?58:72,child:GlassPanel(radius:0,opacity:.46,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
+        SizedBox(width:compact?76:88,child:GlassPanel(radius:0,opacity:.46,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
           for(var i=0;i<destinations.length;i++)
             Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:InkWell(
               borderRadius:BorderRadius.circular(10),onTap:()=>navigateTo(i),
@@ -285,7 +263,7 @@ class _LauncherHomeState extends State<LauncherHome> {
                 decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),
                   color:page==i?Theme.of(context).colorScheme.secondaryContainer.withValues(alpha:.82):Colors.transparent),
                 child:Column(mainAxisSize:MainAxisSize.min,children:[
-                  destinations[i].icon,Text(destinations[i].label,style:const TextStyle(fontSize:12)),
+                  destinations[i].icon,FittedBox(fit:BoxFit.scaleDown,child:Text(destinations[i].label,style:const TextStyle(fontSize:12))),
                 ])),
             )),
         ]))),
@@ -331,8 +309,9 @@ class _LauncherHomeState extends State<LauncherHome> {
         await BrowserSignIn.signOut(preferences);
         if (mounted) setState(() => offlineGameProfile = null);
       } else {
-        final profile = await BrowserSignIn.switchToOffline(preferences);
-        if (mounted) setState(() => offlineGameProfile = profile);
+        if (!mounted) return;
+        final profile = await chooseOffline(context);
+        if (mounted && profile != null) setState(() => offlineGameProfile = profile);
       }
     } catch (_) {
       if (mounted) notify('无法读取或更新离线账号档案');
@@ -356,8 +335,8 @@ class _LauncherHomeState extends State<LauncherHome> {
           const CircleAvatar(backgroundColor:Color(0xffdceee3),foregroundColor:Color(0xff32694d),child:Icon(Icons.person_outline)),
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(online ?? offline ?? (profileName.isEmpty?'欢迎回来':profileName),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'离线单人试玩':'离线单人游戏'):profileName.isEmpty?'选择登录方式':'本地昵称',style:const TextStyle(fontSize:12)),
+            Text(online ?? offline ?? '欢迎回来',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
+            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'本地档案 · 官方试玩':'正版离线 · 完整单人'):'选择登录方式',style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
@@ -366,9 +345,8 @@ class _LauncherHomeState extends State<LauncherHome> {
             OutlinedButton.icon(onPressed:signingIn ? null : changeMicrosoftAccount,
               icon:const Icon(Icons.account_circle_outlined,size:17),
               label:Text(signingIn ? '正在授权' : '微软设备码登录')),
-          if (online != null || offline == null)
-            OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
-              icon:const Icon(Icons.wifi_off,size:17),label:Text(online == null ? '离线登录' : '切换到离线单人')),
+          OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
+              icon:const Icon(Icons.wifi_off,size:17),label:Text(offline == null && online == null ? '离线登录' : '切换离线档案')),
           if (online != null || offline != null)
             TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
               child:const Text('退出账号')),
@@ -398,21 +376,21 @@ class _LauncherHomeState extends State<LauncherHome> {
           ])));
         return ListView(padding:const EdgeInsets.all(4),children:[
           if(roomy) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            SizedBox(width:limits.maxWidth*.30,child:hero),
+            SizedBox(width:limits.maxWidth*.36,child:hero),
             const Spacer(),
-            SizedBox(width:limits.maxWidth*.35,child:accountPanel()),
+            SizedBox(width:limits.maxWidth*.48,child:accountPanel()),
           ]) else ...[hero,const SizedBox(height:8),accountPanel()],
         ]);
       })),
       const SizedBox(height:4),
       Align(alignment:Alignment.centerRight,child:GlassPanel(opacity:.57,radius:14,child:Padding(
         padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
-        child:Wrap(alignment:WrapAlignment.end,spacing:8,runSpacing:4,children:[
+        child:SingleChildScrollView(scrollDirection:Axis.horizontal,reverse:true,child:Row(spacing:8,children:[
           OutlinedButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
           if (!fclBackend) OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
           OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('下载中心')),
           StartGameButton(version: localRefreshing || current?.kind == 'incomplete' ? null : current, onAccountChanged: refreshOfflineGameProfile),
-        ]),
+        ])),
       ))),
     ]);
   }
@@ -428,7 +406,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     final list = [
       ...localVersions.where((version) => version.id.toLowerCase().contains(query.trim().toLowerCase())),
       ...(catalog?.search(query,releasesOnly) ??
-        [if (runtimeVersion.id.contains(query.trim())) runtimeVersion]).where((version) =>
+        cachedVersions.where((v) => v.id.contains(query.trim())).toList()).where((version) =>
         standaloneVersions.contains(version.id) && localVersions.every((installed) => installed.id != version.id)),
     ];
     final search=TextField(controller:searchController,onChanged:(value)=>setState(()=>query=value),
@@ -499,10 +477,14 @@ class _LauncherHomeState extends State<LauncherHome> {
     ]),
     const SizedBox(height:8),
     SizedBox(height:100,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath))),
-    ListTile(leading:const Icon(Icons.person_outline),title:const Text('本地昵称'),subtitle:Text(profileName.isEmpty?'尚未创建':profileName),onTap:editProfile),
+    ListTile(leading:const Icon(Icons.person_outline),title:const Text('离线档案'),
+      subtitle:Text(offlineGameProfile?.playerName ?? '创建或选择本地玩家'),onTap:()=>changeCachedAccount(forget:false)),
+    ListTile(title:const Text('用户协议'),onTap:()=>showPolicy(context,false)),
+    ListTile(title:const Text('隐私政策'),onTap:()=>showPolicy(context,true)),
+    const ListTile(title:Text('开源组件'),subtitle: Text('启动参数处理 © The HMCL Authors · GPL-3.0-or-later 及附加条款。另使用 OpenJDK、GLFW、LWJGL、MobileGlues 和 OpenAL Soft。')),
     const Divider(),
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
-    ListTile(title: const Text('构建版本'), subtitle: Text(launcherVersion)),
+    ListTile(title: const Text('构建版本'), subtitle: Text('$launcherVersion · $shortBuildSha')),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
     const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 · 自动分配内存')),
     GameStartSettings(key: ValueKey(defaultVersion?.id ?? runtimeVersion.id),
