@@ -18,7 +18,7 @@
 | 版本和依赖 | 原版白名单和便携 Java 库 | FCLGameRepository、LauncherHelper、LibFilter、组件安装与实例 Mod 目录，按实例隔离运行目录 |
 | Java 和内存 | JNI_CreateJavaVM、Java 21、512–1536 MiB | JavaManager 按版本元数据选 8、17、21、25，16 回退到 17，Cleanroom 按版本选 21 或 25。JLI_Launch 使用仓库计算的堆上限，默认初始堆至多 512 MiB |
 | 窗口与输入 | 自建 GLFW Null、SurfaceView | FCLBridge、LWJGL 3.3.3/3.4.1、GLFW 回调，TextureView 重建同步缓冲区尺寸和触控。使用 Cheems 手柄布局和游戏内编辑 |
-| 图形 | 固定 MobileGlues | 按实例选择 EGL 和 OpenGL 库，默认 Krypton Wrapper，保留 MobileGlues 及 SFPEW，每版本低分辨率可选 |
+| 图形 | 固定 MobileGlues | 按实例选择 EGL 和 OpenGL 库，默认 Krypton Wrapper。26.1 使用全局默认设置时选 MobileGlues，保留实例指定值及 SFPEW，每版本低分辨率可选 |
 | 原生库 | 独立运行包 | 按 ABI 提取 JRE、JNA、LWJGL。ARM64 JRE 8 的 libjvm.so 载入段对齐 64 KiB，17、21、25 为 4 KiB。16 KiB 页兼容模式仍待真机验证 |
 | 进程与故障 | 独立游戏进程，记录阶段和 Android 退出信息 | 保留 :game 隔离。启动准备、JVM 窗口与游戏服务共用进程，避免跨进程丢失静态桥。保留系统 SIGABRT 处理，主页按启动时间读取退出信息、崩溃线程及日志分类 |
 

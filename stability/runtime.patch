@@ -6,7 +6,7 @@
          targetSdk = libs.versions.targetSdk.get().toInt()
 -        versionCode = 1367
 -        versionName = "1.3.5.0-cheems.18"
-+        versionCode = 1375
++        versionCode = 1376
 +        versionName = "1.3.5.0-cheems.24"
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
          externalNativeBuild {
@@ -505,3 +505,44 @@
                  "bindViewGroup": []
                },
                "doubleClickEvent": {
+--- a/FCL/src/main/java/com/tungsten/fcl/game/FCLGameRepository.java
++++ b/FCL/src/main/java/com/tungsten/fcl/game/FCLGameRepository.java
+@@ -421,12 +421,23 @@
+             vs.setUsesGlobal(true);
+     }
+ 
++    public String getLaunchRendererId(String version) {
++        VersionSetting vs = getVersionSetting(version);
++        String override = profile.getEffectiveRendererOverride(version);
++        if (override != null) return override;
++        // 26.1 fails its required shader set with stock Krypton on GLES 3.0.
++        // Keep explicit instance settings and all other game versions untouched.
++        if (vs.isUsesGlobal() && com.mio.data.Renderer.ID_NGGL4ES.equals(vs.getRenderer())
++                && "26.1".equals(getGameVersion(version).orElse(""))
++                && RendererManager.findRenderer(com.mio.data.Renderer.ID_MOBILEGLUES) != null) {
++            return com.mio.data.Renderer.ID_MOBILEGLUES;
++        }
++        return vs.getRenderer();
++    }
++
+     public LaunchOptions getLaunchOptions(String version, JavaVersion javaVersion, File gameDir, double scaleFactor, double cursorOffset) {
+         VersionSetting vs = getVersionSetting(version);
+-        // 每版本渲染器覆盖（Profile.rendererOverrides）优先于版本/全局设置中的渲染器；
+-        // 覆盖指向的渲染器已卸载/禁用时视同无覆盖，回到版本设置
+-        String rendererOverride = profile.getEffectiveRendererOverride(version);
+-        String rendererId = rendererOverride != null ? rendererOverride : vs.getRenderer();
++        String rendererId = getLaunchRendererId(version);
+         int maxMemory = (int) (getAllocatedMemory(
+                 vs.getMaxMemory() * 1024L * 1024L,
+                 MemoryUtils.getFreeDeviceMemory(FCLApp.getAppContext()) * 1024L * 1024L,
+--- a/FCL/src/main/java/com/tungsten/fcl/game/LauncherHelper.kt
++++ b/FCL/src/main/java/com/tungsten/fcl/game/LauncherHelper.kt
+@@ -408,7 +408,7 @@
+         scannedMods: List<LocalModFile>?,
+     ) {
+         checkPathValid(repository)
+-        val renderer = RendererManager.getRenderer(setting.renderer)
++        val renderer = RendererManager.getRenderer(repository.getLaunchRendererId(selectedVersion))
+         fclBridge.renderer = renderer.name
+         val gameVersion = repository.getGameVersion(selectedVersion).orElse("")
+         checkRenderer(renderer, gameVersion, scannedMods)
