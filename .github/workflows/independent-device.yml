@@ -9,12 +9,25 @@ jobs:
   launch:
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 13
       matrix:
-        mode: ['1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11']
+        mode:
+          - world
+          - quilt
+          - fabric
+          - import
+          - download
+          - '1.19_1.20'
+          - '1.19.1_1.20.2'
+          - '1.19.2_1.21'
+          - '1.19.3_1.20.4'
+          - '1.19.4_1.21.2'
+          - '1.20.3_1.21.3'
+          - '1.20.5_1.21.4'
+          - '1.20.6_1.21.5'
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48997203910'
+      BUILD_RUN: '48999098813'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -39,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.26.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.26.2 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -50,7 +63,6 @@ jobs:
         with:
           api-level: '37.0'
           arch: x86_64
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim -no-metrics
           target: google_apis
           ram-size: 6144M
           disk-size: 12288M

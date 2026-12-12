@@ -206,6 +206,7 @@ def download_game():
     local_login()
     tap(44,169)
     wait_ui("游戏下载 (24)")
+    wait_ui("推荐")
     capture("downloads")
     enter_text(version)
     assert click(version)
