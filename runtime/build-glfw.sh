@@ -29,7 +29,7 @@ text = text.replace("GLFWbool cheemsGlfwContext(_GLFWwindow*, const _GLFWctxconf
 window.write_text(text)
 PY
 cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"
-printf '\ntarget_sources(glfw PRIVATE glfw-android.c)\ntarget_link_libraries(glfw PRIVATE dl)\n' >> "$staging/glfw-3.4/src/CMakeLists.txt"
+printf '\ntarget_sources(glfw PRIVATE glfw-android.c)\ntarget_link_libraries(glfw PRIVATE dl log)\n' >> "$staging/glfw-3.4/src/CMakeLists.txt"
 cmake -S "$staging/glfw-3.4" -B "$staging/glfw-build" \
   -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI="$abi" -DANDROID_PLATFORM=26 -DCMAKE_BUILD_TYPE=Release \

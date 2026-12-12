@@ -2,9 +2,16 @@
 #include "internal.h"
 #include "glfw-surface.h"
 
+#ifdef __ANDROID__
+#include <android/log.h>
+#define INPUT_STATUS(...) __android_log_print(ANDROID_LOG_INFO, "CheemsInput", __VA_ARGS__)
+#else
+#define INPUT_STATUS(...) ((void)0)
+#endif
+
 static CheemsGlfwSurface android_surface;
 static _GLFWwindow *game_window;
-static GLFWbool menu_down;
+static GLFWbool menu_down, input_focus;
 
 /* Called on the embedded JVM's render thread before GLFW starts. */
 GLFWAPI void cheemsGlfwAttach(const CheemsGlfwSurface *surface) {
@@ -55,6 +62,7 @@ GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig)
         return GLFW_FALSE;
     }
     game_window = window;
+    input_focus = GLFW_FALSE;
     menu_down = GLFW_FALSE;
     window->null.width = android_surface.width;
     window->null.height = android_surface.height;
@@ -82,6 +90,8 @@ JNIEXPORT void JNICALL Java_win_cheems_independent_GameControls_send(
     (void)env;
     (void)type;
     pthread_mutex_lock(&input_lock);
+    static int traced;
+    if (kind == 8 && traced++ < 3) INPUT_STATUS("Touch submitted to GLFW");
     if (pending_count == 256) {
         pending_count = 1;
         input[0] = (TouchEvent){4, 0, 0, 0};
@@ -105,7 +115,23 @@ void cheemsGlfwPollInput(void) {
 
     for (int i = 0; i < count && game_window; i++) {
         TouchEvent e = events[i];
+        // GLFW Null can focus a window before LWJGL has registered callbacks.
+        // Synchronize the first real Android interaction with the game on the poll thread.
+        if (!input_focus && e.kind != 4 && e.kind != 6 && game_window->callbacks.focus) {
+            if (_glfw.null.focusedWindow == game_window)
+                _glfwInputWindowFocus(game_window, GLFW_TRUE);
+            else
+                _glfwFocusWindowNull(game_window);
+            _glfwInputCursorEnter(game_window, GLFW_TRUE);
+            input_focus = GLFW_TRUE;
+        }
         int grabbed = game_window->cursorMode == GLFW_CURSOR_DISABLED;
+        static int reported;
+        if (e.kind == 8 && reported++ < 3) {
+            INPUT_STATUS("Touch dispatched grab=%d focus=%d motion=%d button=%d size=%dx%d",
+                    grabbed, input_focus, game_window->callbacks.cursorPos != NULL,
+                    game_window->callbacks.mouseButton != NULL, game_window->null.width, game_window->null.height);
+        }
         switch (e.kind) {
             case 0:
                 _glfwInputKey(game_window, e.code, 0, e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
@@ -139,6 +165,11 @@ void cheemsGlfwPollInput(void) {
                                                  game_window->virtualCursorPosY + e.y);
                 break;
             case 4:
+                if (input_focus) {
+                    _glfwInputCursorEnter(game_window, GLFW_FALSE);
+                    _glfwInputWindowFocus(game_window, GLFW_FALSE);
+                    input_focus = GLFW_FALSE;
+                }
                 menu_down = GLFW_FALSE;
                 for (int k = 0; k <= GLFW_KEY_LAST; k++)
                     if (game_window->keys[k] == GLFW_PRESS) _glfwInputKey(game_window, k, 0, GLFW_RELEASE, 0);
