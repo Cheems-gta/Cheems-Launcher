@@ -1,4 +1,4 @@
-"""Exercise HMCL substitutions against the 3 official manifests with synthetic identities only."""
+"""Exercise HMCL substitutions against the pinned official manifests with synthetic identities only."""
 
 import hashlib, json, re, subprocess, tempfile
 from pathlib import Path
@@ -15,7 +15,7 @@ for url, expected, version in re.findall(
     )
     assert hashlib.sha1(data).hexdigest() == expected
     manifest = json.loads(data)
-    assert manifest["javaVersion"]["majorVersion"] == 21
+    assert manifest["javaVersion"]["majorVersion"] in (17, 21)
     template = [arg for arg in manifest["arguments"]["game"] if isinstance(arg, str)]
     fields = {arg[2:-1]: arg[2:-1] for arg in template if arg.startswith("${")}
     fields.update(
@@ -43,10 +43,10 @@ for url, expected, version in re.findall(
     fields.put("auth_access_token","synthetic");
     fields.put("auth_xuid","00000");
     var online=LaunchArguments.resolve(args,fields,"online");
-    assert !online.contains("--demo") && !online.contains("--disableMultiplayer") && online.contains("00000");
+    assert !online.contains("--demo") && !online.contains("--disableMultiplayer") && (!args.contains("--xuid") || online.contains("00000"));
     System.out.println(fields.get("version_name")+" Java 21 verified templates passed for trial, cached and online flag sets"); }"""
     )
-assert len([s for s in src if s.startswith("{ var")]) == 3
+assert len([s for s in src if s.startswith("{ var")]) == 24
 src.append("}}")
 workspace = tempfile.TemporaryDirectory()
 root = Path(workspace.name)

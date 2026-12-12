@@ -22,7 +22,7 @@ typedef struct {
     jmethodID stage;
     int heap_mib;
     bool compatibility;
-    bool fabric;
+    int loader;
     int width, height;
 } GameStartup;
 
@@ -77,7 +77,8 @@ static void report_exception(JNIEnv *env, const char *root) {
 }
 
 static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, const GameStartup *startup) {
-    const char *main_type = startup->fabric ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
+    const char *main_type = startup->loader == 2 ? "org/quiltmc/loader/impl/launch/knot/KnotClient"
+                          : startup->loader == 1 ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
     jclass entry = (*hotspot)->FindClass(hotspot, main_type);
     if (entry == NULL) return -31;
     jmethodID main = (*hotspot)->GetStaticMethodID(hotspot, entry, "main", "([Ljava/lang/String;)V");
@@ -167,9 +168,13 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {heap, NULL},
-        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}
+        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}
     };
-    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 1;
+    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 3;
+    if (startup->loader == 2) {
+        options[option_count++].optionString = "-XX:+UnlockDiagnosticVMOptions";
+        options[option_count++].optionString = "-XX:-UseBASE64Intrinsics";
+    }
     if (game_log && *game_log) options[option_count++].optionString = (char *)game_log;
     JavaVMInitArgs args = {JNI_VERSION_1_6, option_count, options, JNI_FALSE};
     JavaVM *vm;
@@ -282,12 +287,12 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
         JNIEnv *env, jobject activity, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jboolean fabric) {
+        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jint loader) {
     jclass type = (*env)->GetObjectClass(env, activity);
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, fabric, 0, 0};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, 0, 0};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

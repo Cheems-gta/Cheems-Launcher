@@ -13,6 +13,10 @@ import java.util.zip.ZipFile;
 
 /** Stores mods separately for each game version and loader while loaders are migrated. */
 final class ModLibrary {
+    static boolean supportsGame(String version) {
+        return version != null && version.matches("1\\.(19(?:\\.[1-4])?|20(?:\\.[1-6])?|21(?:\\.(?:[1-9]|1[01]))?)");
+    }
+
     private static String segment(String value) throws IOException {
         if (value == null || !value.matches("[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,127}"))
             throw new IOException("无效的版本或加载器名称");
@@ -27,7 +31,7 @@ final class ModLibrary {
             java.util.Set<String> loaders = new java.util.HashSet<>();
             File[] folders = base.listFiles(File::isDirectory);
             if (folders != null) for (File folder : folders) loaders.add(folder.getName());
-            if ("1.21.1".equals(game)) loaders.add("fabric");
+            if (supportsGame(game)) { loaders.add("fabric"); loaders.add("quilt"); }
             for (String loader : loaders) {
                 File folder = modDirectory(root, game, segment(loader));
                 File[] jars = folder.listFiles(f -> f.isFile() && f.getName().endsWith(".jar"));
@@ -94,8 +98,8 @@ final class ModLibrary {
     }
 
     private static File modDirectory(File root, String game, String loader) throws IOException {
-        String path = "1.21.1".equals(game) && "fabric".equals(loader)
-                ? "instances/1.21.1-fabric/mods" : "mod-library/" + game + "/" + loader;
+        String path = supportsGame(game) && ("fabric".equals(loader) || "quilt".equals(loader))
+                ? "instances/" + game + "-" + loader + "/mods" : "mod-library/" + game + "/" + loader;
         File folder = new File(root.getCanonicalFile(), path);
         if (!folder.equals(folder.getCanonicalFile())) throw new IOException("无效的模组目录");
         return folder;

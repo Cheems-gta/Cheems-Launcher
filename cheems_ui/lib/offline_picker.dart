@@ -13,11 +13,7 @@ Future<OfflineGameProfile?> chooseOffline(BuildContext context, {bool trial = fa
   if (chosen == null) return null;
   if (trial) return BrowserSignIn.selectTrial(prefs, chosen);
   if (BrowserSignIn.verifiedProfile(prefs) == null) {
-    await BrowserSignIn.saveName(prefs, chosen);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('档案已保存。首次完整游玩需在本应用用微软账号验证 Java 版所有权。')));
-    }
+    await BrowserSignIn.selectLocal(prefs, chosen);
     return null;
   }
   return BrowserSignIn.switchToOffline(prefs, nickname: chosen.isEmpty ? null : chosen);
@@ -56,7 +52,7 @@ class _OfflinePickerState extends State<OfflinePicker> {
     return AlertDialog(
       scrollable: true,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      title: Text(widget.trial ? '官方试玩' : '离线登录 · 完整单人'),
+      title: Text(widget.trial ? '官方试玩' : '离线登录'),
       content: SizedBox(width: 400, child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -72,8 +68,8 @@ class _OfflinePickerState extends State<OfflinePicker> {
           ],
           Text(widget.trial ? '试玩档案' : '本地玩家档案', style: Theme.of(context).textTheme.titleMedium),
           Text(widget.trial ? '仅进入官方限时试玩。'
-              : verified == null ? '可先保存昵称。首次完整游玩需在本应用验证一次 Java 版所有权，以后可离线进入单人世界并使用已安装的 Mod。'
-              : '本地昵称沿用此账号的玩家 ID 和存档。可断网游玩，支持已安装的 Fabric Mod。'),
+              : verified == null ? '无需微软登录即可使用本地档案、下载版本和管理 Mod。完整单人游戏需要有效的 Java 版授权。'
+              : '本地昵称沿用此账号的玩家 ID 和存档。可断网游玩，支持已安装的 Mod。'),
           const SizedBox(height: 12),
           TextField(controller: name, textInputAction: TextInputAction.done,
             autocorrect: false, enableSuggestions: false, onSubmitted: (_) => create(),
@@ -81,10 +77,10 @@ class _OfflinePickerState extends State<OfflinePicker> {
               border: const OutlineInputBorder(), errorText: error, errorMaxLines: 3)),
           const SizedBox(height: 8),
           FilledButton.icon(onPressed: create, icon: const Icon(Icons.person_add_alt_1),
-            label: Text(widget.trial ? '创建并选择试玩档案' : verified == null ? '保存本地档案' : '创建并离线登录')),
+            label: Text(widget.trial ? '创建并选择试玩档案' : '创建并离线登录')),
           for (final n in names)
             ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_outline),
-              title: Text(n), subtitle: Text(widget.trial ? '官方试玩' : verified == null ? '待首次验证' : '完整单人'),
+              title: Text(n), subtitle: Text(widget.trial ? '官方试玩' : verified == null ? '本地档案' : '完整单人'),
               trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pop(context, n)),
         ],
       )),

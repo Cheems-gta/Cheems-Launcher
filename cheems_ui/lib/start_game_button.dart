@@ -39,12 +39,12 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   }
   if (!active()) return;
   final prefs = await SharedPreferences.getInstance();
-  final fabric = version.id == '1.21.1' && (prefs.getBool(fabricKey) ?? false);
+  final loader = activeLoader(prefs, version.id);
   final jars = <String>[];
-  if (fabric) {
+  if (loader.isNotEmpty) {
     final client = http.Client();
     try {
-      jars.addAll(await prepareFabric(await getApplicationSupportDirectory(), client,
+      jars.addAll(await prepareLoader(version.id, loader, await getApplicationSupportDirectory(), client,
           (label) { if (active()) progress(label); }));
     } finally { client.close(); }
   }
@@ -68,7 +68,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
     'version': version.id,
     'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
     'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':jars, 'logging':plan.loggingConfig,
-    ...plan.androidArguments(session, offlineProfile, fabric:fabric),
+    ...plan.androidArguments(session, offlineProfile, loader:loader),
     'expires': (offlineProfile == null ? session!.expiresAt :
         DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
   });
@@ -96,9 +96,17 @@ class _StartGameButtonState extends State<StartGameButton> {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
       if (BrowserSignIn.session == null && offlineProfile == null) {
-        offlineProfile = await chooseOffline(context);
-        if (!mounted || offlineProfile == null) return;
-        widget.onAccountChanged?.call();
+        if (BrowserSignIn.localPlayer(preferences) == null) {
+          offlineProfile = await chooseOffline(context);
+          if (!mounted) return;
+          widget.onAccountChanged?.call();
+        }
+        if (offlineProfile == null) {
+          if (BrowserSignIn.localPlayer(preferences) != null) {
+            message('本地档案可下载版本和管理 Mod。启动完整单人游戏需先验证 Java 版授权。');
+          }
+          return;
+        }
       }
       setState(() => progress = '校验游戏文件');
       await launchMinecraft(version, () => mounted && ModalRoute.of(context)?.isCurrent == true,

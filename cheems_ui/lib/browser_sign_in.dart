@@ -39,12 +39,25 @@ class BrowserSignIn {
     return names.values.toList(growable:false);
   }
 
+  // Launcher identity is independent of game entitlement.
+  static String? localPlayer(SharedPreferences prefs) {
+    final value = prefs.getString(_selected);
+    return value != null && localNames(prefs).contains(value) ? value : null;
+  }
+
+  static Future<void> selectLocal(SharedPreferences prefs, String name) async {
+    final selected = await saveName(prefs, name);
+    if (!await prefs.setString(_selected, selected)) throw const AuthFailure('offline_profile_save_failed');
+    _session = null;
+    _trial = null;
+  }
+
   static OfflineGameProfile? offlineProfile(SharedPreferences prefs) {
     if (_trial != null) return _trial;
     final owned = verifiedProfile(prefs);
     if (owned == null) return null;
-    final alias = prefs.getString(_selected);
-    return alias != null && localNames(prefs).contains(alias)
+    final alias = localPlayer(prefs);
+    return alias != null
         ? owned.withNickname(alias) : owned;
   }
 

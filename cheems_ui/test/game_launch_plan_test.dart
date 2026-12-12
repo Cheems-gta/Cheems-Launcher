@@ -68,7 +68,7 @@ void main() {
     final profile = BrowserSignIn.offlineProfile(prefs)!;
     expect(profile.playerName, 'TestPlayer');
     expect(plan.androidArguments(null, profile)['mode'], 'owned');
-    expect(plan.androidArguments(null, profile)['fabric'], isFalse);
+    expect(plan.androidArguments(null, profile)['loader'], isEmpty);
     expect(plan.argumentsForOffline(profile), [
       '--username','TestPlayer','--uuid',profile.profileId,'--accessToken','0',
       '--userType','legacy','--disableMultiplayer','--disableChat',
@@ -76,7 +76,7 @@ void main() {
     expect(OfflineGameProfile.restore(profile.encode())?.playerName,profile.playerName);
     expect(OfflineGameProfile.restore('TestPlayer'),isNull);
     final named = await BrowserSignIn.switchToOffline(prefs, nickname: 'Miner123');
-    final args = plan.androidArguments(null, named, fabric:true);
+    final args = plan.androidArguments(null, named, loader:'fabric');
     expect(args['mode'], 'owned');
     expect(args['instance'], endsWith('/instances/1.21.1-fabric'));
     expect(plan.argumentsForOffline(named), isNot(contains('--demo')));
@@ -87,10 +87,12 @@ void main() {
     await BrowserSignIn.selectTrial(prefs, 'OtherName');
     final local = BrowserSignIn.offlineProfile(prefs)!;
     expect(local.playerName, 'OtherName');
-    final modded = plan.androidArguments(null, local, fabric:true);
+    final modded = plan.androidArguments(null, local, loader:'fabric');
     expect(modded['instance'], endsWith('/instances/1.21.1-fabric'));
+    expect(plan.androidArguments(null, local, loader:'quilt')['instance'],endsWith('/instances/1.21.1-quilt'));
+    expect(() => plan.androidArguments(null,local,loader:'../bad'), throwsA(isA<LaunchPlanFailure>()));
     expect(modded['mode'], 'trial');
-    expect(modded['fabric'], isTrue);
+    expect(modded['loader'], 'fabric');
     expect(plan.androidArguments(null, local)['instance'], plan.gameDirectory);
     expect(plan.argumentsForOffline(local), containsAll(['--demo', '--disableMultiplayer', '--disableChat']));
     await prefs.reload();

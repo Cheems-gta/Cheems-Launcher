@@ -66,16 +66,16 @@ class AndroidLaunchPlan {
 
   // The Android host uses HMCLCore to expand these verified templates.
   // No token is serialized in the plan, intent, profile list or logs.
-  Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline, {bool fabric = false}) {
+  Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline, {String loader = ''}) {
     if (offline == null) requireVerifiedSession(session);
-    if (fabric && version != '1.21.1') throw const LaunchPlanFailure('不支持此 Fabric 版本');
+    if (loader.isNotEmpty && (!loaders.containsKey(loader) || !standaloneVersions.contains(version))) throw const LaunchPlanFailure('不支持此加载器');
     final fields = offline != null ? _fields(offline, accessToken:'0', clientId:'', userType:'legacy')
           : _fields(session!.offlineProfile, accessToken:session.accessTokenForLaunch(),
               clientId:session.clientId, xboxUserId:session.xboxUserId);
-    if (fabric) fields['game_directory'] = '$gameDirectory-fabric';
+    if (loader.isNotEmpty) fields['game_directory'] = '$gameDirectory-$loader';
     return {
       'instance': fields['game_directory']!,
-      'fabric': fabric,
+      'loader': loader,
       'templates': gameArgumentTemplates,
       'mode': offline == null ? 'online' : offline.demo ? 'trial' : 'owned',
       'fields': fields,
@@ -133,7 +133,7 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
   }
   final details = VersionDetails.parse(bytes, id);
   final requiredMajor = details.javaMajor ?? 8;
-  if (requiredMajor != 21) {
+  if (requiredMajor != 21 && !(requiredMajor == 17 && standaloneVersions.contains(id))) {
     throw LaunchPlanFailure('该版本要求 Java $requiredMajor，当前内置 Java 21。请从支持的版本列表选择。');
   }
   if (details.mainClass != 'net.minecraft.client.main.Main') {
@@ -185,7 +185,7 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
     throw const LaunchPlanFailure('required_auth_arguments_missing');
   }
   return AndroidLaunchPlan._(
-    version:id, mainClass:details.mainClass, javaMajor:requiredMajor,
+    version:id, mainClass:details.mainClass, javaMajor:21,
     gameDirectory:'$canonicalRoot/instances/$id',
     assetsDirectory:'$canonicalRoot/assets', assetIndex:safeVersionId(index['id'] as String),
     portableClasspath:paths, gameArgumentTemplates:templates,

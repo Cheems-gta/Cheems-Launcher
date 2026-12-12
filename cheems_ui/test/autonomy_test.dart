@@ -47,10 +47,12 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('试玩'), findsNothing);
     await t.enterText(find.byType(TextField), 'Builder');
-    await t.tap(find.text('保存本地档案'));
+    await t.tap(find.text('创建并离线登录'));
     await t.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(BrowserSignIn.localNames(prefs), ['Builder']);
+    await prefs.reload();
+    expect(BrowserSignIn.localPlayer(prefs), 'Builder');
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
     expect(BrowserSignIn.session, isNull);
   });

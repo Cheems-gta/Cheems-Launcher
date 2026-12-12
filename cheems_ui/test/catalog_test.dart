@@ -1,6 +1,45 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/fabric.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cheems_launcher/main.dart' show GameDownloads;
+import 'package:flutter/material.dart';
 void main() {
+  test('all 24 offline releases have both mappings and verified library pins', () {
+    expect(standaloneVersions.length,24);
+    for (final v in cachedVersions) {
+      expect(v.url,contains(v.sha1));
+      for (final loader in loaders.keys) {
+        final libs = loaderLibraries(v.id,loader);
+        expect(libs.length,loader == 'fabric' ? 8 : 11);
+        expect(libs.last.$1,endsWith('/intermediary-${v.id}.jar'));
+        for (final file in libs) {
+          expect(file.$2,greaterThan(0));
+          expect(file.$3,matches(RegExp(r'^[a-f0-9]{64}$')));
+        }
+      }
+    }
+    expect(() => loaderLibraries('1.12.2','forge'),throwsA(anything));
+  });
+  test('loader preference is per game and opt-in', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    await saveLoader(p,'1.20.1','quilt');
+    await saveLoader(p,'1.21.1','fabric');
+    expect(activeLoader(p,'1.21.1'),'fabric');
+    expect(activeLoader(p,'1.20.1'),'quilt');
+    expect(activeLoader(p,'1.19.2'),'');
+    await saveLoader(p,'1.20.1','');
+    expect(activeLoader(p,'1.20.1'),'');
+  });
+  testWidgets('downloads expose older releases offline', (t) async {
+    await t.pumpWidget(const MaterialApp(home:GameDownloads(versions:cachedVersions,installed:<String>{})));
+    await t.enterText(find.byType(TextField),'1.20.1');
+    await t.pumpAndSettle();
+    expect(find.text('1.20.1'),findsOneWidget);
+    expect(find.byTooltip('下载版本'),findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
   test('parses official-shaped catalog and filters versions', () {
     final catalog = Catalog.parse('{"latest":{"release":"1.21","snapshot":"24w01a"},"versions":[{"id":"1.21","type":"release","releaseTime":"2024-01-01"},{"id":"24w01a","type":"snapshot","releaseTime":"2024-01-02"}]}');
     expect(catalog.release, '1.21');

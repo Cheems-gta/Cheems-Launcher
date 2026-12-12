@@ -138,10 +138,15 @@ public final class CheemsActivity extends FlutterActivity {
         Number expires = call.argument("expires");
         File root = getFilesDir().getCanonicalFile();
         String version = call.argument("version");
-        if (!"1.20.6".equals(version) && !"1.21.1".equals(version) && !"1.21.4".equals(version)) throw new LaunchFailure("不支持此游戏版本");
-        boolean fabric = Boolean.TRUE.equals(call.argument("fabric"));
-        if (fabric && !"1.21.1".equals(version)) throw new LaunchFailure("当前 Fabric 仅支持 1.21.1");
-        String instanceId = fabric ? version + "-fabric" : version;
+        if (!ModLibrary.supportsGame(version)) throw new LaunchFailure("不支持此游戏版本");
+        String loader = call.argument("loader");
+        int entry = switch (loader) {
+            case "" -> 0;
+            case "fabric" -> 1;
+            case "quilt" -> 2;
+            default -> throw new LaunchFailure("不支持此加载器");
+        };
+        String instanceId = loader.isEmpty() ? version : version + "-" + loader;
         File instance = new File(root, "instances/" + instanceId).getCanonicalFile();
         if (!instance.getParentFile().equals(new File(root, "instances"))) throw new LaunchFailure("无法确认实例目录");
         if (!instance.getPath().equals(call.argument("instance"))) throw new LaunchFailure("启动实例路径不匹配");
@@ -176,7 +181,7 @@ public final class CheemsActivity extends FlutterActivity {
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
-        extras.putBoolean("fabric", fabric);
+        extras.putInt("loader", entry);
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
         extras.putBoolean("compatibilityGraphics", compatibility);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
