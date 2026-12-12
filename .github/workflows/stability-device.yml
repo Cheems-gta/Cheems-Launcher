@@ -28,10 +28,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..64}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.24-x86_64; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.24-x86_64 -D "$RUNNER_TEMP/binary-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json status --jq .status) == completed ]]; then exit 1; fi
             sleep 15
           done
+          cp "$RUNNER_TEMP/binary-$i/"{*.apk,SHA256SUMS} .
           sha256sum -c SHA256SUMS
       - run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
