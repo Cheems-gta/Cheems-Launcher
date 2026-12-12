@@ -98,11 +98,14 @@ internal class LaunchResult(private val activity: CheemsActivity) {
             val report = withContext(Dispatchers.IO) {
                 val code = GameDiagnostics.exitCode(activity, started)
                 if (code == 0) return@withContext ""
-                val reason = GameExitReport.describe(activity, started, failure == null && code == null)
+                // GameMenu terminates its own process after recording a JVM return.
+                // That cleanup SIGKILL is not the cause of the game failure.
+                val reason = if (code != null) GameExitReport.deviceInfo()
+                    else GameExitReport.describe(activity, started, failure == null)
                 if (reason.isEmpty()) return@withContext ""
                 val detail = when {
                     failure != null -> "启动准备失败（$failure）\n"
-                    code != null -> "Java 进程退出（$code）\n"
+                    code != null -> "Java 进程退出（$code）"
                     else -> ""
                 }
                 val stage = if ("Java 堆上限" in reason) "" else GameExitReport.lastStage(activity.filesDir, started)

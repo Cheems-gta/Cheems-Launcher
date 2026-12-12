@@ -113,9 +113,13 @@ public final class GameExitReport {
         return describe(context, startedAt, false);
     }
 
-    public static String describe(Context context, long startedAt, boolean allowNormalExit) {
-        String device = "\nAndroid API " + Build.VERSION.SDK_INT + " · " + Build.SUPPORTED_ABIS[0]
+    public static String deviceInfo() {
+        return "\nAndroid API " + Build.VERSION.SDK_INT + " · " + Build.SUPPORTED_ABIS[0]
                 + " · 内存页 " + Os.sysconf(OsConstants._SC_PAGESIZE) + " 字节";
+    }
+
+    public static String describe(Context context, long startedAt, boolean allowNormalExit) {
+        String device = deviceInfo();
         String reason = "未取得安卓退出记录";
         if (Build.VERSION.SDK_INT >= 30 && startedAt > 0) {
             ActivityManager manager = context.getSystemService(ActivityManager.class);

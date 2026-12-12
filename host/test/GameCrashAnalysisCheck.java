@@ -6,6 +6,7 @@ public final class GameCrashAnalysisCheck {
         assert GameCrashAnalysis.fromLog("java.lang.UnsupportedClassVersionError") == GameCrashAnalysis.JAVA_VERSION;
         assert GameCrashAnalysis.fromLog("java.util.zip.ZipException: zip END header not found") == GameCrashAnalysis.GAME_FILES;
         assert GameCrashAnalysis.fromLog("GLFW error 65542: could not initialize") == GameCrashAnalysis.GRAPHICS;
+        assert GameCrashAnalysis.fromLog("RuntimeException: Failed to load required shader programs:") == GameCrashAnalysis.GRAPHICS;
         assert GameCrashAnalysis.fromLog("java.lang.UnsatisfiedLinkError: failed to load liblwjgl_opengl.so")
                 == GameCrashAnalysis.NATIVE_LIBRARY;
         assert GameCrashAnalysis.fromLog("java.lang.UnsatisfiedLinkError: unable to load flite") == null;
