@@ -1,0 +1,50 @@
+name: Cheems 1.21.1 on Android 37
+on:
+  push:
+    branches: [stability-device]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      BUILD_RUN: '48916554160'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Stage verified game data
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" 1.21.1
+      - name: Fetch checked game APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..64}; do
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.24-x86_64; then break; fi
+            if [[ $(gh run view "$BUILD_RUN" --json status --jq .status) == completed ]]; then exit 1; fi
+            sleep 15
+          done
+          sha256sum -c SHA256SUMS
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 5120M
+          disk-size: 12288M
+          script: bash stability/device.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-evidence
+          path: evidence/
+          if-no-files-found: ignore
