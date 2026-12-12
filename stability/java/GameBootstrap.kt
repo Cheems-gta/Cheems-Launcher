@@ -127,13 +127,13 @@ class GameBootstrap : ComponentActivity() {
             return MicrosoftSession("Bearer", token, expires, null, null,
                 MicrosoftSession.GameProfile(uuid, name)).toAuthInfo()
         }
-        val demo = call.argument<Boolean>("demo") == true
+        val demo = requireNotNull(call.argument<Boolean>("demo"))
         val restrictOnline = GameVersionNumber.compare(gameVersion, "1.17") >= 0
         return object : AuthInfo(name, uuid, "0", AuthInfo.USER_TYPE_LEGACY, "{}") {
             override fun getLaunchArguments(options: LaunchOptions): Arguments {
-                val arguments = Arguments()
-                if (demo) arguments.addGameArguments("--demo")
-                if (restrictOnline) arguments.addGameArguments("--disableMultiplayer", "--disableChat")
+                var arguments = Arguments()
+                if (demo) arguments = arguments.addGameArguments("--demo")
+                if (restrictOnline) arguments = arguments.addGameArguments("--disableMultiplayer", "--disableChat")
                 return arguments
             }
         }

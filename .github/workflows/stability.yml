@@ -93,7 +93,7 @@ jobs:
           cp "$apk" "output/Cheems-Launcher-cheems.24-$ARCH.apk"
           python3 stability/verify.py "$apk" "$ARCH"
           cp "$RUNNER_TEMP/cheems-source/"{LICENSE,README.md} output/
-          (cd output && sha256sum *.apk > SHA256SUMS)
+          (cd output && sha256sum *.apk | tee SHA256SUMS)
           git archive --format=tar.gz -o output/cheems.24-source.tar.gz HEAD
       - uses: actions/upload-artifact@v4
         with:
