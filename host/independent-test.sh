@@ -13,15 +13,20 @@ test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
 adb shell getconf PAGE_SIZE
-adb install Cheems-Launcher-cheems.25.1.apk
-pkg=win.cheems.launcher.autonomous
+adb install Cheems-Launcher-cheems.26.apk
+pkg=win.cheems.launcher.autonomous.v26
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
+if [[ "$MODE" == download ]]; then version=1.20.1; fi
 if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
 mkdir -p "$RUNNER_TEMP/data/instances/$version"
 printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$version/options.txt"
+if [[ "$MODE" == quilt ]]; then
+  mkdir -p "$RUNNER_TEMP/data/instances/1.21.1-quilt"
+  cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$RUNNER_TEMP/data/instances/1.21.1-quilt/"
+fi
 if [[ "$MODE" == fabric || "$MODE" == import ]]; then
   dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
   mkdir -p "$dest/mods"

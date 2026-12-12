@@ -20,6 +20,7 @@ def click(label):
     if not xml.startswith("<?xml"):
         return False
     for node in sorted(ET.fromstring(xml).iter("node"),key=lambda n:n.get("clickable")!="true"):
+        if node.get("class") == "android.widget.EditText": continue
         if label not in node.get("content-desc", "") + node.get("text", "") or node.get("enabled") != "true":
             continue
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
@@ -29,10 +30,10 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous"
+pkg = "win.cheems.launcher.autonomous.v26"
 mode = os.environ["MODE"]
-version = mode if mode[0].isdigit() else "1.21.1"
-instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-fabric" if mode == "fabric" else "")
+version = mode if mode[0].isdigit() else "1.20.1" if mode == "download" else "1.21.1"
+instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -93,7 +94,7 @@ def play(pid, number):
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
 
 def quit_game(parent, number):
-    quit_y = 534 if mode == "1.21.4" else 606
+    quit_y = 534 if mode in ("1.21.4","1.21.8","1.21.11") else 606
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -129,23 +130,90 @@ def prepare_fabric():
     wait_ui("CheemsDemo")
     assert click("本地 Mod")
     wait_ui("导入 JAR")
-    assert click("准备并启用 Fabric")
-    wait_ui("已启用 Fabric",120)
+    if mode == "quilt":
+        assert click("Quilt 0.28.1")
+        wait_ui("准备并启用 Quilt")
+        assert click("准备并启用 Quilt")
+        wait_ui("已启用 Quilt",150)
+    else:
+        assert click("准备并启用 Fabric")
+        wait_ui("已启用 Fabric",120)
     capture("fabric-ready")
     adb("cmd", "connectivity", "airplane-mode", "enable")
     adb("svc","wifi","disable")
     adb("svc","data","disable")
     assert adb("settings","get","global","airplane_mode_on") == "1"
-    print("Fabric prepared, radios disabled",flush=True)
-    import_from_downloads(instance)
-    assert click("关闭")
+    print(mode, "prepared, radios disabled",flush=True)
+    if mode == "fabric":
+        import_from_downloads(instance)
+        assert click("关闭")
     time.sleep(1)
     adb("input","keyevent","BACK")
     wait_ui("开始游戏")
 
-def offline_import():
+def enter_text(value):
+    adb("uiautomator","dump","/sdcard/entry.xml")
+    xml = adb("cat","/sdcard/entry.xml")
+    edit = next(n for n in ET.fromstring(xml).iter("node") if n.get("class") == "android.widget.EditText")
+    left,top,right,bottom=map(int,re.findall(r"\d+",edit.get("bounds")))
+    tap((left+right)//2,(top+bottom)//2)
+    time.sleep(1)
+    adb("input","text",value)
+    time.sleep(1)
+    if "mInputShown=true" in adb("dumpsys","input_method"):
+        adb("input","keyevent","BACK")
+    time.sleep(1)
+
+def local_login():
     wait_ui("同意并继续")
     assert click("同意并继续")
+    wait_ui("离线登录")
+    assert click("离线登录")
+    wait_ui("创建并离线登录")
+    capture("local-entry")
+    enter_text("Builder")
+    assert click("创建并离线登录")
+    wait_ui("Builder")
+    capture("local-home")
+    adb("am","force-stop",pkg)
+    adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+    wait_ui("Builder")
+    capture("restored")
+    print("Local player restored without Microsoft", flush=True)
+
+def download_game():
+    local_login()
+    tap(44,169)
+    wait_ui("搜索版本号")
+    capture("downloads")
+    enter_text(version)
+    assert click(version)
+    wait_ui("下载游戏",60)
+    capture("before-download")
+    assert click("下载游戏")
+    for i in range(240):
+        time.sleep(3)
+        adb("uiautomator","dump","/sdcard/check.xml")
+        xml = adb("cat","/sdcard/check.xml")
+        if i in (1,8,22,45,90): capture("progress-"+str(i))
+        if "游戏文件已就绪" in xml:
+            capture("downloaded")
+            print("Verified in-app download without Microsoft", version, flush=True)
+            break
+        if "下载失败" in xml:
+            raise RuntimeError("Download failed")
+    else:
+        raise RuntimeError("Download timeout")
+    adb("input","keyevent","BACK")
+    time.sleep(3)
+    tap(44,108)
+    wait_ui("Builder")
+    adb("cmd","connectivity","airplane-mode","enable")
+    adb("svc","wifi","disable")
+    adb("svc","data","disable")
+
+def offline_import():
+    local_login()
     wait_ui("本地 Mod")
     assert click("本地 Mod")
     wait_ui("导入 JAR")
@@ -178,28 +246,25 @@ def run(number):
     if number > 1:
         # Archive fixture logs so a previous session cannot satisfy the texture check.
         adb("mv", log, log + f".{number-1}")
-    for label in (["同意并继续", "官方试玩", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
+    for label in ((["同意并继续"] if mode != "download" else []) + ["官方试玩", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
         if label == "官方试玩" and mode == "world":
             wait_ui("离线登录")
             assert click("离线登录")
-            xml = wait_ui("保存本地档案")
+            xml = wait_ui("创建并离线登录")
             assert "创建并选择试玩档案" not in xml
             capture("owned-entry")
             assert click("取消")
             time.sleep(1)
-        if label == "开始游戏" and mode == "fabric":
+        if label == "开始游戏" and mode in ("fabric","quilt"):
             prepare_fabric()
         if mode.startswith("1.") and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
-            time.sleep(2)
+            wait_ui("已安装")
+            capture("installed")
             assert click(version)
-            time.sleep(3)
+            wait_ui("开始游戏")
             capture("selected")
-            adb("input", "keyevent", "BACK")
-            time.sleep(1)
-            tap(44,108)  # Home tab
-            time.sleep(2)
         if label == "创建并选择试玩档案":
             time.sleep(2)
             adb("uiautomator", "dump", "/sdcard/picker.xml")
@@ -258,8 +323,12 @@ def run(number):
                 assert "Fabric Loader 0.16.14" in current_log and "fabric-api 0.116.5+1.21.1" in current_log
                 assert "[Indigo] Registering Indigo renderer!" in current_log
                 print("1.21.1 Fabric 0.16.14 loaded Fabric API 0.116.5+1.21.1 and registered Indigo offline", flush=True)
+            if mode == "quilt":
+                head = adb("head","-100", log)
+                assert "0.28.1" in head and "quilt" in head.lower(), head[:240]
+                print("Quilt 0.28.1 confirmed in game log",flush=True)
             if mode != "crash":
-                if mode in ("world","fabric"):
+                if mode in ("world","fabric","quilt"):
                     play(pid, number)
                 quit_game(parent, number)
                 if mode == "fabric":
@@ -298,6 +367,7 @@ try:
     if mode == "import":
         offline_import()
     else:
+        if mode == "download": download_game()
         for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
             run(number)
 finally:
@@ -308,5 +378,5 @@ finally:
         if re.search(r"FATAL EXCEPTION|Fatal signal|Caused by:|E AndroidRuntime: .*Exception|E AndroidRuntime: .*com.tungsten|UnsatisfiedLinkError|GLFW error",line):
             print(line[:240])
     for line in adb("tail", "-100", log).splitlines():
-        if re.search("Failed to load required|OpenGL|Renderer|LWJGL|OutOfMemoryError|Stopping!|UnsatisfiedLinkError",line):
+        if re.search("ERROR|Exception|Quilt Loader|Failed to load required|OpenGL|Renderer|LWJGL|OutOfMemoryError|Stopping!|UnsatisfiedLinkError",line):
             print(line[:160])
