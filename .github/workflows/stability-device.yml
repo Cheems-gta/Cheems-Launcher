@@ -9,8 +9,13 @@ jobs:
   device:
     runs-on: ubuntu-latest
     timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [world, crash, repeat]
     env:
-      BUILD_RUN: '48917726344'
+      MODE: ${{ matrix.mode }}
+      BUILD_RUN: '48918727002'
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -46,6 +51,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crash-evidence
+          name: ${{ matrix.mode }}-evidence
           path: evidence/
           if-no-files-found: ignore

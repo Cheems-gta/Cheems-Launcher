@@ -1,5 +1,6 @@
 """Smoke test on an empty emulator with the official trial profile."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import time
@@ -26,17 +27,74 @@ def click(label):
         return True
     return False
 
-def run():
-    for label in ["同意并继续", "开始游戏"]:
+pkg = "win.cheems.launcher.debug"
+instance = "/sdcard/Cheems/.minecraft/versions/1.21.1"
+log = instance + "/logs/latest.log"
+mode = os.environ["MODE"]
+
+def tap(x, y):
+    adb("input", "swipe", str(x), str(y), str(x), str(y), "125")
+
+def wait_for(pid, text, seconds=180):
+    for _ in range(seconds // 3):
+        assert adb("pidof", pkg + ":game") == pid
+        if text in adb("tail", "-160", log):
+            print("Observed", text, flush=True)
+            return
+        time.sleep(3)
+    raise RuntimeError("No game log event: " + text)
+
+def play(pid, number):
+    tap(635, 353)  # Play Demo World
+    time.sleep(7)
+    capture(f"loading-{number}")
+    wait_for(pid, "joined the game", 300)
+    time.sleep(18)
+    capture(f"joined-{number}")
+    if number == 1:
+        tap(791, 583)  # continue from the demo instructions
+        time.sleep(5)
+        capture("controls")
+    adb("input", "swipe", "515", "370", "754", "387", "550")
+    time.sleep(3)
+    capture(f"look-{number}")
+    tap(72, 65)  # Cheems Esc
+    time.sleep(4)
+    capture(f"pause-{number}")
+    tap(629, 523)  # Save and Quit to Title
+    wait_for(pid, "Saving chunks", 70)
+    time.sleep(16)
+    capture(f"saved-{number}")
+    assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
+
+def quit_game(parent, number):
+    tap(785, 606)  # Quit Game
+    for _ in range(30):
+        time.sleep(2)
+        if not adb("pidof", pkg + ":game"):
+            time.sleep(7)
+            assert adb("pidof", pkg) == parent
+            adb("uiautomator", "dump", "/sdcard/after.xml")
+            xml = adb("cat", "/sdcard/after.xml")
+            assert "开始游戏" in xml and "复制诊断" not in xml
+            assert "Stopping!" in adb("tail", "-80", log)
+            capture(f"quit-{number}")
+            print(f"Clean return to Cheems {number}", flush=True)
+            return
+    raise RuntimeError("Did not return to Cheems")
+
+def run(number):
+    if number > 1:
+        # Archive fixture logs so a previous session cannot satisfy the texture check.
+        adb("mv", log, log + f".{number-1}")
+    for label in (["同意并继续"] if number == 1 else []) + ["开始游戏"]:
         for _ in range(15):
             if click(label):
                 break
             time.sleep(1)
         else:
             raise RuntimeError("Unavailable control " + label)
-    pkg = "win.cheems.launcher.debug"
     parent = adb("pidof", pkg)
-    log = "/sdcard/Cheems/.minecraft/versions/1.21.1/logs/latest.log"
     pid = ""
     for step in range(105):
         current = adb("pidof", pkg + ":game")
@@ -53,8 +111,13 @@ def run():
         if "Created:" in latest and "atlas" in latest.lower():
             time.sleep(16)
             assert adb("pidof", pkg + ":game") == pid and pid
-            capture("rendered")
+            capture(f"rendered-{number}")
             print("Client created textures and survived initial resource loading", flush=True)
+            if mode != "crash":
+                if mode == "world":
+                    play(pid, number)
+                quit_game(parent, number)
+                return
             assert adb("getprop", "ro.kernel.qemu") == "1" and pid.isdecimal()
             print("Injecting SIGABRT only into the disposable emulator game", flush=True)
             adb("kill", "-6", pid)
@@ -74,7 +137,8 @@ def run():
     raise RuntimeError("No game texture loading evidence")
 
 try:
-    run()
+    for number in range(1, {"world": 2, "crash": 1, "repeat": 10}[mode] + 1):
+        run(number)
 finally:
     capture("last")
     logs = adb("logcat", "-d", "-t", "2500")
