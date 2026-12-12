@@ -1,27 +1,33 @@
-# Cheems Launcher · Android 运行层稳定性分支
+# Cheems Launcher · cheems.25 独立运行层测试版
 
-本分支从侧栏版 cheems.23（1899b8e）分出。当前构建入口为 [.github/workflows/stability.yml](.github/workflows/stability.yml)。原独立运行层和测试仍保留在 host、runtime 和 sidebar.yml 中，供逐项回归对照。
+本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
-## 对应源码与构建
+## 使用
 
-1. 获取 [0c35538 的源码归档](https://github.com/Cheems-gta/Cheems-Launcher/blob/0c355388a69df01cac6dccb95d2a41f5f8ccbcda/Cheems-FCL-base-source-cheems.17.tar.gz)，Git LFS 用户需取回实际文件。SHA-256 为 ebea9fd13aef81231be360608ce4c9b5b298be5f10fb47a603891b8f8a548892。
-2. 在本分支根目录运行 `bash stability/prepare.sh /path/to/Cheems-FCL-base-source-cheems.17.tar.gz /tmp/cheems-src`，目标目录应尚未创建。脚本验证归档、合入原 cheems.18 补丁及本分支改动，复制 Cheems 公共界面代码、资源、进程交接和诊断实现。
-3. 在生成目录按工作流运行 Flutter 模块构建和 Gradle。使用 JDK 17、Flutter 3.50.1、SDK 36、NDK 27.0.12077973、CMake 3.22.1。设备码注册使用 Cheems 公共客户端 ID。测试构建沿用 cheems.18 的调试包名和开发证书。共享实例默认位于 Cheems/.minecraft，需同意原有协议并授予文件管理权限。cheems.23 的独立私有数据目录不自动迁移。
+1. 首次阅读 Cheems 用户协议和隐私政策。选择「离线登录」可创建或选择本地档案，使用官方试玩。微软登录验证通过后可选择缓存的正版档案离线玩完整单人。两种离线方式都禁用多人和聊天。退出账号会移除缓存授权。在线多人需要有效的微软会话和账号权限。
+2. 先联网下载游戏文件。优先选择 1.21.1 原版。白名单还有 1.20.6 和 1.21.4，均使用 Java 21。APK 不含 Minecraft 客户端或游戏资产。
+3. 在首页点「原版 · 切换加载器」可为 1.21.1 选择 Fabric 0.16.14。首次使用需联网。原版存档位于应用私有 files/instances/1.21.1，Fabric 使用同级的 1.21.1-fabric 和其中的 mods 文件夹。下载中心的「管理 Mod」可移除文件。只运行来源可信的模组。其他加载器的文件可单独保存，不能直接在 Fabric 中运行。ProjectE 的 NeoForge 版本也受此限制。
 
-完整源代码由上述固定归档和同一提交的源码包共同组成。保留上游 [Fold Craft Launcher](https://github.com/FCL-Team/FoldCraftLauncher)、[HMCL](https://github.com/HMCL-dev/HMCL) 和 Amethyst 等原作者的版权声明。GPL-3.0 条款见 [LICENSE](LICENSE)，组件来源及各自条款见生成目录的 README.md 和各模块许可证。游戏本体由用户授权后从官方来源下载。
+## 构建和边界
 
-## 启动路径与排查
+使用 [独立构建工作流](.github/workflows/autonomy.yml)。在 Linux 上准备 JDK 21、Flutter 3.50.1、Android SDK 和 NDK。设置 ANDROID_NDK_HOME、RUNNER_TEMP 和注册应用的公开 CHEEMS_MICROSOFT_CLIENT_ID。运行以下命令，目标必须是新目录。CI 使用 Android 开发证书。不同构建的证书可能不同。
 
-| 部分 | cheems.23 | 本分支 |
-| --- | --- | --- |
-| 入口与授权 | Flutter 设备码及所有权校验，独立原版参数 | 共用设备码及所有权校验，单次同 UID Binder 交接，HMCL 衍生的 MicrosoftSession、AuthInfo、DefaultLauncher 组装会话和参数 |
-| 版本和依赖 | 原版白名单和便携 Java 库 | FCLGameRepository、LauncherHelper、LibFilter、组件安装与实例 Mod 目录，按实例隔离运行目录 |
-| Java 和内存 | JNI_CreateJavaVM、Java 21、512–1536 MiB | JavaManager 按版本元数据选 8、17、21、25，16 回退到 17，Cleanroom 按版本选 21 或 25。JLI_Launch 使用仓库计算的堆上限，默认初始堆至多 512 MiB |
-| 窗口与输入 | 自建 GLFW Null、SurfaceView | FCLBridge、LWJGL 3.3.3/3.4.1、GLFW 回调，TextureView 重建同步缓冲区尺寸和触控。使用 Cheems 手柄布局和游戏内编辑 |
-| 图形 | 固定 MobileGlues | 按实例选择 EGL 和 OpenGL 库，默认 Krypton Wrapper。26.1 使用全局默认设置时选 MobileGlues，保留实例指定值及 SFPEW，每版本低分辨率可选 |
-| 原生库 | 独立运行包 | 按 ABI 提取 JRE、JNA、LWJGL。ARM64 JRE 8 的 libjvm.so 载入段对齐 64 KiB，17、21、25 为 4 KiB。16 KiB 页兼容模式仍待真机验证 |
-| 进程与故障 | 独立游戏进程，记录阶段和 Android 退出信息 | 保留 :game 隔离。启动准备、JVM 窗口与游戏服务共用进程，避免跨进程丢失静态桥。保留系统 SIGABRT 处理，主页按启动时间读取退出信息、崩溃线程及日志分类 |
+```bash
+bash host/build.sh "$RUNNER_TEMP/app"
+python3 host/verify-apk.py "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-release.apk"
+```
 
-## 实机验收与替换条件
+| 范围 | 实现与检查位置 |
+| --- | --- |
+| 版本、下载与账号 | cheems_ui/lib 内的 catalog、game_install、launch_preflight、browser_sign_in、microsoft_auth。启动前校验元数据、客户端及依赖。 |
+| 启动核心 | [上游 HMCLCore 的参数及运算规则子集](host/hmcl/README.md)，由 LaunchArguments 调用。未引入桌面启动器全套服务。 |
+| Android 与 Java | CheemsActivity 通过一次性同 UID Binder 将参数交给独立的 :game 进程。RuntimeStore 校验按 ABI 打包的 SHA-256，暂存解包并保留可恢复副本。bridge.c 调用 JNI_CreateJavaVM。 |
+| 渲染与输入 | SurfaceView、window.c、GLFW 3.4 Null 平台适配、LWJGL 3.3.3、MobileGlues。GameControls 将触屏事件排入游戏线程队列。Surface 销毁时会请求关闭窗口，暂未实现同一游戏会话的热重绑。 |
+| 诊断 | GameExitReport、GameCrashAnalysis、NativeCrashTrace 结合启动阶段、堆上限、Android 退出记录和可读取的崩溃线程。 |
+| FCL 边界 | stability 目录及旧工作流只供历史对照。旧 Flutter 平台通道文件归档在 stability/legacy-ui，独立构建不读取它们。编辑器保留 FCL JSON 按键导入和样式字段。检查脚本核验 DEX、Flutter、资源及两个运行包内的已知标记，无法单靠字符串证明所有源码的来源。 |
 
-优先 1.21.1 原版。分别记录账号授权、已验证离线单人、主菜单、新建并进入世界、移动及触屏、连续游玩 30 分钟、保存后重进和连续 10 次正常启动。无已验证账号的官方试玩仅供检查启动路径。每项记录具体构建、设备 ABI、系统、页大小及证据。实机验收前保持成熟运行层为默认。后续每次仅替换一个模块，以同一实例重跑验收。失败时仅撤销该模块的提交并复测。
+Java 8、17、25、其他加载器和原基线的所有渲染器尚未迁移。Android 37 模拟器结果只适用于相应 CPU 架构和测试档案。不能据此判断 ARM64 手机上原生状态 6 的具体根因。
+
+## 许可
+
+见 [GPL-3.0](LICENSE) 和 [HMCL 上游附加条款](host/hmcl/LICENSE)。构建保留 HMCL 作者声明、JNA 授权及运行包中的第三方许可证。OpenJDK Android 来自 [AngelAuraMC](https://github.com/AngelAuraMC/angelauramc-openjdk-build)，图形和音频库来自 [固定提交的 Amethyst 组件](https://github.com/AngelAuraMC/Amethyst-Android/tree/9423d6054115767b56de7ed0b83ed18fc1eba3c2)，另见 [GLFW 构建与修改](runtime/build-glfw.sh)、[依赖校验](runtime/stage-graphics.sh) 和 [Fabric 运行时文件清单](cheems_ui/lib/fabric.dart)。应用与 Mojang 或 Microsoft 无隶属关系。
