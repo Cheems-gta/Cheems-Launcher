@@ -9,8 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
-import 'component_install_page.dart';
-import 'fcl_backend.dart';
+import 'mod_loaders.dart';
 import 'featured_mods.dart';
 import 'modrinth_client.dart';
 export 'modrinth_client.dart' show isCompatibleModVersion;
@@ -49,13 +48,13 @@ enum CatalogSection {
 
 class ModCenter extends StatefulWidget {
   final String gameVersion;
-  final ValueChanged<String> onInstalled;
+  final String initialLoader;
   final Future<String?> Function()? onGameDownloads;
   final http.Client? httpClient;
   const ModCenter({
     super.key,
     required this.gameVersion,
-    required this.onInstalled,
+    this.initialLoader = '',
     this.onGameDownloads,
     this.httpClient,
   });
@@ -71,7 +70,6 @@ class _ModCenterState extends State<ModCenter> {
   CatalogSection section = CatalogSection.mods;
   bool pageFailed = false;
   double listPosition = 0;
-  String? instanceGame;
   bool showOtherVersions = false;
   bool modrinthUnavailable = false;
   String loader = '';
@@ -112,13 +110,8 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> initialize() async {
     setState(() => busy = true);
-    final target = await bridgeMap('modTarget', {'version': instance});
-    if (!mounted) return;
     setState(() {
-      instanceGame = target['game'] as String?;
-      game = instanceGame ?? game;
-      final preferred = target['loader'] as String?;
-      if (modLoaders.containsKey(preferred)) loader = preferred!;
+      if (instance == widget.gameVersion) loader = widget.initialLoader;
       gameOptions = {
         game,
         ...gameOptions.where((version) => version != instance),
@@ -158,16 +151,6 @@ class _ModCenterState extends State<ModCenter> {
     super.dispose();
   }
 
-  Future<Map<Object?, Object?>> bridgeMap(String method, ModJson args) async {
-    if (!fclBackend) return {};
-    try {
-      return await fclChannel.invokeMapMethod<Object?, Object?>(method, args) ??
-          {};
-    } on PlatformException {
-      return {};
-    }
-  }
-
   String title(ModJson item) =>
       item['localized_title'] as String? ??
       names[item['slug']] ??
@@ -175,28 +158,6 @@ class _ModCenterState extends State<ModCenter> {
 
   bool get searchingMods =>
       section == CatalogSection.mods && activeQuery.isNotEmpty;
-
-  List<ModJson> directoryProjects(Map<Object?, Object?> catalog) => [
-    for (final row in (catalog['projects'] as List? ?? []).whereType<Map>())
-      if ((row['modrinth'] as String).isEmpty &&
-          ((row['curseforge'] as String).isNotEmpty ||
-              (row['mcmod'] as String).isNotEmpty))
-        {
-          'project_id': (row['curseforge'] as String).isNotEmpty
-              ? 'curseforge:${row['curseforge']}'
-              : row['mcmod'],
-          'slug': row['curseforge'],
-          'title': (row['original'] as String).isNotEmpty
-              ? row['original']
-              : row['title'],
-          'localized_title': row['title'],
-          'description': (row['curseforge'] as String).isNotEmpty
-              ? 'CurseForge · 查看发布页'
-              : 'MC百科 · 查看项目资料',
-          'curseforge': row['curseforge'],
-          'mcmod': row['mcmod'],
-        },
-  ];
 
   void loadNextPage() {
     if (project == null &&
@@ -231,17 +192,11 @@ class _ModCenterState extends State<ModCenter> {
       listPosition = 0;
     }
     try {
-      final catalog =
-          section == CatalogSection.mods && !more && activeQuery.isNotEmpty
-          ? await bridgeMap('modCatalog', {'query': activeQuery})
-          : const <Object?, Object?>{};
-      final matches = (catalog['matches'] as List? ?? []).cast<String>();
       if (!more)
         remoteQuery =
             (section == CatalogSection.mods ? _aliases[activeQuery] : null) ??
-            (matches.firstOrNull ?? activeQuery);
-      final results = await Future.wait([
-        client
+            activeQuery;
+      final response = (await client
             .jsonGet(
               modrinthApi('/search', {
                 'query': remoteQuery,
@@ -265,14 +220,8 @@ class _ModCenterState extends State<ModCenter> {
                 'total_hits': 0,
                 'unavailable': true,
               };
-            }),
-        if (!more && matches.isNotEmpty) localizedProjects(matches),
-      ]);
-      final response = results.first as ModJson;
+            })) as ModJson;
       final remote = (response['hits'] as List).cast<ModJson>();
-      final featured = [
-        for (final result in results.skip(1)) ...(result as List<ModJson>),
-      ];
       final page = [
         if (!more &&
             section == CatalogSection.mods &&
@@ -282,18 +231,10 @@ class _ModCenterState extends State<ModCenter> {
             section == CatalogSection.mods &&
             (activeQuery.isEmpty || remoteQuery.toLowerCase() == 'projecte'))
           projectE,
-        ...featured,
         ...remote,
-        ...directoryProjects(catalog),
       ];
-      final localNames = await bridgeMap('modCatalog', {
-        'slugs': page.map((item) => item['slug']).whereType<String>().toList(),
-      });
       if (!mounted) return;
       setState(() {
-        names.addAll(
-          (localNames['names'] as Map? ?? {}).cast<String, String>(),
-        );
         final ids = hits.map((item) => item['project_id']).toSet();
         hits = [...hits, ...page.where((item) => ids.add(item['project_id']))];
         modrinthUnavailable = response['unavailable'] == true;
@@ -308,29 +249,6 @@ class _ModCenterState extends State<ModCenter> {
         });
     } finally {
       if (mounted) setState(() => busy = false);
-    }
-  }
-
-  Future<List<ModJson>> localizedProjects(List<String> slugs) async {
-    try {
-      final data = await client.jsonGet(
-        modrinthApi('/projects', {'ids': jsonEncode(slugs)}),
-      ) as List;
-      return data
-          .cast<ModJson>()
-          .where(
-            (item) =>
-                item['project_type'] == 'mod' &&
-                item['client_side'] != 'unsupported' &&
-                (searchingMods ||
-                    ((item['game_versions'] as List).contains(game) &&
-                        (loader.isEmpty ||
-                            (item['loaders'] as List).contains(loader)))),
-          )
-          .map((item) => {...item, 'project_id': item['id']})
-          .toList();
-    } catch (_) {
-      return [];
     }
   }
 
@@ -786,40 +704,12 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
-  Future<void> chooseShaderEngine() async {
-    final target = await bridgeMap('modTarget', {'version': instance});
-    if (!mounted) return;
-    final currentLoader = target['loader'];
-    final currentVersion = target['loaderVersion'];
-    final id = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => ComponentInstallPage(
-          game: game,
-          initial: {
-            if (target['game'] == game &&
-                currentLoader is String &&
-                currentVersion is String)
-              currentLoader: currentVersion,
-          },
-        ),
-      ),
-    );
-    if (!mounted || id == null) return;
-    widget.onInstalled(id);
-    setState(() {
-      instance = id;
-      instanceGame = game;
-      message = '光影加载器已装好，可以为 $id 安装光影包。';
-    });
-  }
-
   Future<void> openGameDownloads() async {
     final selected = await widget.onGameDownloads?.call();
     if (!mounted || selected == null || selected == instance) return;
     setState(() {
       instance = selected;
       game = selected;
-      instanceGame = null;
       loader = '';
     });
     await initialize();
@@ -871,12 +761,6 @@ class _ModCenterState extends State<ModCenter> {
                 onPressed: disabled || busy ? null : openGameDownloads,
                 icon: const Icon(Icons.download_outlined),
                 label: const Text('游戏下载'),
-              ),
-            if (fclBackend && section == CatalogSection.shaders)
-              IconButton(
-                tooltip: '安装光影加载器',
-                onPressed: disabled || busy ? null : chooseShaderEngine,
-                icon: const Icon(Icons.tune),
               ),
             if (detail == null && section == CatalogSection.mods)
               TextButton.icon(

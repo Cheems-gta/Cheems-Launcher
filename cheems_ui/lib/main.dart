@@ -18,7 +18,6 @@ import 'version_details_page.dart';
 import 'start_game_button.dart';
 import 'runtime_probe.dart';
 import 'mod_center.dart';
-import 'fcl_backend.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,14 +56,11 @@ class _LauncherHomeState extends State<LauncherHome> {
   int page = 0;
   String query = '';
   final searchController = TextEditingController();
-  bool releasesOnly = !fclBackend;
+  bool releasesOnly = true;
   GameVersion? selected;
   Catalog? catalog;
   String? error;
   bool loading = true;
-  List<GameVersion> localVersions = const [];
-  bool localRefreshing = false;
-  String? localError;
   OfflineGameProfile? offlineGameProfile;
   String scenery = 'meadow';
   String? wallpaperPath;
@@ -120,47 +116,24 @@ class _LauncherHomeState extends State<LauncherHome> {
     } catch (_) { if (mounted) notify('无法导入图片，请尝试 JPG 或 PNG'); }
     finally { if (mounted) setState(() => pickingWallpaper = false); }
   }
-  Future<void> refreshLocalVersions(String? saved) async {
-    if (!fclBackend || localRefreshing) return;
-    setState(() { localRefreshing = true; localError = null; });
-    try {
-      final states = await fclChannel.invokeMapMethod<String, bool>('localVersionStates') ?? {};
-      if (!mounted) return;
-      setState(() {
-        localVersions = [for (final entry in states.entries)
-          GameVersion(entry.key, entry.value ? 'installed' : 'incomplete', '')];
-        final id = selected?.id ?? saved;
-        final ready = localVersions.where((v) => v.kind == 'installed');
-        selected = ready.where((v) => v.id == id).firstOrNull ?? ready.firstOrNull;
-      });
-    } on PlatformException {
-      if (mounted) setState(() => localError = '无法读取本地版本，点击重试。');
-    } finally {
-      if (mounted) setState(() => localRefreshing = false);
-    }
-  }
-
   Future<void> refresh() async {
     setState(() { loading = true; error = null; });
     String? saved;
     try { saved = (await SharedPreferences.getInstance()).getString('selected_game_version'); } catch (_) {}
-    if (!fclBackend && saved != null && mounted) {
+    if (saved != null && mounted) {
       final cached = cachedVersions.where((v) => v.id == saved).firstOrNull;
       if (cached != null) setState(() => selected = cached);
     }
-    await refreshLocalVersions(saved);
     if (!mounted) return;
     try {
       final result = await fetchCatalog();
       if (!mounted) return;
       setState(() {
         catalog=result; loading=false;
-        if (!fclBackend) {
           final savedVersionId = selected?.id ?? saved;
           for(final v in result.versions) {
             if(v.id==savedVersionId && standaloneVersions.contains(v.id)){selected=v;break;}
           }
-        }
       });
     } catch (_) {
       if (!mounted) return;
@@ -176,35 +149,10 @@ class _LauncherHomeState extends State<LauncherHome> {
     setState(()=>selected=version);
     try { await (await SharedPreferences.getInstance()).setString('selected_game_version',version.id); } catch (_) {}
   }
-  void selectInstalled(String instance) {
-    if (!mounted) return;
-    final version = GameVersion(instance, 'installed', '');
-    setState(() => localVersions = [version, ...localVersions.where((local) => local.id != instance)]);
-    selectVersion(version);
-  }
-
-  void removeLocalSelection(String id) {
-    final official = catalog?.versions.where((version) => version.id == id).firstOrNull;
-    setState(() {
-      localVersions = localVersions.where((version) => version.id != id).toList();
-      if (selected?.id == id) selected = fclBackend
-          ? localVersions.where((version) => version.kind == 'installed').firstOrNull
-          : official ?? localVersions.firstOrNull;
-    });
-    final current = selected;
-    if (current != null) {
-      selectVersion(current);
-    } else {
-      SharedPreferences.getInstance().then((prefs) => prefs.remove('selected_game_version'));
-    }
-  }
-
   Future<void> openDetails(GameVersion version) async {
-    if (!fclBackend) selectVersion(version);
+    selectVersion(version);
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
-      VersionDetailsPage(version: version, onAccountChanged: refreshOfflineGameProfile,
-        onInstalled: selectInstalled, onArchived: removeLocalSelection)));
-    if (mounted) await refreshLocalVersions(selected?.id);
+      VersionDetailsPage(version: version, onAccountChanged: refreshOfflineGameProfile)));
   }
   Future<void> navigateTo(int index) async {
     if (index != 2) {
@@ -212,32 +160,19 @@ class _LauncherHomeState extends State<LauncherHome> {
         page = index;
         if (index == 1) { query = ''; searchController.clear(); }
       });
-      if (index == 1 && fclBackend) await refreshLocalVersions(selected?.id);
       return;
     }
     final version = defaultVersion;
-    if (version == null && !fclBackend) {
+    if (version == null) {
       setState(() => page = 1);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先选择游戏版本')));
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ModCenter(
-        gameVersion: version?.id ?? catalog?.release ?? runtimeVersion.id,
-        onInstalled: selectInstalled,
-        onGameDownloads: fclBackend ? openGameDownloads : null)));
-    if (mounted && fclBackend) await refreshLocalVersions(selected?.id);
+        gameVersion: version.id, initialLoader: version.id == '1.21.1' && fabric ? 'fabric' : '')));
   }
 
-  Future<String?> openGameDownloads() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _GameDownloadsPage(
-        initialCatalog: catalog,
-        onOpen: (version) => openDetails(localVersions.where((v) => v.id == version.id).firstOrNull ?? version))));
-    if (!mounted) return null;
-    await refreshLocalVersions(selected?.id);
-    return mounted ? defaultVersion?.id : null;
-  }
   @override
   Widget build(BuildContext context) {
     final size=MediaQuery.sizeOf(context);
@@ -276,7 +211,6 @@ class _LauncherHomeState extends State<LauncherHome> {
       bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:navigateTo));
   }
   GameVersion? get defaultVersion {
-    if (fclBackend) return selected?.kind == 'installed' ? selected : null;
     if (selected != null) return selected;
     final current = catalog;
     if (current == null) return embeddedRuntime ? runtimeVersion : null;
@@ -407,9 +341,9 @@ class _LauncherHomeState extends State<LauncherHome> {
         padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
         child:SingleChildScrollView(scrollDirection:Axis.horizontal,reverse:true,child:Row(spacing:8,children:[
           OutlinedButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
-          if (!fclBackend) OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
+          OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
           OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('下载中心')),
-          StartGameButton(version: localRefreshing || current?.kind == 'incomplete' ? null : current, onAccountChanged: refreshOfflineGameProfile),
+          StartGameButton(version: current, onAccountChanged: refreshOfflineGameProfile),
         ])),
       ))),
     ]);
@@ -422,12 +356,10 @@ class _LauncherHomeState extends State<LauncherHome> {
   };
 
   Widget versions() {
-    if (fclBackend) return installedVersions();
     final list = [
-      ...localVersions.where((version) => version.id.toLowerCase().contains(query.trim().toLowerCase())),
       ...(catalog?.search(query,releasesOnly) ??
         cachedVersions.where((v) => v.id.contains(query.trim())).toList()).where((version) =>
-        standaloneVersions.contains(version.id) && localVersions.every((installed) => installed.id != version.id)),
+        standaloneVersions.contains(version.id)),
     ];
     final search=TextField(controller:searchController,onChanged:(value)=>setState(()=>query=value),
       decoration:const InputDecoration(isDense:true,prefixIcon:Icon(Icons.search),hintText:'搜索版本号',border:OutlineInputBorder()));
@@ -449,43 +381,6 @@ class _LauncherHomeState extends State<LauncherHome> {
         })),
     ]);
   }
-  Widget installedVersions() {
-    final list = localVersions.where((version) =>
-      version.id.toLowerCase().contains(query.trim().toLowerCase())).toList();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(child: TextField(controller: searchController,
-          onChanged: (value) => setState(() => query = value),
-          decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search),
-            hintText: '搜索已安装版本', border: OutlineInputBorder()))),
-        IconButton(tooltip: '刷新本地版本', onPressed: localRefreshing ? null :
-          () => refreshLocalVersions(selected?.id), icon: const Icon(Icons.refresh)),
-      ]),
-      if (localRefreshing) const LinearProgressIndicator(),
-      if (localError != null) TextButton(onPressed: localRefreshing ? null :
-        () => refreshLocalVersions(selected?.id), child: Text(localError!)),
-      Expanded(child: list.isEmpty ? Center(child: Text(localRefreshing ? '正在读取本地版本…' :
-        localVersions.isEmpty ? '暂无已安装版本，请前往下载中心安装游戏。' : '没有匹配的本地版本')) :
-        ListView.builder(itemCount: list.length, itemBuilder: (context, index) {
-          final version = list[index];
-          final ready = version.kind == 'installed';
-          final active = ready && selected?.id == version.id;
-          return ListTile(dense: true,
-            leading: Icon(ready ? Icons.check_circle_outline : Icons.pending_outlined),
-            title: Text(version.id), subtitle: Text(versionKind(version)), selected: active,
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (active) const Icon(Icons.check, color: Color(0xff397b60)),
-              IconButton(tooltip: '管理版本', icon: const Icon(Icons.settings_outlined),
-                onPressed: localRefreshing ? null : () => openDetails(version)),
-            ]),
-            onTap: localRefreshing ? null : ready ? () {
-              selectVersion(version);
-              setState(() => page = 0);
-            } : () => openDetails(version));
-        })),
-    ]);
-  }
-
   Widget settings() => ListView(children: [
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
@@ -510,65 +405,4 @@ class _LauncherHomeState extends State<LauncherHome> {
     GameStartSettings(key: ValueKey(defaultVersion?.id ?? runtimeVersion.id),
       version: defaultVersion?.id ?? runtimeVersion.id),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
-}
-
-// Online game downloads are reached from the download center, not the local picker.
-class _GameDownloadsPage extends StatefulWidget {
-  final Catalog? initialCatalog;
-  final Future<void> Function(GameVersion) onOpen;
-  const _GameDownloadsPage({required this.initialCatalog, required this.onOpen});
-  @override
-  State<_GameDownloadsPage> createState() => _GameDownloadsPageState();
-}
-
-class _GameDownloadsPageState extends State<_GameDownloadsPage> {
-  Catalog? catalog;
-  String query = '';
-  bool releasesOnly = false;
-  bool loading = false;
-  String? error;
-  @override
-  void initState() {
-    super.initState();
-    catalog = widget.initialCatalog;
-    if (catalog == null) refresh();
-  }
-  Future<void> refresh() async {
-    setState(() { loading = true; error = null; });
-    try {
-      final result = await fetchCatalog();
-      if (mounted) setState(() => catalog = result);
-    } catch (_) {
-      if (mounted) setState(() => error = '无法获取官方版本列表，请检查网络后重试。');
-    } finally {
-      if (mounted) setState(() => loading = false);
-    }
-  }
-  @override
-  Widget build(BuildContext context) {
-    final versions = catalog?.search(query, releasesOnly) ?? [];
-    return Scaffold(appBar: AppBar(toolbarHeight: 48, title: const Text('游戏下载'), actions: [
-      IconButton(tooltip: '刷新官方版本', onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh)),
-    ]), body: SafeArea(child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [
-      Row(children: [
-        Expanded(child: TextField(onChanged: (value) => setState(() => query = value),
-          decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search),
-            hintText: '搜索版本号', border: OutlineInputBorder()))),
-        const SizedBox(width: 8),
-        FilterChip(label: const Text('仅正式版'), selected: releasesOnly,
-          onSelected: (value) => setState(() => releasesOnly = value)),
-      ]),
-      if (loading) const LinearProgressIndicator(),
-      if (error != null) TextButton(onPressed: loading ? null : refresh, child: Text(error!)),
-      Expanded(child: versions.isEmpty ? Center(child: Text(loading ? '正在加载' : '暂无匹配版本')) :
-        ListView.builder(itemCount: versions.length, itemBuilder: (context, index) {
-          final version = versions[index];
-          return ListTile(dense: true,
-            leading: Icon(version.kind == 'release' ? Icons.inventory_2_outlined : Icons.science_outlined),
-            title: Text(version.id), subtitle: Text(version.kind == 'release' ? '正式版' : version.kind),
-            trailing: IconButton(tooltip: '下载版本', icon: const Icon(Icons.download_outlined),
-              onPressed: () => widget.onOpen(version)), onTap: () => widget.onOpen(version));
-        })),
-    ]))));
-  }
 }

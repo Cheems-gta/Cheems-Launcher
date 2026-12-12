@@ -14,6 +14,7 @@ cp host/hmcl/*.java "$main/java/org/jackhuang/hmcl/game/"
 cp host/hmcl/LICENSE "$main/assets/notices/HMCL-LICENSE"
 cp host/hmcl/README.md "$main/assets/notices/HMCL.md"
 cp LICENSE "$main/assets/notices/Cheems-LICENSE"
+cp host/notices/* "$main/assets/notices/"
 cp host/launcher.webp "$main/res/drawable/cheems_launcher.webp"
 python3 - "$project" <<'PY'
 import sys
