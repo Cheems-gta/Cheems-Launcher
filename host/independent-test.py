@@ -289,7 +289,7 @@ def run(number):
         if mode.startswith("1.") and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
-            wait_ui("已安装")
+            wait_ui("已安装 (")
             capture("installed")
             time.sleep(1)
             assert click(version)
@@ -308,6 +308,9 @@ def run(number):
                 time.sleep(2)
                 adb("uiautomator", "dump", "/sdcard/picker.xml")
                 xml = adb("cat", "/sdcard/picker.xml")
+            if "CheemsDemo" in xml and click("CheemsDemo"):
+                wait_ui("开始游戏")
+                continue
             assert node is not None
             x1,y1,x2,y2 = map(int, re.findall(r"\d+", node.get("bounds")))
             tap((x1+x2)//2, (y1+y2)//2)
@@ -345,7 +348,11 @@ def run(number):
         latest = adb("tail", "-120", log)
         if "Created:" in latest and ("atlas" in latest.lower() or "textures/" in latest.lower()):
             time.sleep(16)
-            assert adb("pidof", pkg + ":game") == pid and pid
+            actual = adb("pidof",pkg+":game")
+            if not actual:
+                time.sleep(3)
+                actual = adb("pidof",pkg+":game")
+            assert actual == pid and pid, (pid,actual)
             capture(f"rendered-{number}")
             print("Client created textures and survived initial resource loading", flush=True)
             if mode == "fabric":
