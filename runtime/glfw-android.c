@@ -11,7 +11,7 @@
 
 static CheemsGlfwSurface android_surface;
 static _GLFWwindow *game_window;
-static GLFWbool menu_down, input_focus;
+static GLFWbool menu_down, input_focus, size_sent;
 
 /* Called on the embedded JVM's render thread before GLFW starts. */
 GLFWAPI void cheemsGlfwAttach(const CheemsGlfwSurface *surface) {
@@ -62,6 +62,7 @@ GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig)
         return GLFW_FALSE;
     }
     game_window = window;
+    size_sent = GLFW_FALSE;
     input_focus = GLFW_FALSE;
     menu_down = GLFW_FALSE;
     window->null.width = android_surface.width;
@@ -106,6 +107,13 @@ static void point_at(double x, double y) {
 }
 
 void cheemsGlfwPollInput(void) {
+    // Null windows have no OS resize events. Notify both callbacks after
+    // registration so the client's GUI and mouse use the same logical area.
+    if (!size_sent && game_window && game_window->callbacks.size && game_window->callbacks.fbsize) {
+        size_sent = GLFW_TRUE;
+        _glfwInputWindowSize(game_window, android_surface.width, android_surface.height);
+        _glfwInputFramebufferSize(game_window, android_surface.width, android_surface.height);
+    }
     TouchEvent events[256];
     pthread_mutex_lock(&input_lock);
     int count = pending_count;

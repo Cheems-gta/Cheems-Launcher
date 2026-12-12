@@ -23,6 +23,7 @@ typedef struct {
     int heap_mib;
     bool compatibility;
     bool fabric;
+    int width, height;
 } GameStartup;
 
 static void record_stage(JNIEnv *env, const GameStartup *startup, int stage) {
@@ -75,8 +76,8 @@ static void report_exception(JNIEnv *env, const char *root) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
 }
 
-static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, bool fabric) {
-    const char *main_type = fabric ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
+static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, const GameStartup *startup) {
+    const char *main_type = startup->fabric ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
     jclass entry = (*hotspot)->FindClass(hotspot, main_type);
     if (entry == NULL) return -31;
     jmethodID main = (*hotspot)->GetStaticMethodID(hotspot, entry, "main", "([Ljava/lang/String;)V");
@@ -84,7 +85,7 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
     if (main == NULL || string_class == NULL) return -32;
 
     jsize count = (*android)->GetArrayLength(android, arguments);
-    jobjectArray args = (*hotspot)->NewObjectArray(hotspot, count, string_class, NULL);
+    jobjectArray args = (*hotspot)->NewObjectArray(hotspot, count + 4, string_class, NULL);
     if (args == NULL) return -33;
     for (jsize i = 0; i < count; ++i) {
         jstring source = (*android)->GetObjectArrayElement(android, arguments, i);
@@ -97,6 +98,19 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
         if (converted == NULL) return -34;
         (*hotspot)->SetObjectArrayElement(hotspot, args, i, converted);
         (*hotspot)->DeleteLocalRef(hotspot, converted);
+        if ((*hotspot)->ExceptionCheck(hotspot)) return -34;
+    }
+    // Supply actual buffer dimensions instead of leaving the game with its
+    // desktop defaults for logical window size and Android dimensions for pixels.
+    char width[16], height[16];
+    snprintf(width, sizeof(width), "%d", startup->width);
+    snprintf(height, sizeof(height), "%d", startup->height);
+    const char *size_args[] = {"--width", width, "--height", height};
+    for (jsize i = 0; i < 4; ++i) {
+        jstring value = (*hotspot)->NewStringUTF(hotspot, size_args[i]);
+        if (!value) return -34;
+        (*hotspot)->SetObjectArrayElement(hotspot, args, count + i, value);
+        (*hotspot)->DeleteLocalRef(hotspot, value);
         if ((*hotspot)->ExceptionCheck(hotspot)) return -34;
     }
     (*hotspot)->CallStaticVoidMethod(hotspot, entry, main, args);
@@ -167,7 +181,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     jint result = -15;
     if (game_classpath) {
         record_stage(android, startup, startup->compatibility ? 6 : 5);
-        result = invoke_client(env, android, arguments, startup->fabric);
+        result = invoke_client(env, android, arguments, startup);
     } else {
         jclass probe = (*env)->FindClass(env, "Probe");
         if (probe != NULL) {
@@ -225,6 +239,8 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     target_width, target_height,
                     (double)target_width / view_width, (double)target_height / view_height
                 };
+                startup.width = target.width;
+                startup.height = target.height;
                 attach(&target);
                 result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
                 attach(NULL);
@@ -271,7 +287,7 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, fabric};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, fabric, 0, 0};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

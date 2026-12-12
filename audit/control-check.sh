@@ -28,7 +28,11 @@ cat > "$work/control.c" <<'TEST'
 _GLFWlibrary _glfw;
 void _glfwInputError(int code,const char *format,...) { abort(); }
 
-static int motions, presses, releases, focused;
+static int motions, presses, releases, focused, sizes;
+static void dimensions(GLFWwindow *win,int w,int h) {
+    assert(w==640 && h==360);
+    ++sizes;
+}
 static void onFocus(GLFWwindow *win,int value) { focused = value; }
 static double xpos, ypos;
 static void move(GLFWwindow *win,double x,double y) {
@@ -49,6 +53,8 @@ static void send_event(int kind,float x,float y) {
 int main(void) {
     _GLFWwindow window = {0};
     window.null.visible = GLFW_TRUE;
+    android_surface.width=640; android_surface.height=360;
+    window.callbacks.size = window.callbacks.fbsize = dimensions;
     window.callbacks.focus = onFocus;
     window.callbacks.mouseButton = button;
     window.callbacks.cursorPos = move;
@@ -60,7 +66,7 @@ int main(void) {
         window.cursorMode = GLFW_CURSOR_NORMAL;
         if (i==2) window.virtualCursorPosX=406;
         send_event(8,814,606);
-        assert(focused);
+        assert(focused && sizes==2);
         assert(presses == i+1 && window.mouseButtons[0] == GLFW_PRESS);
         window.cursorMode = GLFW_CURSOR_DISABLED;
         send_event(5,0,0);
