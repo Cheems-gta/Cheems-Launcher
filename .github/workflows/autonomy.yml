@@ -28,6 +28,7 @@ jobs:
           if git grep -nE "com[./]tungsten[./]fcl|win.cheems/fcl|fclChannel|fclBackend|FCLBridge|fcl_backend.dart" -- cheems_ui/lib host/java runtime; then exit 1; fi
       - name: Exercise HMCL flags, staged Java, storage, heap and crash processing
         run: |
+          python3 host/test/icu-pattern.py
           out=$(mktemp -d)
           jar="$out/protobuf.jar"
           for domain in repo.maven.apache.org repo1.maven.org maven-central.storage-download.googleapis.com; do
