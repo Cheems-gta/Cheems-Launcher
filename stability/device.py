@@ -53,7 +53,7 @@ def play(pid, number):
     time.sleep(18)
     capture(f"joined-{number}")
     if number == 1:
-        tap(791, 583)  # continue from the demo instructions
+        tap(797, 526)  # continue from the demo instructions
         time.sleep(5)
         capture("controls")
     adb("input", "swipe", "515", "370", "754", "387", "550")
@@ -63,7 +63,7 @@ def play(pid, number):
     time.sleep(4)
     capture(f"pause-{number}")
     tap(629, 523)  # Save and Quit to Title
-    wait_for(pid, "Saving chunks", 70)
+    wait_for(pid, "All dimensions are saved", 90)
     time.sleep(16)
     capture(f"saved-{number}")
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"

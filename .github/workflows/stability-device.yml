@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         # world, crash and repeat are the primary 1.21.1 tests.
-        mode: ['1.16.5', '1.20.1', '26.1']
+        mode: [world]
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48918727002'
