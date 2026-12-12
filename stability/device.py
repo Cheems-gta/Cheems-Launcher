@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import re
 import subprocess
+import struct
 import time
 import xml.etree.ElementTree as ET
 
@@ -45,6 +46,20 @@ def wait_for(pid, text, seconds=180):
         time.sleep(3)
     raise RuntimeError("No game log event: " + text)
 
+def paused():
+    # 1280 x 720 API 37 fixture. Only retry while both grey menu rows are visible.
+    raw = subprocess.check_output(["adb", "exec-out", "screencap"], timeout=20)
+    width, height, fmt = struct.unpack_from("<III", raw)
+    assert (width, height) == (1280, 720) and fmt in (1, 2)
+    offset = len(raw) - width * height * 4
+    assert offset in (12, 16)
+    for x, y in ((376, 238), (488, 222), (760, 224), (380, 520), (899, 522)):
+        i = offset + (y * width + x) * 4
+        pixel = raw[i:i+3]
+        if max(pixel) - min(pixel) > 6 or not 80 < min(pixel) < 150:
+            return False
+    return True
+
 def play(pid, number):
     tap(635, 353)  # Play Demo World
     time.sleep(7)
@@ -63,7 +78,14 @@ def play(pid, number):
     tap(72, 65)  # Cheems Esc
     time.sleep(4)
     capture(f"pause-{number}")
-    tap(629, 523)  # Save and Quit to Title
+    assert paused(), "Pause menu missing"
+    for attempt in range(3):
+        adb("input", "swipe", "629", "523", "629", "523", "380")
+        time.sleep(4)
+        if "Stopping server" in adb("tail", "-160", log) or not paused():
+            break
+        print("Save button still visible after tap", attempt + 1, flush=True)
+        capture(f"retry-{number}-{attempt}")
     wait_for(pid, "All dimensions are saved", 90)
     time.sleep(16)
     capture(f"saved-{number}")
