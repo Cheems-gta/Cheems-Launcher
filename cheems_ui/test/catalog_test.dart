@@ -36,7 +36,7 @@ void main() {
     await t.pumpWidget(const MaterialApp(home:GameDownloads(versions:cachedVersions,installed:<String>{})));
     await t.enterText(find.byType(TextField),'1.20.1');
     await t.pumpAndSettle();
-    expect(find.text('1.20.1'),findsOneWidget);
+    expect(find.widgetWithText(ListTile,'1.20.1'),findsOneWidget);
     expect(find.byTooltip('下载版本'),findsOneWidget);
     expect(t.takeException(),isNull);
   });
