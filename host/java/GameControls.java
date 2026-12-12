@@ -14,7 +14,7 @@ import android.widget.TextView;
 /** Sends button transitions and pointer motion into the game's GLFW event loop. */
 final class GameControls {
     static native void send(int kind, int code, float x, float y);
-    private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_CLICK = 5;
+    private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8;
     private final Activity activity;
     private final FrameLayout overlay;
     private float lastX, lastY;
@@ -111,8 +111,7 @@ final class GameControls {
             pointer = event.getPointerId(0);
             lastX = event.getX();
             lastY = event.getY();
-            send(ABSOLUTE, 0, lastX, lastY);
-            send(MENU_CLICK, 0, 1, 0);
+            send(MENU_DOWN, 0, lastX, lastY);
         } else if (action == MotionEvent.ACTION_MOVE) {
             int index = event.findPointerIndex(pointer);
             if (index < 0) return true;
@@ -123,7 +122,7 @@ final class GameControls {
             lastY = y;
         } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP ||
                 (action == MotionEvent.ACTION_POINTER_UP && event.getPointerId(event.getActionIndex()) == pointer)) {
-            send(MENU_CLICK, 0, 0, 0);
+            send(MENU_RELEASE, 0, 0, 0);
             pointer = -1;
         }
         return true;
