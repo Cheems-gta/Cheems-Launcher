@@ -17,6 +17,7 @@ import com.tungsten.fcl.setting.ConfigHolder
 import com.tungsten.fcl.setting.Controllers
 import com.tungsten.fcl.setting.Profiles
 import com.tungsten.fclcore.auth.AuthInfo
+import com.tungsten.fclcore.auth.microsoft.MicrosoftSession
 import com.tungsten.fclcore.game.Arguments
 import com.tungsten.fclcore.game.LaunchOptions
 import com.tungsten.fclcore.util.Logging
@@ -120,8 +121,11 @@ class GameBootstrap : ComponentActivity() {
         val uuid = UUID.fromString(id.replace(Regex("(.{8})(.{4})(.{4})(.{4})(.{12})"), "$1-$2-$3-$4-$5"))
         val token = call.argument<String>("token")
         if (token != null) {
-            require(token.isNotBlank() && (call.argument<Number>("expires")?.toLong() ?: 0) > System.currentTimeMillis())
-            return AuthInfo(name, uuid, token, AuthInfo.USER_TYPE_MSA, "{}")
+            val expires = requireNotNull(call.argument<Number>("expires")).toLong()
+            require(token.isNotBlank() && expires > System.currentTimeMillis())
+            // Cheems verifies ownership before handing the session to the HMCL core.
+            return MicrosoftSession("Bearer", token, expires, null, null,
+                MicrosoftSession.GameProfile(uuid, name)).toAuthInfo()
         }
         val demo = call.argument<Boolean>("demo") == true
         val restrictOnline = GameVersionNumber.compare(gameVersion, "1.17") >= 0
