@@ -8,7 +8,16 @@ done
 # Disposable emulator only. Do not write any credentials or owned profiles.
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 mkdir evidence
-adb root
+# Ordinary gameplay only needs the adb shell. Avoid restarting adbd mid-boot.
+if [[ "$MODE" == crash ]]; then
+    for attempt in {1..5}; do
+        adb root || true
+        sleep 3
+        adb wait-for-device
+        if [[ "$(adb shell id -u | tr -d '\r')" == 0 ]]; then break; fi
+    done
+    test "$(adb shell id -u | tr -d '\r')" = 0
+fi
 adb wait-for-device
 adb shell wm size 1280x720
 adb shell wm density 160
