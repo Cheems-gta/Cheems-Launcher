@@ -23,12 +23,9 @@ def click(label):
         if label not in node.get("content-desc", "") + node.get("text", "") or node.get("enabled") != "true":
             continue
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-        capture({"开始游戏":"home", "同意并继续":"setup", "离线登录":"account", "创建并选择试玩档案":"picker"}.get(label, "screen"))
+        capture({"开始游戏":"home", "同意并继续":"setup", "官方试玩":"account", "创建并选择试玩档案":"picker"}.get(label, "screen"))
         print("Tap", label, node.get("bounds"), flush=True)
-        if label == "离线登录":
-            tap(943,175)  # Only in our fixed landscape/density fixture.
-        else:
-            tap((x1+x2)//2, (y1+y2)//2)
+        tap((x1+x2)//2, (y1+y2)//2)
         return True
     return False
 
@@ -96,14 +93,15 @@ def play(pid, number):
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
 
 def quit_game(parent, number):
-    tap(814, 606)  # Quit Game
+    quit_y = 534 if mode == "1.21.4" else 606
+    tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
         if _ == 6 and "Stopping!" not in adb("tail", "-80", log):
             capture("quit-retry")
-            tap(859, 605)
+            tap(859, quit_y)
         if _ == 10 and "Stopping!" not in adb("tail", "-80", log):
-            adb("input", "swipe", "819", "605", "840", "605", "500")
+            adb("input", "swipe", "819", str(quit_y), "840", str(quit_y), "500")
             capture("hover")
         if not adb("pidof", pkg + ":game"):
             time.sleep(7)
@@ -118,11 +116,77 @@ def quit_game(parent, number):
             return
     raise RuntimeError("Did not return to Cheems")
 
+def wait_ui(label, seconds=45):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        adb("uiautomator", "dump", "/sdcard/wait.xml")
+        xml = adb("cat", "/sdcard/wait.xml")
+        if label in xml: return xml
+        time.sleep(1)
+    raise RuntimeError("Missing UI: " + label)
+
+def prepare_fabric():
+    wait_ui("CheemsDemo")
+    assert click("本地 Mod")
+    wait_ui("导入 JAR")
+    assert click("准备并启用 Fabric")
+    wait_ui("已启用 Fabric",120)
+    capture("fabric-ready")
+    adb("cmd", "connectivity", "airplane-mode", "enable")
+    adb("svc","wifi","disable")
+    adb("svc","data","disable")
+    assert adb("settings","get","global","airplane_mode_on") == "1"
+    print("Fabric prepared, radios disabled",flush=True)
+    assert click("管理 Mod")
+    wait_ui("cheems-smoke.jar")
+    capture("offline-mod-library")
+    assert click("关闭")
+    time.sleep(1)
+    adb("input","keyevent","BACK")
+    wait_ui("开始游戏")
+
+def offline_import():
+    wait_ui("同意并继续")
+    assert click("同意并继续")
+    wait_ui("本地 Mod")
+    assert click("本地 Mod")
+    wait_ui("导入 JAR")
+    assert click("导入 JAR")
+    time.sleep(4)
+    capture("document-picker")
+    if not click("cheems-smoke.jar"):
+        if not click("Show roots"):
+            tap(36,49)
+        time.sleep(2)
+        capture("picker-storage")
+        assert click("Downloads")
+        time.sleep(2)
+        capture("downloads")
+        assert click("cheems-smoke.jar")
+    wait_ui("已安装到 1.21.1 Fabric")
+    capture("import-success")
+    assert click("管理 Mod")
+    wait_ui("cheems-smoke.jar")
+    capture("import-list")
+    path = instance + "-fabric/mods/cheems-smoke.jar"
+    assert adb("ls",path) == path
+    print("Offline Android picker imported the Fabric mod",flush=True)
+
 def run(number):
     if number > 1:
         # Archive fixture logs so a previous session cannot satisfy the texture check.
         adb("mv", log, log + f".{number-1}")
-    for label in (["同意并继续", "离线登录", "创建并选择试玩档案"] if number == 1 else []) + (["原版 · 切换加载器", "Fabric 0.16.14"] if mode == "fabric" else []) + ["开始游戏"]:
+    for label in (["同意并继续", "官方试玩", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
+        if label == "官方试玩" and mode == "world":
+            wait_ui("离线登录")
+            assert click("离线登录")
+            xml = wait_ui("保存本地档案")
+            assert "创建并选择试玩档案" not in xml
+            capture("owned-entry")
+            assert click("取消")
+            time.sleep(1)
+        if label == "开始游戏" and mode == "fabric":
+            prepare_fabric()
         if mode.startswith("1.") and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
@@ -143,7 +207,7 @@ def run(number):
                 if node is not None:
                     break
                 if "创建并选择试玩档案" not in xml:
-                    click("开始游戏")
+                    click("官方试玩")
                 time.sleep(2)
                 adb("uiautomator", "dump", "/sdcard/picker.xml")
                 xml = adb("cat", "/sdcard/picker.xml")
@@ -195,6 +259,19 @@ def run(number):
                 if mode == "world":
                     play(pid, number)
                 quit_game(parent, number)
+                if mode == "fabric":
+                    assert click("本地 Mod")
+                    wait_ui("管理 Mod")
+                    assert click("管理 Mod")
+                    wait_ui("cheems-smoke.jar")
+                    assert click("卸载")
+                    wait_ui("卸载 Mod")
+                    time.sleep(1)
+                    assert click("卸载")
+                    wait_ui("没有安装 Mod")
+                    assert not adb("ls",instance+"/mods/cheems-smoke.jar")
+                    capture("offline-removed")
+                    print("Removed disposable test mod offline", flush=True)
                 return
             assert adb("getprop", "ro.kernel.qemu") == "1" and pid.isdecimal()
             print("Injecting SIGABRT only into the disposable emulator game", flush=True)
@@ -215,8 +292,11 @@ def run(number):
     raise RuntimeError("No game texture loading evidence")
 
 try:
-    for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
-        run(number)
+    if mode == "import":
+        offline_import()
+    else:
+        for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
+            run(number)
 finally:
     capture("last")
     print(adb("logcat", "-d", "-s", "CheemsInput:I"), flush=True)

@@ -10,10 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [world, crash, repeat, fabric, '1.20.6', '1.21.4']
+        mode: [world, crash, repeat, fabric, import, '1.20.6', '1.21.4']
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48960069658'
+      BUILD_RUN: '48991972380'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.25 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.25.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
