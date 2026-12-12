@@ -1,4 +1,4 @@
-# Cheems Launcher · cheems.26 独立运行层测试版
+# Cheems Launcher · cheems.26.1 独立运行层测试版
 
 本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v26`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
@@ -27,6 +27,8 @@ python3 host/verify-apk.py "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-r
 | FCL 边界 | stability 目录及旧工作流只供历史对照。旧 Flutter 平台通道文件归档在 stability/legacy-ui，独立构建不读取它们。编辑器保留 FCL JSON 按键导入和样式字段。检查脚本核验 DEX、Flutter、资源及两个运行包内的已知标记，无法单靠字符串证明所有源码的来源。 |
 
 Java 8、17、25 独立运行包、其他加载器和原基线的所有渲染器尚未迁移。Android 37 模拟器结果只适用于相应 CPU 架构和测试档案。不能据此判断 ARM64 手机上原生状态 6 的具体根因。
+
+1.21.5 至 1.21.11 使用 MobileGlues 2.0.1 的图形库与单独缓存，LWJGL 对持久映射和 DSA 使用兼容路径。较早版本维持 cheems.26 原有图形库。见 [MobileGL-Dev 对应源码](https://github.com/MobileGL-Dev/MobileGlues/tree/99c5dbf69077621124bcd8ba97204aa295f7c955) 与 [许可证](host/notices/MobileGlues-LICENSE)。
 
 ## 许可
 

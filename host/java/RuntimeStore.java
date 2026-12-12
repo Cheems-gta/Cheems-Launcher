@@ -22,7 +22,7 @@ final class RuntimeStore {
 
     private static final String[] REQUIRED = {"libcheemsprobe.so", "jre/lib/server/libjvm.so",
         "jre/lib/modules", "jre/lib/libjava.so", "jre/lib/libnet.so", "graphics/liblwjgl.so",
-        "graphics/liblwjgl_opengl.so", "graphics/libglfw.so", "graphics/libmobileglues.so",
+        "graphics/liblwjgl_opengl.so", "graphics/libglfw.so", "graphics/libmobileglues.so", "graphics/libmg201.so",
         "graphics/liblwjgl_stb.so", "graphics/libjnidispatch.so", "graphics/libopenal.so"};
 
     static boolean ready(File root, String expected) {

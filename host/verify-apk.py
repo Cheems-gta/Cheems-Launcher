@@ -11,7 +11,7 @@ with ZipFile(argv[1]) as apk:
         for message in ("打开系统设置", "需要存储权限来读取和管理", "基于 Fold Craft Launcher"):
             assert all(message.encode(encoding) not in snapshot for encoding in ("utf-8", "utf-16-le")), message
         with ZipFile(BytesIO(apk.read(f"assets/runtime/{abi}.zip"))) as runtime:
-            for name in ("libcheemsprobe.so", "jre/lib/server/libjvm.so", "graphics/libglfw.so"):
+            for name in ("libcheemsprobe.so", "jre/lib/server/libjvm.so", "graphics/libglfw.so", "graphics/libmobileglues.so", "graphics/libmg201.so"):
                 assert name in runtime.namelist(), name
     assert "assets/flutter_assets/assets/scenery/meadow.webp" in paths
     for name in paths:

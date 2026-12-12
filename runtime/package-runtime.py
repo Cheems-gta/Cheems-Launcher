@@ -20,6 +20,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
     bundle.writestr('licenses/sources.txt', (
         'OpenJDK for Android: https://github.com/AngelAuraMC/angelauramc-openjdk-build\n'
         'MobileGlues: https://github.com/MobileGL-Dev/MobileGlues\n'
+        'MobileGlues 2.0.1 (LGPL 2.1): https://github.com/MobileGL-Dev/MobileGlues/tree/99c5dbf69077621124bcd8ba97204aa295f7c955\n'
+        'Official binary: https://github.com/MobileGL-Dev/MobileGlues-release/releases/tag/V2.0.1.1\n'
         'Android library archives: https://github.com/AngelAuraMC/Amethyst-Android/tree/9423d6054115767b56de7ed0b83ed18fc1eba3c2\n'
         'GLFW 3.4 and Cheems modifications: https://github.com/Cheems-gta/Cheems-Launcher/tree/runtime-autonomy/runtime\n'
         'JNA 5.14.0: https://github.com/java-native-access/jna/tree/5.14.0\n'))

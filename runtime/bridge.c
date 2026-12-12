@@ -23,6 +23,7 @@ typedef struct {
     int heap_mib;
     bool compatibility;
     int loader;
+    bool modern;
     int width, height;
 } GameStartup;
 
@@ -133,7 +134,8 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     snprintf(probe_classpath, sizeof(probe_classpath), "-Djava.class.path=%s/classes:%s/graphics/lwjgl.jar:%s/graphics/lwjgl-opengl.jar:%s/graphics/client.jar:%s/graphics/lwjgl-glfw.jar",
             root, root, root, root, root);
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
-    snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/libmobileglues.so", root);
+    snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/%s", root,
+             startup->modern ? "libmg201.so" : "libmobileglues.so");
     snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
     snprintf(jna_path, sizeof(jna_path), "-Djna.boot.library.path=%s/graphics", root);
     snprintf(audio_path, sizeof(audio_path), "-Dorg.lwjgl.openal.libname=%s/graphics/libopenal.so", root);
@@ -168,9 +170,15 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {heap, NULL},
-        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}
+        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}
     };
-    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 3;
+    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 4;
+    // The modern rendering pipeline streams uniform data. Use the LWJGL
+    // fallback instead of exposing persistent mappings through GLES.
+    if (startup->modern) {
+        options[option_count++].optionString =
+            "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access";
+    }
     if (startup->loader == 2) {
         options[option_count++].optionString = "-XX:+UnlockDiagnosticVMOptions";
         options[option_count++].optionString = "-XX:-UseBASE64Intrinsics";
@@ -211,8 +219,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
     if (native_window != NULL) {
         CheemsWindow window = {0};
         char renderer[1024], cache[1024];
-        snprintf(renderer, sizeof(renderer), "%s/graphics/libmobileglues.so", root);
-        snprintf(cache, sizeof(cache), "%s/mobileglues", root);
+        snprintf(renderer, sizeof(renderer), "%s/graphics/%s", root, startup.modern ? "libmg201.so" : "libmobileglues.so");
+        snprintf(cache, sizeof(cache), "%s/%s", root, startup.modern ? "mg201" : "mobileglues");
+        if (startup.modern) mkdir(cache, 0700);
         setenv("MG_DIR_PATH", cache, 1);
         int view_width = ANativeWindow_getWidth(native_window);
         int view_height = ANativeWindow_getHeight(native_window);
@@ -287,12 +296,12 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
         JNIEnv *env, jobject activity, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jint loader) {
+        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jint loader, jboolean modern) {
     jclass type = (*env)->GetObjectClass(env, activity);
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, 0, 0};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, modern, 0, 0};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

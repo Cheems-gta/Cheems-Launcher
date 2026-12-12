@@ -13,6 +13,11 @@ fetch() {
 }
 fetch app_pojavlauncher/libs/MobileGlues-release.aar mobileglues.aar 08e901726be96558c3193ec61aad1d0543c7fb237fcbe5a553e4ac8e07f17612
 fetch app_pojavlauncher/libs/lwjgl-3.3.3-natives-release.aar lwjgl.aar 3ec756806be63e5446964464777146d7c87660d3d4e238d5b74c76d68d6070d7
+# Use only the unmodified shared library from the official MobileGL-Dev release.
+# The plugin APK and its application code do not enter the runtime archive.
+curl -fsSL --retry 2 --max-time 120 https://github.com/MobileGL-Dev/MobileGlues-release/releases/download/V2.0.1.1/MobileGlues_2.0.1.1.apk -o "$staging/mg201.apk"
+printf '%s  %s\n' 63dce6e928b4089f3efcac972bd930efe508fa7ea9ca8ead5d6900bcbd6f76a0 "$staging/mg201.apk" | sha256sum -c
+unzip -p "$staging/mg201.apk" "lib/$abi/libmobileglues.so" > "$staging/graphics/libmg201.so"
 # Prefer the exact Java modules listed by Mojang for 1.21.1.
 fetch_mojang() {
   curl -fLsS --retry 2 --max-time 90 "$1" -o "$staging/$2"

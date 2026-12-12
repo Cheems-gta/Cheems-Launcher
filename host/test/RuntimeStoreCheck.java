@@ -11,7 +11,7 @@ public final class RuntimeStoreCheck {
         var buffer = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(buffer)) {
             for (String path : ("libcheemsprobe.so jre/lib/server/libjvm.so jre/lib/modules jre/lib/libjava.so jre/lib/libnet.so "
-                + "graphics/liblwjgl.so graphics/liblwjgl_opengl.so graphics/libglfw.so graphics/libmobileglues.so "
+                + "graphics/liblwjgl.so graphics/liblwjgl_opengl.so graphics/libglfw.so graphics/libmobileglues.so graphics/libmg201.so "
                 + "graphics/liblwjgl_stb.so graphics/libjnidispatch.so graphics/libopenal.so").split(" ")) {
                 out.putNextEntry(new ZipEntry(path));
                 out.write(1);

@@ -182,6 +182,7 @@ public final class CheemsActivity extends FlutterActivity {
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
         extras.putInt("loader", entry);
+        extras.putBoolean("modernGraphics", version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
         extras.putBoolean("compatibilityGraphics", compatibility);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
