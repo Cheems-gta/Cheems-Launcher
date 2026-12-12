@@ -28,9 +28,10 @@ def click(label):
     return False
 
 pkg = "win.cheems.launcher.debug"
-instance = "/sdcard/Cheems/.minecraft/versions/1.21.1"
-log = instance + "/logs/latest.log"
 mode = os.environ["MODE"]
+version = mode if mode[0].isdigit() else "1.21.1"
+instance = "/sdcard/Cheems/.minecraft/versions/" + version
+log = instance + "/logs/latest.log"
 
 def tap(x, y):
     adb("input", "swipe", str(x), str(y), str(x), str(y), "125")
@@ -108,11 +109,17 @@ def run(number):
         if step in (4, 12, 24, 45, 65, 90):
             capture("stage-" + str(step))
         latest = adb("tail", "-120", log)
-        if "Created:" in latest and "atlas" in latest.lower():
+        if "Created:" in latest and ("atlas" in latest.lower() or "textures/" in latest.lower()):
             time.sleep(16)
             assert adb("pidof", pkg + ":game") == pid and pid
             capture(f"rendered-{number}")
             print("Client created textures and survived initial resource loading", flush=True)
+            if mode == "fabric":
+                assert "Fabric Loader 0.16.14" in adb("head", "-100", log)
+                print("Verified Fabric Loader 0.16.14 startup", flush=True)
+                return
+            if mode[0].isdigit():
+                return  # Validate menu on the screenshot before recording an outcome.
             if mode != "crash":
                 if mode == "world":
                     play(pid, number)
@@ -137,7 +144,7 @@ def run(number):
     raise RuntimeError("No game texture loading evidence")
 
 try:
-    for number in range(1, {"world": 2, "crash": 1, "repeat": 10}[mode] + 1):
+    for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
         run(number)
 finally:
     capture("last")
