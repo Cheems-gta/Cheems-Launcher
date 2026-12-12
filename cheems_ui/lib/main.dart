@@ -237,17 +237,21 @@ class _LauncherHomeState extends State<LauncherHome> {
       if(mounted) setState(()=>signingIn=false);
     }
   }
-  Future<void> changeCachedAccount({required bool forget}) async {
+  Future<void> changeCachedAccount({required bool forget, bool trial = false}) async {
     if (signingIn) return;
     setState(() => signingIn = true);
     try {
       final preferences = await SharedPreferences.getInstance();
       if (forget) {
-        await BrowserSignIn.signOut(preferences);
-        if (mounted) setState(() => offlineGameProfile = null);
+        if (offlineGameProfile?.demo == true && BrowserSignIn.session == null) {
+          BrowserSignIn.endTrial();
+        } else {
+          await BrowserSignIn.signOut(preferences);
+        }
+        if (mounted) setState(() => offlineGameProfile = BrowserSignIn.offlineProfile(preferences));
       } else {
         if (!mounted) return;
-        final profile = await chooseOffline(context);
+        final profile = await chooseOffline(context, trial: trial);
         if (mounted && profile != null) setState(() => offlineGameProfile = profile);
       }
     } catch (_) {
@@ -283,17 +287,27 @@ class _LauncherHomeState extends State<LauncherHome> {
               icon:const Icon(Icons.account_circle_outlined,size:17),
               label:Text(signingIn ? '正在授权' : '微软设备码登录')),
           OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
-              icon:const Icon(Icons.wifi_off,size:17),label:Text(offline == null && online == null ? '离线登录' : '切换离线档案')),
+              icon:const Icon(Icons.wifi_off,size:17),label:const Text('离线登录')),
+          if (online == null && offline == null)
+            TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget:false, trial:true),
+              child:const Text('官方试玩')),
           if (online != null || offline != null)
             TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
-              child:const Text('退出账号')),
+              child:Text(offlineGameProfile?.demo == true ? '结束试玩' : '退出账号')),
 
         ]),
         if (online == null && offline == null)
-          const Text('离线登录可直接单人试玩。已验证的玩家档案可离线玩完整版。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
+          const Text('首次验证正版后，可离线玩完整单人游戏和已安装的 Mod。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
       ]),
     ));
   }
+  Future<void> openLocalMods(GameVersion game) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ModCenter(gameVersion: game.id, localOnly: true)));
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => fabric = prefs.getBool(fabricKey) ?? false);
+  }
+
   Future<void> chooseLoader() async {
     final choice = await showDialog<bool>(context:context,builder:(dialog)=>SimpleDialog(
       title:const Text('1.21.1 启动实例'), children:[
@@ -321,9 +335,12 @@ class _LauncherHomeState extends State<LauncherHome> {
             Text('开启你的世界',style:TextStyle(fontSize:roomy?23:25,height:1.15,fontWeight:FontWeight.w800,color:const Color(0xff173f33))),
             const SizedBox(height:6),
             Text(current==null?'选择游戏版本':'${current.id} · ${versionKind(current)}',style:const TextStyle(fontSize:14,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
-            if (current?.id == '1.21.1')
-              OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
+            if (current != null) Wrap(spacing: 6, runSpacing: 4, children: [
+              if (current.id == '1.21.1') OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
                 onPressed: chooseLoader, label: Text(fabric ? 'Fabric 0.16.14' : '原版 · 切换加载器')),
+              OutlinedButton.icon(onPressed: () => openLocalMods(current),
+                icon: const Icon(Icons.folder_open_outlined, size:16), label: const Text('本地 Mod')),
+            ]),
             if(loading)const LinearProgressIndicator(),
             if(error!=null)Text(error!,style:const TextStyle(fontSize:12)),
             TextButton.icon(onPressed:()=>setState(()=>page=3),icon:const Icon(Icons.wallpaper_outlined,size:16),label:const Text('更换背景')),

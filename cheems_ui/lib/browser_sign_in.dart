@@ -17,60 +17,73 @@ class BrowserSignIn {
     return _session;
   }
 
-  static const _localLoginKey = 'launcher_local_login';
-
-  static const _namesKey = 'cheems_trial_names_v1';
-  static const _nameKey = 'launcher_local_profile';
+  // Trial is an explicit, in-memory selection. A stale v1 trial flag must
+  // never override the cached owner when starting the app offline.
+  static OfflineGameProfile? _trial;
+  static const _aliases = 'cheems_local_names_v2';
+  static const _selected = 'cheems_selected_nickname_v2';
+  static const _trialNames = 'cheems_trial_names_v1';
   static final validName = RegExp(r'^[A-Za-z0-9_]{3,16}$');
 
   static OfflineGameProfile? verifiedProfile(SharedPreferences prefs) =>
       OfflineGameProfile.restore(prefs.getString(_offlineProfileKey));
 
-  static List<String> localNames(SharedPreferences prefs) {
+  static List<String> localNames(SharedPreferences prefs, {bool trial = false}) {
     final names = <String,String>{};
-    for (final name in [prefs.getString(_nameKey) ?? '', ...?prefs.getStringList(_namesKey)]) {
+    for (final name in [
+      if (trial) prefs.getString('launcher_local_profile') ?? '',
+      ...?prefs.getStringList(trial ? _trialNames : _aliases),
+    ]) {
       if (validName.hasMatch(name)) names.putIfAbsent(name.toLowerCase(), () => name);
     }
     return names.values.toList(growable:false);
   }
 
-  static OfflineGameProfile? offlineProfile(SharedPreferences preferences) {
-    if (preferences.getBool(_localLoginKey) == true) {
-      return OfflineGameProfile.local(preferences.getString(_nameKey));
-    }
-    return verifiedProfile(preferences);
+  static OfflineGameProfile? offlineProfile(SharedPreferences prefs) {
+    if (_trial != null) return _trial;
+    final owned = verifiedProfile(prefs);
+    if (owned == null) return null;
+    final alias = prefs.getString(_selected);
+    return alias != null && localNames(prefs).contains(alias)
+        ? owned.withNickname(alias) : owned;
   }
 
-  static Future<OfflineGameProfile> selectLocal(SharedPreferences prefs, String name) async {
+  static Future<String> saveName(SharedPreferences prefs, String name, {bool trial = false}) async {
     if (!validName.hasMatch(name)) throw const AuthFailure('invalid_local_name');
-    final names = localNames(prefs);
+    final names = localNames(prefs, trial:trial);
     final selected = names.where((s) => s.toLowerCase() == name.toLowerCase()).firstOrNull ?? name;
-    if (!await prefs.setStringList(_namesKey, {...names, selected}.toList()) ||
-        !await prefs.setString(_nameKey, selected) ||
-        !await prefs.setBool(_localLoginKey, true)) {
+    if (!await prefs.setStringList(trial ? _trialNames : _aliases,
+        [selected,...names.where((n) => n != selected)])) {
       throw const AuthFailure('offline_profile_save_failed');
     }
-    _session = null;
-    return OfflineGameProfile.local(selected);
+    return selected;
   }
 
-  static Future<OfflineGameProfile> switchToOffline(SharedPreferences preferences) async {
-    final owned = verifiedProfile(preferences);
-    if (owned == null) {
-      return selectLocal(preferences, preferences.getString(_nameKey) ?? 'Player');
-    }
-    if (!await preferences.remove(_localLoginKey)) {
-      throw const AuthFailure('offline_profile_save_failed');
-    }
+  static Future<OfflineGameProfile> selectTrial(SharedPreferences prefs, String name) async {
+    final selected = await saveName(prefs, name, trial:true);
     _session = null;
-    return owned;
+    return _trial = OfflineGameProfile.local(selected);
   }
+
+  static Future<OfflineGameProfile> switchToOffline(SharedPreferences prefs, {String? nickname}) async {
+    final owned = verifiedProfile(prefs);
+    if (owned == null) throw const AuthFailure('verified_profile_unavailable');
+    final selected = nickname == null ? null : await saveName(prefs, nickname);
+    final ok = selected == null ? await prefs.remove(_selected) : await prefs.setString(_selected, selected);
+    if (!ok) throw const AuthFailure('offline_profile_save_failed');
+    _session = null;
+    _trial = null;
+    return selected == null ? owned : owned.withNickname(selected);
+  }
+
+  static void endTrial() { _trial = null; }
 
   static Future<void> signOut(SharedPreferences preferences) async {
-    if (!await preferences.remove(_localLoginKey) || !await preferences.remove(_offlineProfileKey)) {
+    _session = null;
+    _trial = null;
+    if (!await preferences.remove(_offlineProfileKey) || !await preferences.remove(_selected)) {
       throw const AuthFailure('offline_profile_remove_failed');
     }
-    _session = null;
   }
 
   static Future<void> signIn(BuildContext context) async {
@@ -87,10 +100,11 @@ class BrowserSignIn {
       if (result is AuthFailure) throw result;
       if (result is! VerifiedSession) throw const AuthFailure('authorization_cancelled');
       final preferences = await SharedPreferences.getInstance();
-      if (!await preferences.setString(_offlineProfileKey, result.offlineProfile.encode()) ||
-          !await preferences.remove(_localLoginKey)) {
+      if (!await preferences.remove(_selected) ||
+          !await preferences.setString(_offlineProfileKey, result.offlineProfile.encode())) {
         throw const AuthFailure('offline_profile_save_failed');
       }
+      _trial = null;
       _session = result;
     } finally {
       client.close();

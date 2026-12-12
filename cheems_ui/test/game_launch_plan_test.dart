@@ -75,9 +75,16 @@ void main() {
     ]);
     expect(OfflineGameProfile.restore(profile.encode())?.playerName,profile.playerName);
     expect(OfflineGameProfile.restore('TestPlayer'),isNull);
+    final named = await BrowserSignIn.switchToOffline(prefs, nickname: 'Miner123');
+    final args = plan.androidArguments(null, named, fabric:true);
+    expect(args['mode'], 'owned');
+    expect(args['instance'], endsWith('/instances/1.21.1-fabric'));
+    expect(plan.argumentsForOffline(named), isNot(contains('--demo')));
+    expect(plan.argumentsForOffline(named), containsAll(['Miner123',profile.profileId,'--disableMultiplayer']));
     await BrowserSignIn.signOut(prefs);
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
-    await BrowserSignIn.switchToOffline(prefs);
+    await expectLater(BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
+    await BrowserSignIn.selectTrial(prefs, 'OtherName');
     final local = BrowserSignIn.offlineProfile(prefs)!;
     expect(local.playerName, 'OtherName');
     final modded = plan.androidArguments(null, local, fabric:true);
@@ -90,8 +97,8 @@ void main() {
     expect(BrowserSignIn.offlineProfile(prefs)!.profileId, local.profileId);
     await BrowserSignIn.signOut(prefs);
     await prefs.remove('launcher_local_profile');
-    await BrowserSignIn.switchToOffline(prefs);
-    expect(BrowserSignIn.offlineProfile(prefs)!.playerName, 'Player');
+    await expectLater(BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
+    expect(BrowserSignIn.offlineProfile(prefs), isNull);
     await write('versions/1.21.1/1.21.1.jar',[0]);
     await expectLater(prepareAndroidLaunchPlan(v,root),throwsA(isA<LaunchPlanFailure>()
       .having((e)=>e.reason,'reason','game_data_not_verified')

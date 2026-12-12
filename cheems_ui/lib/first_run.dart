@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'launcher_scenery.dart';
 
-const agreementKey = 'cheems_agreement_v1';
+const agreementKey = 'cheems_agreement_v2';
 
 const terms = '''Cheems Launcher 是非官方的 Minecraft Java 版启动器，与 Mojang 或微软没有隶属关系。请遵守 Minecraft 最终用户许可协议及所用服务的条款。
 
-本地档案只能用于官方试玩。完整游戏需要合法授权。首次联网验证通过后，可以使用缓存的正版档案离线玩单人游戏。多人游戏需要有效在线会话和相应账号权限。
+首次联网验证 Java 版所有权后，可使用本地昵称离线玩完整单人游戏和已安装的 Mod。官方试玩有时间限制，需单独选择。多人游戏需要有效在线会话和相应账号权限。
 
 Mod 可以在游戏进程中运行代码。请只使用可信来源的文件，并在更换版本、卸载应用或调整模组前备份存档。''';
 
@@ -80,7 +80,7 @@ class _FirstRunState extends State<FirstRun> {
                   Expanded(child: Text('Cheems Launcher', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
                 ]),
                 const SizedBox(height: 12),
-                const Text('欢迎使用 Cheems。请先阅读用户协议和隐私政策。你可以选择本地试玩，或使用微软账号验证游戏授权。', style: TextStyle(height: 1.5)),
+                const Text('欢迎使用 Cheems。请先阅读用户协议和隐私政策。验证正版后可离线玩完整单人游戏。官方试玩设有独立入口。', style: TextStyle(height: 1.5)),
                 Wrap(spacing: 12, children: [
                   TextButton(onPressed: () => showPolicy(context, false), child: const Text('用户协议')),
                   TextButton(onPressed: () => showPolicy(context, true), child: const Text('隐私政策')),
