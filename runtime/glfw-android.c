@@ -4,6 +4,7 @@
 
 static CheemsGlfwSurface android_surface;
 static _GLFWwindow *game_window;
+static GLFWbool menu_down;
 
 /* Called on the embedded JVM's render thread before GLFW starts. */
 GLFWAPI void cheemsGlfwAttach(const CheemsGlfwSurface *surface) {
@@ -54,6 +55,7 @@ GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig)
         return GLFW_FALSE;
     }
     game_window = window;
+    menu_down = GLFW_FALSE;
     window->null.width = android_surface.width;
     window->null.height = android_surface.height;
     window->context.makeCurrent = make_current;
@@ -88,6 +90,11 @@ JNIEXPORT void JNICALL Java_win_cheems_independent_GameControls_send(
     pthread_mutex_unlock(&input_lock);
 }
 
+static void point_at(double x, double y) {
+    _glfwSetCursorPosNull(game_window, x, y);
+    _glfwInputCursorPos(game_window, x, y);
+}
+
 void cheemsGlfwPollInput(void) {
     TouchEvent events[256];
     pthread_mutex_lock(&input_lock);
@@ -106,12 +113,25 @@ void cheemsGlfwPollInput(void) {
             case 1:
                 _glfwInputMouseClick(game_window, e.code, e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
                 break;
+            case 8: // Menu press and position must be delivered in one poll.
             case 2:
                 if (!grabbed) {
                     double x = e.x * android_surface.cursor_scale_x;
                     double y = e.y * android_surface.cursor_scale_y;
-                    _glfwSetCursorPosNull(game_window, x, y);
-                    _glfwInputCursorPos(game_window, x, y);
+                    // The client can discard the first motion on focus change.
+                    // GLFW also coalesces identical positions. Establish two
+                    // distinct positions *before* the press, never while dragging.
+                    if (e.kind == 8 && !menu_down) {
+                        double adjacent = x >= 1.0 ? x - 1.0 : x + 1.0;
+                        if (game_window->virtualCursorPosX == adjacent)
+                            adjacent = x >= 2.0 ? x - 2.0 : x + 2.0;
+                        point_at(adjacent, y);
+                        point_at(x, y);
+                        menu_down = GLFW_TRUE;
+                        _glfwInputMouseClick(game_window, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
+                    } else {
+                        point_at(x, y);
+                    }
                 }
                 break;
             case 3:
@@ -119,6 +139,7 @@ void cheemsGlfwPollInput(void) {
                                                  game_window->virtualCursorPosY + e.y);
                 break;
             case 4:
+                menu_down = GLFW_FALSE;
                 for (int k = 0; k <= GLFW_KEY_LAST; k++)
                     if (game_window->keys[k] == GLFW_PRESS) _glfwInputKey(game_window, k, 0, GLFW_RELEASE, 0);
                 for (int b = 0; b <= GLFW_MOUSE_BUTTON_LAST; b++)
@@ -131,8 +152,10 @@ void cheemsGlfwPollInput(void) {
                 glfwSetWindowShouldClose((GLFWwindow *)game_window, GLFW_TRUE);
                 break;
             case 5:
-                if (!grabbed) _glfwInputMouseClick(game_window, GLFW_MOUSE_BUTTON_LEFT,
-                                                   e.x ? GLFW_PRESS : GLFW_RELEASE, 0);
+                if (menu_down) {
+                    menu_down = GLFW_FALSE;
+                    _glfwInputMouseClick(game_window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+                }
                 break;
         }
     }
