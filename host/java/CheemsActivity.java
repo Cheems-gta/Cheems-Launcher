@@ -99,8 +99,11 @@ public final class CheemsActivity extends FlutterActivity {
                                 }
                             });
                         } catch (Exception failure) {
-                            runOnUiThread(() ->
-                                result.error("launch_failed", "启动资料无效或账号会话已过期", null));
+                            // Never expose the request fields, raw exception or launch arguments.
+                            String detail = failure instanceof LaunchFailure ? failure.getMessage()
+                                    : failure instanceof IllegalArgumentException ? "游戏启动参数解析失败"
+                                    : "启动准备失败（" + failure.getClass().getSimpleName() + "）";
+                            runOnUiThread(() -> result.error("launch_failed", detail, null));
                         }
                     });
                     break;
@@ -124,6 +127,10 @@ public final class CheemsActivity extends FlutterActivity {
         });
     }
 
+    private static final class LaunchFailure extends IOException {
+        LaunchFailure(String message) { super(message); }
+    }
+
     private Intent prepareGameLaunch(MethodCall call) throws IOException {
         List<String> jars = call.argument("classpath");
         List<String> arguments = LaunchArguments.resolve(call.argument("templates"),
@@ -131,23 +138,24 @@ public final class CheemsActivity extends FlutterActivity {
         Number expires = call.argument("expires");
         File root = getFilesDir().getCanonicalFile();
         String version = call.argument("version");
-        if (!"1.20.6".equals(version) && !"1.21.1".equals(version) && !"1.21.4".equals(version)) throw new IOException();
+        if (!"1.20.6".equals(version) && !"1.21.1".equals(version) && !"1.21.4".equals(version)) throw new LaunchFailure("不支持此游戏版本");
         boolean fabric = Boolean.TRUE.equals(call.argument("fabric"));
-        if (fabric && !"1.21.1".equals(version)) throw new IOException();
+        if (fabric && !"1.21.1".equals(version)) throw new LaunchFailure("当前 Fabric 仅支持 1.21.1");
         String instanceId = fabric ? version + "-fabric" : version;
         File instance = new File(root, "instances/" + instanceId).getCanonicalFile();
-        if (!instance.getParentFile().equals(new File(root, "instances"))) throw new IOException();
-        if (!instance.getPath().equals(call.argument("instance")) || jars == null || jars.isEmpty()
-                || arguments == null || expires == null || expires.longValue() <= System.currentTimeMillis()
-                || !GameActivity.hasRuntime(GameActivity.runtimeFolder(root))) throw new IOException();
+        if (!instance.getParentFile().equals(new File(root, "instances"))) throw new LaunchFailure("无法确认实例目录");
+        if (!instance.getPath().equals(call.argument("instance"))) throw new LaunchFailure("启动实例路径不匹配");
+        if (jars == null || jars.isEmpty()) throw new LaunchFailure("游戏依赖列表为空");
+        if (expires == null || expires.longValue() <= System.currentTimeMillis()) throw new LaunchFailure("账号会话已过期");
+        if (!GameActivity.hasRuntime(GameActivity.runtimeFolder(root))) throw new LaunchFailure("Java 运行组件未就绪");
         int index = arguments.indexOf("--gameDir");
         if (index < 0 || index + 1 >= arguments.size() || !instance.getPath().equals(arguments.get(index + 1))) {
-            throw new IOException();
+            throw new LaunchFailure("启动参数中的游戏目录不匹配");
         }
         for (String jar : jars) {
             File file = new File(jar).getCanonicalFile();
             if (!file.isFile() || !file.getPath().startsWith(root.getPath() + "/")
-                    || !file.getPath().endsWith(".jar") || jar.contains(":")) throw new IOException();
+                    || !file.getPath().endsWith(".jar") || jar.contains(":")) throw new LaunchFailure("依赖库文件或路径无效");
         }
         Files.createDirectories(instance.toPath());
         String log = call.argument("logging");
@@ -155,7 +163,7 @@ public final class CheemsActivity extends FlutterActivity {
         if (log != null) {
             File file = new File(log).getCanonicalFile();
             if (!file.isFile() || !file.getPath().startsWith(root.getPath() + "/assets/log_configs/")) {
-                throw new IOException();
+                throw new LaunchFailure("日志配置文件或路径无效");
             }
             option = "-Dlog4j.configurationFile=" + file.toURI().toASCIIString();
         }
@@ -164,7 +172,7 @@ public final class CheemsActivity extends FlutterActivity {
         Bundle extras = new Bundle();
         extras.putBinder(GameActivity.HANDOFF, new GameHandoff(plan, SystemClock.elapsedRealtime() + remaining));
         String layout = call.argument("controls");
-        if (layout == null || layout.length() > 65536) throw new IOException();
+        if (layout == null || layout.length() > 65536) throw new LaunchFailure("按键布局过大或不可用");
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
