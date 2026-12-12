@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
-import 'fcl_backend.dart';
+import 'mod_loaders.dart';
 
 const modrinthAgent =
     'Cheems-gta/Cheems-Launcher (https://github.com/Cheems-gta/Cheems-Launcher)';

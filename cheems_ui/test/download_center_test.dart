@@ -1,10 +1,8 @@
 import 'dart:convert';
 
-import 'package:cheems_launcher/fcl_backend.dart';
 import 'package:cheems_launcher/featured_mods.dart';
 import 'package:cheems_launcher/mod_center.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -43,21 +41,11 @@ void main() {
           200,
         );
       });
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(
-        fclChannel,
-        (call) async => call.method == 'modTarget'
-            ? {'game': '1.21.1'}
-            : {'names': <String, String>{}},
-      );
-      addTearDown(() => messenger.setMockMethodCallHandler(fclChannel, null));
 
       await tester.pumpWidget(
         MaterialApp(
           home: ModCenter(
             gameVersion: '1.21.1',
-            onInstalled: (_) {},
             httpClient: client,
           ),
         ),
@@ -110,15 +98,6 @@ void main() {
         }
         return http.Response('[]', 200);
       });
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(
-        fclChannel,
-        (call) async => call.method == 'modTarget'
-            ? {'game': '1.21.1', 'loader': 'forge'}
-            : <String, dynamic>{},
-      );
-      addTearDown(() => messenger.setMockMethodCallHandler(fclChannel, null));
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -127,8 +106,8 @@ void main() {
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ModCenter(
-                      gameVersion: '1.21.1-forge',
-                      onInstalled: (_) {},
+                      gameVersion: '1.21.1',
+                      initialLoader: 'forge',
                       httpClient: client,
                     ),
                   ),
@@ -188,7 +167,6 @@ void main() {
       expect(find.text('导入'), findsNWidgets(3));
       expect(find.text('查看 CurseForge 文件'), findsOneWidget);
     },
-    skip: !fclBackend,
   );
   test('publisher artwork survives search results without icon metadata', () {
     expect(featuredIconAsset({'project_id': 'AANobbMI'}), sodiumProject['icon_asset']);

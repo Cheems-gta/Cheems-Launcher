@@ -11,34 +11,10 @@ import 'package:http/http.dart' as http;
 import 'microsoft_auth.dart';
 import 'runtime_probe.dart';
 import 'control_layout.dart';
-import 'fcl_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> launchMinecraft(GameVersion version, bool Function() active,
     ValueChanged<String> progress, {OfflineGameProfile? offlineProfile}) async {
-  if (fclBackend) {
-    final session = BrowserSignIn.session;
-    if (offlineProfile == null && session == null) {
-      throw const LaunchPlanFailure('请重新登录');
-    }
-    fclProgress = (stage) { if (active()) progress(stage); };
-    try {
-      final appearance = await SharedPreferences.getInstance();
-      if (!active()) return;
-      await fclChannel.invokeMethod<void>('launch', {
-        'version': version.id,
-        'scenery': appearance.getString('launcher_scenery') ?? 'meadow',
-        'profileId': offlineProfile?.profileId ?? session!.profileId,
-        'name': offlineProfile?.playerName ?? session!.playerName,
-        'demo': offlineProfile?.demo == true,
-        if (offlineProfile == null) 'token': session!.accessTokenForLaunch(),
-        if (offlineProfile == null) 'expires': session!.expiresAt.millisecondsSinceEpoch,
-      });
-    } finally {
-      fclProgress = null;
-    }
-    return;
-  }
   if (!standaloneVersions.contains(version.id)) {
     throw const LaunchPlanFailure('此版本还未适配 Cheems 安卓运行层');
   }
@@ -107,7 +83,7 @@ class _StartGameButtonState extends State<StartGameButton> {
     if (progress != null || version == null) return;
     setState(() => progress = '准备启动');
     try {
-      if (!embeddedRuntime && !fclBackend) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
+      if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
       final preferences = await SharedPreferences.getInstance();
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;

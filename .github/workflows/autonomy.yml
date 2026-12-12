@@ -23,6 +23,9 @@ jobs:
           flutter-version: '3.50.1'
           channel: stable
           cache: true
+      - name: Reject FCL host dependencies in the independent source path
+        run: |
+          if git grep -nE "com[./]tungsten[./]fcl|win.cheems/fcl|fclChannel|fclBackend|FCLBridge|fcl_backend.dart" -- cheems_ui/lib host/java runtime; then exit 1; fi
       - name: Exercise HMCL flags, staged Java, storage, heap and crash processing
         run: |
           out=$(mktemp -d)
@@ -40,7 +43,7 @@ jobs:
         working-directory: cheems_ui
         run: |
           flutter pub get
-          flutter test --reporter expanded test/{autonomy,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads}_test.dart
+          flutter test --reporter expanded test/{autonomy,download_center,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads}_test.dart
       - name: Compile native bridges and standalone Android app
         env:
           CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
@@ -59,7 +62,7 @@ jobs:
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
           cp LICENSE output/
-          git archive --format=tar.gz -o output/cheems.25-source.tar.gz HEAD
+          git archive --format=tar.gz -o output/cheems.25-source.tar.gz HEAD LICENSE cheems_ui host runtime .github/workflows/autonomy.yml
           (cd output && sha256sum *.apk | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
