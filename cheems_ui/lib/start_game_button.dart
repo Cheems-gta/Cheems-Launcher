@@ -55,6 +55,14 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   if (offlineProfile == null && session == null) {
     throw const LaunchPlanFailure('请重新登录');
   }
+  if (offlineProfile != null) {
+    final current = BrowserSignIn.offlineProfile(prefs);
+    if (current == null || current.demo != offlineProfile.demo ||
+        current.profileId != offlineProfile.profileId || current.playerName != offlineProfile.playerName ||
+        BrowserSignIn.session != null) {
+      throw const LaunchPlanFailure('档案已变更，请重新开始游戏。');
+    }
+  }
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,

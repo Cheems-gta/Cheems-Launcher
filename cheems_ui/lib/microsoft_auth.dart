@@ -57,6 +57,15 @@ class OfflineGameProfile {
     return OfflineGameProfile._(id, name, demo: true);
   }
 
+  // A local nickname is scoped to the verified account. Keep the UUID so
+  // changing the display name never changes the player's inventory.
+  OfflineGameProfile withNickname(String name) {
+    if (demo || !RegExp(r'^[A-Za-z0-9_]{3,16}$').hasMatch(name)) {
+      throw const AuthFailure('invalid_local_name');
+    }
+    return OfflineGameProfile._(profileId, name);
+  }
+
   static OfflineGameProfile? restore(String? value) {
     final match = RegExp(r'^([0-9a-fA-F]{32}):([A-Za-z0-9_]{1,16})$')
         .firstMatch(value ?? '');

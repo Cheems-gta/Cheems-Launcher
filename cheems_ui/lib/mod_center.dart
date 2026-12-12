@@ -10,6 +10,10 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'mod_loaders.dart';
+import 'fabric.dart';
+import 'game_launch_plan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path_provider/path_provider.dart';
 import 'featured_mods.dart';
 import 'modrinth_client.dart';
 export 'modrinth_client.dart' show isCompatibleModVersion;
@@ -49,12 +53,14 @@ enum CatalogSection {
 class ModCenter extends StatefulWidget {
   final String gameVersion;
   final String initialLoader;
+  final bool localOnly;
   final Future<String?> Function()? onGameDownloads;
   final http.Client? httpClient;
   const ModCenter({
     super.key,
     required this.gameVersion,
     this.initialLoader = '',
+    this.localOnly = false,
     this.onGameDownloads,
     this.httpClient,
   });
@@ -105,6 +111,10 @@ class _ModCenterState extends State<ModCenter> {
       '1.12.2',
       '1.7.10',
     }.toList();
+    if (widget.localOnly) {
+      loader = game == '1.21.1' ? 'fabric' : '';
+      return;
+    }
     initialize();
   }
 
@@ -729,8 +739,58 @@ class _ModCenterState extends State<ModCenter> {
     });
   }
 
+  Future<void> enableFabric() async {
+    if (installing || game != '1.21.1') return;
+    setState(() { installing = true; progress = null; message = '准备 Fabric'; });
+    final downloader = http.Client();
+    try {
+      await prepareFabric(await getApplicationSupportDirectory(), downloader,
+        (label) { if (mounted) setState(() => message = label); });
+      if (!mounted) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setBool(fabricKey, true)) throw const LaunchPlanFailure('无法保存加载器选择');
+      if (mounted) setState(() => message = '已启用 Fabric。请确认已下载 1.21.1 游戏文件，回首页即可启动。');
+    } on LaunchPlanFailure catch (e) {
+      if (mounted) setState(() => message = e.reason);
+    } catch (_) {
+      if (mounted) setState(() => message = '无法准备 Fabric，请检查网络和本地空间。');
+    } finally {
+      downloader.close();
+      if (mounted) setState(() => installing = false);
+    }
+  }
+
+  Widget localMods() => PopScope(
+    canPop: !installing,
+    child: Scaffold(
+      appBar: AppBar(title: Text('本地 Mod · $game')),
+      body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+        Text(game == '1.21.1' ? 'Fabric 0.16.14' : '本地文件库',
+          style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(game == '1.21.1'
+          ? '首次使用请联网准备加载器。以后可断网导入、卸载和运行适配 1.21.1 的 Fabric 模组。请自行补齐依赖，仅导入可信的 JAR 文件。'
+          : '此版本可管理本地模组文件。加载模组进入游戏请切换到 1.21.1 Fabric。'),
+        const SizedBox(height: 16),
+        Wrap(spacing: 10, runSpacing: 8, children: [
+          if (game == '1.21.1')
+            FilledButton.icon(onPressed: installing ? null : enableFabric,
+              icon: const Icon(Icons.extension), label: const Text('准备并启用 Fabric')),
+          OutlinedButton.icon(onPressed: installing ? null : importLocal,
+            icon: const Icon(Icons.file_open_outlined), label: const Text('导入 JAR')),
+          OutlinedButton.icon(onPressed: installing ? null : manageMods,
+            icon: const Icon(Icons.inventory_2_outlined), label: const Text('管理 Mod')),
+        ]),
+        const SizedBox(height: 16),
+        if (installing) LinearProgressIndicator(value: progress),
+        if (message.isNotEmpty) Text(message),
+      ])),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (widget.localOnly) return localMods();
     final disabled = (busy && (project != null || offset == 0)) || installing;
     final theme = Theme.of(context);
     final detail = project;
