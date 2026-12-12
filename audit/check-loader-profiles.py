@@ -1,0 +1,55 @@
+"""Compare each pinned loader classpath to upstream and verify JAR content, without running it."""
+
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+
+def get(url):
+    return subprocess.check_output(["curl", "--proto", "=https", "-fSs", "--max-time", "45", "--retry", "2", url])
+
+
+def maven_path(coordinate):
+    group, artifact, version = coordinate.split(":")
+    return f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.jar"
+
+
+def compare(key):
+    loader, version = key
+    fabric = loader == "fabric"
+    base = "https://meta.fabricmc.net/v2" if fabric else "https://meta.quiltmc.org/v3"
+    release = "0.16.14" if fabric else "0.28.1"
+    profile = json.loads(get(f"{base}/versions/loader/{version}/{release}/profile/json"))
+    assert profile["inheritsFrom"] == version
+    assert profile["mainClass"] == ("net.fabricmc" if fabric else "org.quiltmc") + ".loader.impl.launch.knot.KnotClient"
+    actual = {maven_path(lib["name"]) for lib in profile["libraries"]}
+    common = source.split("const " + loader + "Libraries = <Library>[")[1].split("];")[0]
+    expected = set(re.findall(r"'([^']+\.jar)'", common))
+    expected.add(maven_path("net.fabricmc:intermediary:" + version))
+    if not fabric:
+        expected.add(maven_path("org.quiltmc:hashed:" + version))
+    assert expected == actual, (key, expected ^ actual)
+    assert expected <= pins.keys()
+    return key
+
+
+def verify(item):
+    path, (size, digest) = item
+    origin = "https://maven.quiltmc.org/repository/release/" if path.startswith("org/quiltmc/") else "https://maven.fabricmc.net/"
+    data = get(origin + path)
+    assert len(data) == size and hashlib.sha256(data).hexdigest() == digest, path
+    return path
+
+
+source = Path("cheems_ui/lib/fabric.dart").read_text()
+pins = {p: (int(n), h) for p, n, h in re.findall(r"\('([^']+\.jar)', (\d+),\s*'([a-f0-9]{64})'\)", source)}
+games = re.findall(r"GameVersion\('([0-9.]+)', 'release'", Path("cheems_ui/lib/catalog.dart").read_text())
+assert len(set(games)) == 24
+assert len(pins) == 64
+with ThreadPoolExecutor(max_workers=4) as pool:
+    for pair in pool.map(compare, [(loader, game) for game in games for loader in ("fabric", "quilt")]):
+        print(*pair, "upstream classpath matched", flush=True)
+    print(len(list(pool.map(verify, pins.items()))), "verified loader and mapping JARs")

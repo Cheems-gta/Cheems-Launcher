@@ -60,7 +60,7 @@ jobs:
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           grep -F "package: name='win.cheems.launcher.autonomous.v26'" output/badging.txt
           grep -F "versionName='1.3.5.0-cheems.26'" output/badging.txt
-          grep -F "icon='res/drawable/cheems_mark.xml'" output/badging.txt
+          python3 host/check-icon.py "$apk" output/badging.txt
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
           cp LICENSE output/

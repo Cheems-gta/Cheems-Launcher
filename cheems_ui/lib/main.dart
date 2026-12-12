@@ -57,7 +57,6 @@ class _LauncherHomeState extends State<LauncherHome> {
 
   GameVersion? selected;
   Catalog? catalog;
-  String? error;
   bool loading = true;
   OfflineGameProfile? offlineGameProfile;
   String scenery = 'meadow';
@@ -129,10 +128,9 @@ class _LauncherHomeState extends State<LauncherHome> {
     finally { if (mounted) setState(() => pickingWallpaper = false); }
   }
   Future<void> refresh() async {
-    setState(() { loading = true; error = null; });
-    String? saved;
+    setState(() => loading = true);
     final prefs = await SharedPreferences.getInstance();
-    saved = prefs.getString('selected_game_version');
+    final saved = prefs.getString('selected_game_version');
     if (saved != null && mounted) {
       final cached = cachedVersions.where((v) => v.id == saved).firstOrNull;
       if (cached != null && selected == null) setState(() {
@@ -144,16 +142,10 @@ class _LauncherHomeState extends State<LauncherHome> {
     try {
       final result = await fetchCatalog();
       if (!mounted) return;
-      setState(() {
-        catalog=result; loading=false;
-          // Keep the pinned hash when Mojang republishes an older release.
-      });
+      setState(() { catalog=result; loading=false; });
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        error = '使用内置版本列表';
-        loading = false;
-      });
+      setState(() => loading = false);
     }
   }
 
@@ -394,6 +386,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     _ => version.kind,
   };
 
+  // Keep the verified pins available offline and when Mojang republishes a metadata file.
   List<GameVersion> get supported {
     final remote = {for (final item in catalog?.versions ?? <GameVersion>[]) item.id: item};
     return [for (final v in cachedVersions) remote[v.id]?.sha1 == v.sha1 ? remote[v.id]! : v];
