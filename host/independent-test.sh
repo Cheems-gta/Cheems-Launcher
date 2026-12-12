@@ -20,6 +20,17 @@ uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 mkdir -p "$RUNNER_TEMP/data/instances/1.21.1"
 printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/1.21.1/options.txt"
+if [[ "$MODE" == fabric ]]; then
+  dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
+  mkdir -p "$dest/mods"
+  cp "$RUNNER_TEMP/data/instances/1.21.1/options.txt" "$dest/"
+  python3 - "$dest/mods/cheems-smoke.jar" <<'PYMOD'
+from zipfile import ZipFile
+import sys
+with ZipFile(sys.argv[1], "w") as jar:
+    jar.writestr("fabric.mod.json", '{"schemaVersion":1,"id":"cheems_smoke","version":"1.0.0","name":"Cheems Smoke"}')
+PYMOD
+fi
 tar cf - -C "$RUNNER_TEMP/data" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
 if [[ "$MODE" == world ]]; then
   adb shell cmd connectivity airplane-mode enable

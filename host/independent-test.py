@@ -19,19 +19,23 @@ def click(label):
     xml = adb("cat", "/sdcard/screen.xml")
     if not xml.startswith("<?xml"):
         return False
-    for node in ET.fromstring(xml).iter("node"):
+    for node in sorted(ET.fromstring(xml).iter("node"),key=lambda n:n.get("clickable")!="true"):
         if label not in node.get("content-desc", "") + node.get("text", "") or node.get("enabled") != "true":
             continue
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
         capture({"开始游戏":"home", "同意并继续":"setup", "离线登录":"account", "创建并选择试玩档案":"picker"}.get(label, "screen"))
-        adb("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+        print("Tap", label, node.get("bounds"), flush=True)
+        if label == "离线登录":
+            tap(943,175)  # Only in our fixed landscape/density fixture.
+        else:
+            tap((x1+x2)//2, (y1+y2)//2)
         return True
     return False
 
 pkg = "win.cheems.launcher.autonomous"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
-instance = "/data/user/0/" + pkg + "/files/instances/" + version
+instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-fabric" if mode == "fabric" else "")
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -112,12 +116,21 @@ def run(number):
     if number > 1:
         # Archive fixture logs so a previous session cannot satisfy the texture check.
         adb("mv", log, log + f".{number-1}")
-    for label in (["同意并继续", "离线登录", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
+    for label in (["同意并继续", "离线登录", "创建并选择试玩档案"] if number == 1 else []) + (["原版 · 切换加载器", "Fabric 0.16.14"] if mode == "fabric" else []) + ["开始游戏"]:
         if label == "创建并选择试玩档案":
             time.sleep(2)
             adb("uiautomator", "dump", "/sdcard/picker.xml")
             xml = adb("cat", "/sdcard/picker.xml")
-            node = next(n for n in ET.fromstring(xml).iter("node") if n.get("class") == "android.widget.EditText")
+            for attempt in range(4):
+                node = next((n for n in ET.fromstring(xml).iter("node") if n.get("class") == "android.widget.EditText"),None)
+                if node is not None:
+                    break
+                if "创建并选择试玩档案" not in xml:
+                    click("开始游戏")
+                time.sleep(2)
+                adb("uiautomator", "dump", "/sdcard/picker.xml")
+                xml = adb("cat", "/sdcard/picker.xml")
+            assert node is not None
             x1,y1,x2,y2 = map(int, re.findall(r"\d+", node.get("bounds")))
             tap((x1+x2)//2, (y1+y2)//2)
             time.sleep(1)
@@ -154,6 +167,10 @@ def run(number):
             assert adb("pidof", pkg + ":game") == pid and pid
             capture(f"rendered-{number}")
             print("Client created textures and survived initial resource loading", flush=True)
+            if mode == "fabric":
+                header = adb("head", "-80", log)
+                assert "Fabric Loader 0.16.14" in header and "cheems_smoke 1.0.0" in header
+                print("1.21.1 Fabric 0.16.14 discovered cheems_smoke 1.0.0", flush=True)
             if mode != "crash":
                 if mode == "world":
                     play(pid, number)
