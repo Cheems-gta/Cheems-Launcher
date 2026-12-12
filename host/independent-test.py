@@ -68,7 +68,7 @@ def play(pid, number):
     tap(635, 353)  # Play Demo World
     time.sleep(7)
     capture(f"loading-{number}")
-    wait_for(pid, "joined the game", 300)
+    wait_for(pid, "joined the game", 180)
     time.sleep(18)
     capture(f"joined-{number}")
     tap(797, 526)  # The demo instructions also appear on re-entry.
@@ -102,6 +102,9 @@ def quit_game(parent, number):
         if _ == 6 and "Stopping!" not in adb("tail", "-80", log):
             capture("quit-retry")
             tap(859, 605)
+        if _ == 10 and "Stopping!" not in adb("tail", "-80", log):
+            adb("input", "swipe", "819", "605", "840", "605", "500")
+            capture("hover")
         if not adb("pidof", pkg + ":game"):
             time.sleep(7)
             assert adb("pidof", pkg) == parent
@@ -216,6 +219,7 @@ try:
         run(number)
 finally:
     capture("last")
+    print(adb("logcat", "-d", "-s", "CheemsInput:I"), flush=True)
     logs = adb("logcat", "-d", "-t", "2500")
     for line in logs.splitlines():
         if re.search(r"FATAL EXCEPTION|Fatal signal|Caused by:|E AndroidRuntime: .*Exception|E AndroidRuntime: .*com.tungsten|UnsatisfiedLinkError|GLFW error",line):
