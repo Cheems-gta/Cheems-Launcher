@@ -55,7 +55,21 @@ def run():
             assert adb("pidof", pkg + ":game") == pid and pid
             capture("rendered")
             print("Client created textures and survived initial resource loading", flush=True)
-            return
+            assert adb("getprop", "ro.kernel.qemu") == "1" and pid.isdecimal()
+            print("Injecting SIGABRT only into the disposable emulator game", flush=True)
+            adb("kill", "-6", pid)
+            for _ in range(9):
+                time.sleep(3)
+                adb("uiautomator", "dump", "/sdcard/diagnosis.xml")
+                xml = adb("cat", "/sdcard/diagnosis.xml")
+                if "复制诊断" in xml:
+                    capture("report")
+                    assert adb("pidof", pkg) == parent and not adb("pidof", pkg + ":game")
+                    for label in ["Java 堆上限", "状态 6", "Android API 37", "崩溃线程", "SIGABRT"]:
+                        print(label, label in xml, flush=True)
+                    assert "Java 堆上限" in xml and "状态 6" in xml and "Android API 37" in xml
+                    return
+            raise RuntimeError("No diagnostic dialog after injected signal")
         time.sleep(3)
     raise RuntimeError("No game texture loading evidence")
 

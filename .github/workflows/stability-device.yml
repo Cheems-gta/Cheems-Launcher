@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:
-      BUILD_RUN: '48916554160'
+      BUILD_RUN: '48917726344'
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -46,6 +46,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: game-evidence
+          name: crash-evidence
           path: evidence/
           if-no-files-found: ignore
