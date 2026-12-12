@@ -1,0 +1,56 @@
+name: Independent Cheems on Android 37
+on:
+  push:
+    branches: [autonomy-device]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  launch:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [world, crash, repeat]
+    env:
+      MODE: ${{ matrix.mode }}
+      BUILD_RUN: '48955321613'
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Stage official trial data
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1
+      - name: Verify signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..65}; do
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.25 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
+            sleep 15
+          done
+          cp "$RUNNER_TEMP/download-$i/"{*.apk,SHA256SUMS} .
+          sha256sum -c SHA256SUMS
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 5120M
+          disk-size: 12288M
+          script: bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cheems25-${{ matrix.mode }}
+          path: evidence/
+          if-no-files-found: ignore

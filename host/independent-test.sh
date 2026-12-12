@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+mkdir evidence
+# On this disposable emulator only, copy the verified client into private storage.
+for i in {1..6}; do
+  adb root || true
+  sleep 3
+  adb wait-for-device
+  if [[ "$(adb shell id -u | tr -d '\r')" == 0 ]]; then break; fi
+done
+test "$(adb shell id -u | tr -d '\r')" = 0
+adb shell wm size 1280x720
+adb shell wm density 160
+adb shell getconf PAGE_SIZE
+adb install Cheems-Launcher-cheems.25.apk
+pkg=win.cheems.launcher.autonomous
+base=/data/user/0/$pkg
+uid=$(adb shell stat -c %u "$base" | tr -d '\r')
+adb shell mkdir -p "$base/files"
+mkdir -p "$RUNNER_TEMP/data/instances/1.21.1"
+printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/1.21.1/options.txt"
+tar cf - -C "$RUNNER_TEMP/data" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
+if [[ "$MODE" == world ]]; then
+  adb shell cmd connectivity airplane-mode enable
+  adb shell svc wifi disable
+  adb shell svc data disable
+  adb shell settings get global airplane_mode_on
+fi
+adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
+python3 host/independent-test.py
