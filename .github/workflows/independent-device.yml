@@ -13,7 +13,7 @@ jobs:
         mode: [world, crash, repeat, fabric, '1.20.6', '1.21.4']
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48959085310'
+      BUILD_RUN: '48960069658'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
