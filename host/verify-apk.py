@@ -46,6 +46,6 @@ with ZipFile(argv[1]) as apk:
                 for file in runtime.namelist():
                     check(file,runtime.read(file))
                 assert b'cheemsGlfwAttach' in runtime.read('graphics/libglfw.so')
-                assert b'Java_win_cheems_independent_GameActivity_launchVanilla' in runtime.read('libcheemsprobe.so')
+                assert b'Java_win_cheems_independent_GameActivity_launchClient' in runtime.read('libcheemsprobe.so')
                 print(name,'verified',len(runtime.namelist()),'entries',sha256(data).hexdigest())
     print('Verified Cheems host and HMCL arguments. No matching FCL signatures in APK or nested runtime entries.')

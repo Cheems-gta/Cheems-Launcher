@@ -66,15 +66,19 @@ class AndroidLaunchPlan {
 
   // The Android host uses HMCLCore to expand these verified templates.
   // No token is serialized in the plan, intent, profile list or logs.
-  Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline) {
+  Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline, {bool fabric = false}) {
     if (offline == null) requireVerifiedSession(session);
+    if (fabric && version != '1.21.1') throw const LaunchPlanFailure('不支持此 Fabric 版本');
+    final fields = offline != null ? _fields(offline, accessToken:'0', clientId:'', userType:'legacy')
+          : _fields(session!.offlineProfile, accessToken:session.accessTokenForLaunch(),
+              clientId:session.clientId, xboxUserId:session.xboxUserId);
+    if (fabric) fields['game_directory'] = '$gameDirectory-fabric';
     return {
+      'instance': fields['game_directory']!,
+      'fabric': fabric,
       'templates': gameArgumentTemplates,
       'mode': offline == null ? 'online' : offline.demo ? 'trial' : 'owned',
-      'fields': offline != null
-          ? _fields(offline, accessToken:'0', clientId:'', userType:'legacy')
-          : _fields(session!.offlineProfile, accessToken:session.accessTokenForLaunch(),
-              clientId:session.clientId, xboxUserId:session.xboxUserId),
+      'fields': fields,
     };
   }
 

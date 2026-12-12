@@ -67,6 +67,8 @@ void main() {
     expect(BrowserSignIn.session, isNull);
     final profile = BrowserSignIn.offlineProfile(prefs)!;
     expect(profile.playerName, 'TestPlayer');
+    expect(plan.androidArguments(null, profile)['mode'], 'owned');
+    expect(plan.androidArguments(null, profile)['fabric'], isFalse);
     expect(plan.argumentsForOffline(profile), [
       '--username','TestPlayer','--uuid',profile.profileId,'--accessToken','0',
       '--userType','legacy','--disableMultiplayer','--disableChat',
@@ -78,6 +80,11 @@ void main() {
     await BrowserSignIn.switchToOffline(prefs);
     final local = BrowserSignIn.offlineProfile(prefs)!;
     expect(local.playerName, 'OtherName');
+    final modded = plan.androidArguments(null, local, fabric:true);
+    expect(modded['instance'], endsWith('/instances/1.21.1-fabric'));
+    expect(modded['mode'], 'trial');
+    expect(modded['fabric'], isTrue);
+    expect(plan.androidArguments(null, local)['instance'], plan.gameDirectory);
     expect(plan.argumentsForOffline(local), containsAll(['--demo', '--disableMultiplayer', '--disableChat']));
     await prefs.reload();
     expect(BrowserSignIn.offlineProfile(prefs)!.profileId, local.profileId);

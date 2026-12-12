@@ -22,6 +22,7 @@ typedef struct {
     jmethodID stage;
     int heap_mib;
     bool compatibility;
+    bool fabric;
 } GameStartup;
 
 static void record_stage(JNIEnv *env, const GameStartup *startup, int stage) {
@@ -74,8 +75,9 @@ static void report_exception(JNIEnv *env, const char *root) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
 }
 
-static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments) {
-    jclass entry = (*hotspot)->FindClass(hotspot, "net/minecraft/client/main/Main");
+static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, bool fabric) {
+    const char *main_type = fabric ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
+    jclass entry = (*hotspot)->FindClass(hotspot, main_type);
     if (entry == NULL) return -31;
     jmethodID main = (*hotspot)->GetStaticMethodID(hotspot, entry, "main", "([Ljava/lang/String;)V");
     jclass string_class = (*hotspot)->FindClass(hotspot, "java/lang/String");
@@ -165,7 +167,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     jint result = -15;
     if (game_classpath) {
         record_stage(android, startup, startup->compatibility ? 6 : 5);
-        result = invoke_client(env, android, arguments);
+        result = invoke_client(env, android, arguments, startup->fabric);
     } else {
         jclass probe = (*env)->FindClass(env, "Probe");
         if (probe != NULL) {
@@ -262,14 +264,14 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
     return result;
 }
 
-JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchVanilla(
+JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
         JNIEnv *env, jobject activity, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility) {
+        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jboolean fabric) {
     jclass type = (*env)->GetObjectClass(env, activity);
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, fabric};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

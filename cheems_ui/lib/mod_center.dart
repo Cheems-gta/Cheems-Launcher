@@ -453,7 +453,9 @@ class _ModCenterState extends State<ModCenter> {
       game = selectedGame;
       loader = targetLoader;
       progress = 1;
-      message = '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。当前游戏启动配置为原版。';
+      message = game == '1.21.1' && loader == 'fabric'
+          ? '已安装到 1.21.1 Fabric（新增 $count 个）。在首页选择 Fabric 实例后启动。'
+          : '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。该加载器暂不支持启动。';
     });
   }
 

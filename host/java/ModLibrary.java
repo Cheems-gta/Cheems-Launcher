@@ -20,28 +20,36 @@ final class ModLibrary {
     }
 
     static Object handle(File root, String method, Map<String, Object> arguments) throws Exception {
-        File base = new File(root, "mod-library/" + segment((String) arguments.get("game")));
+        String game = segment((String) arguments.get("game"));
+        File base = new File(root, "mod-library/" + game);
         if (method.equals("list")) {
             List<String> entries = new ArrayList<>();
+            java.util.Set<String> loaders = new java.util.HashSet<>();
             File[] folders = base.listFiles(File::isDirectory);
-            if (folders != null) for (File folder : folders) {
+            if (folders != null) for (File folder : folders) loaders.add(folder.getName());
+            if ("1.21.1".equals(game)) loaders.add("fabric");
+            for (String loader : loaders) {
+                File folder = modDirectory(root, game, segment(loader));
                 File[] jars = folder.listFiles(f -> f.isFile() && f.getName().endsWith(".jar"));
-                if (jars != null) for (File jar : jars) entries.add(folder.getName() + "/" + jar.getName());
+                if (jars != null) for (File jar : jars) entries.add(loader + "/" + jar.getName());
             }
             Collections.sort(entries);
             return entries;
         }
         if (method.equals("remove")) {
             String name = (String) arguments.get("name");
-            File jar = new File(base, name).getCanonicalFile();
-            if (!jar.getParentFile().getParentFile().equals(base.getCanonicalFile()) ||
-                    !jar.getName().endsWith(".jar") || !jar.isFile()) throw new IOException("找不到这个 Mod");
+            String[] parts = name.split("/", -1);
+            if (parts.length != 2) throw new IOException("无效的模组路径");
+            File folder = modDirectory(root, game, segment(parts[0]));
+            File jar = new File(folder, parts[1]).getCanonicalFile();
+            if (!jar.getParentFile().equals(folder) || !jar.getName().endsWith(".jar") || !jar.isFile())
+                throw new IOException("找不到这个 Mod");
             Files.delete(jar.toPath());
             return true;
         }
         if (!method.equals("import")) throw new IOException("不支持的操作");
         String loader = segment((String) arguments.get("loader"));
-        File destination = new File(base, loader);
+        File destination = modDirectory(root, game, loader);
         Files.createDirectories(destination.toPath());
         File cache = new File(root, "mod-cache").getCanonicalFile();
         List<?> paths = (List<?>) arguments.get("files");
@@ -83,6 +91,14 @@ final class ModLibrary {
             for (File file : added) Files.deleteIfExists(file.toPath());
             throw failure;
         }
+    }
+
+    private static File modDirectory(File root, String game, String loader) throws IOException {
+        String path = "1.21.1".equals(game) && "fabric".equals(loader)
+                ? "instances/1.21.1-fabric/mods" : "mod-library/" + game + "/" + loader;
+        File folder = new File(root.getCanonicalFile(), path);
+        if (!folder.equals(folder.getCanonicalFile())) throw new IOException("无效的模组目录");
+        return folder;
     }
 
     private static byte[] digest(File file) throws Exception {

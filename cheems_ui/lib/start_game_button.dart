@@ -6,6 +6,8 @@ import 'game_launch_plan.dart';
 import 'game_start_settings.dart';
 import 'browser_sign_in.dart';
 import 'offline_picker.dart';
+import 'fabric.dart';
+import 'package:http/http.dart' as http;
 import 'microsoft_auth.dart';
 import 'runtime_probe.dart';
 import 'control_layout.dart';
@@ -61,6 +63,16 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   }
   if (!active()) return;
   final prefs = await SharedPreferences.getInstance();
+  final fabric = version.id == '1.21.1' && (prefs.getBool(fabricKey) ?? false);
+  final jars = <String>[];
+  if (fabric) {
+    final client = http.Client();
+    try {
+      jars.addAll(await prepareFabric(await getApplicationSupportDirectory(), client,
+          (label) { if (active()) progress(label); }));
+    } finally { client.close(); }
+  }
+  jars.addAll(plan.portableClasspath);
   final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
   if (!active()) return;
   final session = BrowserSignIn.session;
@@ -71,8 +83,8 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
     'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
-    'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':plan.portableClasspath, 'instance':plan.gameDirectory, 'logging':plan.loggingConfig,
-    ...plan.androidArguments(session, offlineProfile),
+    'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':jars, 'logging':plan.loggingConfig,
+    ...plan.androidArguments(session, offlineProfile, fabric:fabric),
     'expires': (offlineProfile == null ? session!.expiresAt :
         DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
   });
