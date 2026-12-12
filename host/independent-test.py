@@ -101,7 +101,7 @@ def quit_game(parent, number):
         time.sleep(2)
         if _ == 6 and "Stopping!" not in adb("tail", "-80", log):
             capture("quit-retry")
-            tap(814, 606)
+            tap(859, 605)
         if not adb("pidof", pkg + ":game"):
             time.sleep(7)
             assert adb("pidof", pkg) == parent
