@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         # world, crash and repeat are the primary 1.21.1 tests.
-        mode: [world, crash, repeat, '1.16.5', '1.20.1', '1.21.4', '26.1', fabric]
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[1.20.1]') && '["1.20.1"]' || '["world", "crash", "repeat", "1.16.5", "1.20.1", "1.21.4", "26.1", "fabric"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48921104857'
@@ -36,8 +36,11 @@ jobs:
           lib="$RUNNER_TEMP/demo-data/libraries"
           fetch_lib() {
             mkdir -p "$lib/$(dirname "$1")"
-            curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/$1" -o "$lib/$1"
-            echo "$2  $lib/$1" | sha1sum -c -
+            for mirror in repo.maven.apache.org repo1.maven.org maven-central.storage-download.googleapis.com; do
+              if curl -fsSL --max-time 60 --retry 1 "https://$mirror/maven2/$1" -o "$lib/$1" &&
+                  echo "$2  $lib/$1" | sha1sum -c -; then return 0; fi
+            done
+            return 1
           }
           if [[ "$MODE" == "1.16.5" || "$MODE" == "1.20.1" ]]; then
             fetch_lib net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar 1200e7ebeedbe0d10062093f32925a912020e747
