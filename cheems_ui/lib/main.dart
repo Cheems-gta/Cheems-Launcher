@@ -454,8 +454,8 @@ class _VersionListState extends State<VersionList> {
   String query = '';
   @override
   Widget build(BuildContext context) {
-    final list = widget.versions.where((v) => (!widget.onlyLocal || widget.installed.contains(v.id))
-        && v.id.contains(query.trim())).toList();
+    final list = displayedReleases(widget.versions, query)
+        .where((v) => !widget.onlyLocal || widget.installed.contains(v.id)).toList();
     return Column(children:[
       Wrap(spacing:8,children:[
         if (widget.onToggle != null) ...[
@@ -472,8 +472,12 @@ class _VersionListState extends State<VersionList> {
         : ListView.builder(itemCount:list.length,itemBuilder:(context,i) {
           final v=list[i];
           final local=widget.installed.contains(v.id);
-          return ListTile(dense:true,leading:Icon(local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
-            title:Text(v.id),subtitle:Text('${local ? "已安装" : "正式版"} · 原版 / Fabric / Quilt${v.id.startsWith("1.19") || const ["1.20","1.20.1","1.20.2","1.20.3","1.20.4"].contains(v.id) ? " · Java 21 兼容测试" : ""}'),
+          final preview = graphicsPreview.contains(v.id);
+          final label = preview ? '图形兼容测试 · 部分设备主菜单异常'
+              : v.id == runtimeVersion.id ? '推荐 · 原版 / Fabric / Quilt' : '原版 / Fabric / Quilt';
+          return ListTile(dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
+              local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
+            title:Text(v.id),subtitle:Text('${local ? "已安装" : "正式版"} · $label'),
             trailing:IconButton(tooltip:local?'管理版本':'下载版本',
               icon:Icon(local?Icons.settings_outlined:Icons.download_outlined),
               onPressed:()=>widget.onDetails(v)), onTap:()=>widget.onPick(v));

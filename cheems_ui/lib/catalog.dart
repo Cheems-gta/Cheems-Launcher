@@ -58,6 +58,18 @@ const cachedVersions = [
 final standaloneVersions = Set<String>.unmodifiable(cachedVersions.map((v) => v.id));
 const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
+// Some GLES drivers produce a broken title screen with the 1.21.6+ GUI pipeline.
+const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
+
+List<GameVersion> displayedReleases(List<GameVersion> versions, String query) {
+  final matches = versions.where((v) => v.id.contains(query.trim())).toList();
+  return [
+    ...matches.where((v) => v.id == runtimeVersion.id),
+    ...matches.where((v) => v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
+    ...matches.where((v) => graphicsPreview.contains(v.id)),
+  ];
+}
+
 class GameVersion {
   final String id, kind, releaseTime, url, sha1;
   const GameVersion(this.id, this.kind, this.releaseTime, {this.url = '', this.sha1 = ''});

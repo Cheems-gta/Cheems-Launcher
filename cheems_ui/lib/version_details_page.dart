@@ -130,6 +130,12 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(12),
                   children: [
+                    if (graphicsPreview.contains(widget.version.id))
+                      const ListTile(
+                        leading: Icon(Icons.warning_amber_rounded),
+                        title: Text('图形兼容测试'),
+                        subtitle: Text('部分设备可能只显示背景或黑屏。建议先选择 1.21.1。'),
+                      ),
                     if (loading)
                       const LinearProgressIndicator(),
                     if (value != null)
@@ -137,7 +143,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                         spacing: 16,
                         runSpacing: 4,
                         children: [
-                          Text('Java：${value.javaMajor?.toString() ?? '未声明'}'),
+                          Text(value.javaMajor == 17 ? 'Java 17 版本 · 使用 Java 21 兼容运行' : 'Java 21'),
                           Text('客户端：${mib(value.client.size)} MiB'),
                         ],
                       ),

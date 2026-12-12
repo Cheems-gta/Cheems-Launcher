@@ -21,6 +21,13 @@ void main() {
     }
     expect(() => loaderLibraries('1.12.2','forge'),throwsA(anything));
   });
+  test('prefer the tested world path and keep affected versions discoverable', () {
+    final list = displayedReleases(cachedVersions, '');
+    expect(list.first.id,'1.21.1');
+    expect(list.length,24);
+    expect(list.take(18).any((v) => graphicsPreview.contains(v.id)),isFalse);
+    expect(displayedReleases(cachedVersions,'1.21.8').single.id,'1.21.8');
+  });
   test('loader preference is per game and opt-in', () async {
     SharedPreferences.setMockInitialValues({});
     final p = await SharedPreferences.getInstance();
@@ -34,6 +41,10 @@ void main() {
   });
   testWidgets('downloads expose older releases offline', (t) async {
     await t.pumpWidget(const MaterialApp(home:GameDownloads(versions:cachedVersions,installed:<String>{})));
+    expect(find.widgetWithText(ListTile,'1.21.1'),findsOneWidget);
+    await t.enterText(find.byType(TextField),'1.21.8');
+    await t.pumpAndSettle();
+    expect(find.textContaining('部分设备主菜单异常'),findsOneWidget);
     await t.enterText(find.byType(TextField),'1.20.1');
     await t.pumpAndSettle();
     expect(find.widgetWithText(ListTile,'1.20.1'),findsOneWidget);

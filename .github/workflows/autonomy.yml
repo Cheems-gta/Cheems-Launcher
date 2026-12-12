@@ -53,20 +53,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir output
-          apk=output/Cheems-Launcher-cheems.26.1.apk
+          apk=output/Cheems-Launcher-cheems.26.2.apk
           cp "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-release.apk" "$apk"
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           grep -F "package: name='win.cheems.launcher.autonomous.v26'" output/badging.txt
-          grep -F "versionName='1.3.5.0-cheems.26.1'" output/badging.txt
+          grep -F "versionName='1.3.5.0-cheems.26.2'" output/badging.txt
           python3 host/check-icon.py "$apk" output/badging.txt
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
           cp LICENSE output/
-          git archive --format=tar.gz -o output/cheems.26.1-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
+          git archive --format=tar.gz -o output/cheems.26.2-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
           (cd output && sha256sum *.apk | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.26.1
+          name: Cheems-Launcher-cheems.26.2
           path: output/
