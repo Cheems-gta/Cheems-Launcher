@@ -10,10 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [world, crash, repeat, fabric]
+        mode: [world, crash, repeat, fabric, '1.20.6', '1.21.4']
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48955937559'
+      BUILD_RUN: '48956999406'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -27,7 +27,9 @@ jobs:
         working-directory: cheems_ui
         run: |
           flutter pub get
-          dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1
+          version=1.21.1
+          if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
       - name: Verify signed APK
         env:
           GH_TOKEN: ${{ github.token }}

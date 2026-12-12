@@ -99,6 +99,9 @@ def quit_game(parent, number):
     tap(814, 606)  # Quit Game
     for _ in range(30):
         time.sleep(2)
+        if _ == 6 and "Stopping!" not in adb("tail", "-80", log):
+            capture("quit-retry")
+            tap(814, 606)
         if not adb("pidof", pkg + ":game"):
             time.sleep(7)
             assert adb("pidof", pkg) == parent
@@ -117,6 +120,17 @@ def run(number):
         # Archive fixture logs so a previous session cannot satisfy the texture check.
         adb("mv", log, log + f".{number-1}")
     for label in (["同意并继续", "离线登录", "创建并选择试玩档案"] if number == 1 else []) + (["原版 · 切换加载器", "Fabric 0.16.14"] if mode == "fabric" else []) + ["开始游戏"]:
+        if mode.startswith("1.") and label == "开始游戏":
+            time.sleep(2)
+            tap(44,169)  # Versions tab
+            time.sleep(2)
+            assert click(version)
+            time.sleep(3)
+            capture("selected")
+            adb("input", "keyevent", "BACK")
+            time.sleep(1)
+            tap(44,108)  # Home tab
+            time.sleep(2)
         if label == "创建并选择试玩档案":
             time.sleep(2)
             adb("uiautomator", "dump", "/sdcard/picker.xml")
@@ -145,7 +159,8 @@ def run(number):
             time.sleep(1)
         else:
             raise RuntimeError("Unavailable control " + label)
-    assert "CheemsDemo" in adb("cat", "/sdcard/screen.xml")
+    home = adb("cat", "/sdcard/screen.xml")
+    assert "CheemsDemo" in home and version in home
     parent = adb("pidof", pkg)
     pid = ""
     for step in range(105):
@@ -157,7 +172,9 @@ def run(number):
             pid = current
             assert parent and pid != parent
             print("Isolated game process active", flush=True)
-        if step == 40 and not current:
+        if not current and step in (2, 3, 5, 6, 7, 8):
+            capture("preflight-" + str(step))
+        if step == 25 and not current:
             raise RuntimeError("No isolated game process")
         if step in (1, 4, 12, 24, 45, 65, 90):
             capture("stage-" + str(step))
