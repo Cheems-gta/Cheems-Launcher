@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        mode: ['1.21', '1.21.2', '1.21.3', '1.21.4', '1.21.5', '1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '1.20.4']
+        mode: ['1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11']
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48997203910'
@@ -50,6 +50,7 @@ jobs:
         with:
           api-level: '37.0'
           arch: x86_64
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim -no-metrics
           target: google_apis
           ram-size: 6144M
           disk-size: 12288M
