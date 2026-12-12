@@ -21,7 +21,17 @@
      add("releaseImplementation", "win.cheems.cheems_launcher:flutter_release:1.0")
 --- a/FCL/src/main/AndroidManifest.xml
 +++ b/FCL/src/main/AndroidManifest.xml
-@@ -80,6 +80,14 @@
+@@ -31,7 +31,8 @@
+ 
+     <application
+         android:name=".FCLApp"
+-        android:allowBackup="true"
++        android:allowBackup="false"
++        android:pageSizeCompat="enabled"
+         android:allowNativeHeapPointerTagging="false"
+         android:appCategory="game"
+         android:dataExtractionRules="@xml/data_extraction_rules"
+@@ -80,6 +81,14 @@
              android:screenOrientation="sensorPortrait"
              android:windowSoftInputMode="adjustResize"
              tools:ignore="LockedOrientationActivity" />
@@ -36,7 +46,7 @@
          <activity
              android:name=".activity.JVMActivity"
              android:alwaysRetainTaskState="true"
-@@ -113,6 +121,7 @@
+@@ -113,6 +122,7 @@
              android:foregroundServiceType="dataSync" />
          <service
              android:name="com.mio.service.GameService"
@@ -362,3 +372,136 @@
      --dart-define=CHEEMS_FCL_BACKEND=true \
      --dart-define=BUILD_SHA="${CHEEMS_BUILD_ID:-cheems-fcl-ui}" \
      --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="${CHEEMS_MICROSOFT_CLIENT_ID:-}"
+--- a/FCL/src/main/java/com/tungsten/fcl/game/FCLGameLauncher.java
++++ b/FCL/src/main/java/com/tungsten/fcl/game/FCLGameLauncher.java
+@@ -108,7 +108,8 @@
+         fixOptions(gameOption);
+         var launcherPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE);
+         String autoJumpKey = "cheems_auto_jump_" + optionsFile.getAbsolutePath();
+-        boolean initializeAutoJump = context instanceof com.tungsten.fcl.activity.CheemsActivity
++        boolean initializeAutoJump = (context instanceof com.tungsten.fcl.activity.CheemsActivity
++                || context instanceof com.tungsten.fcl.activity.GameBootstrap)
+                 && gameVersion.isAtLeast("1.10", "16w18a")
+                 && !launcherPreferences.getBoolean(autoJumpKey, false);
+         if (initializeAutoJump) {
+--- a/FCL/src/main/java/com/tungsten/fcl/util/RuntimeUtils.java
++++ b/FCL/src/main/java/com/tungsten/fcl/util/RuntimeUtils.java
+@@ -49,10 +49,9 @@
+             }
+         }
+         if (!targetFile.exists()) return false;
+-        long version = Long.parseLong(IOUtils.readFullyAsString(RuntimeUtils.class.getResourceAsStream(srcDir + "/version")).trim());
+-        String installedVersion = FileUtils.readText(targetFile).trim();
+-        if (installedVersion.isEmpty()) return false;
+-        return targetFile.exists() && Long.parseLong(installedVersion) == version;
++        try (InputStream stream = RuntimeUtils.class.getResourceAsStream(srcDir + "/version")) {
++            return stream != null && IOUtils.readFullyAsString(stream).trim().equals(FileUtils.readText(targetFile).trim());
++        }
+     }
+ 
+     @SuppressWarnings("ResultOfMethodCallIgnored")
+@@ -74,7 +73,6 @@
+     public static void installJna(Context context, String targetDir, String srcDir, InstallListener listener) throws IOException {
+         FileUtils.deleteDirectory(new File(targetDir));
+         new File(targetDir).mkdirs();
+-        copyAssets(context, srcDir + "/version", targetDir + "/version", listener);
+         // assets 按 <版本>/natives/<abi>/libjnidispatch.so 分架构存放，
+         // 将当前架构的 so 复制到 <版本>/ 下，得到运行时加载所需的 libjnidispatch.so 结构
+         String abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+@@ -84,6 +82,7 @@
+                 copyAssets(context, nativesDir, targetDir + "/" + version, listener);
+             }
+         }
++        copyAssets(context, srcDir + "/version", targetDir + "/version", listener);
+     }
+ 
+     @SuppressWarnings("ResultOfMethodCallIgnored")
+@@ -107,11 +106,11 @@
+             listener.onUpdate(archName);
+         }
+         uncompressTarXZ(context.getAssets().open(archPath), new File(targetDir), listener);
+-        FileUtils.writeText(new File(targetDir + "/version"), version);
+         if (listener != null) {
+             listener.onStage(R.string.splash_runtime_patching);
+         }
+         patchJava(context, targetDir);
++        FileUtils.writeText(new File(targetDir + "/version"), version);
+     }
+ 
+     @SuppressWarnings("ResultOfMethodCallIgnored")
+--- a/FCL/src/main/java/com/tungsten/fcl/control/data/ControlButtonData.java
++++ b/FCL/src/main/java/com/tungsten/fcl/control/data/ControlButtonData.java
+@@ -226,6 +226,17 @@
+             data.setBaseInfo(Optional.ofNullable(get(obj, "baseInfo")).map(JsonElement::getAsJsonObject).map(baseInfo -> new BaseInfoData.Serializer().deserialize(baseInfo, null, null)).orElseGet(BaseInfoData::new));
+             data.setEvent(Optional.ofNullable(get(obj, "event")).map(JsonElement::getAsJsonObject).map(event -> new ButtonEventData.Serializer().deserialize(event, null, null)).orElseGet(ButtonEventData::new));
+ 
++            // Older Cheems layouts latched Ctrl on tap. Only migrate the stock binding.
++            if ("a7eb9ce1-a889-5228-828c-8f51bd584593".equals(data.getId()) && "疾跑".equals(data.getText())) {
++                var press = data.getEvent().getPressEvent();
++                var click = data.getEvent().getClickEvent();
++                if (click.isAutoKeep() && click.outputKeycodesList().equals(java.util.Collections.singletonList(29))
++                        && press.outputKeycodesList().isEmpty() && !press.isAutoKeep()) {
++                    click.setAutoKeep(false);
++                    click.outputKeycodesList().clear();
++                    press.outputKeycodesList().add(29);
++                }
++            }
+             return data;
+         }
+     }
+--- a/FCL/src/main/assets/controllers/cheems-touch-mobile-mod.json
++++ b/FCL/src/main/assets/controllers/cheems-touch-mobile-mod.json
+@@ -760,31 +760,31 @@
+                 "input": false,
+                 "quickInput": false,
+                 "outputText": "",
+-                "outputKeycodes": [],
+-                "bindViewGroup": []
+-              },
+-              "longPressEvent": {
+-                "autoKeep": false,
+-                "autoClick": false,
+-                "openMenu": false,
+-                "switchTouchMode": false,
+-                "input": false,
+-                "quickInput": false,
+-                "outputText": "",
+-                "outputKeycodes": [],
+-                "bindViewGroup": []
+-              },
+-              "clickEvent": {
+-                "autoKeep": true,
+-                "autoClick": false,
+-                "openMenu": false,
+-                "switchTouchMode": false,
+-                "input": false,
+-                "quickInput": false,
+-                "outputText": "",
+                 "outputKeycodes": [
+                   29
+                 ],
++                "bindViewGroup": []
++              },
++              "longPressEvent": {
++                "autoKeep": false,
++                "autoClick": false,
++                "openMenu": false,
++                "switchTouchMode": false,
++                "input": false,
++                "quickInput": false,
++                "outputText": "",
++                "outputKeycodes": [],
++                "bindViewGroup": []
++              },
++              "clickEvent": {
++                "autoKeep": false,
++                "autoClick": false,
++                "openMenu": false,
++                "switchTouchMode": false,
++                "input": false,
++                "quickInput": false,
++                "outputText": "",
++                "outputKeycodes": [],
+                 "bindViewGroup": []
+               },
+               "doubleClickEvent": {
