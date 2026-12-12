@@ -49,9 +49,9 @@ public final class GameActivity extends Activity {
         return RuntimeStore.ready(folder, null);
     }
 
-    private native int launchVanilla(String directory, Surface surface, String classpath,
+    private native int launchClient(String directory, Surface surface, String classpath,
                                             String[] arguments, String logOption, String workingDirectory,
-                                            int heapMiB, boolean compatibilityGraphics);
+                                            int heapMiB, boolean compatibilityGraphics, boolean fabric);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -93,6 +93,7 @@ public final class GameActivity extends Activity {
         GameHandoff.Plan plan = pending;
         pending = null;
         File directory = runtimeFolder(getFilesDir());
+        boolean fabric = getIntent().getBooleanExtra("fabric", false);
         new Thread(() -> {
             int result;
             recordStage(1);
@@ -112,8 +113,8 @@ public final class GameActivity extends Activity {
                     complete(-17);
                     return;
                 }
-                result = launchVanilla(directory.getAbsolutePath(), surface, plan.classpath,
-                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics);
+                result = launchClient(directory.getAbsolutePath(), surface, plan.classpath,
+                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics, fabric);
             } catch (LinkageError failure) {
                 result = -30;
             } finally {

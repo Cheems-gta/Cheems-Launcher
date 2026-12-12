@@ -20,6 +20,8 @@ public class ModLibraryCheck {
         var target = Map.<String,Object>of("game", "1.21.1");
         var files = Map.<String,Object>of("game", "1.21.1", "loader", "fabric", "files", List.of(source.toString()));
         assert ModLibrary.handle(root.toFile(), "import", files).equals(1);
+        assert Files.isRegularFile(root.resolve("instances/1.21.1-fabric/mods/Test.jar"));
+        assert !Files.exists(root.resolve("instances/1.21.1/mods/Test.jar"));
         assert ModLibrary.handle(root.toFile(), "import", files).equals(0);
         assert ModLibrary.handle(root.toFile(), "list", target).equals(List.of("fabric/Test.jar"));
         ModLibrary.handle(root.toFile(), "remove", Map.of("game","1.21.1","name","fabric/Test.jar"));

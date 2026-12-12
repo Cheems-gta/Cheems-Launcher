@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'browser_sign_in.dart';
 import 'offline_picker.dart';
+import 'fabric.dart';
 import 'first_run.dart';
 import 'microsoft_auth.dart';
 import 'launcher_scenery.dart';
@@ -69,6 +70,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   String? wallpaperPath;
   bool pickingWallpaper = false;
   bool signingIn = false;
+  bool fabric = false;
   @override
   void initState() { super.initState(); restoreAppearance(); refresh(); }
   Future<void> restoreAppearance() async {
@@ -81,6 +83,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (!mounted) return;
       setState(() {
         offlineGameProfile = BrowserSignIn.offlineProfile(p);
+        fabric = p.getBool(fabricKey) ?? false;
         wallpaperPath = exists ? file.path : null;
         scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
       });
@@ -357,6 +360,20 @@ class _LauncherHomeState extends State<LauncherHome> {
       ]),
     ));
   }
+  Future<void> chooseLoader() async {
+    final choice = await showDialog<bool>(context:context,builder:(dialog)=>SimpleDialog(
+      title:const Text('1.21.1 启动实例'), children:[
+        SimpleDialogOption(onPressed:()=>Navigator.pop(dialog,false),child:const Text('原版')),
+        SimpleDialogOption(onPressed:()=>Navigator.pop(dialog,true),child:const Text('Fabric 0.16.14')),
+        const Padding(padding:EdgeInsets.symmetric(horizontal:24,vertical:8),child:Text(
+          '两种实例的存档分开保存。Fabric 首次运行需下载加载器，并会运行已安装的 1.21.1 Fabric 模组。请只加载可信文件。')),
+      ]));
+    if (!mounted || choice == null) return;
+    final saved = await (await SharedPreferences.getInstance()).setBool(fabricKey, choice);
+    if (mounted && saved) setState(()=>fabric=choice);
+    if (mounted && !saved) notify('无法保存启动实例');
+  }
+
   Widget home() {
     final current=defaultVersion;
     return Column(children:[
@@ -370,6 +387,9 @@ class _LauncherHomeState extends State<LauncherHome> {
             Text('开启你的世界',style:TextStyle(fontSize:roomy?23:25,height:1.15,fontWeight:FontWeight.w800,color:const Color(0xff173f33))),
             const SizedBox(height:6),
             Text(current==null?'选择游戏版本':'${current.id} · ${versionKind(current)}',style:const TextStyle(fontSize:14,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
+            if (current?.id == '1.21.1')
+              OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
+                onPressed: chooseLoader, label: Text(fabric ? 'Fabric 0.16.14' : '原版 · 切换加载器')),
             if(loading)const LinearProgressIndicator(),
             if(error!=null)Text(error!,style:const TextStyle(fontSize:12)),
             TextButton.icon(onPressed:()=>setState(()=>page=3),icon:const Icon(Icons.wallpaper_outlined,size:16),label:const Text('更换背景')),

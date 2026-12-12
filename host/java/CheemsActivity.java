@@ -132,7 +132,10 @@ public final class CheemsActivity extends FlutterActivity {
         File root = getFilesDir().getCanonicalFile();
         String version = call.argument("version");
         if (!"1.20.6".equals(version) && !"1.21.1".equals(version) && !"1.21.4".equals(version)) throw new IOException();
-        File instance = new File(root, "instances/" + version).getCanonicalFile();
+        boolean fabric = Boolean.TRUE.equals(call.argument("fabric"));
+        if (fabric && !"1.21.1".equals(version)) throw new IOException();
+        String instanceId = fabric ? version + "-fabric" : version;
+        File instance = new File(root, "instances/" + instanceId).getCanonicalFile();
         if (!instance.getParentFile().equals(new File(root, "instances"))) throw new IOException();
         if (!instance.getPath().equals(call.argument("instance")) || jars == null || jars.isEmpty()
                 || arguments == null || expires == null || expires.longValue() <= System.currentTimeMillis()
@@ -164,7 +167,8 @@ public final class CheemsActivity extends FlutterActivity {
         if (layout == null || layout.length() > 65536) throw new IOException();
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
-        extras.putString("gameVersion", version);
+        extras.putString("gameVersion", instanceId);
+        extras.putBoolean("fabric", fabric);
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
         extras.putBoolean("compatibilityGraphics", compatibility);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
