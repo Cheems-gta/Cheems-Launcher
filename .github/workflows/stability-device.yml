@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         # world, crash and repeat are the primary 1.21.1 tests.
-        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[1.20.1]') && '["1.20.1"]' || '["world", "crash", "repeat", "1.16.5", "1.20.1", "1.21.4", "26.1", "fabric"]') }}
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[26.1]') && '["26.1"]' || startsWith(github.event.head_commit.message, '[1.20.1]') && '["1.20.1"]' || '["world", "crash", "repeat", "1.16.5", "1.20.1", "1.21.4", "26.1", "fabric"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48921104857'

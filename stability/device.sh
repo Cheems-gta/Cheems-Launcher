@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Wait for the device transport to stabilize on cold boots.
+for attempt in {1..18}; do
+    if [[ "$(adb shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+    sleep 3
+done
 # Disposable emulator only. Do not write any credentials or owned profiles.
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 mkdir evidence
