@@ -13,7 +13,7 @@ test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
 adb shell getconf PAGE_SIZE
-adb install Cheems-Launcher-cheems.26.apk
+adb install Cheems-Launcher-cheems.26.1.apk
 pkg=win.cheems.launcher.autonomous.v26
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
@@ -21,8 +21,10 @@ adb shell mkdir -p "$base/files"
 version=1.21.1
 if [[ "$MODE" == download ]]; then version=1.20.1; fi
 if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
-mkdir -p "$RUNNER_TEMP/data/instances/$version"
-printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$version/options.txt"
+for release in ${version//_/ }; do
+  mkdir -p "$RUNNER_TEMP/data/instances/$release"
+  printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
+done
 if [[ "$MODE" == quilt ]]; then
   mkdir -p "$RUNNER_TEMP/data/instances/1.21.1-quilt"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$RUNNER_TEMP/data/instances/1.21.1-quilt/"
@@ -45,5 +47,16 @@ if [[ "$MODE" == world || "$MODE" == import ]]; then
   adb shell svc data disable
   adb shell settings get global airplane_mode_on
 fi
-adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
-python3 host/independent-test.py
+failed=0
+for test_case in ${MODE//_/ }; do
+  echo "Begin Android check $test_case"
+  adb shell am force-stop "$pkg"
+  adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
+  if MODE="$test_case" python3 host/independent-test.py; then
+    echo "Passed Android check $test_case"
+  else
+    echo "Failed Android check $test_case"
+    failed=1
+  fi
+done
+exit "$failed"

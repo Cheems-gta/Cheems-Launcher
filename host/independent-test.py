@@ -11,7 +11,9 @@ def adb(*args):
     return subprocess.run(["adb", "shell", *args], capture_output=True, timeout=30, text=True).stdout.strip()
 
 def capture(name):
-    with Path(f"evidence/{name}.png").open("wb") as file:
+    output = Path("evidence") / mode
+    output.mkdir(exist_ok=True)
+    with (output / (name+".png")).open("wb") as file:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=file, check=True)
 
 def click(label):
@@ -109,6 +111,11 @@ def quit_game(parent, number):
         return total
     quit_y = max([606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
+    if score(quit_y) < 15 and mode.startswith('1.'):
+        time.sleep(12)
+        capture("delayed-menu")
+        raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
+        quit_y = max([606,534],key=score)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -129,7 +136,7 @@ def quit_game(parent, number):
             capture(f"quit-{number}")
             print(f"Clean return to Cheems {number}", flush=True)
             return
-    raise RuntimeError("Did not return to Cheems")
+    raise RuntimeError("Did not return to Cheems after clicking Quit")
 
 def wait_ui(label, seconds=45):
     end = time.monotonic() + seconds
@@ -261,7 +268,14 @@ def run(number):
     if number > 1:
         # Archive fixture logs so a previous session cannot satisfy the texture check.
         adb("mv", log, log + f".{number-1}")
-    for label in ((["同意并继续"] if mode != "download" else []) + ["官方试玩", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
+    if number == 1 and mode != "download":
+        for _ in range(16):
+            if click("同意并继续"):
+                break
+            if "官方试玩" in adb("cat","/sdcard/screen.xml"):
+                break
+            time.sleep(1)
+    for label in (["官方试玩", "创建并选择试玩档案"] if number == 1 else []) + ["开始游戏"]:
         if label == "官方试玩" and mode == "world":
             wait_ui("离线登录")
             assert click("离线登录")
@@ -277,6 +291,7 @@ def run(number):
             tap(44,169)  # Versions tab
             wait_ui("已安装")
             capture("installed")
+            time.sleep(1)
             assert click(version)
             wait_ui("开始游戏")
             capture("selected")

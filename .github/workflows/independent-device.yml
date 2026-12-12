@@ -9,11 +9,29 @@ jobs:
   launch:
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        mode: ['1.19.2', '1.20.1', '1.21.4', '1.21.8', '1.21.11', world, quilt, fabric, import, download]
+        mode:
+          - '1.19_1.21.5'
+          - '1.19.1_1.21.6'
+          - '1.19.2_1.21.7'
+          - '1.19.3_1.21.8'
+          - '1.19.4_1.21.9'
+          - '1.20_1.21.10'
+          - '1.20.1_1.21.11'
+          - '1.20.2_1.21'
+          - '1.20.3_1.21.2'
+          - '1.20.4_1.21.3'
+          - '1.20.5_1.21.4'
+          - '1.20.6'
+          - world
+          - quilt
+          - fabric
+          - import
+          - download
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48995890505'
+      BUILD_RUN: '48997203910'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -28,15 +46,17 @@ jobs:
         run: |
           if [[ "$MODE" == download ]]; then exit 0; fi
           flutter pub get
-          version=1.21.1
-          if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
-          dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
+          versions=1.21.1
+          if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
+          for version in $versions; do
+            dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
+          done
       - name: Verify signed APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.26 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.26.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -48,7 +68,7 @@ jobs:
           api-level: '37.0'
           arch: x86_64
           target: google_apis
-          ram-size: 5120M
+          ram-size: 6144M
           disk-size: 12288M
           script: bash host/independent-test.sh
       - uses: actions/upload-artifact@v4
