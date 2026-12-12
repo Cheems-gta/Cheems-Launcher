@@ -21,5 +21,5 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         'OpenJDK for Android: https://github.com/AngelAuraMC/angelauramc-openjdk-build\n'
         'MobileGlues: https://github.com/MobileGL-Dev/MobileGlues\n'
         'Android library archives: https://github.com/AngelAuraMC/Amethyst-Android/tree/9423d6054115767b56de7ed0b83ed18fc1eba3c2\n'
-        'GLFW 3.4 and Cheems modifications: https://github.com/Cheems-gta/Cheems-Launcher/tree/independent-android/runtime\n'
+        'GLFW 3.4 and Cheems modifications: https://github.com/Cheems-gta/Cheems-Launcher/tree/runtime-autonomy/runtime\n'
         'JNA 5.14.0: https://github.com/java-native-access/jna/tree/5.14.0\n'))

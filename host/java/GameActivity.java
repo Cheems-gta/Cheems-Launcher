@@ -42,17 +42,11 @@ public final class GameActivity extends Activity {
     }
 
     static File runtimeFolder(File files) {
-        return new File(files, "game-runtime-4");
+        return new File(files, "cheems-runtime-21");
     }
 
     static boolean hasRuntime(File folder) {
-        String[] required = {"libcheemsprobe.so", "jre/lib/server/libjvm.so", "jre/lib/modules",
-                "graphics/liblwjgl.so", "graphics/liblwjgl_opengl.so", "graphics/libglfw.so",
-                "graphics/libmobileglues.so"};
-        for (String path : required) {
-            if (!new File(folder, path).isFile()) return false;
-        }
-        return true;
+        return RuntimeStore.ready(folder, null);
     }
 
     private native int launchVanilla(String directory, Surface surface, String classpath,
@@ -61,6 +55,7 @@ public final class GameActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Bundle extras = getIntent().getExtras();
         try {
             pending = GameHandoff.take(extras == null ? null : extras.getBinder(HANDOFF));

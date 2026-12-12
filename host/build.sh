@@ -39,6 +39,7 @@ for abi in arm64-v8a x86_64; do
   dir="$RUNNER_TEMP/runtime-$abi"
   bash runtime/build-device-runtime.sh "$dir" "$ndk" "$abi"
   python3 runtime/package-runtime.py "$dir" "$main/assets/runtime/$abi.zip"
+  sha256sum "$main/assets/runtime/$abi.zip" | cut -d' ' -f1 > "$main/assets/runtime/$abi.zip.sha256"
 done
 cd "$project"
 flutter pub get

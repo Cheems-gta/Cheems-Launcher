@@ -28,7 +28,9 @@ done
 
 fetch app_pojavlauncher/libs/openal-soft-release.aar openal.aar 45e630695b6b4c6506704330bf4da80a605b445ea5d187d7b71a370aab5494ea
 unzip -p "$staging/openal.aar" "jni/$abi/libopenal.so" > "$staging/graphics/libopenal.so"
-curl -fLsS --retry 2 --max-time 90 https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.14.0/jna-5.14.0.aar -o "$staging/jna.aar"
+for mirror in repo.maven.apache.org repo1.maven.org maven-central.storage-download.googleapis.com; do
+  if curl -fLsS --retry 1 --max-time 90 "https://$mirror/maven2/net/java/dev/jna/jna/5.14.0/jna-5.14.0.aar" -o "$staging/jna.aar"; then break; fi
+done
 printf '%s  %s\n' 81a8b9afc65f9d6b205338c25908af8de0ff8411a00985104c9d83fffdfab380 "$staging/jna.aar" | sha256sum -c
 unzip -p "$staging/jna.aar" "jni/$abi/libjnidispatch.so" > "$staging/graphics/libjnidispatch.so"
 

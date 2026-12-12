@@ -47,8 +47,8 @@ final class GameControls {
 
     private void place(View view, float x, float y, int size) {
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size);
-        params.leftMargin = (int)(x * overlay.getWidth()) - size / 2;
-        params.topMargin = (int)(y * overlay.getHeight()) - size / 2;
+        params.leftMargin = Math.max(0, Math.min(overlay.getWidth()-size, Math.round(x * overlay.getWidth()) - size/2));
+        params.topMargin = Math.max(0, Math.min(overlay.getHeight()-size, Math.round(y * overlay.getHeight()) - size/2));
         overlay.addView(view, params);
     }
 
@@ -89,6 +89,10 @@ final class GameControls {
         view.setBackground(background);
         view.setTextColor(0xffffffff);
         view.setText(label);
+        view.setSingleLine(true);
+        view.setIncludeFontPadding(false);
+        view.setAutoSizeTextTypeUniformWithConfiguration(6, Math.max(7, size/3), 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
         view.setGravity(Gravity.CENTER);
         view.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
