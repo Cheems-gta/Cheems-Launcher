@@ -152,7 +152,7 @@ finally:
     for line in logs.splitlines():
         if re.search(r"FATAL EXCEPTION|Fatal signal|Caused by:|E AndroidRuntime: .*Exception|E AndroidRuntime: .*com.tungsten|UnsatisfiedLinkError|GLFW error",line):
             print(line[:240])
-    game = adb("tail", "-90", "/sdcard/Cheems/log/latest_game.log")
+    game = adb("tail", "-300", "/sdcard/Cheems/log/latest_game.log")
     for line in game.splitlines():
-        if re.search(r"Exception|[Ee]rror|Failed|OpenGL|LWJGL|JRE version|Java version|Minecraft version|Renderer:|OpenJDK exited",line) and "argument:" not in line:
+        if re.search(r"Exception|[Ee]rror|Failed|OpenGL|LWJGL|[Ss]hader|MobileGlues|JRE version|Java version|Minecraft version|Renderer:|OpenJDK exited",line) and "argument:" not in line:
             print(line[:220])

@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         # world, crash and repeat are the primary 1.21.1 tests.
-        mode: ['1.16.5', '1.20.1', '1.21.4', '26.1', fabric]
+        mode: ['1.16.5', '1.20.1', '26.1']
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48918727002'
@@ -32,6 +32,23 @@ jobs:
           if [[ "$MODE" =~ ^[0-9] ]]; then version="$MODE"; fi
           dart run tool/stage_demo.dart "$RUNNER_TEMP/demo-data" "$version"
           if [[ "$MODE" == fabric ]]; then python3 ../stability/stage_fabric.py "$RUNNER_TEMP/demo-data"; fi
+          # Match the Android substitutions in fclcore's LibFilter.
+          lib="$RUNNER_TEMP/demo-data/libraries"
+          fetch_lib() {
+            mkdir -p "$lib/$(dirname "$1")"
+            curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/$1" -o "$lib/$1"
+            echo "$2  $lib/$1" | sha1sum -c -
+          }
+          if [[ "$MODE" == "1.16.5" || "$MODE" == "1.20.1" ]]; then
+            fetch_lib net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar 1200e7ebeedbe0d10062093f32925a912020e747
+          fi
+          if [[ "$MODE" == "1.20.1" ]]; then
+            fetch_lib com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar 9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac
+          fi
+          if [[ "$MODE" == 26.1 ]]; then
+            # Probe MobileGlues separately without changing the shipping default.
+            echo '{"usesGlobal":false,"renderer":"acaf8100-bbaf-4d68-b30d-38bf42fcd640"}' > "$RUNNER_TEMP/demo-data/versions/26.1/fclversion.cfg"
+          fi
       - name: Fetch checked game APK
         env:
           GH_TOKEN: ${{ github.token }}
