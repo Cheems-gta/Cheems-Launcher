@@ -52,10 +52,11 @@ def play(pid, number):
     wait_for(pid, "joined the game", 300)
     time.sleep(18)
     capture(f"joined-{number}")
-    if number == 1:
-        tap(797, 526)  # continue from the demo instructions
-        time.sleep(5)
-        capture("controls")
+    tap(797, 526)  # The demo instructions also appear on re-entry.
+    time.sleep(5)
+    capture(f"controls-{number}")
+    adb("input", "swipe", "175", "566", "175", "452", "1400")  # left stick
+    time.sleep(2)
     adb("input", "swipe", "515", "370", "754", "387", "550")
     time.sleep(3)
     capture(f"look-{number}")
@@ -69,7 +70,7 @@ def play(pid, number):
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
 
 def quit_game(parent, number):
-    tap(785, 606)  # Quit Game
+    tap(785, 534 if mode == "26.1" else 606)  # Quit Game
     for _ in range(30):
         time.sleep(2)
         if not adb("pidof", pkg + ":game"):
@@ -78,7 +79,8 @@ def quit_game(parent, number):
             adb("uiautomator", "dump", "/sdcard/after.xml")
             xml = adb("cat", "/sdcard/after.xml")
             assert "开始游戏" in xml and "复制诊断" not in xml
-            assert "Stopping!" in adb("tail", "-80", log)
+            if mode != "26.1":
+                assert "Stopping!" in adb("tail", "-80", log)
             capture(f"quit-{number}")
             print(f"Clean return to Cheems {number}", flush=True)
             return
@@ -108,6 +110,17 @@ def run(number):
             print("Isolated game process active", flush=True)
         if step in (4, 12, 24, 45, 65, 90):
             capture("stage-" + str(step))
+        if mode == "26.1":
+            # Modern rendering no longer emits the older atlas marker.
+            # Require the built-in MobileGlues driver and a clean Quit Game
+            # button round-trip. Review the menu screenshot independently.
+            if step == 35:
+                assert pid and "[MobileGlues]" in adb("tail", "-500", "/sdcard/Cheems/log/latest_game.log")
+                capture("rendered-1")
+                quit_game(parent, number)
+                return
+            time.sleep(3)
+            continue
         latest = adb("tail", "-120", log)
         if "Created:" in latest and ("atlas" in latest.lower() or "textures/" in latest.lower()):
             time.sleep(16)

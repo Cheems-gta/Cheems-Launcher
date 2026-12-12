@@ -13,10 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         # world, crash and repeat are the primary 1.21.1 tests.
-        mode: [world]
+        mode: [world, crash, repeat, '1.16.5', '1.20.1', '1.21.4', '26.1', fabric]
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48918727002'
+      BUILD_RUN: '48921104857'
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -44,10 +44,6 @@ jobs:
           fi
           if [[ "$MODE" == "1.20.1" ]]; then
             fetch_lib com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar 9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac
-          fi
-          if [[ "$MODE" == 26.1 ]]; then
-            # Probe MobileGlues separately without changing the shipping default.
-            echo '{"usesGlobal":false,"renderer":"acaf8100-bbaf-4d68-b30d-38bf42fcd640"}' > "$RUNNER_TEMP/demo-data/versions/26.1/fclversion.cfg"
           fi
       - name: Fetch checked game APK
         env:
