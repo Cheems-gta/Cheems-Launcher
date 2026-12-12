@@ -1,0 +1,67 @@
+name: Cheems independent Android
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['host/**', 'runtime/**', 'cheems_ui/**', '.github/workflows/autonomy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Exercise HMCL flags, staged Java, storage, heap and crash processing
+        run: |
+          out=$(mktemp -d)
+          jar="$out/protobuf.jar"
+          for domain in repo.maven.apache.org repo1.maven.org maven-central.storage-download.googleapis.com; do
+            if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar" -o "$jar"; then break; fi
+          done
+          echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
+          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{LaunchArguments,RuntimeStore,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace}.java host/test/*.java
+          for check in LaunchArguments RuntimeStore ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace; do
+            java -ea -cp "$out:$jar" "win.cheems.independent.${check}Check"
+            echo "$check passed"
+          done
+      - name: Flutter offline profiles, legal UI and shared frontend
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          flutter test --reporter expanded test/{autonomy,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads}_test.dart
+      - name: Compile native bridges and standalone Android app
+        env:
+          CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
+        run: bash host/build.sh "$RUNNER_TEMP/app"
+      - name: Inspect manifest, compiled UI, DEX, packaged ABIs and nested archives
+        run: |
+          set -euo pipefail
+          mkdir output
+          apk=output/Cheems-Launcher-cheems.25.apk
+          cp "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-release.apk" "$apk"
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
+          "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous'" output/badging.txt
+          grep -F "versionName='1.3.5.0-cheems.25'" output/badging.txt
+          if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
+          python3 host/verify-apk.py "$apk" | tee output/inspection.txt
+          cp LICENSE output/
+          git archive --format=tar.gz -o output/cheems.25-source.tar.gz HEAD
+          (cd output && sha256sum *.apk | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Launcher-cheems.25
+          path: output/

@@ -19,3 +19,33 @@ with ZipFile(argv[1]) as apk:
             dex = apk.read(name)
             for namespace in (b"Lcom/tungsten/fcl/", b"Lcom/tungsten/fclcore/"):
                 assert namespace not in dex, "FCL host classes in APK"
+
+from hashlib import sha256
+import re
+
+with ZipFile(argv[1]) as apk:
+    assert apk.testzip() is None
+    dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
+    for cls in ('GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
+        assert f'Lwin/cheems/independent/{cls};'.encode() in dex, cls
+    for cls in ('Arguments','CompatibilityRule','RuledArgument','StringArgument'):
+        assert f'Lorg/jackhuang/hmcl/game/{cls};'.encode() in dex, cls
+    assert "assets/notices/HMCL-LICENSE" in apk.namelist()
+    forbidden = (b'com/tungsten/fcl', b'com.tungsten.fcl', b'Lcom/mio/', b'com.mio.service.',
+                 b'FCLBridge', b'FCLGameRepository', b'libfcl', b'win.cheems/fcl', b'assets/app_runtime/')
+    def check(name, buf):
+        for needle in forbidden:
+            if needle in name.encode() or needle in buf or needle.decode().encode('utf-16-le') in buf:
+                raise AssertionError(f'Unexpected FCL signature {needle} in {name}')
+    for name in apk.namelist():
+        data = apk.read(name)
+        check(name,data)
+        if name.startswith('assets/runtime/') and name.endswith('.zip'):
+            assert sha256(data).hexdigest() == apk.read(name+'.sha256').decode().strip()
+            with ZipFile(BytesIO(data)) as runtime:
+                for file in runtime.namelist():
+                    check(file,runtime.read(file))
+                assert b'cheemsGlfwAttach' in runtime.read('graphics/libglfw.so')
+                assert b'Java_win_cheems_independent_GameActivity_launchVanilla' in runtime.read('libcheemsprobe.so')
+                print(name,'verified',len(runtime.namelist()),'entries',sha256(data).hexdigest())
+    print('Verified Cheems host and HMCL arguments. No matching FCL signatures in APK or nested runtime entries.')
