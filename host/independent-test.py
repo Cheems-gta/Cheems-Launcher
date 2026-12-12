@@ -137,9 +137,7 @@ def prepare_fabric():
     adb("svc","data","disable")
     assert adb("settings","get","global","airplane_mode_on") == "1"
     print("Fabric prepared, radios disabled",flush=True)
-    assert click("管理 Mod")
-    wait_ui("cheems-smoke.jar")
-    capture("offline-mod-library")
+    import_from_downloads(instance)
     assert click("关闭")
     time.sleep(1)
     adb("input","keyevent","BACK")
@@ -151,10 +149,15 @@ def offline_import():
     wait_ui("本地 Mod")
     assert click("本地 Mod")
     wait_ui("导入 JAR")
+    import_from_downloads(instance + "-fabric")
+
+def import_from_downloads(directory):
+    path = directory + "/mods/fabric-api.jar"
+    assert not adb("ls",path)
     assert click("导入 JAR")
     time.sleep(4)
     capture("document-picker")
-    if not click("cheems-smoke.jar"):
+    if not click("fabric-api.jar"):
         if not click("Show roots"):
             tap(36,49)
         time.sleep(2)
@@ -162,14 +165,13 @@ def offline_import():
         assert click("Downloads")
         time.sleep(2)
         capture("downloads")
-        assert click("cheems-smoke.jar")
+        assert click("fabric-api.jar")
     wait_ui("已安装到 1.21.1 Fabric")
     capture("import-success")
     assert click("管理 Mod")
-    wait_ui("cheems-smoke.jar")
+    wait_ui("fabric-api.jar")
     capture("import-list")
-    path = instance + "-fabric/mods/cheems-smoke.jar"
-    assert adb("ls",path) == path
+    assert adb("sha256sum",path).startswith("0e66918a77abbfac7b564e7002e608fe7d3213c773f05844166032e7eae9569c")
     print("Offline Android picker imported the Fabric mod",flush=True)
 
 def run(number):
@@ -252,24 +254,25 @@ def run(number):
             capture(f"rendered-{number}")
             print("Client created textures and survived initial resource loading", flush=True)
             if mode == "fabric":
-                header = adb("head", "-80", log)
-                assert "Fabric Loader 0.16.14" in header and "cheems_smoke 1.0.0" in header
-                print("1.21.1 Fabric 0.16.14 discovered cheems_smoke 1.0.0", flush=True)
+                current_log = adb("cat", log)
+                assert "Fabric Loader 0.16.14" in current_log and "fabric-api 0.116.5+1.21.1" in current_log
+                assert "[Indigo] Registering Indigo renderer!" in current_log
+                print("1.21.1 Fabric 0.16.14 loaded Fabric API 0.116.5+1.21.1 and registered Indigo offline", flush=True)
             if mode != "crash":
-                if mode == "world":
+                if mode in ("world","fabric"):
                     play(pid, number)
                 quit_game(parent, number)
                 if mode == "fabric":
                     assert click("本地 Mod")
                     wait_ui("管理 Mod")
                     assert click("管理 Mod")
-                    wait_ui("cheems-smoke.jar")
+                    wait_ui("fabric-api.jar")
                     assert click("卸载")
                     wait_ui("卸载 Mod")
                     time.sleep(1)
                     assert click("卸载")
                     wait_ui("没有安装 Mod")
-                    assert not adb("ls",instance+"/mods/cheems-smoke.jar")
+                    assert not adb("ls",instance+"/mods/fabric-api.jar")
                     capture("offline-removed")
                     print("Removed disposable test mod offline", flush=True)
                 return

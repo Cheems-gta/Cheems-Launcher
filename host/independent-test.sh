@@ -26,17 +26,12 @@ if [[ "$MODE" == fabric || "$MODE" == import ]]; then
   dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
   mkdir -p "$dest/mods"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
-  python3 - "$dest/mods/cheems-smoke.jar" <<'PYMOD'
-from zipfile import ZipFile
-import sys
-with ZipFile(sys.argv[1], "w") as jar:
-    jar.writestr("fabric.mod.json", '{"schemaVersion":1,"id":"cheems_smoke","version":"1.0.0","name":"Cheems Smoke"}')
-PYMOD
-  if [[ "$MODE" == import ]]; then
-    adb push "$dest/mods/cheems-smoke.jar" /sdcard/Download/cheems-smoke.jar
-    mv "$dest/mods/cheems-smoke.jar" "$RUNNER_TEMP/cheems-smoke.jar"
-    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/cheems-smoke.jar
-  fi
+  # Use the published distribution. Only the Android document picker can install it.
+  jar="$RUNNER_TEMP/fabric-api.jar"
+  curl -fsSL --retry 3 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.5+1.21.1/fabric-api-0.116.5+1.21.1.jar' -o "$jar"
+  echo "0e66918a77abbfac7b564e7002e608fe7d3213c773f05844166032e7eae9569c  $jar" | sha256sum -c -
+  adb push "$jar" /sdcard/Download/fabric-api.jar
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/fabric-api.jar
 fi
 tar cf - -C "$RUNNER_TEMP/data" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
 if [[ "$MODE" == world || "$MODE" == import ]]; then

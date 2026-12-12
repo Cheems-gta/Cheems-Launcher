@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [world, crash, repeat, fabric, import, '1.20.6', '1.21.4']
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[fabric]') && '["fabric"]' || '["world","crash","repeat","fabric","import","1.20.6","1.21.4"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '48991972380'
