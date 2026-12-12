@@ -94,7 +94,21 @@ def play(pid, number):
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
 
 def quit_game(parent, number):
-    quit_y = 534 if mode in ("1.21.4","1.21.8","1.21.11") else 606
+    # Quit sits on different rows depending on the release. Sample the
+    # grey button faces on both sides, away from text and controls.
+    raw = subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
+    offset = len(raw)-1280*720*4
+    def score(y):
+        total=0
+        for x in [358,377,395,411,555,600,665,682,698,876,905,920]:
+            for row in range(y-16,y+17,4):
+                i=offset+(row*1280+x)*4
+                rgb=raw[i:i+3]
+                if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
+                    total+=1
+        return total
+    quit_y = max([606,534], key=score)
+    print("Quit row", quit_y, score(quit_y), flush=True)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -126,7 +140,7 @@ def wait_ui(label, seconds=45):
         time.sleep(1)
     raise RuntimeError("Missing UI: " + label)
 
-def prepare_fabric():
+def prepare_mod_loader():
     wait_ui("CheemsDemo")
     assert click("本地 Mod")
     wait_ui("导入 JAR")
@@ -138,7 +152,7 @@ def prepare_fabric():
     else:
         assert click("准备并启用 Fabric")
         wait_ui("已启用 Fabric",120)
-    capture("fabric-ready")
+    capture(mode+"-ready")
     adb("cmd", "connectivity", "airplane-mode", "enable")
     adb("svc","wifi","disable")
     adb("svc","data","disable")
@@ -184,11 +198,12 @@ def local_login():
 def download_game():
     local_login()
     tap(44,169)
-    wait_ui("搜索版本号")
+    wait_ui("游戏下载 (24)")
     capture("downloads")
     enter_text(version)
     assert click(version)
     wait_ui("下载游戏",60)
+    wait_ui("客户端",60)
     capture("before-download")
     assert click("下载游戏")
     for i in range(240):
@@ -256,7 +271,7 @@ def run(number):
             assert click("取消")
             time.sleep(1)
         if label == "开始游戏" and mode in ("fabric","quilt"):
-            prepare_fabric()
+            prepare_mod_loader()
         if mode.startswith("1.") and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
