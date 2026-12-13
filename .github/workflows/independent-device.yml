@@ -13,21 +13,13 @@ jobs:
       matrix:
         mode:
           - world
-          - quilt
-          - fabric
           - import
+          - shader
           - download
-          - '1.19_1.20'
-          - '1.19.1_1.20.2'
-          - '1.19.2_1.21'
-          - '1.19.3_1.20.4'
-          - '1.19.4_1.21.2'
-          - '1.20.3_1.21.3'
-          - '1.20.5_1.21.4'
-          - '1.20.6_1.21.5'
+          - fabric
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '48999098813'
+      BUILD_RUN: '49046304884'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -40,7 +32,7 @@ jobs:
       - name: Stage official trial data
         working-directory: cheems_ui
         run: |
-          if [[ "$MODE" == download ]]; then exit 0; fi
+          if [[ "$MODE" == download || "$MODE" == shader ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
           if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
@@ -52,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.26.2 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.27 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -70,6 +62,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems26-${{ matrix.mode }}
+          name: cheems27-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

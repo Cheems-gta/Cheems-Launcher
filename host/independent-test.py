@@ -32,7 +32,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v26"
+pkg = "win.cheems.launcher.autonomous.v27"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.20.1" if mode == "download" else "1.21.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
@@ -202,6 +202,30 @@ def local_login():
     capture("restored")
     print("Local player restored without Microsoft", flush=True)
 
+def shader_download():
+    local_login()
+    assert click("下载中心")
+    xml = wait_ui("管理 Mod")
+    assert "整合包" not in xml and "游戏下载" not in xml
+    wait_ui("钠",60)
+    capture("catalog")
+    assert click("光影")
+    wait_ui("搜索光影")
+    time.sleep(4)
+    capture("shaders")
+    tap(243,333)
+    wait_ui("下载光影",60)
+    capture("shader-detail")
+    assert click("下载光影")
+    wait_ui("选择 1.21.1 光影包目录")
+    capture("shader-loader")
+    assert click("Fabric 0.16.14")
+    wait_ui("已保存到 1.21.1 / Fabric / shaderpacks",120)
+    capture("shader-installed")
+    packages = adb("ls", instance + "-fabric/shaderpacks")
+    assert packages.lower().endswith(".zip") and not adb("ls", instance+"-quilt/shaderpacks")
+    print("Verified shader ZIP in Fabric only",packages,flush=True)
+
 def download_game():
     local_login()
     tap(44,169)
@@ -237,7 +261,16 @@ def download_game():
 
 def offline_import():
     local_login()
-    wait_ui("本地 Mod")
+    xml = wait_ui("本地 Mod")
+    assert xml.count("下载中心") == 1 and "待验证游戏授权" in xml
+    assert click("开始游戏")
+    xml = wait_ui("验证并继续")
+    assert "首次离线游玩" in xml and not adb("pidof",pkg+":game")
+    capture("local-start")
+    assert click("取消")
+    wait_ui("Builder")
+    assert not adb("pidof",pkg+":game")
+    print("Local start preserved nickname on cancellation, no trial or Microsoft redirect",flush=True)
     assert click("本地 Mod")
     wait_ui("导入 JAR")
     import_from_downloads(instance + "-fabric")
@@ -402,7 +435,9 @@ def run(number):
     raise RuntimeError("No game texture loading evidence")
 
 try:
-    if mode == "import":
+    if mode == "shader":
+        shader_download()
+    elif mode == "import":
         offline_import()
     else:
         if mode == "download": download_game()

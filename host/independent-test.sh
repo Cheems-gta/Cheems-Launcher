@@ -13,8 +13,8 @@ test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
 adb shell getconf PAGE_SIZE
-adb install Cheems-Launcher-cheems.26.2.apk
-pkg=win.cheems.launcher.autonomous.v26
+adb install Cheems-Launcher-cheems.27.apk
+pkg=win.cheems.launcher.autonomous.v27
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
