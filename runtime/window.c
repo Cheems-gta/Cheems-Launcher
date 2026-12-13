@@ -56,8 +56,19 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
     if (window->surface == EGL_NO_SURFACE) return false;
     if (mesa) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Mesa context");
     window->context = create_context(window->display, config, EGL_NO_CONTEXT, context_attributes);
-    return window->context != EGL_NO_CONTEXT
-            && window->make_current(window->display, window->surface, window->surface, window->context);
+    // Some Android Vulkan drivers expose only the compatibility profile.
+    // Retry without the core profile mask, keeping the requested desktop API.
+    PFNEGLGETERRORPROC error=dlsym(window->renderer,"eglGetError");
+    if (mesa && window->context == EGL_NO_CONTEXT) {
+        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","core context unavailable: %x",error ? error() : 0);
+        const EGLint compatible[] = {EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
+        window->context = create_context(window->display, config, EGL_NO_CONTEXT, compatible);
+    }
+    bool current = window->context != EGL_NO_CONTEXT &&
+            window->make_current(window->display, window->surface, window->surface, window->context);
+    if (mesa && !current)
+        __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","desktop context unavailable: %x",error ? error() : 0);
+    return current;
 }
 
 void cheems_window_close(CheemsWindow *window) {

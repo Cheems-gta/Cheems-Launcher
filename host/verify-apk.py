@@ -1,4 +1,5 @@
 from io import BytesIO
+import json
 from sys import argv
 from zipfile import ZipFile
 
@@ -25,6 +26,11 @@ import re
 
 with ZipFile(argv[1]) as apk:
     assert apk.testzip() is None
+    prefix = "assets/flutter_assets/assets/forge/"
+    profiles = {path[len(prefix):-5] for path in apk.namelist()
+                if path.startswith(prefix+"1.") and path.endswith(".json")}
+    assert len(profiles) == 40
+    assert len(json.loads(apk.read(prefix+"shaders.json"))) == 65
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
     for cls in ('GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
         assert f'Lwin/cheems/independent/{cls};'.encode() in dex, cls
@@ -50,6 +56,12 @@ with ZipFile(argv[1]) as apk:
                 assert b'Java_win_cheems_independent_GameControls_isGrabbed' in runtime.read('graphics/libglfw.so')
                 with ZipFile(BytesIO(runtime.read('cheems-bootstrap.jar'))) as boot:
                     assert 'win/cheems/bootstrap/ForgeClient.class' in boot.namelist()
+                    assert {n[:-11] for n in boot.namelist() if n.endswith('.properties')} == profiles
+                    for key in profiles:
+                        profile=json.loads(apk.read(prefix+key+'.json'))
+                        lines=boot.read(key+'.properties').decode().splitlines()
+                        assert 'main='+profile['main'] in lines
+                        assert 'installer='+profile['installer'] in lines
                     for member in boot.namelist():
                         check(member, boot.read(member))
                 assert b'cheemsGlfwAttach' in runtime.read('graphics/libglfw.so')

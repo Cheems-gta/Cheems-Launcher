@@ -46,6 +46,7 @@ public final class GameExitReport {
             case 8 -> "准备游戏窗口";
             case 9 -> "装载原生库与渲染器";
             case 10 -> "进入 JLI 启动流程";
+            case 12 -> "初始化 Vulkan 和 Mesa Zink 图形窗口";
             case 11 -> "运行 Minecraft 客户端";
             case 7 -> "启动 Java 21（低分辨率）";
             default -> "未记录到启动阶段";

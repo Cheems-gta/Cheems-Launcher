@@ -1020,6 +1020,32 @@
  ],
  "1.21.1-quilt": [
   {
+   "id": "gymiiTwJ",
+   "project_id": "P7dR8mSH",
+   "file": {
+    "filename": "fabric-api-0.116.5+1.21.1.jar",
+    "size": 2424801,
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/gymiiTwJ/fabric-api-0.116.5%2B1.21.1.jar",
+    "hashes": {
+     "sha1": "75f198a62690829b4bf38fc5cab80e04001a26f6",
+     "sha512": "de38aca8c7b7c2a28a39a847a3d92b5c00e162734f29df38600bd4aeaa4b41f4de610b56b157caf0cbaf833ac7f0bf007496e6248fddf61b9ff7835ee1c8dbc0"
+    }
+   }
+  },
+  {
+   "id": "u1OEbNKx",
+   "project_id": "AANobbMI",
+   "file": {
+    "filename": "sodium-fabric-0.6.13+mc1.21.1.jar",
+    "size": 1297761,
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/u1OEbNKx/sodium-fabric-0.6.13%2Bmc1.21.1.jar",
+    "hashes": {
+     "sha512": "13032e064c554fc8671573dadb07bc70e6ea2f68706c65c086c4feb1d2f664346a3414cbf9d1367b42b8d063a35e40f2f967ef9af31642e1f0093b852161fe91",
+     "sha1": "928a2598178c3a58b0638bab842f467d2e49251a"
+    }
+   }
+  },
+  {
    "id": "zsoi0dso",
    "project_id": "YL57xq9U",
    "file": {
@@ -1029,32 +1055,6 @@
     "hashes": {
      "sha1": "4e0df4011503b4b36ba69877ea7247c1a47fea00",
      "sha512": "2e6ba2ffa1e1a6799288245a7e0ac68ee8df1d41b98362189df58f535cae34fa9277801e4136633467341b7dae5be0e5c698011b480b3d91b66d3dd4f7567aa6"
-    }
-   }
-  },
-  {
-   "id": "P6SEPTir",
-   "project_id": "AANobbMI",
-   "file": {
-    "filename": "sodium-fabric-0.8.15+mc1.21.1.jar",
-    "size": 1578370,
-    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/P6SEPTir/sodium-fabric-0.8.15%2Bmc1.21.1.jar",
-    "hashes": {
-     "sha512": "76c151defafcee9aedcdfaee142bc9ca426bd2b2cccd15994e10c5a4ed8d7e0c3e2b38466cd3b4810d125908a091576f6e5e9908be016dc62fb6c23843e4f8a0",
-     "sha1": "b3010f80fdc0d2b152bdf8185a614b55a910a455"
-    }
-   }
-  },
-  {
-   "id": "xAFIszFy",
-   "project_id": "P7dR8mSH",
-   "file": {
-    "filename": "fabric-api-0.116.19+1.21.1.jar",
-    "size": 2453994,
-    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
-    "hashes": {
-     "sha512": "f63299c1af20f56938b34cfdd800dceb867906cd02c4c9ff05181c5f2bf4b4511febe4e0ff47541ed22684db560974b4de93952c11cc5ea77165a7c614f26b82",
-     "sha1": "4f99f687dd94ef664b6c43f7ad038f1cf861e8cf"
     }
    }
   }

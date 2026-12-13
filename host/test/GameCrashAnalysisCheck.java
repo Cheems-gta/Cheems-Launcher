@@ -11,6 +11,11 @@ public final class GameCrashAnalysisCheck {
                 == GameCrashAnalysis.NATIVE_LIBRARY;
         assert GameCrashAnalysis.fromLog("java.lang.UnsatisfiedLinkError: unable to load flite") == null;
         assert GameCrashAnalysis.fromLog("Incompatible Java and native library versions detected") == null;
+        assert GameCrashAnalysis.fromLog("Mod resolution failed") == GameCrashAnalysis.MOD_DEPENDENCY;
+        assert GameCrashAnalysis.fromLog("Missing or unsupported mandatory dependencies:") == GameCrashAnalysis.MOD_DEPENDENCY;
+        assert GameCrashAnalysis.fromLog("net.irisshaders.iris.gl.shader.ShaderCompileException") == GameCrashAnalysis.SHADER_PACK;
+        assert GameCrashAnalysis.fromLog("Loaded shader pack") == null;
+        assert GameCrashAnalysis.fromLog("ShaderCompileException") == null;
         String secret = "access_token=test-private-value";
         assert !GameCrashAnalysis.fromLog("java.lang.OutOfMemoryError " + secret).report().contains(secret);
     }

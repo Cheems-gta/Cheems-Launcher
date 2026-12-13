@@ -67,6 +67,10 @@ void (*glXGetProcAddress(const char *name))(void) {
     return mesa_proc ? mesa_proc(name) : NULL;
 }
 
+void (*glXGetProcAddressARB(const char *name))(void) {
+    return glXGetProcAddress(name);
+}
+
 static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *root) {
     char directory[1024], path[1200];
     snprintf(directory, sizeof(directory), "%s/graphics", root);
@@ -86,7 +90,14 @@ static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *
     snprintf(path,sizeof(path),"%s/libEGL_mesa.so",directory);
     if (!cheems_window_open(window,surface,path,0,0)) return false;
     mesa_proc=dlsym(window->renderer,"eglGetProcAddress");
-    return mesa_proc && mesa_proc("glGetString");
+    if (!mesa_proc) return false;
+    typedef const unsigned char *(*GetString)(unsigned int);
+    GetString get_string=(GetString)mesa_proc("glGetString");
+    const unsigned char *name=get_string ? get_string(0x1f02 /* GL_VERSION */) : NULL;
+    int major=0,minor=0;
+    if (!name || sscanf((const char *)name,"%d.%d",&major,&minor)!=2) return false;
+    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","desktop OpenGL %d.%d",major,minor);
+    return major > 3 || (major == 3 && minor >= 2);
 }
 
 static void report_exception(JNIEnv *env, const char *root) {
@@ -270,7 +281,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         int target_height = view_height;
         bool ready = false;
         if (startup.mesa && !startup.compatibility && view_width>0 && view_height>0) {
-            record_stage(env, &startup, 2);
+            record_stage(env, &startup, 12);
             ready=open_mesa(&window,native_window,root);
             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Zink EGL initialized=%d",ready);
             if (!ready) {
