@@ -74,6 +74,22 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   });
 }
 
+Future<bool> confirmOfflineVerification(BuildContext context, String nickname) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: const Text('首次离线游玩'),
+        content: Text('已选择本地档案 $nickname。本应用还没有 Java 版授权记录。\n'
+            '如果你已购买游戏，可联网验证一次。成功后将用 $nickname 继续启动，之后可断网玩单人和已安装的 Mod。'
+            '其他安装包的授权记录不会自动迁移。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('验证并继续')),
+        ],
+      ),
+    ) ?? false;
+
 class StartGameButton extends StatefulWidget {
   final GameVersion? version;
   final VoidCallback? onAccountChanged;
@@ -102,10 +118,21 @@ class _StartGameButtonState extends State<StartGameButton> {
           widget.onAccountChanged?.call();
         }
         if (offlineProfile == null) {
-          if (BrowserSignIn.localPlayer(preferences) != null) {
-            message('本地档案可下载版本和管理 Mod。启动完整单人游戏需先验证 Java 版授权。');
+          final nickname = BrowserSignIn.localPlayer(preferences);
+          if (nickname == null || !await confirmOfflineVerification(context, nickname)) return;
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+          if (!BrowserSignIn.available) {
+            message('此安装包尚未配置微软登录');
+            return;
           }
-          return;
+          setState(() => progress = '验证游戏授权');
+          await BrowserSignIn.signIn(context);
+          try {
+            offlineProfile = await BrowserSignIn.switchToOffline(preferences, nickname: nickname);
+          } finally {
+            if (mounted) widget.onAccountChanged?.call();
+          }
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
         }
       }
       setState(() => progress = '校验游戏文件');

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cheems_launcher/featured_mods.dart';
 import 'package:cheems_launcher/mod_center.dart';
@@ -8,6 +9,21 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  test('shader packs use an isolated instance and never overwrite conflicting data', () async {
+    final root = await Directory.systemTemp.createTemp('shaders-');
+    addTearDown(() => root.delete(recursive:true));
+    final input = await File('${root.path}/preset.zip').writeAsBytes([80,75,3,4]);
+    final output = File('${root.path}/instances/1.21.1-fabric/shaderpacks/preset.zip');
+    await saveShaderPack(root,'1.21.1','fabric',input);
+    await saveShaderPack(root,'1.21.1','fabric',input);
+    expect(await output.readAsBytes(), [80,75,3,4]);
+    await input.writeAsBytes([1]);
+    await expectLater(saveShaderPack(root,'1.21.1','fabric',input), throwsFormatException);
+    await expectLater(saveShaderPack(root,'../','fabric',input), throwsFormatException);
+    await expectLater(saveShaderPack(root,'1.21.1','forge',input), throwsFormatException);
+    await saveShaderPack(root,'1.21.1','quilt',input);
+    expect(await output.readAsBytes(), [80,75,3,4]);
+  });
   testWidgets(
     'catalog loads the next page on scroll and switches project type',
     (tester) async {
@@ -20,8 +36,6 @@ void main() {
         final facets = uri.queryParameters['facets']!;
         final type = facets.contains('project_type:shader')
             ? 'Shader'
-            : facets.contains('project_type:modpack')
-            ? 'Pack'
             : 'Mod';
         final count = type == 'Mod' ? 31 : 1;
         final end = (offset + 30).clamp(0, count);
@@ -65,9 +79,12 @@ void main() {
       await tester.tap(find.text('光影'));
       await tester.pumpAndSettle();
       expect(find.text('Shader 0'), findsOneWidget);
-      await tester.tap(find.text('整合包'));
+      expect(find.text('整合包'), findsNothing);
+      expect(find.text('游戏下载'), findsNothing);
+      expect(CatalogSection.values, [CatalogSection.mods, CatalogSection.shaders]);
+      await tester.tap(find.text('Mod'));
       await tester.pumpAndSettle();
-      expect(find.text('Pack 0'), findsOneWidget);
+      expect(find.text('Mod 0'), findsOneWidget);
     },
   );
   testWidgets(

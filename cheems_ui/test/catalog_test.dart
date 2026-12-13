@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/fabric.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:cheems_launcher/main.dart' show GameDownloads;
+import 'package:cheems_launcher/main.dart' show VersionList;
 import 'package:flutter/material.dart';
 void main() {
   test('all 24 offline releases have both mappings and verified library pins', () {
@@ -40,7 +40,11 @@ void main() {
     expect(activeLoader(p,'1.20.1'),'');
   });
   testWidgets('downloads expose older releases offline', (t) async {
-    await t.pumpWidget(const MaterialApp(home:GameDownloads(versions:cachedVersions,installed:<String>{})));
+    await t.pumpWidget(MaterialApp(home:Scaffold(body:VersionList(
+      versions:cachedVersions,installed:const <String>{},onlyLocal:false,
+      onDetails:(_){},onPick:(_){},onToggle:(_){},
+    ))));
+    expect(find.text('游戏下载 (24)'),findsOneWidget);
     expect(find.widgetWithText(ListTile,'1.21.1'),findsOneWidget);
     await t.enterText(find.byType(TextField),'1.21.8');
     await t.pumpAndSettle();

@@ -40,9 +40,8 @@ const _aliases = {
 };
 
 enum CatalogSection {
-  mods('mod', '模组', Icons.extension_outlined, null),
-  shaders('shader', '光影', Icons.wb_twilight_outlined, '.zip'),
-  packs('modpack', '整合包', Icons.inventory_2_outlined, '.mrpack');
+  mods('mod', 'Mod', Icons.extension_outlined, null),
+  shaders('shader', '光影', Icons.wb_twilight_outlined, '.zip');
 
   const CatalogSection(this.type, this.label, this.icon, this.extension);
   final String type;
@@ -51,18 +50,41 @@ enum CatalogSection {
   final String? extension;
 }
 
+// Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
+Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
+  if (!standaloneVersions.contains(game) || !loaders.containsKey(loader)) {
+    throw const FormatException('游戏版本或加载器无效');
+  }
+  final name = modrinthFileName(zip.uri.pathSegments.last, extension: '.zip');
+  final folder = Directory('${root.path}/instances/$game-$loader/shaderpacks');
+  await folder.create(recursive: true);
+  final expected = '${await root.resolveSymbolicLinks()}/instances/$game-$loader/shaderpacks';
+  if (await folder.resolveSymbolicLinks() != expected) throw const FormatException('光影包目录无效');
+  final target = File('${folder.path}/$name');
+  if (await FileSystemEntity.type(target.path, followLinks: false) != FileSystemEntityType.notFound) {
+    if (await FileSystemEntity.type(target.path, followLinks: false) == FileSystemEntityType.file &&
+        await sha512.bind(target.openRead()).first == await sha512.bind(zip.openRead()).first) return;
+    throw const FormatException('同名文件已存在，未覆盖');
+  }
+  final temp = await folder.createTemp('.pending-');
+  try {
+    final copy = await zip.copy('${temp.path}/$name');
+    await copy.rename(target.path);
+  } finally {
+    await temp.delete(recursive: true);
+  }
+}
+
 class ModCenter extends StatefulWidget {
   final String gameVersion;
   final String initialLoader;
   final bool localOnly;
-  final Future<String?> Function()? onGameDownloads;
   final http.Client? httpClient;
   const ModCenter({
     super.key,
     required this.gameVersion,
     this.initialLoader = '',
     this.localOnly = false,
-    this.onGameDownloads,
     this.httpClient,
   });
 
@@ -81,7 +103,6 @@ class _ModCenterState extends State<ModCenter> {
   bool modrinthUnavailable = false;
   String loader = '';
   late String game;
-  late String instance;
   String activeQuery = '';
   String remoteQuery = '';
   int offset = 0;
@@ -100,8 +121,7 @@ class _ModCenterState extends State<ModCenter> {
   void initState() {
     super.initState();
     scroll.addListener(loadNextPage);
-    instance = widget.gameVersion;
-    game = instance;
+    game = widget.gameVersion;
     gameOptions = {
       game,
       '1.21.1',
@@ -116,21 +136,9 @@ class _ModCenterState extends State<ModCenter> {
       loader = !standaloneVersions.contains(game) ? '' : loaders.containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
       return;
     }
-    initialize();
-  }
-
-  Future<void> initialize() async {
-    setState(() => busy = true);
-    setState(() {
-      if (instance == widget.gameVersion) loader = widget.initialLoader;
-      gameOptions = {
-        game,
-        ...gameOptions.where((version) => version != instance),
-      }.toList();
-      busy = false;
-    });
+    loader = widget.initialLoader;
     unawaited(fetchGameOptions());
-    await search();
+    unawaited(search());
   }
 
   Future<void> fetchGameOptions() async {
@@ -279,9 +287,7 @@ class _ModCenterState extends State<ModCenter> {
         modrinthVersions(
           item['project_id'] as String,
           section == CatalogSection.mods ? '' : game,
-          section == CatalogSection.mods || section == CatalogSection.shaders
-              ? ''
-              : loader,
+          '',
         ),
       ) as List;
       if (!mounted) return;
@@ -291,11 +297,7 @@ class _ModCenterState extends State<ModCenter> {
             (version) =>
                 (version['game_versions'] as List).isNotEmpty &&
                 (section == CatalogSection.mods ||
-                    isCompatibleModVersion(
-                      version,
-                      game,
-                      section == CatalogSection.shaders ? '' : loader,
-                    )) &&
+                    isCompatibleModVersion(version, game, '')) &&
                 (section != CatalogSection.mods ||
                     (version['loaders'] as List).any(modLoaders.containsKey)) &&
                 primaryModFile(version, extension: section.extension) != null,
@@ -360,6 +362,45 @@ class _ModCenterState extends State<ModCenter> {
     HttpException() => error.message,
     _ => error.toString(),
   };
+
+  Future<void> installShader(ModJson version) async {
+    if (installing) return;
+    if (!standaloneVersions.contains(game)) {
+      setState(() => message = '当前启动器尚不支持 $game，请切换游戏版本。');
+      return;
+    }
+    final file = primaryModFile(version, extension: '.zip')!;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final active = activeLoader(prefs, game);
+    final target = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text('选择 $game 光影包目录'),
+        children: [
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Text('下载后还需安装适配的光影模组（如 Iris），在游戏画面设置中启用。不会自动切换加载器。')),
+          for (final entry in loaders.entries)
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, entry.key),
+              child: Text(entry.value + (entry.key == active ? ' · 当前实例' : ''))),
+          SimpleDialogOption(onPressed: () => Navigator.pop(ctx),child: const Text('取消')),
+        ],
+      ),
+    );
+    if (!mounted || target == null || installing) return;
+    setState(() { installing = true; progress = null; message = '正在下载并校验光影包…'; });
+    try {
+      final zip = await client.download(version, file, (value) {
+        if (mounted) setState(() => progress = value);
+      }, extension: '.zip');
+      await saveShaderPack(await getApplicationSupportDirectory(), game, target, zip);
+      if (mounted) setState(() => message = '已保存到 $game / ${modLoaders[target]} / shaderpacks。请用兼容的光影模组启用。');
+    } catch (failure) {
+      if (mounted) setState(() => message = '光影包保存失败 · ${errorText(failure)}');
+    } finally {
+      if (mounted) setState(() { installing = false; progress = null; });
+    }
+  }
 
   Future<void> installFiles(
     List<File> files,
@@ -715,17 +756,6 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
-  Future<void> openGameDownloads() async {
-    final selected = await widget.onGameDownloads?.call();
-    if (!mounted || selected == null || selected == instance) return;
-    setState(() {
-      instance = selected;
-      game = selected;
-      loader = '';
-    });
-    await initialize();
-  }
-
   void closeProject() {
     setState(() {
       project = null;
@@ -823,12 +853,6 @@ class _ModCenterState extends State<ModCenter> {
               ? null
               : BackButton(onPressed: disabled ? null : closeProject),
           actions: [
-            if (detail == null && widget.onGameDownloads != null)
-              TextButton.icon(
-                onPressed: installing ? null : openGameDownloads,
-                icon: const Icon(Icons.download_outlined),
-                label: const Text('游戏下载'),
-              ),
             if (detail == null && section == CatalogSection.mods)
               TextButton.icon(
                 onPressed: disabled || busy ? null : manageMods,
@@ -1001,10 +1025,11 @@ class _ModCenterState extends State<ModCenter> {
                                   ].join(' · '),
                                 ),
                                 trailing: FilledButton.tonal(
-                                  onPressed: disabled || section != CatalogSection.mods
-                                      ? null
-                                      : () => installVersion(version),
-                                  child: const Text('安装'),
+                                  onPressed: disabled ? null : () =>
+                                      section == CatalogSection.mods
+                                          ? installVersion(version)
+                                          : installShader(version),
+                                  child: Text(section == CatalogSection.mods ? '安装' : '下载光影'),
                                 ),
                               ),
                             ),

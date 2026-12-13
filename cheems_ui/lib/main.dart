@@ -178,14 +178,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ModCenter(
-        gameVersion: version.id, initialLoader: loader,
-        onGameDownloads: () async {
-          final choice = await Navigator.of(context).push<GameVersion>(MaterialPageRoute(
-            builder: (_) => GameDownloads(versions: supported, installed: installed)));
-          if (!mounted || choice == null) return null;
-          await openDetails(choice);
-          return choice.id;
-        })));
+        gameVersion: version.id, initialLoader: loader)));
   }
 
   @override
@@ -290,7 +283,7 @@ class _LauncherHomeState extends State<LauncherHome> {
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(online ?? offline ?? localPlayer ?? '欢迎回来',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'本地档案 · 官方试玩':'正版离线 · 完整单人'):localPlayer != null ? '本地档案 · 离线登录' : '选择登录方式',style:const TextStyle(fontSize:12)),
+            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'本地档案 · 官方试玩':'正版离线 · 完整单人'):localPlayer != null ? '本地档案 · 待验证游戏授权' : '选择登录方式',style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
@@ -372,8 +365,6 @@ class _LauncherHomeState extends State<LauncherHome> {
         padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
         child:SingleChildScrollView(scrollDirection:Axis.horizontal,reverse:true,child:Row(spacing:8,children:[
           OutlinedButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
-          OutlinedButton.icon(onPressed:current==null?null:()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载')),
-          OutlinedButton.icon(onPressed:()=>navigateTo(2),icon:const Icon(Icons.extension_outlined),label:const Text('下载中心')),
           StartGameButton(version: current, onAccountChanged: refreshOfflineGameProfile),
         ])),
       ))),
@@ -424,18 +415,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     GameStartSettings(key: ValueKey(defaultVersion?.id ?? runtimeVersion.id),
       version: defaultVersion?.id ?? runtimeVersion.id),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
-}
-
-class GameDownloads extends StatelessWidget {
-  final List<GameVersion> versions;
-  final Set<String> installed;
-  const GameDownloads({super.key, required this.versions, required this.installed});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('游戏下载'), toolbarHeight:48),
-    body: SafeArea(child: Padding(padding: const EdgeInsets.all(10),
-      child: VersionList(versions:versions, installed:installed, onlyLocal:false,
-        onDetails:(v) => Navigator.pop(context,v), onPick:(v) => Navigator.pop(context,v)))));
 }
 
 class VersionList extends StatefulWidget {

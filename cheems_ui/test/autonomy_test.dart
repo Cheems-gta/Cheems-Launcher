@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/start_game_button.dart';
 import 'package:cheems_launcher/browser_sign_in.dart';
 import 'package:cheems_launcher/first_run.dart';
 import 'package:cheems_launcher/microsoft_auth.dart';
@@ -11,6 +12,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   tearDown(BrowserSignIn.endTrial);
+
+  testWidgets('local start asks before verification and never enters a trial', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await BrowserSignIn.selectLocal(prefs,'Builder');
+    t.view.physicalSize = const Size(640,300);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    bool? choice;
+    await t.pumpWidget(MaterialApp(home:Scaffold(body:Builder(builder:(c) =>
+        TextButton(onPressed:() async { choice = await confirmOfflineVerification(c,'Builder'); },
+            child:const Text('start'))))));
+    for (final label in ['取消','验证并继续']) {
+      await t.tap(find.text('start'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Builder'),findsOneWidget);
+      expect(find.textContaining('试玩'),findsNothing);
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+      expect(choice,label == '验证并继续');
+      expect(BrowserSignIn.localPlayer(prefs),'Builder');
+      expect(BrowserSignIn.offlineProfile(prefs),isNull);
+      expect(t.takeException(),isNull);
+    }
+  });
 
   test('a local profile stays bound to the cached account and never silently becomes a trial', () async {
     SharedPreferences.setMockInitialValues({
