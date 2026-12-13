@@ -45,11 +45,27 @@ log = instance + "/logs/latest.log"
 def tap(x, y):
     adb("input", "swipe", str(x), str(y), str(x), str(y), "125")
 
+def game_pid():
+    # pidof can return transient output while a process is starting. Never
+    # accept an error string, a process list, or a second package as the ID.
+    found = adb("pidof",pkg+":game")
+    return found if re.fullmatch(r"[1-9][0-9]*",found) else ""
+
+def same_process(pid):
+    if not pid or not pid.isdecimal(): return False
+    for i in range(5):
+        current=game_pid()
+        if current==pid: return True
+        if not current and adb("cat","/proc/"+pid+"/stat").startswith(pid+" "):
+            # A live original PID is sufficient during a temporary name change.
+            return True
+        time.sleep(1)
+    print("Expected game PID",pid,"observed",current or "missing",flush=True)
+    return False
+
 def wait_for(pid, text, seconds=180):
     for _ in range(seconds // 3):
-        if adb("pidof", pkg + ":game") != pid:
-            time.sleep(3)
-            assert adb("pidof", pkg + ":game") == pid
+        assert same_process(pid), "Original game PID no longer active"
         if text in adb("tail", "-1500", log):
             print("Observed", text, flush=True)
             return

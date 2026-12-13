@@ -37,15 +37,16 @@ def start_local(first):
         assert click("创建并离线登录")
         print("Selected first local player after download offline",flush=True)
     for step in range(220 if mode=="arm" else 65):
-        pid=adb("pidof",pkg+":game")
+        pid=ui["game_pid"]()
         if pid: break
         if step in (2,6,14): capture("preflight-"+str(step))
         time.sleep(2)
+    print("Original game PID",pid,flush=True)
     assert pid and pid != parent
     wait_for(pid,"Setting user: Builder",540 if mode in ("arm","forge","forge19","neo") else 150)
     wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
-    assert adb("pidof",pkg+":game")==pid
+    assert ui["same_process"](pid)
     if mode=="fabric":
         current_log=adb("cat",log)
         assert "Fabric Loader 0.16.14" in current_log and "fabric-api 0.116.5+1.21.1" in current_log
@@ -159,7 +160,16 @@ def join(pid,n):
     if mode in ("iris","oculus"):
         proof=adb("cat",log)
         assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
-        print("Shader check world entered, shader selection in log",flush=True)
+        raw=subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
+        offset=len(raw)-1280*720*4
+        assert offset in (12,16)
+        def rgb(x):
+            i=offset+4*(1280*360+x)
+            return tuple(raw[i:i+3])
+        left,right=rgb(304),rgb(336)
+        print("Shader check final pass pixels",left,right,flush=True)
+        assert min(left[0],left[2],right[1],right[2])>220 and max(left[1],right[0])<40
+        print("Shader check world entered, shader final pass confirmed",flush=True)
     if mode=="keyboard":
         controls_visible(True,playing=True)
         assert "上一格" not in wait_ui("键盘") and "下一格" not in wait_ui("键盘")
@@ -228,7 +238,7 @@ def menu_check(pid):
     tap(604,426 if mode=="multiplayer" else 498)
     time.sleep(6)
     capture(mode+"-opened")
-    assert adb("pidof",pkg+":game")==pid
+    assert ui["same_process"](pid)
     assert initially_active, "Missing active menu rows"
     assert not title(), "Still on title screen"
     print("Opened menu",mode,"offline",flush=True)
@@ -262,7 +272,7 @@ try:
             pid=start_local(number==1)
             if mode=="arm": time.sleep(50)
             capture(f"menu-{number}")
-            assert adb("pidof",pkg+":game")==pid
+            assert ui["same_process"](pid)
             ui["quit_game"](parent,number)
     else:
         path=join(start_local(True),1)
