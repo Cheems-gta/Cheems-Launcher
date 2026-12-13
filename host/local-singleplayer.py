@@ -59,7 +59,10 @@ def start_local(first):
         for line in proof.splitlines():
             if "projecte" in line.lower(): print(line[:160],flush=True)
     if mode=="quilt": assert "quilt" in adb("cat",log).lower()
-    if mode=="iris":
+    if mode=="forge21":
+        assert "forge" in adb("cat",log).lower()
+        capture("loader-title")
+    if mode in ("iris","oculus"):
         for line in adb("cat",log).splitlines():
             if any(t in line.lower() for t in ["iris","shaderpack","cheemstest","sodium"]):print(line[:155],flush=True)
         assert "CheemsTest.zip" in adb("cat",log)
@@ -90,6 +93,18 @@ def controls_visible(expanded,playing=False):
     else:
         assert ("收起" if expanded else "按键") in xml
     print("Controls visible",expanded,"in gameplay" if playing else "in menu",flush=True)
+
+def verify_slot(expected):
+    raw=subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
+    offset=len(raw)-1280*720*4
+    assert offset in (12,16)
+    def lit(x):
+        start=offset+4*(1280*655+x)
+        return min(raw[start:start+3])>175
+    selected=[index for index in range(1,10)
+              if sum(lit(x) for x in range(320+60*index,360+60*index))>28]
+    print("Hotbar selection",expected,selected,flush=True)
+    assert selected==[expected]
 
 def join(pid,n):
     if mode=="fresh" and n==1:
@@ -141,7 +156,7 @@ def join(pid,n):
     wait_for(pid,"Builder joined the game",240)
     time.sleep(16)
     capture(f"joined-{n}")
-    if mode=="iris":
+    if mode in ("iris","oculus"):
         proof=adb("cat",log)
         assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
         print("Shader check world entered, shader selection in log",flush=True)
@@ -151,12 +166,15 @@ def join(pid,n):
         tap(642,687)
         time.sleep(2)
         capture("slot-5")
+        verify_slot(5)
         adb("input","swipe","642","687","880","687","750")
         time.sleep(2)
         capture("slot-9")
+        verify_slot(9)
         tap(400,687)
         time.sleep(2)
         capture("slot-1")
+        verify_slot(1)
         sprint=subprocess.Popen(["adb","shell","input","swipe","998","346","998","346","2200"])
         time.sleep(.6)
         capture("sprint-held")
@@ -184,7 +202,7 @@ def join(pid,n):
     # Forge inserts an extra Mods row at the old Save location.
     rows=buttons([361,378,396,413,430,850,870,890,903,925])
     print("Pause rows",rows,flush=True)
-    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") else 523))
+    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") or mode=="oculus" else 523))
     for attempt in range(3):
         adb("input","swipe","629",save,"629",save,"380")
         time.sleep(4)
@@ -223,13 +241,13 @@ try:
             wait_ui("Builder")
         else:
             ui["local_login"]()
-        if mode.startswith("1.") or mode.startswith("forge"):
+        if mode.startswith("1.") or mode.startswith("forge") or mode=="oculus":
             tap(44,169)
             wait_ui("已安装 (")
             capture("versions")
             assert click(ui["version"])
             wait_ui("开始游戏")
-        if mode in ("iris","fabric","quilt","neo","forge","forge19"): ui["prepare_mod_loader"]("Builder")
+        if mode in ("iris","fabric","quilt","neo","forge","forge19","forge21","oculus"): ui["prepare_mod_loader"]("Builder")
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
     if mode.startswith("1."):

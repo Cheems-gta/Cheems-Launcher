@@ -12,12 +12,23 @@ jobs:
       max-parallel: 20
       matrix:
         mode:
+          - keyboard
+          - iris
+          - forge21
+          - oculus
+          - local
+          - fabric
+          - quilt
+          - 1.21.11
+          - 1.20
+          - 1.21.8
+          - 1.21.5
           - neo
           - forge
           - forge19
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49081815084'
+      BUILD_RUN: '49111087399'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -34,7 +45,7 @@ jobs:
           if [[ "$MODE" == download || "$MODE" == fresh ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
-          if [[ "$MODE" == forge ]]; then versions=1.20.1; fi
+          if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
           if [[ "$MODE" == forge19 ]]; then versions=1.19.2; fi
           if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
@@ -45,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.31.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.32 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -79,6 +90,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems311-${{ matrix.mode }}
+          name: cheems32-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

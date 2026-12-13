@@ -32,14 +32,14 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v31"
+pkg = "win.cheems.launcher.autonomous.v32"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
-if mode=="forge": version="1.20.1"
+if mode in ("forge","oculus"): version="1.20.1"
 if mode=="forge19": version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 if mode=="iris": instance+="-fabric"
-if mode in ("neo","forge","forge19"): instance += "-neoforge" if mode=="neo" else "-forge"
+if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -47,7 +47,9 @@ def tap(x, y):
 
 def wait_for(pid, text, seconds=180):
     for _ in range(seconds // 3):
-        assert adb("pidof", pkg + ":game") == pid
+        if adb("pidof", pkg + ":game") != pid:
+            time.sleep(3)
+            assert adb("pidof", pkg + ":game") == pid
         if text in adb("tail", "-1500", log):
             print("Observed", text, flush=True)
             return
@@ -156,8 +158,8 @@ def prepare_mod_loader(player="CheemsDemo"):
     wait_ui(player)
     assert click("本地 Mod")
     wait_ui("导入 JAR")
-    if mode in ("neo","forge","forge19"):
-        name={"neo":"NeoForge 21","forge":"Forge 47","forge19":"Forge 43"}[mode]
+    if mode in ("neo","forge","forge19","forge21","oculus"):
+        name={"forge21":"Forge 52","oculus":"Forge 47","neo":"NeoForge 21","forge":"Forge 47","forge19":"Forge 43"}[mode]
         assert click(name)
         label=name.split()[0]
         wait_ui("准备并启用 "+label)
@@ -172,24 +174,25 @@ def prepare_mod_loader(player="CheemsDemo"):
         assert click("准备并启用 Fabric")
         wait_ui("已启用 Fabric",120)
     capture(mode+"-ready")
-    if mode=="iris":
+    if mode in ("iris","oculus"):
+        engine=mode.title()
         assert click("管理光影")
-        wait_ui("安装 Iris 和依赖")
-        assert click("安装 Iris 和依赖")
+        wait_ui(f"安装 {engine} 和依赖")
+        assert click(f"安装 {engine} 和依赖")
         wait_ui("确认安装")
         assert click("确认安装")
-        wait_ui("已检测到 Iris",150)
+        wait_ui(f"已检测到 {engine}",150)
         capture("shader-ready")
         assert click("启用")
         wait_ui("已选择 CheemsTest.zip")
         capture("shader-selected")
-        assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")
+        assert "enableShaders=true" in adb("cat",instance+f"/config/{mode}.properties")
         assert click("关闭光影")
         wait_ui("光影已关闭")
-        assert "enableShaders=false" in adb("cat",instance+"/config/iris.properties")
+        assert "enableShaders=false" in adb("cat",instance+f"/config/{mode}.properties")
         assert click("启用")
         wait_ui("已选择 CheemsTest.zip")
-        print("Shader check Iris installed, pack enabled, disabled and reselected",flush=True)
+        print(f"Shader check {engine} installed, pack enabled, disabled and reselected",flush=True)
         adb("input","keyevent","BACK")
         wait_ui("导入 JAR")
     adb("cmd", "connectivity", "airplane-mode", "enable")
