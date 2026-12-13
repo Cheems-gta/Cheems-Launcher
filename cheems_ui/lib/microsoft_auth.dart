@@ -42,37 +42,48 @@ class DeviceAuthorization {
   String toString() => 'DeviceAuthorization(redacted)';
 }
 
+enum OfflineKind { local, owned, trial }
+
 class OfflineGameProfile {
   final String profileId, playerName;
-  final bool demo;
-  const OfflineGameProfile._(this.profileId, this.playerName, {this.demo = false});
+  final OfflineKind kind;
+  bool get demo => kind == OfflineKind.trial;
+  const OfflineGameProfile._(this.profileId, this.playerName, this.kind);
 
-  factory OfflineGameProfile.local(String? nickname) {
-    final name = nickname != null && RegExp(r'^[A-Za-z0-9_]{1,16}$').hasMatch(nickname)
-        ? nickname : 'Player';
+  factory OfflineGameProfile.local(String name) =>
+      OfflineGameProfile._named(name, OfflineKind.local);
+
+  factory OfflineGameProfile.trial(String name) =>
+      OfflineGameProfile._named(name, OfflineKind.trial);
+
+  factory OfflineGameProfile._named(String name, OfflineKind kind) {
+    if (!RegExp(r'^[A-Za-z0-9_]{3,16}$').hasMatch(name)) {
+      throw const AuthFailure('invalid_local_name');
+    }
     final bytes = List<int>.of(md5.convert(utf8.encode('OfflinePlayer:$name')).bytes);
     bytes[6] = (bytes[6] & 0x0f) | 0x30;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     final id = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
-    return OfflineGameProfile._(id, name, demo: true);
+    return OfflineGameProfile._(id, name, kind);
   }
 
   // A local nickname is scoped to the verified account. Keep the UUID so
   // changing the display name never changes the player's inventory.
   OfflineGameProfile withNickname(String name) {
-    if (demo || !RegExp(r'^[A-Za-z0-9_]{3,16}$').hasMatch(name)) {
+    if (kind != OfflineKind.owned || !RegExp(r'^[A-Za-z0-9_]{3,16}$').hasMatch(name)) {
       throw const AuthFailure('invalid_local_name');
     }
-    return OfflineGameProfile._(profileId, name);
+    return OfflineGameProfile._(profileId, name, OfflineKind.owned);
   }
 
   static OfflineGameProfile? restore(String? value) {
     final match = RegExp(r'^([0-9a-fA-F]{32}):([A-Za-z0-9_]{1,16})$')
         .firstMatch(value ?? '');
-    return match == null ? null : OfflineGameProfile._(match[1]!, match[2]!);
+    return match == null ? null : OfflineGameProfile._(match[1]!, match[2]!, OfflineKind.owned);
   }
 
-  String encode() => demo ? 'trial:$playerName' : '$profileId:$playerName';
+  // Only the verified account format can be restored to the ownership cache.
+  String encode() => kind == OfflineKind.owned ? '$profileId:$playerName' : '${kind.name}:$playerName';
 }
 
 class VerifiedSession {
@@ -84,7 +95,7 @@ class VerifiedSession {
   final DateTime expiresAt;
   VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt, this.clientId, this.xboxUserId);
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
-  OfflineGameProfile get offlineProfile => OfflineGameProfile._(profileId, playerName);
+  OfflineGameProfile get offlineProfile => OfflineGameProfile._(profileId, playerName, OfflineKind.owned);
   String accessTokenForLaunch() {
     if (isExpired) throw const AuthFailure('session_expired');
     return _accessToken;

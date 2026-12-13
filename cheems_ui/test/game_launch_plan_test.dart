@@ -84,6 +84,17 @@ void main() {
     await BrowserSignIn.signOut(prefs);
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
     await expectLater(BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
+    final independent = await BrowserSignIn.selectLocal(prefs, 'Builder');
+    for (final loader in ['', 'fabric', 'quilt']) {
+      final offline = plan.androidArguments(null, independent, loader:loader);
+      expect(offline['mode'],'local');
+      expect(offline['loader'],loader);
+      expect((offline['fields'] as Map)['auth_uuid'],independent.profileId);
+      expect((offline['fields'] as Map).containsKey('auth_xuid'),isFalse);
+      expect((offline['fields'] as Map)['auth_access_token'],'0');
+    }
+    expect(plan.argumentsForOffline(independent),isNot(contains('--demo')));
+    expect(plan.argumentsForOffline(independent),containsAll(['Builder','--disableMultiplayer','--disableChat']));
     await BrowserSignIn.selectTrial(prefs, 'OtherName');
     final local = BrowserSignIn.offlineProfile(prefs)!;
     expect(local.playerName, 'OtherName');

@@ -57,7 +57,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   }
   if (offlineProfile != null) {
     final current = BrowserSignIn.offlineProfile(prefs);
-    if (current == null || current.demo != offlineProfile.demo ||
+    if (current == null || current.kind != offlineProfile.kind ||
         current.profileId != offlineProfile.profileId || current.playerName != offlineProfile.playerName ||
         BrowserSignIn.session != null) {
       throw const LaunchPlanFailure('档案已变更，请重新开始游戏。');
@@ -73,22 +73,6 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
         DateTime.now().add(const Duration(minutes: 2))).millisecondsSinceEpoch,
   });
 }
-
-Future<bool> confirmOfflineVerification(BuildContext context, String nickname) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: const Text('首次离线游玩'),
-        content: Text('已选择本地档案 $nickname。本应用还没有 Java 版授权记录。\n'
-            '如果你已购买游戏，可联网验证一次。成功后将用 $nickname 继续启动，之后可断网玩单人和已安装的 Mod。'
-            '其他安装包的授权记录不会自动迁移。'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('验证并继续')),
-        ],
-      ),
-    ) ?? false;
 
 class StartGameButton extends StatefulWidget {
   final GameVersion? version;
@@ -112,28 +96,10 @@ class _StartGameButtonState extends State<StartGameButton> {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
       if (BrowserSignIn.session == null && offlineProfile == null) {
-        if (BrowserSignIn.localPlayer(preferences) == null) {
-          offlineProfile = await chooseOffline(context);
-          if (!mounted) return;
-          widget.onAccountChanged?.call();
-        }
-        if (offlineProfile == null) {
-          final nickname = BrowserSignIn.localPlayer(preferences);
-          if (nickname == null || !await confirmOfflineVerification(context, nickname)) return;
-          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-          if (!BrowserSignIn.available) {
-            message('此安装包尚未配置微软登录');
-            return;
-          }
-          setState(() => progress = '验证游戏授权');
-          await BrowserSignIn.signIn(context);
-          try {
-            offlineProfile = await BrowserSignIn.switchToOffline(preferences, nickname: nickname);
-          } finally {
-            if (mounted) widget.onAccountChanged?.call();
-          }
-          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-        }
+        offlineProfile = await chooseOffline(context);
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        widget.onAccountChanged?.call();
+        if (offlineProfile == null) return;
       }
       setState(() => progress = '校验游戏文件');
       await launchMinecraft(version, () => mounted && ModalRoute.of(context)?.isCurrent == true,

@@ -40,11 +40,14 @@ for url, expected, version in re.findall(
     var owned=LaunchArguments.resolve(args,fields,"owned");
     assert !owned.contains("--demo") && owned.contains("--disableMultiplayer");
     assert owned.get(owned.indexOf("--gameDir")+1).equals(fields.get("game_directory"));
+    var local=LaunchArguments.resolve(args,fields,"local");
+    assert !local.contains("--demo") && local.contains("--disableMultiplayer") && local.contains("--disableChat");
+    assert !local.contains("--xuid") && local.contains("ExampleUser");
     fields.put("auth_access_token","synthetic");
     fields.put("auth_xuid","00000");
     var online=LaunchArguments.resolve(args,fields,"online");
     assert !online.contains("--demo") && !online.contains("--disableMultiplayer") && (!args.contains("--xuid") || online.contains("00000"));
-    System.out.println(fields.get("version_name")+" Java 21 verified templates passed for trial, cached and online flag sets"); }"""
+    System.out.println(fields.get("version_name")+" Java 21 verified templates passed for local, trial, cached and online flag sets"); }"""
     )
 assert len([s for s in src if s.startswith("{ var")]) == 24
 src.append("}}")

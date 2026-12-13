@@ -22,6 +22,8 @@ class BrowserSignIn {
   static OfflineGameProfile? _trial;
   static const _aliases = 'cheems_local_names_v2';
   static const _selected = 'cheems_selected_nickname_v2';
+  // Unprefixed selections may be legacy aliases bound to the owner's UUID.
+  static const _independent = 'local:';
   static const _trialNames = 'cheems_trial_names_v1';
   static final validName = RegExp(r'^[A-Za-z0-9_]{3,16}$');
 
@@ -42,23 +44,30 @@ class BrowserSignIn {
   // Launcher identity is independent of game entitlement.
   static String? localPlayer(SharedPreferences prefs) {
     final value = prefs.getString(_selected);
-    return value != null && localNames(prefs).contains(value) ? value : null;
+    if (value == null) return null;
+    final name = value.startsWith(_independent) ? value.substring(_independent.length) : value;
+    return localNames(prefs).contains(name) ? name : null;
   }
 
-  static Future<void> selectLocal(SharedPreferences prefs, String name) async {
+  static Future<OfflineGameProfile> selectLocal(SharedPreferences prefs, String name) async {
     final selected = await saveName(prefs, name);
-    if (!await prefs.setString(_selected, selected)) throw const AuthFailure('offline_profile_save_failed');
+    if (!await prefs.setString(_selected, '$_independent$selected')) {
+      throw const AuthFailure('offline_profile_save_failed');
+    }
     _session = null;
     _trial = null;
+    return OfflineGameProfile.local(selected);
   }
 
   static OfflineGameProfile? offlineProfile(SharedPreferences prefs) {
     if (_trial != null) return _trial;
+    final name = localPlayer(prefs);
+    final selection = prefs.getString(_selected);
+    if (selection != null && name == null) return null;
     final owned = verifiedProfile(prefs);
-    if (owned == null) return null;
-    final alias = localPlayer(prefs);
-    return alias != null
-        ? owned.withNickname(alias) : owned;
+    if (name == null) return owned;
+    if (selection!.startsWith(_independent) || owned == null) return OfflineGameProfile.local(name);
+    return owned.withNickname(name);
   }
 
   static Future<String> saveName(SharedPreferences prefs, String name, {bool trial = false}) async {
@@ -75,7 +84,7 @@ class BrowserSignIn {
   static Future<OfflineGameProfile> selectTrial(SharedPreferences prefs, String name) async {
     final selected = await saveName(prefs, name, trial:true);
     _session = null;
-    return _trial = OfflineGameProfile.local(selected);
+    return _trial = OfflineGameProfile.trial(selected);
   }
 
   static Future<OfflineGameProfile> switchToOffline(SharedPreferences prefs, {String? nickname}) async {

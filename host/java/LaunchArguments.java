@@ -15,7 +15,10 @@ final class LaunchArguments {
         boolean offline = !"online".equals(mode);
         boolean trial = "trial".equals(mode);
         String token = fields.get("auth_access_token");
-        if ((!trial && offline && !"owned".equals(mode)) || token == null || token.isEmpty()
+        boolean local = "local".equals(mode);
+        if (local && (fields.containsKey("auth_xuid") || !fields.getOrDefault("clientid", "").isEmpty()))
+            throw new IllegalArgumentException("Local players cannot use online identifiers");
+        if ((!trial && !local && offline && !"owned".equals(mode)) || token == null || token.isEmpty()
                 || offline != "0".equals(token)) throw new IllegalArgumentException("Invalid launch session");
         Map<String, String> keys = new HashMap<>();
         fields.forEach((name, value) -> keys.put("${" + name + "}", value));

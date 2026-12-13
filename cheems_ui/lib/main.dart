@@ -63,7 +63,6 @@ class _LauncherHomeState extends State<LauncherHome> {
   String? wallpaperPath;
   bool pickingWallpaper = false;
   bool signingIn = false;
-  String? localPlayer;
   String loader = '';
   Set<String> installed = {};
   bool installedOnly = false;
@@ -89,7 +88,6 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (!mounted) return;
       setState(() {
         offlineGameProfile = BrowserSignIn.offlineProfile(p);
-        localPlayer = BrowserSignIn.localPlayer(p);
         loader = activeLoader(p, defaultVersion?.id ?? runtimeVersion.id);
         wallpaperPath = exists ? file.path : null;
         scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
@@ -268,7 +266,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     final preferences = await SharedPreferences.getInstance();
     if (mounted) setState(() {
       offlineGameProfile = BrowserSignIn.offlineProfile(preferences);
-      localPlayer = BrowserSignIn.localPlayer(preferences);
     });
   }
 
@@ -282,8 +279,13 @@ class _LauncherHomeState extends State<LauncherHome> {
           const CircleAvatar(backgroundColor:Color(0xffdceee3),foregroundColor:Color(0xff32694d),child:Icon(Icons.person_outline)),
           const SizedBox(width:10),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(online ?? offline ?? localPlayer ?? '欢迎回来',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
-            Text(online!=null?'微软账号':offline!=null?(offlineGameProfile!.demo?'本地档案 · 官方试玩':'正版离线 · 完整单人'):localPlayer != null ? '本地档案 · 待验证游戏授权' : '选择登录方式',style:const TextStyle(fontSize:12)),
+            Text(online ?? offline ?? '欢迎回来',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
+            Text(online != null ? '微软账号' : switch (offlineGameProfile?.kind) {
+              OfflineKind.local => '本地档案 · 离线单人',
+              OfflineKind.trial => '本地档案 · 官方试玩',
+              OfflineKind.owned => '正版离线 · 完整单人',
+              null => '选择登录方式',
+            },style:const TextStyle(fontSize:12)),
           ])),
         ]),
         const SizedBox(height:8),
@@ -294,16 +296,16 @@ class _LauncherHomeState extends State<LauncherHome> {
               label:Text(signingIn ? '正在授权' : '微软设备码登录')),
           OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
               icon:const Icon(Icons.wifi_off,size:17),label:const Text('离线登录')),
-          if (online == null && offline == null)
+          if (online == null && (offline == null || offlineGameProfile?.kind == OfflineKind.local))
             TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget:false, trial:true),
               child:const Text('官方试玩')),
-          if (online != null || offline != null || localPlayer != null)
+          if (online != null || offline != null)
             TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
               child:Text(offlineGameProfile?.demo == true ? '结束试玩' : '退出账号')),
 
         ]),
-        if (online == null && offline == null && localPlayer == null)
-          const Text('离线登录和装卸 Mod 无需微软账号。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
+        if (online == null && offline == null)
+          const Text('下载完成后，选择离线登录即可玩单人。',style:TextStyle(fontSize:11,color:Color(0xff54675c))),
       ]),
     ));
   }
@@ -403,7 +405,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     const SizedBox(height:8),
     SizedBox(height:100,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath))),
     ListTile(leading:const Icon(Icons.person_outline),title:const Text('离线档案'),
-      subtitle:Text(offlineGameProfile?.playerName ?? localPlayer ?? '创建或选择本地玩家'),onTap:()=>changeCachedAccount(forget:false)),
+      subtitle:Text(offlineGameProfile?.playerName ?? '创建或选择本地玩家'),onTap:()=>changeCachedAccount(forget:false)),
     ListTile(title:const Text('用户协议'),onTap:()=>showPolicy(context,false)),
     ListTile(title:const Text('隐私政策'),onTap:()=>showPolicy(context,true)),
     const ListTile(title:Text('开源组件'),subtitle: Text('启动参数处理 © The HMCL Authors · GPL-3.0-or-later 及附加条款。另使用 OpenJDK、GLFW、LWJGL、MobileGlues 和 OpenAL Soft。')),

@@ -30,8 +30,7 @@ class AndroidLaunchPlan {
   }) : portableClasspath = List.unmodifiable(portableClasspath),
       gameArgumentTemplates = List.unmodifiable(gameArgumentTemplates);
 
-  // Necessary but not sufficient for launch. The future audited native bridge
-  // must also check live authorization; no credentials are stored in this plan.
+  // Online multiplayer requires a live Microsoft session.
   void requireVerifiedSession(VerifiedSession? session) {
     if (session == null || session.isExpired) {
       throw const LaunchPlanFailure('verified_live_session_required');
@@ -77,7 +76,7 @@ class AndroidLaunchPlan {
       'instance': fields['game_directory']!,
       'loader': loader,
       'templates': gameArgumentTemplates,
-      'mode': offline == null ? 'online' : offline.demo ? 'trial' : 'owned',
+      'mode': offline?.kind.name ?? 'online',
       'fields': fields,
     };
   }

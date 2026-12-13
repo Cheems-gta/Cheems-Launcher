@@ -12,11 +12,8 @@ Future<OfflineGameProfile?> chooseOffline(BuildContext context, {bool trial = fa
   );
   if (chosen == null) return null;
   if (trial) return BrowserSignIn.selectTrial(prefs, chosen);
-  if (BrowserSignIn.verifiedProfile(prefs) == null) {
-    await BrowserSignIn.selectLocal(prefs, chosen);
-    return null;
-  }
-  return BrowserSignIn.switchToOffline(prefs, nickname: chosen.isEmpty ? null : chosen);
+  if (chosen.isEmpty) return BrowserSignIn.switchToOffline(prefs);
+  return BrowserSignIn.selectLocal(prefs, chosen);
 }
 
 class OfflinePicker extends StatefulWidget {
@@ -68,8 +65,7 @@ class _OfflinePickerState extends State<OfflinePicker> {
           ],
           Text(widget.trial ? '试玩档案' : '本地玩家档案', style: Theme.of(context).textTheme.titleMedium),
           Text(widget.trial ? '仅进入官方限时试玩。'
-              : verified == null ? '无需微软登录即可使用本地档案、下载版本和管理 Mod。完整单人游戏需要有效的 Java 版授权。'
-              : '本地昵称沿用此账号的玩家 ID 和存档。可断网游玩，支持已安装的 Mod。'),
+              : '使用已获授权的 Java 版离线玩单人和已安装的 Mod，无需微软登录。每个本地昵称有独立玩家 ID，不用于正版联机。'),
           const SizedBox(height: 12),
           TextField(controller: name, textInputAction: TextInputAction.done,
             autocorrect: false, enableSuggestions: false, onSubmitted: (_) => create(),
@@ -80,7 +76,7 @@ class _OfflinePickerState extends State<OfflinePicker> {
             label: Text(widget.trial ? '创建并选择试玩档案' : '创建并离线登录')),
           for (final n in names)
             ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_outline),
-              title: Text(n), subtitle: Text(widget.trial ? '官方试玩' : verified == null ? '本地档案' : '完整单人'),
+              title: Text(n), subtitle: Text(widget.trial ? '官方试玩' : '本地单人'),
               trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.pop(context, n)),
         ],
       )),
