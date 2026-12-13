@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="Cheems Launcher" android:icon="@drawable/cheems_mark" android:roundIcon="@drawable/cheems_mark"
+    <!-- Android 11+ ARM64 compatibility for the bundled HotSpot and native libraries.
+         This must take effect before either process starts. Revisit with new JRE builds. -->
+    <application android:allowNativeHeapPointerTagging="false"
+        android:label="Cheems Launcher" android:icon="@drawable/cheems_mark" android:roundIcon="@drawable/cheems_mark"
         android:allowBackup="false" android:pageSizeCompat="enabled">
         <activity android:name="win.cheems.independent.CheemsActivity" android:exported="true"
             android:launchMode="singleTop" android:screenOrientation="sensorLandscape"

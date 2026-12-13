@@ -51,7 +51,8 @@ public final class CheemsActivity extends FlutterActivity {
                 String hint = instance == null ? "" : GameExitReport.logHint(instance, attempt);
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed() && attempt == gameStartedAt) {
-                        GameExitReport.show(this, reason + stage + hint, null);
+                        String instanceInfo = version == null ? "" : "\n游戏实例 · " + version;
+                        GameExitReport.show(this, reason + stage + instanceInfo + hint, null);
                     }
                 });
             });

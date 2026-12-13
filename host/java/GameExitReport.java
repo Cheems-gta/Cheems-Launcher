@@ -120,6 +120,12 @@ public final class GameExitReport {
 
     public static String describe(Context context, long startedAt, boolean allowNormalExit) {
         String device = deviceInfo();
+        try {
+            String version = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+            if (version != null) device += "\n启动器构建 · " + version;
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException unavailable) {
+            // An optional build label must not prevent reporting a game crash.
+        }
         String reason = "未取得安卓退出记录";
         if (Build.VERSION.SDK_INT >= 30 && startedAt > 0) {
             ActivityManager manager = context.getSystemService(ActivityManager.class);

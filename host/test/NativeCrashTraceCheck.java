@@ -42,6 +42,28 @@ public final class NativeCrashTraceCheck {
         for (String forbidden : new String[]{"unrelated", "secret", "private", "accessToken"}) {
             assert !report.contains(forbidden) : report;
         }
+        byte[] pointerAbort = message(out -> {
+            out.writeUInt32(6, 17);
+            out.writeByteArray(10, message(value -> value.writeString(2, "SIGABRT")));
+            out.writeString(14, "Pointer tag for 0x1234567890 was truncated.");
+            out.writeByteArray(16, message(entry -> {
+                entry.writeUInt32(1, 17);
+                entry.writeByteArray(2, message(value -> {
+                    long[] offsets = {0xc2dc4, 0x6a5d4, 0x43e918};
+                    for (long offset : offsets) {
+                        value.writeByteArray(4, message(frame -> {
+                            frame.writeUInt64(1, offset);
+                            frame.writeString(6, offset == 0x43e918 ? "/private/libjvm.so" : "/system/lib64/libc.so");
+                        }));
+                    }
+                }));
+            }));
+        });
+        String tagged = NativeCrashTrace.read(new ByteArrayInputStream(pointerAbort));
+        assert tagged.contains("SIGABRT") && tagged.contains("堆指针标签被截断") : tagged;
+        assert tagged.contains("#0 libc.so+0xc2dc4") && tagged.contains("#1 libc.so+0x6a5d4")
+                && tagged.contains("#2 libjvm.so+0x43e918") : tagged;
+        assert !tagged.contains("1234567890") && !tagged.contains("private") : tagged;
         assert NativeCrashTrace.read(new ByteArrayInputStream(new byte[0])).isEmpty();
         try {
             NativeCrashTrace.read(new ByteArrayInputStream(new byte[]{114, 6, 'a'}));
