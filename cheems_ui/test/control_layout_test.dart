@@ -10,6 +10,7 @@ void main() {
     expect(decoded.x,1.0);
     expect(decoded.y,0.0);
     expect(decoded.size,1.6);
-    expect(decodeLayout(encodeLayout(defaultControls())).length,10);
+    expect(decodeLayout(encodeLayout(defaultControls())).length,8);
+    expect(decodeLayout(encodeLayout(expandedControls())).length,10);
   });
 }

@@ -71,6 +71,17 @@ class _ControlsEditorState extends State<ControlsEditor> {
       dirty = true;
     });
   }
+  Future<void> applyPreset(bool classic) async {
+    final name = classic ? 'Cheems 经典布局' : '扩展布局';
+    final ok = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+      title:Text('使用$name？'), content:const Text('当前编辑内容将被替换，保存后生效。'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('使用'))]));
+    if (mounted && ok == true) {
+      setState(() { controls=classic ? defaultControls() : expandedControls(); selected=null; dirty=true; });
+    }
+  }
+
   Future<void> edit(VirtualControl? original) async {
     String label = original?.label ?? '';
     String action = original?.action ?? '';
@@ -90,7 +101,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
             decoration: InputDecoration(labelText: mode == 'key' ? '键名或组合键（如 CTRL+Q，热栏用 SCROLL_UP / SCROLL_DOWN）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
-          const Text('摇杆固定负责 WASD；文字动作暂仅保存，键盘和鼠标动作在运行层生效。'),
+          const Text('摇杆负责 WASD。绑定 KEYBOARD 可打开输入框，文字动作暂仅保存。'),
           if(invalid!=null) Text(invalid!,style:TextStyle(color:Theme.of(ctx).colorScheme.error)),
         ])),
         actions: [
@@ -124,18 +135,18 @@ class _ControlsEditorState extends State<ControlsEditor> {
         TextButton.icon(onPressed:loading||saving?null:save,icon:const Icon(Icons.save_outlined),label:Text(dirty?'保存*':'保存')),
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
-        const Text('拖动方框调整位置，双击编辑。左侧摇杆固定；布局在下次启动游戏时生效。'),
+        const Text('拖动调整位置，双击编辑。左侧摇杆固定，保存后下次启动游戏生效。'),
         if(warning!=null) Text(warning!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
         const SizedBox(height:12),
         Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:900),child:AspectRatio(aspectRatio:16/9,child:
           LayoutBuilder(builder:(context,limits){
             final w=limits.maxWidth,h=limits.maxHeight;
-            final r=math.min(w*.043,h*.075);
-            final stick=math.min(w*.09,h*.18);
+            final r=math.min(w*.036,h*.055);
+            final stick=math.min(w*.09,h*.16);
             return Container(clipBehavior:Clip.hardEdge,decoration:BoxDecoration(color:const Color(0xff19283b),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white24)),
               child:Stack(children:[
                 const Center(child:Icon(Icons.add,size:26,color:Colors.white24)),
-                Positioned(left:w*.15-stick,top:h*.75-stick,width:stick*2,height:stick*2,
+                Positioned(left:w*.17-stick,top:h*.73-stick,width:stick*2,height:stick*2,
                   child:Container(decoration:BoxDecoration(shape:BoxShape.circle,color:Colors.white12,border:Border.all(color:Colors.white54)),
                     child:Center(child:Container(width:stick*.68,height:stick*.68,decoration:const BoxDecoration(shape:BoxShape.circle,color:Colors.white54))))),
                 for(final c in controls)
@@ -150,10 +161,10 @@ class _ControlsEditorState extends State<ControlsEditor> {
                       },
                       child:Container(alignment:Alignment.center,padding:const EdgeInsets.all(2),
                         decoration:BoxDecoration(
-                          color:Color((c.fclStyle??defaultFclButtonStyle)['fillColor']! & 0xffffffff),
-                          borderRadius:BorderRadius.circular((c.fclStyle??defaultFclButtonStyle)['cornerRadius']!/10),
+                          color:c.fclStyle == null ? const Color(0xb827574e) : Color(c.fclStyle!['fillColor']! & 0xffffffff),
+                          borderRadius:BorderRadius.circular(c.fclStyle==null ? r*c.size*.7 : c.fclStyle!['cornerRadius']!/10),
                           border:Border.all(
-                            color:selected==c.id?Colors.lightBlueAccent:Color((c.fclStyle??defaultFclButtonStyle)['strokeColor']! & 0xffffffff),
+                            color:selected==c.id?Colors.lightBlueAccent:c.fclStyle==null ? const Color(0xff94c7b4) : Color(c.fclStyle!['strokeColor']! & 0xffffffff),
                             width:selected==c.id?2:(c.fclStyle??defaultFclButtonStyle)['strokeWidth']!/10)),
                         child:Text(c.label,textAlign:TextAlign.center,overflow:TextOverflow.ellipsis,maxLines:2,
                           style:TextStyle(fontSize:(c.fclStyle??defaultFclButtonStyle)['textSize']!.toDouble(),
@@ -166,14 +177,12 @@ class _ControlsEditorState extends State<ControlsEditor> {
           FilledButton.icon(onPressed:()=>edit(null),icon:const Icon(Icons.add),label:const Text('新增方框')),
           OutlinedButton.icon(onPressed:current==null?null:()=>edit(current),icon:const Icon(Icons.edit),label:const Text('编辑选中')),
           OutlinedButton.icon(onPressed:current==null?null:()=>setState((){controls=controls.where((c)=>c.id!=current.id).toList();selected=null;dirty=true;}),icon:const Icon(Icons.delete_outline),label:const Text('删除选中')),
-          TextButton(onPressed:() async {
-            final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('恢复默认布局？'),content:const Text('当前编辑内容将被替换，保存后生效。'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('恢复'))]));
-            if(mounted&&confirmed==true)setState((){controls=defaultControls();selected=null;dirty=true;});
-          },child:const Text('恢复默认')),
+          TextButton(onPressed:()=>applyPreset(true),child:const Text('恢复经典布局')),
+          TextButton(onPressed:()=>applyPreset(false),child:const Text('扩展布局')),
         ]),
         if(current!=null) Padding(padding:const EdgeInsets.only(top:12),child:Text('选中：${current.label} · ${current.mode=='text'?'文本':'键盘'} · ${current.action}')),
         const SizedBox(height:16),
-        const Text('游戏内加载已保存的键盘和鼠标布局；文字动作暂未接入。不要将按键放在摇杆上。'),
+        const Text('经典布局按住疾跑，松开停止。先点游戏内的输入框，再点「键盘」写入文字。扩展布局保留切换物品栏的按键。'),
         if(dirty) const Text('布局有未保存修改，请点击右上角保存。'),
       ])),
     );

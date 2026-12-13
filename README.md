@@ -1,4 +1,4 @@
-# Cheems Launcher · cheems.29 独立运行层测试版
+# Cheems Launcher · cheems.29.1 独立运行层测试版
 
 本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v29`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
@@ -10,9 +10,13 @@
 
 4. 下载中心的光影 ZIP 经长度和 SHA-512 校验后保存到所选 Fabric 或 Quilt 实例的 shaderpacks 文件夹。需另装兼容的光影模组并在游戏内启用，不自动启用光影。
 
+## Cheems 经典按键
+
+默认位置沿用 [Cheems 独立触控原型](https://github.com/Cheems-gta/Cheems-Launcher/blob/6d250be4baa6ad06d4914009dfdfa6f368bb042d/app/src/main/java/win/cheems/independent/TouchActivity.java)。左下移动，右侧按住疾跑，松开释放 Ctrl。先点游戏文本框，再点左上「键盘」，确认写入时经 GLFW 传入文字。不会自动按回车。自定义布局优先，设置中的按键编辑器可恢复经典布局或切到扩展布局，保存后下次启动生效。两种预设由 Cheems 提供，均无需外部启动器或按键文件。
+
 ## ARM64 堆指针兼容
 
-cheems.29 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。未改动堆上限、JRE 或渲染器。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
+cheems.29.1 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。未改动堆上限、JRE 或渲染器。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
 
 ## 构建和边界
 

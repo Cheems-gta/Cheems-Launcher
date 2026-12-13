@@ -3,7 +3,7 @@ import 'dart:convert';
 const controlStorageKey = 'virtual_controls_v2';
 const legacyControlStorageKey = 'virtual_controls_v1';
 const movementKeys = {'W','A','S','D'};
-const specialControlKeys = {'SPACE','ESC','ESCAPE','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT','SCROLL_UP','SCROLL_DOWN'};
+const specialControlKeys = {'SPACE','ESC','ESCAPE','KEYBOARD','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT','SCROLL_UP','SCROLL_DOWN'};
 bool supportedControlKey(String action) {
   final key = action.trim().toUpperCase();
   if (movementKeys.contains(key)) return false;
@@ -22,7 +22,7 @@ bool supportedControlAction(String action) {
   if(keys.isEmpty || keys.length>8 || keys.toSet().length!=keys.length ||
       !keys.every(supportedControlKey)) return false;
   // Wheel events are one-shot actions rather than held chord keys.
-  return keys.length==1 || !keys.any((key)=>key.startsWith('SCROLL_'));
+  return keys.length==1 || !keys.any((key)=>key.startsWith('SCROLL_') || key == 'KEYBOARD');
 }
 
 // FCL ControlButtonStyle field names and units (colors are signed ARGB,
@@ -72,7 +72,19 @@ class VirtualControl {
 String encodeLayout(List<VirtualControl> controls) => jsonEncode(controls.map((c) => c.toJson()).toList());
 List<VirtualControl> decodeLayout(String source) => (jsonDecode(source) as List)
   .map((j) => VirtualControl.fromJson(j as Map<String, dynamic>)).toList();
+// Normalized centers from Cheems' original independent touch prototype.
 List<VirtualControl> defaultControls() => [
+  const VirtualControl(id:'pause', label:'Esc', action:'ESC', x:.08, y:.09),
+  const VirtualControl(id:'keyboard', label:'键盘', action:'KEYBOARD', x:.30, y:.09),
+  const VirtualControl(id:'sprint', label:'疾跑', action:'CTRL', x:.78, y:.48),
+  const VirtualControl(id:'use', label:'交互', action:'MOUSE_RIGHT', x:.95, y:.51),
+  const VirtualControl(id:'attack', label:'攻击', action:'MOUSE_LEFT', x:.86, y:.65),
+  const VirtualControl(id:'inventory', label:'背包', action:'E', x:.78, y:.88),
+  const VirtualControl(id:'jump', label:'跳跃', action:'SPACE', x:.86, y:.88),
+  const VirtualControl(id:'sneak', label:'潜行', action:'SHIFT', x:.95, y:.88),
+];
+
+List<VirtualControl> expandedControls() => [
   const VirtualControl(id:'sprint', label:'疾跑', action:'CTRL', x:.78, y:.50),
   const VirtualControl(id:'sneak', label:'蹲', action:'SHIFT', x:.30, y:.88),
   const VirtualControl(id:'jump', label:'跳跃', action:'SPACE', x:.92, y:.77),

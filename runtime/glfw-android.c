@@ -184,6 +184,11 @@ void cheemsGlfwPollInput(void) {
                 for (int b = 0; b <= GLFW_MOUSE_BUTTON_LAST; b++)
                     if (game_window->mouseButtons[b] == GLFW_PRESS) _glfwInputMouseClick(game_window, b, GLFW_RELEASE, 0);
                 break;
+            case 9: // Character commits from Cheems Android IME, never a key macro.
+                if (!grabbed && e.code >= 32 && e.code <= 0x10ffff &&
+                        (e.code < 0xd800 || e.code > 0xdfff))
+                    _glfwInputChar(game_window, (unsigned int)e.code, 0, GLFW_TRUE);
+                break;
             case 7:
                 _glfwInputScroll(game_window, 0, e.x);
                 break;

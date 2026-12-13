@@ -15,7 +15,20 @@ void main() {
     expect(items.any((c)=>movementKeys.contains(c.action)),false);
     expect(items.any((c)=>c.action=='MOUSE_LEFT'),true);
     expect(items.any((c)=>c.action=='SPACE'),true);
-    expect(items.map((c)=>c.action),containsAll(['SCROLL_UP','SCROLL_DOWN']));
+    expect(items.map((c)=>c.label),['Esc','键盘','疾跑','交互','攻击','背包','跳跃','潜行']);
+    expect(items.map((c)=>c.action),['ESC','KEYBOARD','CTRL','MOUSE_RIGHT','MOUSE_LEFT','E','SPACE','SHIFT']);
+    expect(supportedControlAction('KEYBOARD+CTRL'),isFalse);
+    final stored=loadControlLayout(encodeLayout(expandedControls()),null);
+    expect(stored.map((c)=>c.action),containsAll(['SCROLL_UP','SCROLL_DOWN']));
+    expect(stored.any((c)=>c.action=='KEYBOARD'),isFalse);
+    for (final aspect in [4/3,16/9,20/9]) {
+      final side = aspect*.072 < .11 ? aspect*.072 : .11;
+      for (final a in items) {
+        for (final b in items.where((b) => a != b)) {
+          expect((a.x-b.x).abs()*aspect >= side || (a.y-b.y).abs() >= side, isTrue);
+        }
+      }
+    }
   });
   test('legacy migration preserves custom key and saved text without WASD', () {
     final old=[

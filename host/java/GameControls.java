@@ -1,6 +1,11 @@
 package win.cheems.independent;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.text.InputFilter;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
@@ -14,11 +19,14 @@ import android.widget.TextView;
 /** Sends button transitions and pointer motion into the game's GLFW event loop. */
 final class GameControls {
     static native void send(int kind, int code, float x, float y);
-    private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8;
+    private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8, CHARACTER = 9;
     private final Activity activity;
     private final FrameLayout overlay;
     private float lastX, lastY;
     private int pointer = -1;
+    private Stick stick;
+    private AlertDialog keyboard;
+    private final java.util.List<TextView> buttons = new java.util.ArrayList<>();
 
     private final java.util.Map<String, Integer> pressed = new java.util.HashMap<>();
 
@@ -29,7 +37,7 @@ final class GameControls {
         overlay.setMotionEventSplittingEnabled(true);
         overlay.post(() -> {
             if (activity.isDestroyed()) return;
-            int unit = Math.max(36, (int)(overlay.getHeight() * .115f));
+            int unit = Math.round(Math.min(overlay.getHeight() * .11f, overlay.getWidth() * .072f));
             try {
                 org.json.JSONArray controls = new org.json.JSONArray(layout);
                 for (int i = 0; i < controls.length(); i++) {
@@ -41,7 +49,8 @@ final class GameControls {
             } catch (org.json.JSONException invalid) {
                 android.widget.Toast.makeText(activity, "按键布局无法读取，请回设置重置", 1).show();
             }
-            place(new Stick(), .16f, .73f, unit * 2);
+            stick = new Stick();
+            place(stick, .17f, .73f, Math.round(Math.min(overlay.getHeight() * .32f, overlay.getWidth() * .18f)));
         });
     }
 
@@ -80,28 +89,70 @@ final class GameControls {
         send(KEY, code, down ? 1 : 0, 0);
     }
 
+    private void openKeyboard() {
+        if (keyboard != null || activity.isFinishing() || activity.isDestroyed()) return;
+        EditText input = new EditText(activity);
+        input.setSingleLine(true);
+        input.setHint("写入游戏当前输入框");
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(128)});
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle("键盘输入").setView(input)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("写入", (d, which) -> {
+                    // Never submit a command or press Enter on behalf of the player.
+                    input.getText().toString().codePoints()
+                            .filter(c -> !Character.isISOControl(c) && (c < 0xd800 || c > 0xdfff))
+                            .forEach(c -> send(CHARACTER, c, 0, 0));
+                }).create();
+        keyboard = dialog;
+        dialog.setOnDismissListener(d -> keyboard = null);
+        input.setOnEditorActionListener((field, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        input.requestFocus();
+        dialog.show();
+    }
+
     private void key(String label, String[] keys, float x, float y, int size) {
         TextView view = new TextView(activity);
         GradientDrawable background = new GradientDrawable();
-        background.setColor(0xaa28534c);
-        background.setStroke(2, 0xff94c7b4);
-        background.setCornerRadius(size * .3f);
+        background.setColor(0xb827574e);
+        background.setStroke(Math.max(1, Math.round(size*.025f)), 0xff94c7b4);
+        background.setCornerRadius(size * .35f);
         view.setBackground(background);
-        view.setTextColor(0xffffffff);
+        view.setTextColor(0xfff5fff9);
         view.setText(label);
         view.setSingleLine(true);
         view.setIncludeFontPadding(false);
         view.setAutoSizeTextTypeUniformWithConfiguration(6, Math.max(7, size/3), 1,
                 android.util.TypedValue.COMPLEX_UNIT_PX);
         view.setGravity(Gravity.CENTER);
-        view.setOnTouchListener((v, event) -> {
-            switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: for (String key : keys) changeBinding(key, true); v.setAlpha(.75f); break;
-                case MotionEvent.ACTION_CANCEL:
-                case MotionEvent.ACTION_UP: for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false); v.setAlpha(1); break;
-            }
-            return true;
-        });
+        buttons.add(view);
+        if (keys.length == 1 && keys[0].equals("KEYBOARD")) {
+            view.setOnClickListener(v -> openKeyboard());
+        } else {
+            view.setOnTouchListener((v, event) -> {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN && !v.isPressed()) {
+                    v.setPressed(true);
+                    background.setColor(0xeb538575);
+                    for (String key : keys) changeBinding(key, true);
+                } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
+                    if (v.isPressed()) {
+                        for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false);
+                    }
+                    v.setPressed(false);
+                    background.setColor(0xb827574e);
+                }
+                return true;
+            });
+        }
         place(view, x, y, size);
     }
 
@@ -131,6 +182,15 @@ final class GameControls {
     void release() {
         pointer = -1;
         pressed.clear();
+        for (TextView button : buttons) {
+            button.setPressed(false);
+            ((GradientDrawable) button.getBackground()).setColor(0xb827574e);
+        }
+        if (stick != null) {
+            java.util.Arrays.fill(stick.down, false);
+            stick.x = stick.y = 0;
+            stick.invalidate();
+        }
         send(RESET, 0, 0, 0);
     }
 
