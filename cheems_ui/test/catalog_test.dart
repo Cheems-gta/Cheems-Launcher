@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:cheems_launcher/forge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
@@ -18,8 +20,38 @@ void main() {
       final redundant='/root/libraries/org/ow2/asm/asm/9.4/asm-9.4.jar';
       expect(await forgeClasspath(game,loader,[original,keep,redundant]),[keep]);
     }
-    expect(loadersFor('1.21.1'),isNot(contains('forge')));
-    expect(loadersFor('1.21.11'),isNot(contains('neoforge')));
+    expect(loadersFor('1.19.2'),isNot(contains('neoforge')));
+    expect(loadersFor('1.20.5'),isNot(contains('forge')));
+    var count=0;
+    for(final game in standaloneVersions){
+      for(final loader in (forgeLoaders[game]??{}).keys){
+        final profile=await forgeProfile(game,loader);
+        expect(profile['main'],isNotEmpty);
+        expect(profile['processors'],isNotEmpty);
+        expect(profile['files'],contains(profile['installer']));
+        expect(profile['installer'],contains(forgeLoaders[game]![loader]!.split(' ').last));
+        count++;
+      }
+    }
+    expect(count,40);
+  });
+  test('shader installers are pinned to real loader profiles', ()async{
+    final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
+    expect(recipes.length,65);
+    for(final entry in recipes.entries){
+      final parts=(entry.key as String).split('-');
+      expect(loadersFor(parts.first),contains(parts.last));
+      final files=entry.value as List;
+      expect(files.length,greaterThanOrEqualTo(2));
+      for(final item in files){
+        final file=item['file'];
+        expect(Uri.parse(file['url']).host,'cdn.modrinth.com');
+        expect(file['hashes']['sha512'],matches(RegExp(r'^[0-9a-f]{128}$')));
+      }
+    }
+    for(final game in standaloneVersions){
+      expect(recipes,contains('$game-fabric'));
+    }
   });
   test('all 24 offline releases have both mappings and verified library pins', () {
     expect(standaloneVersions.length,24);

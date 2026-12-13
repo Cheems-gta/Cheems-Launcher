@@ -23,8 +23,49 @@ final class ModLibrary {
             case "" -> 0;
             case "fabric" -> 1;
             case "quilt" -> 2;
-            case "neoforge" -> game.equals("1.21.1") ? 3 : -1;
-            case "forge" -> game.equals("1.20.1") ? 4 : game.equals("1.19.2") ? 5 : -1;
+            case "neoforge", "forge" -> switch (game + "-" + loader) {
+                case "1.21.1-neoforge" -> 3;
+                case "1.20.1-forge" -> 4;
+                case "1.19.2-forge" -> 5;
+                case "1.19-forge" -> 6;
+                case "1.19.1-forge" -> 7;
+                case "1.19.3-forge" -> 8;
+                case "1.19.4-forge" -> 9;
+                case "1.20-forge" -> 10;
+                case "1.20.1-neoforge" -> 11;
+                case "1.20.2-forge" -> 12;
+                case "1.20.2-neoforge" -> 13;
+                case "1.20.3-forge" -> 14;
+                case "1.20.3-neoforge" -> 15;
+                case "1.20.4-forge" -> 16;
+                case "1.20.4-neoforge" -> 17;
+                case "1.20.5-neoforge" -> 18;
+                case "1.20.6-forge" -> 19;
+                case "1.20.6-neoforge" -> 20;
+                case "1.21-forge" -> 21;
+                case "1.21-neoforge" -> 22;
+                case "1.21.1-forge" -> 23;
+                case "1.21.10-forge" -> 24;
+                case "1.21.10-neoforge" -> 25;
+                case "1.21.11-forge" -> 26;
+                case "1.21.11-neoforge" -> 27;
+                case "1.21.2-neoforge" -> 28;
+                case "1.21.3-forge" -> 29;
+                case "1.21.3-neoforge" -> 30;
+                case "1.21.4-forge" -> 31;
+                case "1.21.4-neoforge" -> 32;
+                case "1.21.5-forge" -> 33;
+                case "1.21.5-neoforge" -> 34;
+                case "1.21.6-forge" -> 35;
+                case "1.21.6-neoforge" -> 36;
+                case "1.21.7-forge" -> 37;
+                case "1.21.7-neoforge" -> 38;
+                case "1.21.8-forge" -> 39;
+                case "1.21.8-neoforge" -> 40;
+                case "1.21.9-forge" -> 41;
+                case "1.21.9-neoforge" -> 42;
+                default -> -1;
+            };
             default -> -1;
         };
     }
@@ -71,6 +112,13 @@ final class ModLibrary {
                 File target = new File(folder,next);
                 if (Files.exists(target.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) throw new IOException("已存在同名 Mod");
                 Files.move(jar.toPath(),target.toPath());
+                if (disabled && parts[0].equals("forge")) {
+                    try { ShaderPacks.checkProviders(folder.getParentFile()); }
+                    catch (IOException e) {
+                        Files.move(target.toPath(),jar.toPath());
+                        throw e;
+                    }
+                }
                 return parts[0]+"/"+next;
             }
             Files.delete(jar.toPath());
@@ -95,7 +143,7 @@ final class ModLibrary {
                     switch (loader) {
                         case "fabric": valid = jar.getEntry("fabric.mod.json") != null; break;
                         case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
-                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null; break;
+                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar); break;
                         case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;
                         default: throw new IOException("此加载器的 Mod 文件管理尚未迁移");
                     }
@@ -118,6 +166,7 @@ final class ModLibrary {
                     Files.deleteIfExists(temp.toPath());
                 }
             }
+            if (loader.equals("forge")) ShaderPacks.checkProviders(destination.getParentFile());
             return added.size();
         } catch (Exception failure) {
             for (File file : added) Files.deleteIfExists(file.toPath());

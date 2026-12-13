@@ -70,6 +70,7 @@ void (*glXGetProcAddress(const char *name))(void) {
 static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *root) {
     char directory[1024], path[1200];
     snprintf(directory, sizeof(directory), "%s/graphics", root);
+    setenv("EGL_PLATFORM","android",1);
     setenv("LIBGL_DRIVERS_PATH",directory,1);
     setenv("MESA_LOADER_DRIVER_OVERRIDE","zink",1);
     setenv("GALLIUM_DRIVER","zink",1);
@@ -77,7 +78,10 @@ static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *
     const char *preload[] = {"libcutils.so","libglapi.so"};
     for (unsigned i=0; i<2; i++) {
         snprintf(path,sizeof(path),"%s/%s",directory,preload[i]);
-        if (!dlopen(path,RTLD_NOW|RTLD_LOCAL)) return false;
+        if (!dlopen(path,RTLD_NOW|RTLD_LOCAL)) {
+            __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","%s: %s",preload[i],dlerror());
+            return false;
+        }
     }
     snprintf(path,sizeof(path),"%s/libEGL_mesa.so",directory);
     if (!cheems_window_open(window,surface,path,0,0)) return false;
@@ -273,6 +277,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 cheems_window_close(&window);
                 window=(CheemsWindow){0};
                 mesa_proc=NULL;
+                unsetenv("EGL_PLATFORM");
+                unsetenv("MESA_LOADER_DRIVER_OVERRIDE");
+                unsetenv("GALLIUM_DRIVER");
+                unsetenv("LIBGL_DRIVERS_PATH");
+                unsetenv("MESA_SHADER_CACHE_DIR");
             }
         }
         startup.mesa=ready;

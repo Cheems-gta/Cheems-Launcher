@@ -46,7 +46,7 @@ public class ModLibraryCheck {
         assert ModLibrary.entry("1.19.2","forge")==5;
         assert ModLibrary.entry("1.20.1","forge")==4;
         assert ModLibrary.entry("1.21.1","neoforge")==3;
-        assert ModLibrary.entry("1.21.1","forge")==-1;
+        assert ModLibrary.entry("1.21.1","forge")>5;
         assert ModLibrary.entry("1.19.2","neoforge")==-1;
         assert ModLibrary.entry("1.21.11","")==0;
         try (var zip=new ZipOutputStream(Files.newOutputStream(source))) {
@@ -79,6 +79,29 @@ public class ModLibraryCheck {
         assert ModLibrary.handle(root.toFile(),"toggle",Map.of("game","1.21.1","name","fabric/Test.jar.disabled")).equals("fabric/Test.jar");
         assert ModLibrary.handle(root.toFile(),"removeShader",shader).equals(true);
         assert !Files.exists(pack);
+        var forge=root.resolve("instances/1.20.1-forge");
+        var opti=cache.resolve("OptiFine_test.jar");
+        try(var zip=new ZipOutputStream(Files.newOutputStream(opti))) {
+            zip.putNextEntry(new ZipEntry("optifine/OptiFineTransformationService.class")); zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("META-INF/services/cpw.mods.modlauncher.api.ITransformationService"));zip.closeEntry();
+        }
+        assert ModLibrary.handle(root.toFile(),"import",Map.of("game","1.20.1","loader","forge","files",List.of(opti.toString()))).equals(1);
+        assert ((Map<?,?>)ShaderPacks.handle(forge.toFile(),"forge","shaders",null)).get("engine").equals("OptiFine");
+        Files.createDirectories(forge.resolve("shaderpacks"));
+        try(var zip=new ZipOutputStream(Files.newOutputStream(forge.resolve("shaderpacks/Pack.zip")))) {
+            zip.putNextEntry(new ZipEntry("shaders/test.vsh"));zip.closeEntry();
+        }
+        ShaderPacks.handle(forge.toFile(),"forge","selectShader","Pack.zip");
+        assert Files.readString(forge.resolve("optionsshaders.txt")).contains("shaderPack=Pack.zip");
+        ShaderPacks.handle(forge.toFile(),"forge","selectShader","");
+        assert Files.readString(forge.resolve("optionsshaders.txt")).contains("shaderPack=OFF");
+        var oculus=cache.resolve("Oculus.jar");
+        try(var zip=new ZipOutputStream(Files.newOutputStream(oculus))) {
+            zip.putNextEntry(new ZipEntry("META-INF/mods.toml"));zip.write("modId=\"oculus\"".getBytes());zip.closeEntry();
+        }
+        try { ModLibrary.handle(root.toFile(),"import",Map.of("game","1.20.1","loader","forge","files",List.of(oculus.toString())));throw new AssertionError(); }
+        catch(java.io.IOException expected){assert expected.getMessage().contains("冲突");}
+        assert !Files.exists(forge.resolve("mods/Oculus.jar"));
         try { ModLibrary.handle(root.toFile(),"toggle",Map.of("game","1.21.1","name","../Test.jar"));throw new AssertionError(); }
         catch(java.io.IOException expected){}
     }

@@ -58,11 +58,38 @@ const cachedVersions = [
 final standaloneVersions = Set<String>.unmodifiable(cachedVersions.map((v) => v.id));
 const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
+// Profile names and loader versions are checked against the pinned installer recipes.
+const forgeLoaders = <String,Map<String,String>>{
+  '1.19': {'forge':'Forge 41.1.0'},
+  '1.19.1': {'forge':'Forge 42.0.9'},
+  '1.19.2': {'forge':'Forge 43.4.0'},
+  '1.19.3': {'forge':'Forge 44.1.0'},
+  '1.19.4': {'forge':'Forge 45.4.0'},
+  '1.20': {'forge':'Forge 46.0.14'},
+  '1.20.1': {'forge':'Forge 47.4.0', 'neoforge':'NeoForge 47.1.106'},
+  '1.20.2': {'forge':'Forge 48.1.0', 'neoforge':'NeoForge 20.2.93'},
+  '1.20.3': {'forge':'Forge 49.0.2', 'neoforge':'NeoForge 20.3.8-beta'},
+  '1.20.4': {'forge':'Forge 49.2.13', 'neoforge':'NeoForge 20.4.253'},
+  '1.20.5': {'neoforge':'NeoForge 20.5.21-beta'},
+  '1.20.6': {'forge':'Forge 50.2.14', 'neoforge':'NeoForge 20.6.144'},
+  '1.21': {'forge':'Forge 51.0.33', 'neoforge':'NeoForge 21.0.167'},
+  '1.21.1': {'forge':'Forge 52.1.20', 'neoforge':'NeoForge 21.1.172'},
+  '1.21.10': {'forge':'Forge 60.1.18', 'neoforge':'NeoForge 21.10.64'},
+  '1.21.11': {'forge':'Forge 61.2.4', 'neoforge':'NeoForge 21.11.48'},
+  '1.21.2': {'neoforge':'NeoForge 21.2.1-beta'},
+  '1.21.3': {'forge':'Forge 53.1.16', 'neoforge':'NeoForge 21.3.100'},
+  '1.21.4': {'forge':'Forge 54.1.22', 'neoforge':'NeoForge 21.4.161'},
+  '1.21.5': {'forge':'Forge 55.1.18', 'neoforge':'NeoForge 21.5.101'},
+  '1.21.6': {'forge':'Forge 56.0.9', 'neoforge':'NeoForge 21.6.20-beta'},
+  '1.21.7': {'forge':'Forge 57.0.3', 'neoforge':'NeoForge 21.7.25-beta'},
+  '1.21.8': {'forge':'Forge 58.1.26', 'neoforge':'NeoForge 21.8.57'},
+  '1.21.9': {'forge':'Forge 59.0.5', 'neoforge':'NeoForge 21.9.16-beta'},
+};
+bool modernFabric(String game) => const {'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'}.contains(game);
 Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) ? {} : {
   ...loaders,
-  if(game=='1.21.1') 'neoforge':'NeoForge 21.1.172',
-  if(game=='1.20.1') 'forge':'Forge 47.4.0',
-  if(game=='1.19.2') 'forge':'Forge 43.4.0',
+  if(modernFabric(game)) 'fabric':'Fabric 0.18.4',
+  ...?forgeLoaders[game],
 };
 
 // Some GLES drivers produce a broken title screen with the 1.21.6+ GUI pipeline.

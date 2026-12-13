@@ -827,6 +827,7 @@ class _ModCenterState extends State<ModCenter> {
                   loader = entry.key; message = ''; progress = null;
                 })),
           ]),
+          if(loader=='forge') const Text('可导入兼容的 OptiFine JAR。请核对 Minecraft 和 Forge 的版本。'),
           const SizedBox(height: 8),
           Text('无需登录。首次联网准备加载器后即可离线管理 $game 模组。仅导入可信且适配当前加载器的 JAR，并补齐依赖。'),
         ] else const Text('本地文件库'),

@@ -364,6 +364,8 @@
   ]
  },
  "installer": "net/neoforged/neoforge/21.1.172/neoforge-21.1.172-installer.jar",
+ "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+ "addClient": false,
  "outputs": [
   "net/neoforged/neoforge/21.1.172/neoforge-21.1.172-client.jar",
   "net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-extra.jar"
@@ -553,5 +555,11 @@
  ],
  "properties": [
   "-DignoreList=client-extra,1.21.1.jar"
+ ],
+ "jvm": [
+  "java.base/java.util.jar=cpw.mods.securejarhandler",
+  "java.base/java.lang.invoke=cpw.mods.securejarhandler",
+  "java.base/sun.security.util=cpw.mods.securejarhandler",
+  "jdk.naming.dns/com.sun.jndi.dns=java.naming"
  ]
 }

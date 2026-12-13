@@ -4,13 +4,14 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'game_install.dart';
+import 'catalog.dart';
 import 'game_launch_plan.dart';
 
 Future<Map<String,dynamic>> forgeProfile(String game, String loader) async {
-  if (!const {'1.19.2','1.20.1','1.21.1'}.contains(game)) {
+  if (forgeLoaders[game]?[loader]==null) {
     throw const LaunchPlanFailure('此版本暂未适配 Forge 系列加载器');
   }
-  final data = jsonDecode(await rootBundle.loadString('assets/forge/$game.json')) as Map<String,dynamic>;
+  final data = jsonDecode(await rootBundle.loadString('assets/forge/$game-$loader.json')) as Map<String,dynamic>;
   if (data['game'] != game || data['loader'] != loader) throw const LaunchPlanFailure('加载器与游戏版本不符');
   return data;
 }

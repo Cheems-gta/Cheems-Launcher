@@ -42,6 +42,24 @@ const fabricLibraries = <Library>[
    '9ed7b7f4197153ad97d71b4b9cd9148989e8f0c600934b035ce45f3ef003efc0'),
 ];
 
+// https://meta.fabricmc.net/v2/versions/loader/1.21.11/0.18.4/profile/json
+const currentFabricLibraries = <Library>[
+  ('org/ow2/asm/asm/9.9/asm-9.9.jar', 126122,
+    '03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4'),
+  ('org/ow2/asm/asm-analysis/9.9/asm-analysis-9.9.jar', 35149,
+    '6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b'),
+  ('org/ow2/asm/asm-commons/9.9/asm-commons-9.9.jar', 74348,
+    'db2f6f26150bbe7c126606b4a1151836bcc22a1e05a423b3585698bece995ff8'),
+  ('org/ow2/asm/asm-tree/9.9/asm-tree-9.9.jar', 51947,
+    '42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6'),
+  ('org/ow2/asm/asm-util/9.9/asm-util-9.9.jar', 94565,
+    '3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717'),
+  ('net/fabricmc/sponge-mixin/0.17.0+mixin.0.8.7/sponge-mixin-0.17.0+mixin.0.8.7.jar', 1505269,
+    'e7889fcd185e4199052dcbcf0fe2128581cbf8630aea7feb37429667b1ba49a9'),
+  ('net/fabricmc/fabric-loader/0.18.4/fabric-loader-0.18.4.jar', 1944518,
+    'ea300b841949a290641db8c137e3da205462a089a7472d8f1657179fd23bcf4a'),
+];
+
 // https://meta.quiltmc.org/v3/versions/loader/1.21.1/0.28.1/profile/json
 const quiltLibraries = <Library>[
   ('net/fabricmc/sponge-mixin/0.15.4+mixin.0.8.7/sponge-mixin-0.15.4+mixin.0.8.7.jar', 1494834,
@@ -173,7 +191,7 @@ List<Library> loaderLibraries(String game, String loader) {
   }
   return [
     if (loader == 'quilt') ...[...quiltLibraries, hashed[game]!]
-    else ...fabricLibraries,
+    else if(modernFabric(game)) ...currentFabricLibraries else ...fabricLibraries,
     intermediary[game]!,
   ];
 }
@@ -182,7 +200,7 @@ Future<List<String>> prepareLoader(String game, String loader, Directory root,
     http.Client client, void Function(String) progress) async {
   if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress);
   final libraries = loaderLibraries(game, loader);
-  final title = loaders[loader]!;
+  final title = loadersFor(game)[loader]!;
   final classpath = <String>[];
   for (final (path, size, hash) in libraries) {
     progress('校验 $title ${classpath.length + 1}/${libraries.length}');

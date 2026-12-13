@@ -33,11 +33,26 @@ final class ShaderPacks {
         }
     }
 
+    static boolean optifine(ZipFile jar) {
+        return jar.getEntry("optifine/OptiFineTransformationService.class") != null &&
+            jar.getEntry("META-INF/services/cpw.mods.modlauncher.api.ITransformationService") != null;
+    }
+
+    static void checkProviders(File instance) throws IOException {
+        if (provider(instance,"optifine") && (provider(instance,"oculus") ||
+                provider(instance,"embeddium") || provider(instance,"rubidium")))
+            throw new IOException("OptiFine 与 Oculus、Embeddium 或 Rubidium 冲突，请先停用另一套。");
+    }
+
     private static boolean provider(File instance, String id) throws IOException {
         File[] jars = child(instance,"mods").listFiles(f -> f.isFile() && f.getName().endsWith(".jar"));
         if (jars == null) return false;
         for (File jar : jars) {
             try (ZipFile zip = new ZipFile(child(jar.getParentFile(), jar.getName()))) {
+                if (id.equals("optifine")) {
+                    if (optifine(zip)) return true;
+                    continue;
+                }
                 for (String meta : new String[]{"fabric.mod.json","META-INF/neoforge.mods.toml","META-INF/mods.toml"}) {
                     var info = zip.getEntry(meta);
                     if (info == null || info.getSize() < 0 || info.getSize() > 1048576) continue;
@@ -55,15 +70,19 @@ final class ShaderPacks {
     static Object handle(File instance,String loader,String method,String name) throws IOException {
         File folder=child(instance,"shaderpacks");
         File config=child(instance,"config");
-        String engine=loader.equals("forge") ? "oculus" : "iris";
-        File settings=child(config,engine+".properties");
+        boolean opti=loader.equals("forge") && provider(instance,"optifine");
+        boolean oculus=loader.equals("forge") || (loader.equals("neoforge") && instance.getName().equals("1.20.1-neoforge"));
+        String engine=opti?"optifine":oculus?"oculus":"iris";
+        if (opti) config=instance;
+        File settings=child(config,opti?"optionsshaders.txt":engine+".properties");
         Properties values=new Properties();
         if (settings.isFile()) {
             if (settings.length()>1048576L) throw new IOException("光影设置过大");
             try (var stream=Files.newInputStream(settings.toPath())) { values.load(stream); }
         }
-        boolean enabled=Boolean.parseBoolean(values.getProperty("enableShaders","true"));
+        boolean enabled=opti || Boolean.parseBoolean(values.getProperty("enableShaders","true"));
         String active=enabled ? values.getProperty("shaderPack","") : "";
+        if (opti && (active.equals("OFF") || active.equals("(internal)"))) active="";
         if (method.equals("shaders")) {
             var state=new HashMap<String,Object>();
             String[] files=folder.list((f,n)->n.toLowerCase(Locale.ROOT).endsWith(".zip") && new File(f,n).isFile());
@@ -71,6 +90,7 @@ final class ShaderPacks {
             Arrays.sort(files);
             state.put("files",Arrays.asList(files));
             state.put("active",active);
+            state.put("engine",opti?"OptiFine":oculus?"Oculus":"Iris");
             state.put("provider",provider(instance,engine));
             return state;
         }
@@ -88,8 +108,8 @@ final class ShaderPacks {
             if (!provider(instance,engine)) throw new IOException("请先启用 "+engine+" 及其依赖");
         }
         if (!method.equals("selectShader")) throw new IOException("操作无效");
-        values.setProperty("enableShaders",String.valueOf(!name.isEmpty()));
-        values.setProperty("shaderPack",name);
+        if (!opti) values.setProperty("enableShaders",String.valueOf(!name.isEmpty()));
+        values.setProperty("shaderPack",opti && name.isEmpty()?"OFF":name);
         Files.createDirectories(config.toPath());
         Path tmp=Files.createTempFile(config.toPath(),".cheems-",".tmp");
         try {

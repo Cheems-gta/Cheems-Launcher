@@ -25,7 +25,7 @@ class ShaderManager extends StatefulWidget {
 class _ShaderManagerState extends State<ShaderManager> {
   late String loader;
   String get game=>widget.game;
-  String get engine=>loader=='forge'?'Oculus':'Iris';
+  String engine='Iris';
   String message='', active='';
   bool busy=false, provider=false;
   List<String> files=[];
@@ -43,6 +43,7 @@ class _ShaderManagerState extends State<ShaderManager> {
     final presets=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
     recipe=((presets['$game-$loader'] as List?)??[]).cast<ModJson>();
     active=state!['active'] as String;
+    engine=state['engine'] as String;
     provider=state['provider']==true;
     files=(state['files'] as List).cast<String>();
   }
@@ -118,7 +119,9 @@ class _ShaderManagerState extends State<ShaderManager> {
         ChoiceChip(label:Text(e.value),selected:e.key==loader,onSelected:busy?null:(_)=>run(()async{
           loader=e.key;provider=false;active='';files=[];recipe=[];return null;}))]),
       const SizedBox(height:10),
-      Text(provider?'已检测到 $engine · ${active.isEmpty?"光影关闭":"已选择 $active"}':
+      if(loader=='forge') const Text('OptiFine 可在「本地 Mod → 导入 JAR」手动安装。请核对官方标注的 Forge 版本，并先停用 Oculus 及其渲染依赖。'),
+      if(!provider&&recipe.isEmpty) const Text('此组合暂无适配的自动安装方案。请检查作者提供的版本，或切换至 Fabric。')
+      else Text(provider?'已检测到 $engine · ${active.isEmpty?"光影关闭":"已选择 $active"}':
         '需要 $engine 和兼容依赖。${recipe.isEmpty?"请在 Mod 页安装适配版本。":"可在下方安装。"}'),
       Wrap(spacing:8,runSpacing:4,children:[
         if(!provider&&recipe.isNotEmpty) FilledButton(onPressed:busy?null:()=>run(install),child:Text('安装 $engine 和依赖')),

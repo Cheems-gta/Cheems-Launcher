@@ -7,20 +7,20 @@ classes.mkdir(exist_ok=True)
 subprocess.run(['javac','-d',classes,'runtime/ForgeClient.java'],check=True)
 with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar, (out/'forge-options.h').open('w') as header:
     for p in classes.rglob('*.class'): jar.write(p,p.relative_to(classes))
-    for loader_id, version in enumerate(['1.21.1','1.20.1','1.19.2'],3):
+    for loader_id, version in enumerate(json.loads(Path('runtime/installers.json').read_text()),3):
         meta=json.loads(Path('cheems_ui/assets/forge/'+version+'.json').read_text())
-        assert meta['game']==version
-        recipe=dict(installer=meta['installer'],outputs=meta['outputs'],game=meta['arguments'])
+        assert meta['game']+'-'+meta['loader']==version
+        assert f'case "{version}" -> {loader_id};' in Path('host/java/ModLibrary.java').read_text()
+        recipe=dict(main=meta['main'],addClient=str(meta['addClient']).lower(),installer=meta['installer'],outputs=meta['outputs'],game=meta['arguments'])
         for i,p in enumerate(meta['processors']):
             recipe[f'cp{i}']=p['cp']
             recipe[f'args{i}']=p['args']
         jar.writestr(version+'.properties',''.join(key+'='+('|'.join(v) if isinstance(v,list) else v)+'\n' for key,v in recipe.items()))
-        flags=['-Dcheems.forge='+version,'--module-path='+':'.join('../../libraries/'+p for p in meta['modules']),
-               '--add-modules=ALL-MODULE-PATH','--add-opens=java.base/java.util.jar=cpw.mods.securejarhandler',
-               '--add-opens=java.base/java.lang.invoke=cpw.mods.securejarhandler',
-               '--add-exports=java.base/sun.security.util=cpw.mods.securejarhandler',
-               '--add-exports=jdk.naming.dns/com.sun.jndi.dns=java.naming',
-               '-XX:ActiveProcessorCount=3']+meta['properties']
+        flags=['-Dcheems.forge='+version,'-XX:ActiveProcessorCount=3']+meta['properties']
+        if meta['modules']:
+            flags+=['--module-path='+':'.join('../../libraries/'+p for p in meta['modules']),'--add-modules=ALL-MODULE-PATH']
+        for v in meta['jvm']:
+            flags.append(('--add-exports=' if 'sun.security' in v or 'jdk.naming' in v else '--add-opens=')+v)
         assert len(flags)<=12
         print('if (startup->loader == %d) {'%loader_id,file=header)
         for flag in flags:

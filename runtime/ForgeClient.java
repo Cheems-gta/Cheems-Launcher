@@ -53,13 +53,19 @@ public final class ForgeClient {
         }
     }
 
+    private static List<String> fingerprints(List<Path> paths) throws Exception {
+        List<String> result=new ArrayList<>();
+        for(Path path:paths) result.add(fingerprint(path));
+        return result;
+    }
+
     private static void install() throws Exception {
         Path installer=libs.resolve(plan.getProperty("installer"));
         Path marker=Path.of(installer+".ready");
         List<Path> outputs=Arrays.stream(fields("outputs")).map(libs::resolve).toList();
         if (Files.isRegularFile(marker) && outputs.stream().allMatch(Files::isRegularFile)) {
             List<String> previous=Files.readAllLines(marker);
-            if (previous.equals(List.of(fingerprint(outputs.get(0)),fingerprint(outputs.get(1))))) return;
+            if (previous.equals(fingerprints(outputs))) return;
         }
         Files.deleteIfExists(marker);
         try (var jar=new JarFile(installer.toFile()); var input=jar.getInputStream(jar.getJarEntry("data/client.lzma"))) {
@@ -75,7 +81,7 @@ public final class ForgeClient {
                 StandardOpenOption.CREATE,StandardOpenOption.APPEND);
             processor(i);
         }
-        Files.write(marker,List.of(fingerprint(outputs.get(0)),fingerprint(outputs.get(1))));
+        Files.write(marker,fingerprints(outputs));
     }
 
     public static void main(String[] args) throws Exception {
@@ -89,7 +95,21 @@ public final class ForgeClient {
             if (!Files.exists(config)) Files.writeString(config,"earlyWindowControl = false\n",StandardOpenOption.CREATE_NEW);
             List<String> launch=new ArrayList<>(Arrays.asList(fields("game")));
             launch.addAll(Arrays.asList(args));
-            Class.forName("cpw.mods.bootstraplauncher.BootstrapLauncher").getMethod("main",String[].class)
+            // Modern Forge constructs its module layer from the class path property.
+            // The generated client is available only after the processors finish.
+            ClassLoader loader=ForgeClient.class.getClassLoader();
+            if (Boolean.parseBoolean(plan.getProperty("addClient"))) {
+                System.setProperty("java.class.path",System.getProperty("java.class.path")
+                      +File.pathSeparator+libs.resolve(fields("outputs")[0]));
+                // Forge also locates the generated Minecraft resource via its parent
+                // loader. Use a fresh search path only once the patched file exists.
+                List<URL> urls=new ArrayList<>();
+                for(String f:System.getProperty("java.class.path").split(File.pathSeparator))
+                    urls.add(Path.of(f).toUri().toURL());
+                loader=new URLClassLoader(urls.toArray(URL[]::new),ClassLoader.getPlatformClassLoader());
+                Thread.currentThread().setContextClassLoader(loader);
+            }
+            Class.forName(plan.getProperty("main"),true,loader).getMethod("main",String[].class)
                 .invoke(null,(Object)launch.toArray(String[]::new));
         } catch (Throwable error) {
             // Do not persist exception messages, command lines or credentials.

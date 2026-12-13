@@ -1,16 +1,16 @@
 {
- "game": "1.20.1",
+ "game": "1.19.4",
  "loader": "forge",
  "files": {
-  "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar",
-   6056587,
-   "f3f57465e2cbdc328193f77ba7f0c94cb64405f31ed556753d9275e8bdc06e2c"
+  "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-installer.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-installer.jar",
+   7252738,
+   "6643bb8c21f409cc528ff656daf60c206d304cc77bf529bbbab4b336004dfc53"
   ],
-  "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-mappings.txt": [
-   "https://piston-data.mojang.com/v1/objects/6c48521eed01fe2e8ecdadbd5ae348415f3c47da/client.txt",
-   8001795,
-   "6c48521eed01fe2e8ecdadbd5ae348415f3c47da"
+  "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-mappings.txt": [
+   "https://piston-data.mojang.com/v1/objects/f14771b764f943c154d3a6fcb47694477e328148/client.txt",
+   7844191,
+   "f14771b764f943c154d3a6fcb47694477e328148"
   ],
   "com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar": [
    "https://maven.minecraftforge.net/com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar",
@@ -52,10 +52,10 @@
    185140,
    "b1b6ea3b7e4aa4f492509a4952029cd8e48019ad"
   ],
-  "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip": [
-   "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip",
-   1740711,
-   "c7d29380ddb38becad7c0819b5b325e43bca23f0"
+  "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934.zip": [
+   "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934.zip",
+   1704486,
+   "ec1124a8985a183739a3b084030cb7ec461ee9d3"
   ],
   "de/siegmar/fastcsv/2.2.2/fastcsv-2.2.2.jar": [
    "https://maven.minecraftforge.net/de/siegmar/fastcsv/2.2.2/fastcsv-2.2.2.jar",
@@ -72,25 +72,20 @@
    21892,
    "23176c4f9fd7a8db961dc0b2ec32ad97ab08513c"
   ],
-  "net/minecraftforge/fmlcore/1.20.1-47.4.0/fmlcore-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/1.20.1-47.4.0/fmlcore-1.20.1-47.4.0.jar",
-   118914,
-   "235975dafa4309945b59c56b53f31dc5b65a6051"
+  "net/minecraftforge/fmlcore/1.19.4-45.4.0/fmlcore-1.19.4-45.4.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/1.19.4-45.4.0/fmlcore-1.19.4-45.4.0.jar",
+   117436,
+   "997debba937ba7ce56e9a04e52804f4a710a79d4"
   ],
-  "net/minecraftforge/fmlearlydisplay/1.20.1-47.4.0/fmlearlydisplay-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/fmlearlydisplay/1.20.1-47.4.0/fmlearlydisplay-1.20.1-47.4.0.jar",
-   170517,
-   "5a0c2d1a65a422bd0e64548e58b70f4d011ef788"
+  "net/minecraftforge/fmlloader/1.19.4-45.4.0/fmlloader-1.19.4-45.4.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/1.19.4-45.4.0/fmlloader-1.19.4-45.4.0.jar",
+   263504,
+   "277014e6c097a53b6a8b7b962082ac52750419fb"
   ],
-  "net/minecraftforge/fmlloader/1.20.1-47.4.0/fmlloader-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/1.20.1-47.4.0/fmlloader-1.20.1-47.4.0.jar",
-   267079,
-   "350292a3c597f65d130e48b6e419a2b21cba2ac1"
-  ],
-  "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-universal.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-universal.jar",
-   2776081,
-   "45e8b14d52cc0cb555c6340dcd631ef1edf68596"
+  "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-universal.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-universal.jar",
+   2797459,
+   "164e5bbdbb4d007f0c10618c20925c49190dc3aa"
   ],
   "net/minecraftforge/installertools/1.4.1/installertools-1.4.1.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/installertools/1.4.1/installertools-1.4.1.jar",
@@ -102,20 +97,20 @@
    7405,
    "57ce2d6564c1176b23a911ef57127ff3c45bffb3"
   ],
-  "net/minecraftforge/javafmllanguage/1.20.1-47.4.0/javafmllanguage-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/1.20.1-47.4.0/javafmllanguage-1.20.1-47.4.0.jar",
-   16855,
-   "0f0c0b352173d0a378cbdcec9cfc4ba65899a721"
+  "net/minecraftforge/javafmllanguage/1.19.4-45.4.0/javafmllanguage-1.19.4-45.4.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/1.19.4-45.4.0/javafmllanguage-1.19.4-45.4.0.jar",
+   16833,
+   "3b75f0094ceb2a9df941e18cac3f939396f868f8"
   ],
-  "net/minecraftforge/lowcodelanguage/1.20.1-47.4.0/lowcodelanguage-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/lowcodelanguage/1.20.1-47.4.0/lowcodelanguage-1.20.1-47.4.0.jar",
-   7399,
-   "e862740d8c84d08dbfedea412bef88fe42e727c5"
+  "net/minecraftforge/lowcodelanguage/1.19.4-45.4.0/lowcodelanguage-1.19.4-45.4.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/lowcodelanguage/1.19.4-45.4.0/lowcodelanguage-1.19.4-45.4.0.jar",
+   7377,
+   "fb51777ce6e1781e684806aeaa4d65db34c1be98"
   ],
-  "net/minecraftforge/mclanguage/1.20.1-47.4.0/mclanguage-1.20.1-47.4.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/mclanguage/1.20.1-47.4.0/mclanguage-1.20.1-47.4.0.jar",
-   4998,
-   "5719b3a297a33f877ed5dde4cb4bd75c859096af"
+  "net/minecraftforge/mclanguage/1.19.4-45.4.0/mclanguage-1.19.4-45.4.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/mclanguage/1.19.4-45.4.0/mclanguage-1.19.4-45.4.0.jar",
+   4986,
+   "7a2240e5db30b6d03a0ace67f747ca35a165b866"
   ],
   "net/minecraftforge/srgutils/0.4.3/srgutils-0.4.3.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/srgutils/0.4.3/srgutils-0.4.3.jar",
@@ -192,10 +187,10 @@
    361155,
    "112b40581ab9a4d3de4636d49985a7f686d181c8"
   ],
-  "cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar": [
-   "https://maven.minecraftforge.net/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar",
-   88749,
-   "51e6a22c6c716beb11e244bf5b8be480f51dd6b5"
+  "cpw/mods/securejarhandler/2.1.6/securejarhandler-2.1.6.jar": [
+   "https://maven.minecraftforge.net/cpw/mods/securejarhandler/2.1.6/securejarhandler-2.1.6.jar",
+   87783,
+   "66c15fc1f522b586476e9e4cccd0cbe192554e8a"
   ],
   "org/ow2/asm/asm/9.7.1/asm-9.7.1.jar": [
    "https://maven.minecraftforge.net/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar",
@@ -232,35 +227,30 @@
    337868,
    "428664f05d2b7f7b7610204b5aa7c1763f62011a"
   ],
-  "net/minecraftforge/eventbus/6.0.5/eventbus-6.0.5.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/eventbus/6.0.5/eventbus-6.0.5.jar",
-   53985,
-   "699143dd438431d06b57416944f7cedbe52e1475"
+  "net/minecraftforge/eventbus/6.0.3/eventbus-6.0.3.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/eventbus/6.0.3/eventbus-6.0.3.jar",
+   52624,
+   "42fe522ace1bbcbcbba9c880c42411857baf36a9"
   ],
-  "net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar",
-   29831,
-   "3b4972a0cdb135853dba219be61a79b22cff1309"
+  "net/minecraftforge/forgespi/6.0.0/forgespi-6.0.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forgespi/6.0.0/forgespi-6.0.0.jar",
+   32714,
+   "4a2004591666531f8b30d3402317b1ff6411bd3e"
   ],
   "net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar",
    31872,
    "e30bab269d896613e38396274711410b3a0e4b87"
   ],
-  "cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar": [
-   "https://maven.minecraftforge.net/cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar",
-   130343,
-   "06d9443f56f50bb85cea383686ff9c867391458b"
+  "cpw/mods/modlauncher/10.0.8/modlauncher-10.0.8.jar": [
+   "https://maven.minecraftforge.net/cpw/mods/modlauncher/10.0.8/modlauncher-10.0.8.jar",
+   130263,
+   "658c4ddb704aeeaa94ff3e668785a5eebddd0cb5"
   ],
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
    2834,
    "54d7a0a5e8fdb71b973025caa46f341ae5904f39"
-  ],
-  "net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar",
-   2572,
-   "f3da18e12c696d35a47c82cbb2cc8b5aa15e1154"
   ],
   "com/electronwill/night-config/core/3.6.4/core-3.6.4.jar": [
    "https://maven.minecraftforge.net/com/electronwill/night-config/core/3.6.4/core-3.6.4.jar",
@@ -277,10 +267,10 @@
    58077,
    "4433f50c07debefaed0553bd0068f4f48d449313"
   ],
-  "net/jodah/typetools/0.6.3/typetools-0.6.3.jar": [
-   "https://maven.minecraftforge.net/net/jodah/typetools/0.6.3/typetools-0.6.3.jar",
-   18281,
-   "a01aaa6ddaea9ec07ec4f209487b7a46a526283a"
+  "net/jodah/typetools/0.8.3/typetools-0.8.3.jar": [
+   "https://maven.minecraftforge.net/net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
+   15425,
+   "98f84f353457629e81cc6827224871b1a8faa7af"
   ],
   "net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar": [
    "https://maven.minecraftforge.net/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar",
@@ -317,6 +307,16 @@
    15895,
    "0083feaa9b770e6ac0e96ee4fc23fa89325c5fe2"
   ],
+  "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar": [
+   "https://libraries.minecraft.net/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",
+   1866196,
+   "b1e93a735caea94f503e95e6fe79bf9cdc1e985d"
+  ],
+  "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar": [
+   "https://libraries.minecraft.net/net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar",
+   1356627,
+   "097406a297c852f4a41e688a176ec675f72e8329"
+  ],
   "cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar": [
    "https://maven.minecraftforge.net/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar",
    8284,
@@ -328,10 +328,12 @@
    "2464eb7d6b9ddb9db36a82cf8a95193e5c6fe020"
   ]
  },
- "installer": "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar",
+ "installer": "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-installer.jar",
+ "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+ "addClient": false,
  "outputs": [
-  "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-client.jar",
-  "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-extra.jar"
+  "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-client.jar",
+  "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-extra.jar"
  ],
  "processors": [
   {
@@ -349,9 +351,9 @@
     "--task",
     "MCP_DATA",
     "--input",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412.zip",
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934.zip",
     "--output",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412-mappings.txt",
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934-mappings.txt",
     "--key",
     "mappings"
    ]
@@ -371,11 +373,11 @@
     "--task",
     "MERGE_MAPPING",
     "--left",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412-mappings.txt",
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934-mappings.txt",
     "--right",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-mappings.txt",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-mappings.txt",
     "--output",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412-mappings-merged.txt",
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934-mappings-merged.txt",
     "--classes",
     "--reverse-right"
    ]
@@ -388,13 +390,13 @@
    ],
    "args": [
     "--input",
-    "../versions/1.20.1/1.20.1.jar",
+    "../versions/1.19.4/1.19.4.jar",
     "--slim",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-slim.jar",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-slim.jar",
     "--extra",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-extra.jar",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-extra.jar",
     "--srg",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412-mappings-merged.txt"
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934-mappings-merged.txt"
    ]
   },
   {
@@ -409,11 +411,11 @@
    ],
    "args": [
     "--input",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-slim.jar",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-slim.jar",
     "--output",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-srg.jar",
     "--names",
-    "de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/mcp_config-1.20.1-20230612.114412-mappings-merged.txt",
+    "de/oceanlabs/mcp/mcp_config/1.19.4-20230314.122934/mcp_config-1.19.4-20230314.122934-mappings-merged.txt",
     "--ann-fix",
     "--ids-fix",
     "--src-fix",
@@ -437,27 +439,26 @@
    ],
    "args": [
     "--clean",
-    "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar",
+    "net/minecraft/client/1.19.4-20230314.122934/client-1.19.4-20230314.122934-srg.jar",
     "--output",
-    "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-client.jar",
+    "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-client.jar",
     "--apply",
-    "net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-installer.jar.lzma"
+    "net/minecraftforge/forge/1.19.4-45.4.0/forge-1.19.4-45.4.0-installer.jar.lzma"
    ]
   }
  ],
  "classpath": [
   "net/minecraftforge/accesstransformers/8.0.4/accesstransformers-8.0.4.jar",
   "org/antlr/antlr4-runtime/4.9.1/antlr4-runtime-4.9.1.jar",
-  "net/minecraftforge/eventbus/6.0.5/eventbus-6.0.5.jar",
-  "net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar",
+  "net/minecraftforge/eventbus/6.0.3/eventbus-6.0.3.jar",
+  "net/minecraftforge/forgespi/6.0.0/forgespi-6.0.0.jar",
   "net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar",
-  "cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar",
+  "cpw/mods/modlauncher/10.0.8/modlauncher-10.0.8.jar",
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
-  "net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar",
   "com/electronwill/night-config/core/3.6.4/core-3.6.4.jar",
   "com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar",
   "org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar",
-  "net/jodah/typetools/0.6.3/typetools-0.6.3.jar",
+  "net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
   "net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar",
   "org/jline/jline-reader/3.12.1/jline-reader-3.12.1.jar",
   "org/jline/jline-terminal/3.12.1/jline-terminal-3.12.1.jar",
@@ -465,12 +466,13 @@
   "org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar",
   "net/minecraftforge/JarJarSelector/0.3.19/JarJarSelector-0.3.19.jar",
   "net/minecraftforge/JarJarMetadata/0.3.19/JarJarMetadata-0.3.19.jar",
-  "net/minecraftforge/fmlloader/1.20.1-47.4.0/fmlloader-1.20.1-47.4.0.jar",
-  "net/minecraftforge/fmlearlydisplay/1.20.1-47.4.0/fmlearlydisplay-1.20.1-47.4.0.jar"
+  "net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar",
+  "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar",
+  "net/minecraftforge/fmlloader/1.19.4-45.4.0/fmlloader-1.19.4-45.4.0.jar"
  ],
  "modules": [
   "cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar",
-  "cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar",
+  "cpw/mods/securejarhandler/2.1.6/securejarhandler-2.1.6.jar",
   "org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar",
   "org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar",
   "org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar",
@@ -482,16 +484,22 @@
   "--launchTarget",
   "forgeclient",
   "--fml.forgeVersion",
-  "47.4.0",
+  "45.4.0",
   "--fml.mcVersion",
-  "1.20.1",
+  "1.19.4",
   "--fml.forgeGroup",
   "net.minecraftforge",
   "--fml.mcpVersion",
-  "20230612.114412"
+  "20230314.122934"
  ],
  "properties": [
-  "-DignoreList=bootstraplauncher,securejarhandler,asm-commons,asm-util,asm-analysis,asm-tree,asm,JarJarFileSystems,client-extra,fmlcore,javafmllanguage,lowcodelanguage,mclanguage,forge-,1.20.1.jar",
-  "-DmergeModules=jna-5.10.0.jar,jna-platform-5.10.0.jar"
+  "-DignoreList=bootstraplauncher,securejarhandler,asm-commons,asm-util,asm-analysis,asm-tree,asm,JarJarFileSystems,client-extra,fmlcore,javafmllanguage,lowcodelanguage,mclanguage,forge-,1.19.4.jar",
+  "-DmergeModules=jna-5.12.1.jar,jna-platform-5.12.1.jar"
+ ],
+ "jvm": [
+  "java.base/java.util.jar=cpw.mods.securejarhandler",
+  "java.base/java.lang.invoke=cpw.mods.securejarhandler",
+  "java.base/sun.security.util=cpw.mods.securejarhandler",
+  "jdk.naming.dns/com.sun.jndi.dns=java.naming"
  ]
 }

@@ -1,0 +1,565 @@
+{
+ "game": "1.21.3",
+ "loader": "neoforge",
+ "files": {
+  "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-installer.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.3.100/neoforge-21.3.100-installer.jar",
+   6990170,
+   "8e6cde696f86e20d6d5b95d95d67baf7fbfc6370f1afc82c2323137f5a255dc8"
+  ],
+  "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-mappings.txt": [
+   "https://piston-data.mojang.com/v1/objects/42c2292dfc21de314dee5205760332c807cad411/client.txt",
+   10178949,
+   "42c2292dfc21de314dee5205760332c807cad411"
+  ],
+  "net/neoforged/fancymodloader/earlydisplay/5.0.8/earlydisplay-5.0.8.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/earlydisplay/5.0.8/earlydisplay-5.0.8.jar",
+   261720,
+   "e1da033bef44e55ee316725287fadd0219f3763f"
+  ],
+  "net/neoforged/fancymodloader/loader/5.0.8/loader-5.0.8.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/5.0.8/loader-5.0.8.jar",
+   514868,
+   "40068add15a25d57c1ff4e8f229fb8a3a8f86f73"
+  ],
+  "net/neoforged/accesstransformers/at-modlauncher/11.0.1/at-modlauncher-11.0.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/accesstransformers/at-modlauncher/11.0.1/at-modlauncher-11.0.1.jar",
+   2314,
+   "c3bab0ab738f57325df7be7d7cb71868b775cffc"
+  ],
+  "net/neoforged/accesstransformers/11.0.1/accesstransformers-11.0.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/accesstransformers/11.0.1/accesstransformers-11.0.1.jar",
+   20263,
+   "41c41b1cd9800f0fea16c89a5e21f83d34bd9b87"
+  ],
+  "net/neoforged/bus/8.0.5/bus-8.0.5.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+   30340,
+   "5b2d33285ab5d1554e9798ad98c40d6ea3868bd5"
+  ],
+  "net/neoforged/coremods/7.0.3/coremods-7.0.3.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/coremods/7.0.3/coremods-7.0.3.jar",
+   22659,
+   "09147e6f638b4272b3bd5fc8f92ad37802512c6c"
+  ],
+  "cpw/mods/modlauncher/11.0.4/modlauncher-11.0.4.jar": [
+   "https://maven.neoforged.net/releases/cpw/mods/modlauncher/11.0.4/modlauncher-11.0.4.jar",
+   116200,
+   "6619d4812a3c092310d521ebc4c9503727563df7"
+  ],
+  "net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar",
+   2550,
+   "52fe1949be64e3303aabaaa21e315f551db9c9f4"
+  ],
+  "com/electronwill/night-config/toml/3.8.0/toml-3.8.0.jar": [
+   "https://maven.neoforged.net/releases/com/electronwill/night-config/toml/3.8.0/toml-3.8.0.jar",
+   39515,
+   "861dbcf2757dd6701c98b3949198549ccb5f62ff"
+  ],
+  "com/electronwill/night-config/core/3.8.0/core-3.8.0.jar": [
+   "https://maven.neoforged.net/releases/com/electronwill/night-config/core/3.8.0/core-3.8.0.jar",
+   365488,
+   "2498dd2b3120dd49e963e2feab8fa5d0c5f80e0a"
+  ],
+  "net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar",
+   17168,
+   "fb3cc7a58af22ad2880adb98af6d518128c47dae"
+  ],
+  "net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar",
+   15648,
+   "f8da03683dc81694556dc3e177c5e3bb77ae6fcb"
+  ],
+  "org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar": [
+   "https://maven.neoforged.net/releases/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar",
+   58077,
+   "4433f50c07debefaed0553bd0068f4f48d449313"
+  ],
+  "net/jodah/typetools/0.6.3/typetools-0.6.3.jar": [
+   "https://maven.neoforged.net/releases/net/jodah/typetools/0.6.3/typetools-0.6.3.jar",
+   18281,
+   "a01aaa6ddaea9ec07ec4f209487b7a46a526283a"
+  ],
+  "net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar": [
+   "https://maven.neoforged.net/releases/net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar",
+   16949,
+   "b562e9bb61235c9520e26282cdee71f8f802d1fc"
+  ],
+  "net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar": [
+   "https://maven.neoforged.net/releases/net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar",
+   1494751,
+   "2af2f021d8e02a0220dc27a7a72b4666d66d44ca"
+  ],
+  "org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar": [
+   "https://maven.neoforged.net/releases/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar",
+   2167292,
+   "f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5"
+  ],
+  "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar": [
+   "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
+   657952,
+   "1ed471194b02f2c6cb734a0cd6f6f107c673afae"
+  ],
+  "cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar": [
+   "https://maven.neoforged.net/releases/cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar",
+   11116,
+   "1a2d076cbc33b0520cbacd591224427b2a20047d"
+  ],
+  "cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar": [
+   "https://maven.neoforged.net/releases/cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar",
+   103765,
+   "c0ef95cecd8699a0449053ac7d9c160748d902cd"
+  ],
+  "org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar",
+   73498,
+   "36e4d212970388e5bd2c5180292012502df461bb"
+  ],
+  "org/ow2/asm/asm-util/9.8/asm-util-9.8.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-util/9.8/asm-util-9.8.jar",
+   94559,
+   "395f1c1f035258511f27bc9b2583d76e4b143f59"
+  ],
+  "org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar",
+   35151,
+   "b9747a320844b6cb1eacd90d8ecfd260a16c01d3"
+  ],
+  "org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar",
+   51934,
+   "018419ca5b77a2f81097c741e7872e6ab8d2f40d"
+  ],
+  "org/ow2/asm/asm/9.8/asm-9.8.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm/9.8/asm-9.8.jar",
+   126113,
+   "dc19ecb3f7889b7860697215cae99c0f9b6f6b4b"
+  ],
+  "net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar",
+   31807,
+   "78f59f89defcd032ed788b151ca6a0d40ace796a"
+  ],
+  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar": [
+   "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+   78146,
+   "4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c"
+  ],
+  "net/neoforged/accesstransformers/at-parser/11.0.1/at-parser-11.0.1.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/accesstransformers/at-parser/11.0.1/at-parser-11.0.1.jar",
+   19331,
+   "124789359511c100a88ab0ba90adc80a8fd7db36"
+  ],
+  "org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar": [
+   "https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+   64579,
+   "7cf2726fdcfbc8610f9a71fb3ed639871f315340"
+  ],
+  "com/mojang/logging/1.4.9/logging-1.4.9.jar": [
+   "https://libraries.minecraft.net/com/mojang/logging/1.4.9/logging-1.4.9.jar",
+   19800,
+   "275b4b0469bb089e2633b569768be913a444e5d9"
+  ],
+  "org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar": [
+   "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar",
+   27364,
+   "d7e6693c2606cb7e7335047d7bb96dec52db5665"
+  ],
+  "org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar": [
+   "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar",
+   1900022,
+   "7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4"
+  ],
+  "org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar": [
+   "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar",
+   335001,
+   "bea6fede6328fabafd7e68363161a7ea6605abd1"
+  ],
+  "org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar": [
+   "https://maven.neoforged.net/releases/org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar",
+   171052,
+   "8f15415b022a25b473e8e16c28ae913186ffb9c4"
+  ],
+  "org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar": [
+   "https://maven.neoforged.net/releases/org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar",
+   228481,
+   "d0ddcc708ddf527a3454c941b7b9225cc83a15ff"
+  ],
+  "commons-io/commons-io/2.15.1/commons-io-2.15.1.jar": [
+   "https://libraries.minecraft.net/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar",
+   501218,
+   "f11560da189ab563a5c8e351941415430e9304ea"
+  ],
+  "net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar": [
+   "https://maven.neoforged.net/releases/net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar",
+   69393,
+   "ca408b131759478f164e010fae0d73997e125fb5"
+  ],
+  "com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar": [
+   "https://libraries.minecraft.net/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar",
+   3041591,
+   "5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318"
+  ],
+  "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar": [
+   "https://libraries.minecraft.net/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+   4617,
+   "1dcf1de382a0bf95a3d8b0849546c88bac1292c9"
+  ],
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": [
+   "https://libraries.minecraft.net/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+   2199,
+   "b421526c5f297295adef1c886e5246c39d4ac629"
+  ],
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar": [
+   "https://libraries.minecraft.net/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+   19936,
+   "25ea2e8b0c338a877313bd4672d3fe056ea78f0d"
+  ],
+  "org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar": [
+   "https://libraries.minecraft.net/org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar",
+   223979,
+   "de2b60b62da487644fc11f734e73c8b0b431238f"
+  ],
+  "com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar": [
+   "https://libraries.minecraft.net/com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar",
+   16017,
+   "89b684257096f548fa39a7df9fdaa409d4d4df91"
+  ],
+  "com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar": [
+   "https://libraries.minecraft.net/com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar",
+   9301,
+   "c85270e307e7b822f1086b93689124b89768e273"
+  ],
+  "com/google/code/gson/gson/2.10.1/gson-2.10.1.jar": [
+   "https://libraries.minecraft.net/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+   283367,
+   "b3add478d4382b78ea20b1671390a858002feb6c"
+  ],
+  "org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar": [
+   "https://maven.neoforged.net/releases/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar",
+   263253,
+   "cf43b5391de623b36fe066a21127baef82c64022"
+  ],
+  "com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar": [
+   "https://maven.neoforged.net/releases/com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar",
+   250861,
+   "b65330c98e38a1f915fa54a6e5eca496505e3f0a"
+  ],
+  "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943.zip": [
+   "https://maven.neoforged.net/releases/net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943.zip",
+   1795313,
+   "d0fd92256c802c6f3aa256d51e2c9ec5a997df2a"
+  ],
+  "net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar",
+   624217,
+   "759b63ef393ed80418ec1ea4d233cd6152d02637"
+  ],
+  "net/neoforged/AutoRenamingTool/2.0.3/AutoRenamingTool-2.0.3-all.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/AutoRenamingTool/2.0.3/AutoRenamingTool-2.0.3-all.jar",
+   746919,
+   "d9890c71b4366f886c2b1006782043a6a6816eb6"
+  ],
+  "net/neoforged/installertools/installertools/2.1.2/installertools-2.1.2.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/installertools/installertools/2.1.2/installertools-2.1.2.jar",
+   83543,
+   "72524c0362f812d8aa4cdb4c03e9b45e2b71ae3b"
+  ],
+  "net/neoforged/srgutils/1.0.0/srgutils-1.0.0.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/srgutils/1.0.0/srgutils-1.0.0.jar",
+   71421,
+   "b9fe6cdab494983217cbc14cc6f92c8e6c616526"
+  ],
+  "net/md-5/SpecialSource/1.11.0/SpecialSource-1.11.0.jar": [
+   "https://maven.neoforged.net/releases/net/md-5/SpecialSource/1.11.0/SpecialSource-1.11.0.jar",
+   88737,
+   "43b84c4bb8d01cf90a29dfeec1c958a4b64baf46"
+  ],
+  "com/google/code/gson/gson/2.8.9/gson-2.8.9.jar": [
+   "https://libraries.minecraft.net/com/google/code/gson/gson/2.8.9/gson-2.8.9.jar",
+   258075,
+   "8a432c1d6825781e21a02db2e2c33c5fde2833b9"
+  ],
+  "de/siegmar/fastcsv/2.0.0/fastcsv-2.0.0.jar": [
+   "https://maven.neoforged.net/releases/de/siegmar/fastcsv/2.0.0/fastcsv-2.0.0.jar",
+   29476,
+   "b615f26c03edeac966618b93b9ee4f4eed50aae1"
+  ],
+  "org/ow2/asm/asm-commons/9.3/asm-commons-9.3.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-commons/9.3/asm-commons-9.3.jar",
+   72716,
+   "1f2a432d1212f5c352ae607d7b61dcae20c20af5"
+  ],
+  "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar",
+   9379,
+   "e5a3115eb9e299117472675946be8a72e4990ad6"
+  ],
+  "com/google/guava/guava/20.0/guava-20.0.jar": [
+   "https://maven.neoforged.net/releases/com/google/guava/guava/20.0/guava-20.0.jar",
+   2442625,
+   "89507701249388e1ed5ddcf8c41f4ce1be7831ef"
+  ],
+  "com/opencsv/opencsv/4.4/opencsv-4.4.jar": [
+   "https://maven.neoforged.net/releases/com/opencsv/opencsv/4.4/opencsv-4.4.jar",
+   167167,
+   "525932a1edf46c9ca75aa9c83d31dc180c186865"
+  ],
+  "org/ow2/asm/asm-analysis/9.3/asm-analysis-9.3.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-analysis/9.3/asm-analysis-9.3.jar",
+   34276,
+   "4b071f211b37c38e0e9f5998550197c8593f6ad8"
+  ],
+  "org/ow2/asm/asm-tree/9.3/asm-tree-9.3.jar": [
+   "https://maven.neoforged.net/releases/org/ow2/asm/asm-tree/9.3/asm-tree-9.3.jar",
+   52669,
+   "78d2ecd61318b5a58cd04fb237636c0e86b77d97"
+  ],
+  "org/ow2/asm/asm/9.3/asm-9.3.jar": [
+   "https://libraries.minecraft.net/org/ow2/asm/asm/9.3/asm-9.3.jar",
+   122176,
+   "8e6300ef51c1d801a7ed62d07cd221aca3a90640"
+  ],
+  "org/apache/commons/commons-text/1.3/commons-text-1.3.jar": [
+   "https://maven.neoforged.net/releases/org/apache/commons/commons-text/1.3/commons-text-1.3.jar",
+   182954,
+   "9abf61708a66ab5e55f6169a200dbfc584b546d9"
+  ],
+  "org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.jar": [
+   "https://maven.neoforged.net/releases/org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.jar",
+   501879,
+   "6505a72a097d9270f7a9e7bf42c4238283247755"
+  ],
+  "commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar": [
+   "https://maven.neoforged.net/releases/commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar",
+   246174,
+   "c845703de334ddc6b4b3cd26835458cb1cba1f3d"
+  ],
+  "org/apache/commons/commons-collections4/4.2/commons-collections4-4.2.jar": [
+   "https://maven.neoforged.net/releases/org/apache/commons/commons-collections4/4.2/commons-collections4-4.2.jar",
+   752798,
+   "54ebea0a5b653d3c680131e73fe807bb8f78c4ed"
+  ],
+  "commons-logging/commons-logging/1.2/commons-logging-1.2.jar": [
+   "https://libraries.minecraft.net/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+   61829,
+   "4bfc12adfe4842bf07b657f0369c4cb522955686"
+  ],
+  "commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar": [
+   "https://maven.neoforged.net/releases/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar",
+   588337,
+   "8ad72fe39fa8c91eaaf12aadb21e0c3661fe26d5"
+  ],
+  "net/neoforged/installertools/jarsplitter/2.1.2/jarsplitter-2.1.2.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/installertools/jarsplitter/2.1.2/jarsplitter-2.1.2.jar",
+   7790,
+   "8a7916be0a0e589897beab7c839072631067e48e"
+  ],
+  "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-universal.jar": [
+   "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.3.100/neoforge-21.3.100-universal.jar",
+   3534973,
+   "97ce16d73d2a7611a8174b479f5d7403bfde2009"
+  ]
+ },
+ "installer": "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-installer.jar",
+ "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+ "addClient": false,
+ "outputs": [
+  "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-client.jar",
+  "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-extra.jar"
+ ],
+ "processors": [
+  {
+   "cp": [
+    "net/neoforged/installertools/installertools/2.1.2/installertools-2.1.2.jar",
+    "net/neoforged/srgutils/1.0.0/srgutils-1.0.0.jar",
+    "net/md-5/SpecialSource/1.11.0/SpecialSource-1.11.0.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+    "com/google/code/gson/gson/2.8.9/gson-2.8.9.jar",
+    "de/siegmar/fastcsv/2.0.0/fastcsv-2.0.0.jar",
+    "org/ow2/asm/asm-commons/9.3/asm-commons-9.3.jar",
+    "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar",
+    "com/google/guava/guava/20.0/guava-20.0.jar",
+    "com/opencsv/opencsv/4.4/opencsv-4.4.jar",
+    "org/ow2/asm/asm-analysis/9.3/asm-analysis-9.3.jar",
+    "org/ow2/asm/asm-tree/9.3/asm-tree-9.3.jar",
+    "org/ow2/asm/asm/9.3/asm-9.3.jar",
+    "org/apache/commons/commons-text/1.3/commons-text-1.3.jar",
+    "org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.jar",
+    "commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar",
+    "org/apache/commons/commons-collections4/4.2/commons-collections4-4.2.jar",
+    "commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+    "commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar"
+   ],
+   "args": [
+    "--task",
+    "MCP_DATA",
+    "--input",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943.zip",
+    "--output",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943-mappings.txt",
+    "--key",
+    "mappings"
+   ]
+  },
+  {
+   "cp": [
+    "net/neoforged/installertools/installertools/2.1.2/installertools-2.1.2.jar",
+    "net/neoforged/srgutils/1.0.0/srgutils-1.0.0.jar",
+    "net/md-5/SpecialSource/1.11.0/SpecialSource-1.11.0.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+    "com/google/code/gson/gson/2.8.9/gson-2.8.9.jar",
+    "de/siegmar/fastcsv/2.0.0/fastcsv-2.0.0.jar",
+    "org/ow2/asm/asm-commons/9.3/asm-commons-9.3.jar",
+    "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar",
+    "com/google/guava/guava/20.0/guava-20.0.jar",
+    "com/opencsv/opencsv/4.4/opencsv-4.4.jar",
+    "org/ow2/asm/asm-analysis/9.3/asm-analysis-9.3.jar",
+    "org/ow2/asm/asm-tree/9.3/asm-tree-9.3.jar",
+    "org/ow2/asm/asm/9.3/asm-9.3.jar",
+    "org/apache/commons/commons-text/1.3/commons-text-1.3.jar",
+    "org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.jar",
+    "commons-beanutils/commons-beanutils/1.9.3/commons-beanutils-1.9.3.jar",
+    "org/apache/commons/commons-collections4/4.2/commons-collections4-4.2.jar",
+    "commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+    "commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar"
+   ],
+   "args": [
+    "--task",
+    "MERGE_MAPPING",
+    "--left",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943-mappings.txt",
+    "--right",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-mappings.txt",
+    "--output",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943-mappings-merged.txt",
+    "--classes",
+    "--fields",
+    "--methods",
+    "--reverse-right"
+   ]
+  },
+  {
+   "cp": [
+    "net/neoforged/installertools/jarsplitter/2.1.2/jarsplitter-2.1.2.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+    "net/neoforged/srgutils/1.0.0/srgutils-1.0.0.jar",
+    "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar"
+   ],
+   "args": [
+    "--input",
+    "../versions/1.21.3/1.21.3.jar",
+    "--slim",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-slim.jar",
+    "--extra",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-extra.jar",
+    "--srg",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943-mappings-merged.txt"
+   ]
+  },
+  {
+   "cp": [
+    "net/neoforged/AutoRenamingTool/2.0.3/AutoRenamingTool-2.0.3-all.jar"
+   ],
+   "args": [
+    "--input",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-slim.jar",
+    "--output",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-srg.jar",
+    "--names",
+    "net/neoforged/neoform/1.21.3-20241023.131943/neoform-1.21.3-20241023.131943-mappings-merged.txt",
+    "--ann-fix",
+    "--ids-fix",
+    "--src-fix",
+    "--record-fix"
+   ]
+  },
+  {
+   "cp": [
+    "net/neoforged/installertools/binarypatcher/2.1.2/binarypatcher-2.1.2-fatjar.jar"
+   ],
+   "args": [
+    "--clean",
+    "net/minecraft/client/1.21.3-20241023.131943/client-1.21.3-20241023.131943-srg.jar",
+    "--output",
+    "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-client.jar",
+    "--apply",
+    "net/neoforged/neoforge/21.3.100/neoforge-21.3.100-installer.jar.lzma"
+   ]
+  }
+ ],
+ "classpath": [
+  "net/neoforged/fancymodloader/earlydisplay/5.0.8/earlydisplay-5.0.8.jar",
+  "net/neoforged/fancymodloader/loader/5.0.8/loader-5.0.8.jar",
+  "net/neoforged/accesstransformers/at-modlauncher/11.0.1/at-modlauncher-11.0.1.jar",
+  "net/neoforged/accesstransformers/11.0.1/accesstransformers-11.0.1.jar",
+  "net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+  "net/neoforged/coremods/7.0.3/coremods-7.0.3.jar",
+  "cpw/mods/modlauncher/11.0.4/modlauncher-11.0.4.jar",
+  "net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar",
+  "com/electronwill/night-config/toml/3.8.0/toml-3.8.0.jar",
+  "com/electronwill/night-config/core/3.8.0/core-3.8.0.jar",
+  "net/neoforged/JarJarSelector/0.4.1/JarJarSelector-0.4.1.jar",
+  "net/neoforged/JarJarMetadata/0.4.1/JarJarMetadata-0.4.1.jar",
+  "org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar",
+  "net/jodah/typetools/0.6.3/typetools-0.6.3.jar",
+  "net/minecrell/terminalconsoleappender/1.3.0/terminalconsoleappender-1.3.0.jar",
+  "net/fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/sponge-mixin-0.15.2+mixin.0.8.7.jar",
+  "org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar",
+  "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
+  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+  "net/neoforged/accesstransformers/at-parser/11.0.1/at-parser-11.0.1.jar",
+  "org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+  "com/mojang/logging/1.4.9/logging-1.4.9.jar",
+  "org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar",
+  "org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar",
+  "org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar",
+  "org/jline/jline-reader/3.20.0/jline-reader-3.20.0.jar",
+  "org/jline/jline-terminal/3.20.0/jline-terminal-3.20.0.jar",
+  "commons-io/commons-io/2.15.1/commons-io-2.15.1.jar",
+  "net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.jar",
+  "com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar",
+  "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+  "org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar",
+  "com/google/errorprone/error_prone_annotations/2.18.0/error_prone_annotations-2.18.0.jar",
+  "com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar",
+  "com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+  "org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.jar",
+  "com/machinezoo/noexception/noexception/1.7.1/noexception-1.7.1.jar"
+ ],
+ "modules": [
+  "cpw/mods/bootstraplauncher/2.0.2/bootstraplauncher-2.0.2.jar",
+  "cpw/mods/securejarhandler/3.0.8/securejarhandler-3.0.8.jar",
+  "org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar",
+  "org/ow2/asm/asm-util/9.8/asm-util-9.8.jar",
+  "org/ow2/asm/asm-analysis/9.8/asm-analysis-9.8.jar",
+  "org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar",
+  "org/ow2/asm/asm/9.8/asm-9.8.jar",
+  "net/neoforged/JarJarFileSystems/0.4.1/JarJarFileSystems-0.4.1.jar"
+ ],
+ "arguments": [
+  "--fml.neoForgeVersion",
+  "21.3.100",
+  "--fml.fmlVersion",
+  "5.0.8",
+  "--fml.mcVersion",
+  "1.21.3",
+  "--fml.neoFormVersion",
+  "20241023.131943",
+  "--launchTarget",
+  "forgeclient"
+ ],
+ "properties": [
+  "-DignoreList=client-extra,1.21.3.jar"
+ ],
+ "jvm": [
+  "java.base/java.util.jar=cpw.mods.securejarhandler",
+  "java.base/java.lang.invoke=cpw.mods.securejarhandler",
+  "java.base/sun.security.util=cpw.mods.securejarhandler",
+  "jdk.naming.dns/com.sun.jndi.dns=java.naming"
+ ]
+}

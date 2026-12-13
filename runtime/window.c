@@ -1,6 +1,7 @@
 #include "window.h"
 
 #include <dlfcn.h>
+#include <android/log.h>
 #include <string.h>
 
 bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height) {
@@ -15,7 +16,10 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
     const EGLint *context_attributes = mesa ? desktop_attributes : es_attributes;
     *window = (CheemsWindow){0};
     window->renderer = dlopen(renderer, RTLD_NOW | RTLD_LOCAL);
-    if (window->renderer == NULL) return false;
+    if (window->renderer == NULL) {
+        __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","load: %s",dlerror());
+        return false;
+    }
     PFNEGLGETDISPLAYPROC get_display = dlsym(window->renderer, "eglGetDisplay");
     PFNEGLINITIALIZEPROC initialize = dlsym(window->renderer, "eglInitialize");
     PFNEGLBINDAPIPROC bind_api = dlsym(window->renderer, "eglBindAPI");
@@ -34,9 +38,11 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
             || !window->destroy_context || !window->destroy_surface
             || !window->terminate || !window->release_thread || !window->swap) return false;
 
+    if (mesa) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Mesa display");
     window->display = get_display(EGL_DEFAULT_DISPLAY);
     if (window->display == EGL_NO_DISPLAY || !initialize(window->display, NULL, NULL)) return false;
 
+    if (mesa) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Mesa config");
     EGLConfig config;
     EGLint matches, format;
     if (!bind_api(mesa ? EGL_OPENGL_API : EGL_OPENGL_ES_API)
@@ -45,8 +51,10 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
             || !config_attrib(window->display, config, EGL_NATIVE_VISUAL_ID, &format)
             || ANativeWindow_setBuffersGeometry(native_window, width, height, format) != 0) return false;
 
+    if (mesa) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Mesa surface %d",format);
     window->surface = create_surface(window->display, config, native_window, NULL);
     if (window->surface == EGL_NO_SURFACE) return false;
+    if (mesa) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Mesa context");
     window->context = create_context(window->display, config, EGL_NO_CONTEXT, context_attributes);
     return window->context != EGL_NO_CONTEXT
             && window->make_current(window->display, window->surface, window->surface, window->context);
