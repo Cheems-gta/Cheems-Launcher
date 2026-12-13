@@ -85,6 +85,19 @@ typedef struct { int kind, code; float x, y; } TouchEvent;
 static pthread_mutex_t input_lock = PTHREAD_MUTEX_INITIALIZER;
 static TouchEvent input[256];
 static int pending_count;
+// The Android thread must never dereference GLFW's window. Publish only the
+// cursor mode snapshot from the polling thread under the existing queue lock.
+static int cursor_grabbed;
+
+JNIEXPORT jboolean JNICALL Java_win_cheems_independent_GameControls_isGrabbed(
+        JNIEnv *env, jclass type) {
+    (void)env;
+    (void)type;
+    pthread_mutex_lock(&input_lock);
+    int grabbed = cursor_grabbed;
+    pthread_mutex_unlock(&input_lock);
+    return grabbed ? JNI_TRUE : JNI_FALSE;
+}
 
 JNIEXPORT void JNICALL Java_win_cheems_independent_GameControls_send(
         JNIEnv *env, jclass type, jint kind, jint code, jfloat x, jfloat y) {
@@ -116,6 +129,7 @@ void cheemsGlfwPollInput(void) {
     }
     TouchEvent events[256];
     pthread_mutex_lock(&input_lock);
+    cursor_grabbed = game_window && game_window->cursorMode == GLFW_CURSOR_DISABLED;
     int count = pending_count;
     memcpy(events, input, sizeof(TouchEvent) * count);
     pending_count = 0;

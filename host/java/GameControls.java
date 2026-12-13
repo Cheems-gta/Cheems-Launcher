@@ -18,6 +18,7 @@ import android.widget.TextView;
 
 /** Sends button transitions and pointer motion into the game's GLFW event loop. */
 final class GameControls {
+    private static native boolean isGrabbed();
     static native void send(int kind, int code, float x, float y);
     private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8, CHARACTER = 9;
     private final Activity activity;
@@ -26,6 +27,21 @@ final class GameControls {
     private int pointer = -1;
     private Stick stick;
     private AlertDialog keyboard;
+    private TextView menuToggle;
+    private boolean grabbed, menuExpanded;
+    private final java.util.Map<TextView, String[]> gameplay = new java.util.LinkedHashMap<>();
+    private final Runnable updateMode = new Runnable() {
+        @Override public void run() {
+            if (!overlay.isAttachedToWindow() || activity.isFinishing() || activity.isDestroyed()) return;
+            boolean current = isGrabbed();
+            if (current != grabbed) {
+                grabbed = current;
+                menuExpanded = false;
+                applyVisibility();
+            }
+            overlay.postDelayed(this, 100);
+        }
+    };
     private final java.util.List<TextView> buttons = new java.util.ArrayList<>();
 
     private final java.util.Map<String, Integer> pressed = new java.util.HashMap<>();
@@ -51,7 +67,34 @@ final class GameControls {
             }
             stick = new Stick();
             place(stick, .17f, .73f, Math.round(Math.min(overlay.getHeight() * .32f, overlay.getWidth() * .18f)));
+            menuToggle = styledButton("按键", unit);
+            menuToggle.setOnClickListener(v -> {
+                menuExpanded = !menuExpanded;
+                applyVisibility();
+            });
+            place(menuToggle, .93f, .09f, unit);
+            applyVisibility();
+            updateMode.run();
         });
+    }
+
+    void detach() {
+        overlay.removeCallbacks(updateMode);
+    }
+
+    private void applyVisibility() {
+        boolean show = grabbed || menuExpanded;
+        menuToggle.setVisibility(grabbed ? View.INVISIBLE : View.VISIBLE);
+        menuToggle.setText(menuExpanded ? "收起" : "按键");
+        // Release only hidden bindings. RESET would also take focus away from
+        // the newly opened inventory or interrupt a menu pointer gesture.
+        for (var entry : gameplay.entrySet()) {
+            TextView view = entry.getKey();
+            if (!show && view.isPressed()) releaseButton(view, entry.getValue());
+            view.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+        }
+        if (!show) stick.stop();
+        stick.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
     }
 
     private void place(View view, float x, float y, int size) {
@@ -119,7 +162,7 @@ final class GameControls {
         dialog.show();
     }
 
-    private void key(String label, String[] keys, float x, float y, int size) {
+    private TextView styledButton(String label, int size) {
         TextView view = new TextView(activity);
         GradientDrawable background = new GradientDrawable();
         background.setColor(0xb827574e);
@@ -133,22 +176,32 @@ final class GameControls {
         view.setAutoSizeTextTypeUniformWithConfiguration(6, Math.max(7, size/3), 1,
                 android.util.TypedValue.COMPLEX_UNIT_PX);
         view.setGravity(Gravity.CENTER);
+        return view;
+    }
+
+    private void releaseButton(TextView view, String[] keys) {
+        for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false);
+        view.setPressed(false);
+        ((GradientDrawable) view.getBackground()).setColor(0xb827574e);
+    }
+
+    private void key(String label, String[] keys, float x, float y, int size) {
+        TextView view = styledButton(label, size);
         buttons.add(view);
         if (keys.length == 1 && keys[0].equals("KEYBOARD")) {
             view.setOnClickListener(v -> openKeyboard());
         } else {
+            if (keys.length != 1 || !(keys[0].equals("ESC") || keys[0].equals("ESCAPE"))) {
+                gameplay.put(view, keys);
+            }
             view.setOnTouchListener((v, event) -> {
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN && !v.isPressed()) {
                     v.setPressed(true);
-                    background.setColor(0xeb538575);
+                    ((GradientDrawable) v.getBackground()).setColor(0xeb538575);
                     for (String key : keys) changeBinding(key, true);
                 } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
-                    if (v.isPressed()) {
-                        for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false);
-                    }
-                    v.setPressed(false);
-                    background.setColor(0xb827574e);
+                    if (v.isPressed()) releaseButton(view, keys);
                 }
                 return true;
             });
@@ -200,7 +253,16 @@ final class GameControls {
         final boolean[] down = new boolean[4];
         float x, y;
         Stick() { super(activity); setContentDescription("移动摇杆"); }
+        void stop() {
+            for (int i = 0; i < keys.length; i++) {
+                if (down[i]) send(KEY, keys[i], 0, 0);
+                down[i] = false;
+            }
+            x = y = 0;
+            invalidate();
+        }
         @Override public boolean onTouchEvent(MotionEvent e) {
+            if (getVisibility() != View.VISIBLE) return false;
             float radius = getWidth() / 2f;
             if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
                 x = y = 0;

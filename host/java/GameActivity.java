@@ -172,6 +172,7 @@ public final class GameActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (controls != null) controls.detach();
         super.onDestroy();
         // HotSpot runs once in this private process. Relaunches get a fresh process.
         if (started) android.os.Process.killProcess(android.os.Process.myPid());
