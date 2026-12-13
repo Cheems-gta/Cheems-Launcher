@@ -2,6 +2,8 @@
 set -euo pipefail
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 mkdir evidence
+adb shell getprop ro.opengles.version
+adb shell dumpsys SurfaceFlinger | grep -E 'GLES:|GL_VERSION' | head -3 || true
 # On this disposable emulator only, copy the verified client into private storage.
 for i in {1..6}; do
   adb root || true
@@ -86,20 +88,20 @@ for test_case in ${MODE//_/ }; do
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
   if [[ "$MODE" == 1.* || "$MODE" =~ ^(iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
-  if MODE="$test_case" timeout -k 15s 900s python3 "$test_script"; then
+  if MODE="$test_case" timeout -k 15s 675s python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
     sleep 7
     mkdir -p "evidence/$test_case"
-    adb shell "tail -100 $base/files/instances/*/logs/latest.log" | grep -Ei 'mod resolution|shader|sodium|oculus|embeddium|OpenGL|renderer|vulkan|Caused by:|shaderpack' | cut -c1-175 | tail -35 || true
-    adb shell "tail -50 $base/files/instances/*/cheems-install.log" || true
-    adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
-    adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
-    adb logcat -d -b crash | grep -E "Fatal signal|Abort message|libjvm.so" | cut -c1-180 | tail -15 || true
+    timeout 15s adb shell "tail -100 $base/files/instances/*/logs/latest.log" | grep -Ei 'mod resolution|shader|sodium|oculus|embeddium|OpenGL|renderer|vulkan|Caused by:|shaderpack' | cut -c1-175 | tail -35 || true
+    timeout 15s adb shell "tail -50 $base/files/instances/*/cheems-install.log" || true
+    timeout 15s adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
+    timeout 18s adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
+    timeout 18s adb logcat -d -b crash | grep -E "Fatal signal|Abort message|libjvm.so" | cut -c1-180 | tail -15 || true
     echo "Failed Android check $test_case"
     failed=1
   fi
-  adb logcat -d -s CheemsRenderer:I | tail -14 || true
+  timeout 18s adb logcat -d -s CheemsRenderer:I | tail -14 || true
   export RESUME_CHEEMS=1
 done
 exit "$failed"
