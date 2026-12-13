@@ -10,6 +10,7 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         for file in sorted((root / directory).rglob('*')):
             if file.is_file() and (directory != 'graphics' or file.suffix == '.so'):
                 bundle.write(file, file.relative_to(root))
+    bundle.write(root / 'cheems-bootstrap.jar', 'cheems-bootstrap.jar')
     bundle.write(root / 'libcheemsprobe.so', 'libcheemsprobe.so')
     bundle.write(root / 'glfw-3.4/LICENSE.md', 'licenses/glfw/LICENSE.md')
     for name in ('mobileglues', 'lwjgl', 'openal', 'jna'):

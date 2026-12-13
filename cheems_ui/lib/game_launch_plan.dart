@@ -68,7 +68,7 @@ class AndroidLaunchPlan {
   // No token is serialized in the plan, intent, profile list or logs.
   Map<String,Object> androidArguments(VerifiedSession? session, OfflineGameProfile? offline, {String loader = ''}) {
     if (offline == null) requireVerifiedSession(session);
-    if (loader.isNotEmpty && (!loaders.containsKey(loader) || !standaloneVersions.contains(version))) throw const LaunchPlanFailure('不支持此加载器');
+    if (loader.isNotEmpty && (!loadersFor(version).containsKey(loader) || !standaloneVersions.contains(version))) throw const LaunchPlanFailure('不支持此加载器');
     final fields = offline != null ? _fields(offline, accessToken:'0', clientId:'', userType:'legacy')
           : _fields(session!.offlineProfile, accessToken:session.accessTokenForLaunch(),
               clientId:session.clientId, xboxUserId:session.xboxUserId);

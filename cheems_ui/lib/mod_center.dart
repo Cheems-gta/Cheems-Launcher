@@ -11,7 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'mod_loaders.dart';
 import 'fabric.dart';
-import 'catalog.dart' show standaloneVersions, loaders;
+import 'catalog.dart' show standaloneVersions, loadersFor;
 import 'game_launch_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
@@ -52,7 +52,7 @@ enum CatalogSection {
 
 // Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
 Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
-  if (!standaloneVersions.contains(game) || !loaders.containsKey(loader)) {
+  if (!standaloneVersions.contains(game) || !loadersFor(game).containsKey(loader)) {
     throw const FormatException('游戏版本或加载器无效');
   }
   final name = modrinthFileName(zip.uri.pathSegments.last, extension: '.zip');
@@ -133,7 +133,7 @@ class _ModCenterState extends State<ModCenter> {
       '1.7.10',
     }.toList();
     if (widget.localOnly) {
-      loader = !standaloneVersions.contains(game) ? '' : loaders.containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
+      loader = !standaloneVersions.contains(game) ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
       return;
     }
     loader = widget.initialLoader;
@@ -380,7 +380,7 @@ class _ModCenterState extends State<ModCenter> {
         children: [
           const Padding(padding: EdgeInsets.symmetric(horizontal: 24),
             child: Text('下载后还需安装适配的光影模组（如 Iris），在游戏画面设置中启用。不会自动切换加载器。')),
-          for (final entry in loaders.entries)
+          for (final entry in loadersFor(game).entries)
             SimpleDialogOption(onPressed: () => Navigator.pop(ctx, entry.key),
               child: Text(entry.value + (entry.key == active ? ' · 当前实例' : ''))),
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx),child: const Text('取消')),
@@ -423,7 +423,7 @@ class _ModCenterState extends State<ModCenter> {
       game = selectedGame;
       loader = targetLoader;
       progress = 1;
-      message = standaloneVersions.contains(game) && loaders.containsKey(loader)
+      message = standaloneVersions.contains(game) && loadersFor(game).containsKey(loader)
           ? '已安装到 $game ${modLoaders[loader]}（新增 $count 个）。请启用对应加载器。'
           : '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。该加载器暂不支持启动。';
     });
@@ -799,7 +799,7 @@ class _ModCenterState extends State<ModCenter> {
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         if (standaloneVersions.contains(game)) ...[
           Wrap(spacing: 8, children: [
-            for (final entry in loaders.entries)
+            for (final entry in loadersFor(game).entries)
               ChoiceChip(label: Text(entry.value), selected: loader == entry.key,
                 onSelected: installing ? null : (_) => setState(() {
                   loader = entry.key; message = ''; progress = null;

@@ -27,4 +27,5 @@ printf '%s  %s\n' "$sha" "$directory/jre.tar.xz" | sha256sum -c
 tar -xJf "$directory/jre.tar.xz" -C "$directory/jre"
 bash runtime/stage-graphics.sh "$directory" "$abi" device
 bash runtime/build-glfw.sh "$directory" "$ndk" "$abi"
-"$compiler" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c   -landroid -ldl -o "$directory/libcheemsprobe.so"
+python3 runtime/build-forge.py "$directory"
+"$compiler" -I"$directory" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c   -landroid -ldl -o "$directory/libcheemsprobe.so"

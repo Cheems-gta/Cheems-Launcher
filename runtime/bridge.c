@@ -78,7 +78,8 @@ static void report_exception(JNIEnv *env, const char *root) {
 }
 
 static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, const GameStartup *startup) {
-    const char *main_type = startup->loader == 2 ? "org/quiltmc/loader/impl/launch/knot/KnotClient"
+    const char *main_type = startup->loader >= 3 ? "win/cheems/bootstrap/ForgeClient"
+                          : startup->loader == 2 ? "org/quiltmc/loader/impl/launch/knot/KnotClient"
                           : startup->loader == 1 ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
     jclass entry = (*hotspot)->FindClass(hotspot, main_type);
     if (entry == NULL) return -31;
@@ -165,14 +166,21 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         if (game_option == NULL) return -33;
         snprintf(game_option, bytes, "%s%s", prefix, game_classpath);
     }
-    JavaVMOption options[] = {
+    JavaVMOption options[32] = {
         {user_home, NULL}, {java_tmp, NULL}, {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
         {"-Xms16m", NULL}, {heap, NULL},
-        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}
+        {"-Dorg.lwjgl.system.allocator=system", NULL}, {"-Xrs", NULL}
     };
-    jint option_count = (jint)(sizeof(options) / sizeof(options[0])) - 4;
+    jint option_count = 0;
+    while (options[option_count].optionString) option_count++;
+    char libraries[PATH_MAX + 64];
+    if (startup->loader >= 3) {
+        snprintf(libraries, sizeof(libraries), "-DlibraryDirectory=%s/../../libraries", working);
+        options[option_count++].optionString = libraries;
+        #include "forge-options.h"
+    }
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
     if (startup->modern) {

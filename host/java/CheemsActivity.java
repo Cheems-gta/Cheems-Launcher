@@ -141,12 +141,8 @@ public final class CheemsActivity extends FlutterActivity {
         String version = call.argument("version");
         if (!ModLibrary.supportsGame(version)) throw new LaunchFailure("不支持此游戏版本");
         String loader = call.argument("loader");
-        int entry = switch (loader) {
-            case "" -> 0;
-            case "fabric" -> 1;
-            case "quilt" -> 2;
-            default -> throw new LaunchFailure("不支持此加载器");
-        };
+        int entry = ModLibrary.entry(version, loader);
+        if (entry < 0) throw new LaunchFailure("不支持此版本与加载器组合");
         String instanceId = loader.isEmpty() ? version : version + "-" + loader;
         File instance = new File(root, "instances/" + instanceId).getCanonicalFile();
         if (!instance.getParentFile().equals(new File(root, "instances"))) throw new LaunchFailure("无法确认实例目录");
@@ -173,7 +169,9 @@ public final class CheemsActivity extends FlutterActivity {
             }
             option = "-Dlog4j.configurationFile=" + file.toURI().toASCIIString();
         }
-        var plan = new GameHandoff.Plan(String.join(":", jars), arguments.toArray(new String[0]), option);
+        String cp = String.join(":", jars);
+        if (entry >= 3) cp = new File(GameActivity.runtimeFolder(root), "cheems-bootstrap.jar").getAbsolutePath() + ":" + cp;
+        var plan = new GameHandoff.Plan(cp, arguments.toArray(new String[0]), option);
         long remaining = expires.longValue() - System.currentTimeMillis();
         Bundle extras = new Bundle();
         extras.putBinder(GameActivity.HANDOFF, new GameHandoff(plan, SystemClock.elapsedRealtime() + remaining));

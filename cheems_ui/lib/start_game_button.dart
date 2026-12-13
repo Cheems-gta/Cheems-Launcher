@@ -1,3 +1,4 @@
+import 'forge.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +49,11 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
           (label) { if (active()) progress(label); }));
     } finally { client.close(); }
   }
-  jars.addAll(plan.portableClasspath);
+  if (loader == 'forge' || loader == 'neoforge') {
+    jars.addAll(await forgeClasspath(version.id,loader,plan.portableClasspath));
+  } else {
+    jars.addAll(plan.portableClasspath);
+  }
   final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
   if (!active()) return;
   final session = BrowserSignIn.session;

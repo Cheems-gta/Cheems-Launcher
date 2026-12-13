@@ -319,7 +319,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   Future<void> chooseLoader(GameVersion game) async {
     final choice = await showDialog<String>(context:context,builder:(dialog)=>SimpleDialog(
       title:Text('${game.id} 启动实例'), children:[
-        for (final entry in {'':'原版', ...loaders}.entries)
+        for (final entry in {'':'原版 · 不加载 Mod 和光影', ...loadersFor(game.id)}.entries)
           SimpleDialogOption(onPressed:()=>Navigator.pop(dialog,entry.key),
             child:Text(entry.value)),
         const Padding(padding:EdgeInsets.symmetric(horizontal:24,vertical:8),child:Text(
@@ -346,7 +346,7 @@ class _LauncherHomeState extends State<LauncherHome> {
             Text(current==null?'选择游戏版本':'${current.id} · ${installed.contains(current.id) ? "已安装" : versionKind(current)}',style:const TextStyle(fontSize:14,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
             if (current != null) Wrap(spacing: 6, runSpacing: 4, children: [
               OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
-                onPressed: () => chooseLoader(current), label: Text(loaders[loader] ?? '原版 · 切换加载器')),
+                onPressed: () => chooseLoader(current), label: Text(loadersFor(current.id)[loader] ?? '原版 · 切换加载器')),
               OutlinedButton.icon(onPressed: () => openLocalMods(current),
                 icon: const Icon(Icons.folder_open_outlined, size:16), label: const Text('本地 Mod')),
             ]),

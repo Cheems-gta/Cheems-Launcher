@@ -1,3 +1,4 @@
+import 'forge.dart';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -10,11 +11,11 @@ String activeLoader(SharedPreferences prefs, String game) {
   if (!standaloneVersions.contains(game)) return '';
   final key = prefs.getString('cheems.loader.$game') ??
       (game == '1.21.1' && prefs.getBool('cheems.1.21.1.fabric') == true ? 'fabric' : '');
-  return loaders.containsKey(key) ? key : '';
+  return loadersFor(game).containsKey(key) ? key : '';
 }
 
 Future<bool> saveLoader(SharedPreferences prefs, String game, String loader) async {
-  if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !loaders.containsKey(loader))) {
+  if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !loadersFor(game).containsKey(loader))) {
     throw const LaunchPlanFailure('不支持此游戏实例');
   }
   return prefs.setString('cheems.loader.$game', loader);
@@ -179,6 +180,7 @@ List<Library> loaderLibraries(String game, String loader) {
 
 Future<List<String>> prepareLoader(String game, String loader, Directory root,
     http.Client client, void Function(String) progress) async {
+  if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress);
   final libraries = loaderLibraries(game, loader);
   final title = loaders[loader]!;
   final classpath = <String>[];

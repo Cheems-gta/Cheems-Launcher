@@ -58,6 +58,13 @@ const cachedVersions = [
 final standaloneVersions = Set<String>.unmodifiable(cachedVersions.map((v) => v.id));
 const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
+Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) ? {} : {
+  ...loaders,
+  if(game=='1.21.1') 'neoforge':'NeoForge 21.1.172',
+  if(game=='1.20.1') 'forge':'Forge 47.4.0',
+  if(game=='1.19.2') 'forge':'Forge 43.4.0',
+};
+
 // Some GLES drivers produce a broken title screen with the 1.21.6+ GUI pipeline.
 const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
 
