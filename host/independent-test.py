@@ -32,10 +32,13 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v30"
+pkg = "win.cheems.launcher.autonomous.v31"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
+if mode=="forge": version="1.20.1"
+if mode=="forge19": version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
+if mode in ("neo","forge","forge19"): instance += "-neoforge" if mode=="neo" else "-forge"
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -44,7 +47,7 @@ def tap(x, y):
 def wait_for(pid, text, seconds=180):
     for _ in range(seconds // 3):
         assert adb("pidof", pkg + ":game") == pid
-        if text in adb("tail", "-160", log):
+        if text in adb("tail", "-1500", log):
             print("Observed", text, flush=True)
             return
         time.sleep(3)
@@ -86,7 +89,7 @@ def play(pid, number):
     for attempt in range(3):
         adb("input", "swipe", "629", "523", "629", "523", "380")
         time.sleep(4)
-        if "Stopping server" in adb("tail", "-160", log) or not paused():
+        if "Stopping server" in adb("tail", "-1500", log) or not paused():
             break
         print("Save button still visible after tap", attempt + 1, flush=True)
         capture(f"retry-{number}-{attempt}")
@@ -152,7 +155,14 @@ def prepare_mod_loader(player="CheemsDemo"):
     wait_ui(player)
     assert click("本地 Mod")
     wait_ui("导入 JAR")
-    if mode == "quilt":
+    if mode in ("neo","forge","forge19"):
+        name={"neo":"NeoForge 21","forge":"Forge 47","forge19":"Forge 43"}[mode]
+        assert click(name)
+        label=name.split()[0]
+        wait_ui("准备并启用 "+label)
+        assert click("准备并启用 "+label)
+        wait_ui("已启用 "+label,240)
+    elif mode == "quilt":
         assert click("Quilt 0.28.1")
         wait_ui("准备并启用 Quilt")
         assert click("准备并启用 Quilt")

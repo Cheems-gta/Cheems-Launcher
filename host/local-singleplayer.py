@@ -42,7 +42,7 @@ def start_local(first):
         if step in (2,6,14): capture("preflight-"+str(step))
         time.sleep(2)
     assert pid and pid != parent
-    wait_for(pid,"Setting user: Builder",540 if mode=="arm" else 120)
+    wait_for(pid,"Setting user: Builder",540 if mode in ("arm","forge","forge19","neo") else 150)
     wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
     assert adb("pidof",pkg+":game")==pid
@@ -51,6 +51,13 @@ def start_local(first):
         assert "Fabric Loader 0.16.14" in current_log and "fabric-api 0.116.5+1.21.1" in current_log
         assert "[Indigo] Registering Indigo renderer!" in current_log
         print("Loaded Fabric 0.16.14 and Fabric API 0.116.5+1.21.1 on local account",flush=True)
+    if mode in ("neo","forge","forge19"):
+        proof=adb("cat",log)+"\n"+adb("cat",instance+"/logs/debug.log")
+        capture("loader-title")
+        print("ProjectE detection", "projecte" in proof.lower(),flush=True)
+        for line in proof.splitlines():
+            if "projecte" in line.lower(): print(line[:160],flush=True)
+    if mode=="quilt": assert "Quilt Loader" in adb("cat",log)
     return pid
 
 def buttons(xs):
@@ -188,10 +195,20 @@ try:
         ui["download_game"](before_login=True)
     else:
         ui["local_login"]()
-        if mode=="fabric": ui["prepare_mod_loader"]("Builder")
+        if mode.startswith("1.") or mode.startswith("forge"):
+            tap(44,169)
+            wait_ui("已安装 (")
+            capture("versions")
+            assert click(ui["version"])
+            wait_ui("开始游戏")
+        if mode in ("fabric","quilt","neo","forge","forge19"): ui["prepare_mod_loader"]("Builder")
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
-    if mode in ("multiplayer","realms"):
+    if mode.startswith("1."):
+        pid=start_local(True)
+        capture("title")
+        ui["quit_game"](parent,1)
+    elif mode in ("multiplayer","realms"):
         menu_check(start_local(True))
     elif mode in ("repeat","arm"):
         for number in range(1, 11 if mode=="repeat" else 2):

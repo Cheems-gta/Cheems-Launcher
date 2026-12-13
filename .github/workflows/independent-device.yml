@@ -12,18 +12,14 @@ jobs:
       max-parallel: 13
       matrix:
         mode:
-          # ARM64 requires a host that can boot the API 37 image. Two macOS TCG runs timed out.
-          # - arm
-          - repeat
-          - local
-          - multiplayer
-          - realms
-          - fresh
-          - fabric
-          - keyboard
+          - neo
+          - forge
+          - forge19
+          - 1.21.8
+          - 1.21.11
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49076597563'
+      BUILD_RUN: '49080823364'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -40,6 +36,8 @@ jobs:
           if [[ "$MODE" == download || "$MODE" == fresh ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
+          if [[ "$MODE" == forge ]]; then versions=1.20.1; fi
+          if [[ "$MODE" == forge19 ]]; then versions=1.19.2; fi
           if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
             dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
@@ -49,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.30 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.31 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -83,6 +81,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems30-${{ matrix.mode }}
+          name: stage31-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

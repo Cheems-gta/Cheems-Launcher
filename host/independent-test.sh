@@ -16,12 +16,14 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.30.apk
-pkg=win.cheems.launcher.autonomous.v30
+adb install Cheems-Launcher-cheems.31.apk
+pkg=win.cheems.launcher.autonomous.v31
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
+if [[ "$MODE" == forge ]]; then version=1.20.1; fi
+if [[ "$MODE" == forge19 ]]; then version=1.19.2; fi
 
 if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
 for release in ${version//_/ }; do
@@ -29,6 +31,20 @@ for release in ${version//_/ }; do
   if [[ "$MODE" == fresh ]]; then continue; fi
   printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
 done
+if [[ "$MODE" == forge* || "$MODE" == neo ]]; then
+  loader=forge
+  case "$MODE" in
+    neo) id=6611/984; loader=neoforge; ver=1.1.0; digest=fec9389d8b70fcf87331a0bcc41b78ada79c1e6326ef02a7bb6db9a1d5a4c48b ;;
+    forge) id=4901/949; ver=1.0.1; digest=f51f387e56307e7cda26915ca0c789760d85e97a8b40b8bfa0988be66371d018 ;;
+    forge19) id=4860/858; ver=1.1.0; digest=8dcbb2f30e6350e31a5b14b902a9c4b0e5d47f0e82eb99e374b333ce1a2ccec5 ;;
+  esac
+  dest="$RUNNER_TEMP/data/instances/$version-$loader"
+  mkdir -p "$dest/mods"
+  cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
+  name=ProjectE-$version-PE$ver.jar
+  curl -fsSL --retry 3 "https://mediafilez.forgecdn.net/files/$id/$name" -o "$dest/mods/$name"
+  echo "$digest  $dest/mods/$name" | sha256sum -c -
+fi
 if [[ "$MODE" == quilt ]]; then
   mkdir -p "$RUNNER_TEMP/data/instances/1.21.1-quilt"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$RUNNER_TEMP/data/instances/1.21.1-quilt/"
@@ -57,11 +73,13 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" =~ ^(fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == 1.* || "$MODE" =~ ^(forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   if MODE="$test_case" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
     sleep 7
+    adb shell "tail -50 $base/files/instances/*/cheems-install.log" || true
+    adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
     adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
     adb logcat -d -b crash | grep -E "Fatal signal|Abort message|libjvm.so" | cut -c1-180 | tail -15 || true
     echo "Failed Android check $test_case"
