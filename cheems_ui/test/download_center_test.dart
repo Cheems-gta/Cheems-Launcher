@@ -20,7 +20,12 @@ void main() {
     await input.writeAsBytes([1]);
     await expectLater(saveShaderPack(root,'1.21.1','fabric',input), throwsFormatException);
     await expectLater(saveShaderPack(root,'../','fabric',input), throwsFormatException);
-    await expectLater(saveShaderPack(root,'1.21.1','forge',input), throwsFormatException);
+    await expectLater(saveShaderPack(root,'1.21.2','forge',input), throwsFormatException);
+    for (final loader in ['forge','neoforge']) {
+      await saveShaderPack(root,'1.21.1',loader,input);
+      final pack=File('${root.path}/instances/1.21.1-$loader/shaderpacks/preset.zip');
+      expect(await pack.readAsBytes(), [1]);
+    }
     await saveShaderPack(root,'1.21.1','quilt',input);
     expect(await output.readAsBytes(), [80,75,3,4]);
   });
