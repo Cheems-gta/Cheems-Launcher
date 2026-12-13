@@ -2,7 +2,7 @@
 
 本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v32`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
-[上一版 Android 验证记录及已知问题](TEST-REPORT-31.md)
+[本版 Android 验证记录、画面异常与下载](TEST-REPORT-32.md) · [上一版记录](TEST-REPORT-31.md)
 
 ## 使用
 
