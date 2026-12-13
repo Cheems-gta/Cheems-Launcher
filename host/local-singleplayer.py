@@ -88,6 +88,14 @@ def join(pid,n):
             time.sleep(2)
         capture("create-world")
         print("World creation buttons",rows,flush=True)
+        if mode=="keyboard":
+            tap(384,65)
+            wait_ui("键盘输入")
+            capture("ime-open")
+            enter_text("Cheems")
+            assert click("写入")
+            time.sleep(3)
+            capture("ime-confirmed")
         tap(446,rows[-1] if rows and rows[-1]>620 else 666)
     else:
         capture("world-list")
@@ -101,6 +109,18 @@ def join(pid,n):
     wait_for(pid,"Builder joined the game",240)
     time.sleep(16)
     capture(f"joined-{n}")
+    if mode=="keyboard":
+        sprint=subprocess.Popen(["adb","shell","input","swipe","998","346","998","346","2200"])
+        time.sleep(.6)
+        capture("sprint-held")
+        assert sprint.wait(timeout=10)==0
+        time.sleep(.6)
+        capture("sprint-released")
+        tap(998,634)
+        time.sleep(3)
+        capture("inventory")
+        tap(102,65)
+        time.sleep(2)
     adb("input","swipe","205","525","205","444","1400")
     time.sleep(2)
     adb("input","swipe","515","370","754","387","550")
@@ -119,6 +139,7 @@ def join(pid,n):
     levels=adb("find",instance+"/saves","-name","level.dat").splitlines()
     assert len(levels)==1 and levels[0].endswith('/level.dat') and "Demo_World" not in levels[0]
     print("Saved ordinary world",levels[0],flush=True)
+    if mode=="keyboard": assert "Cheems" in levels[0], "World name did not receive keyboard input"
     capture(f"saved-{n}")
     ui["quit_game"](parent,n)
     return levels[0]

@@ -19,9 +19,10 @@ jobs:
           - realms
           - fresh
           - fabric
+          - keyboard
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49053150928'
+      BUILD_RUN: '49053484720'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -47,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.29 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.29.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -81,6 +82,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems29-${{ matrix.mode }}
+          name: cheems291-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

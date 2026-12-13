@@ -16,7 +16,7 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.29.apk
+adb install Cheems-Launcher-cheems.29.1.apk
 pkg=win.cheems.launcher.autonomous.v29
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
@@ -57,7 +57,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" =~ ^(fresh|download|local|fabric|multiplayer|realms|repeat|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" =~ ^(fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   if MODE="$test_case" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
