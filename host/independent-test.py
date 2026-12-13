@@ -32,9 +32,9 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v27"
+pkg = "win.cheems.launcher.autonomous.v28"
 mode = os.environ["MODE"]
-version = mode if mode[0].isdigit() else "1.20.1" if mode == "download" else "1.21.1"
+version = mode if mode[0].isdigit() else "1.21.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 log = instance + "/logs/latest.log"
 
@@ -147,8 +147,8 @@ def wait_ui(label, seconds=45):
         time.sleep(1)
     raise RuntimeError("Missing UI: " + label)
 
-def prepare_mod_loader():
-    wait_ui("CheemsDemo")
+def prepare_mod_loader(player="CheemsDemo"):
+    wait_ui(player)
     assert click("本地 Mod")
     wait_ui("导入 JAR")
     if mode == "quilt":
@@ -226,8 +226,15 @@ def shader_download():
     assert packages.lower().endswith(".zip") and not adb("ls", instance+"-quilt/shaderpacks")
     print("Verified shader ZIP in Fabric only",packages,flush=True)
 
-def download_game():
-    local_login()
+def download_game(before_login=False):
+    if before_login:
+        wait_ui("同意并继续")
+        assert click("同意并继续")
+        xml=wait_ui("离线登录")
+        assert "欢迎回来" in xml and "Builder" not in xml
+        capture("before-login")
+    else:
+        local_login()
     tap(44,169)
     wait_ui("游戏下载 (24)")
     wait_ui("推荐")
@@ -251,6 +258,8 @@ def download_game():
             raise RuntimeError("Download failed")
     else:
         raise RuntimeError("Download timeout")
+    if before_login:
+        return
     adb("input","keyevent","BACK")
     time.sleep(3)
     tap(44,108)
@@ -434,22 +443,23 @@ def run(number):
         time.sleep(3)
     raise RuntimeError("No game texture loading evidence")
 
-try:
-    if mode == "shader":
-        shader_download()
-    elif mode == "import":
-        offline_import()
-    else:
-        if mode == "download": download_game()
-        for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
-            run(number)
-finally:
-    capture("last")
-    print(adb("logcat", "-d", "-s", "CheemsInput:I"), flush=True)
-    logs = adb("logcat", "-d", "-t", "2500")
-    for line in logs.splitlines():
-        if re.search(r"FATAL EXCEPTION|Fatal signal|Caused by:|E AndroidRuntime: .*Exception|E AndroidRuntime: .*com.tungsten|UnsatisfiedLinkError|GLFW error",line):
-            print(line[:240])
-    for line in adb("tail", "-100", log).splitlines():
-        if re.search("ERROR|Exception|Quilt Loader|Failed to load required|OpenGL|Renderer|LWJGL|OutOfMemoryError|Stopping!|UnsatisfiedLinkError",line):
-            print(line[:160])
+if __name__ == "__main__":
+    try:
+        if mode == "shader":
+            shader_download()
+        elif mode == "import":
+            offline_import()
+        else:
+            if mode == "download": download_game()
+            for number in range(1, {"world": 2, "repeat": 10}.get(mode, 1) + 1):
+                run(number)
+    finally:
+        capture("last")
+        print(adb("logcat", "-d", "-s", "CheemsInput:I"), flush=True)
+        logs = adb("logcat", "-d", "-t", "2500")
+        for line in logs.splitlines():
+            if re.search(r"FATAL EXCEPTION|Fatal signal|Caused by:|E AndroidRuntime: .*Exception|E AndroidRuntime: .*com.tungsten|UnsatisfiedLinkError|GLFW error",line):
+                print(line[:240])
+        for line in adb("tail", "-100", log).splitlines():
+            if re.search("ERROR|Exception|Quilt Loader|Failed to load required|OpenGL|Renderer|LWJGL|OutOfMemoryError|Stopping!|UnsatisfiedLinkError",line):
+                print(line[:160])

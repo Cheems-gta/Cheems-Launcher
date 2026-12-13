@@ -1,0 +1,141 @@
+"""End-to-end local account tests on disposable emulators. No account fixtures."""
+from pathlib import Path
+import os
+import runpy
+import subprocess
+import time
+
+ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
+adb, capture, click, wait_ui, tap, wait_for, enter_text = [
+    ui[name] for name in ('adb','capture','click','wait_ui','tap','wait_for','enter_text')]
+pkg, instance, mode, log = [ui[name] for name in ('pkg','instance','mode','log')]
+parent = None
+
+def offline():
+    adb("cmd","connectivity","airplane-mode","enable")
+    adb("svc","wifi","disable")
+    adb("svc","data","disable")
+    assert adb("settings","get","global","airplane_mode_on") == "1"
+    print("Airplane mode enabled before launch", flush=True)
+
+def start_local(first):
+    global parent
+    if not first:
+        adb("mv", log, log + ".first")
+        adb("am","force-stop",pkg)
+        adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+        xml=wait_ui("Builder")
+        assert "离线单人" in xml
+        capture("restored-after-save")
+    parent = adb("pidof",pkg)
+    assert parent and click("开始游戏")
+    if first and mode in ("fresh","download"):
+        xml=wait_ui("创建并离线登录")
+        assert "验证并继续" not in xml and "创建并选择试玩档案" not in xml
+        capture("first-local-picker")
+        enter_text("Builder")
+        assert click("创建并离线登录")
+        print("Selected first local player after download offline",flush=True)
+    for step in range(65):
+        pid=adb("pidof",pkg+":game")
+        if pid: break
+        if step in (2,6,14): capture("preflight-"+str(step))
+        time.sleep(2)
+    assert pid and pid != parent
+    wait_for(pid,"Setting user: Builder",120)
+    wait_for(pid,"Created:",180)
+    time.sleep(19)
+    assert adb("pidof",pkg+":game")==pid
+    if mode=="fabric":
+        current_log=adb("cat",log)
+        assert "Fabric Loader 0.16.14" in current_log and "fabric-api 0.116.5+1.21.1" in current_log
+        assert "[Indigo] Registering Indigo renderer!" in current_log
+        print("Loaded Fabric 0.16.14 and Fabric API 0.116.5+1.21.1 on local account",flush=True)
+    return pid
+
+def buttons(xs):
+    raw=subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
+    offset=len(raw)-1280*720*4
+    assert offset in (12,16)
+    def grey(x,y):
+        i=offset+4*(1280*y+x)
+        rgb=raw[i:i+3]
+        return max(rgb)-min(rgb)<8 and 65<min(rgb)<161
+    rows=[]
+    for y in range(720):
+        if sum(grey(x,y) for x in xs) >= len(xs)*.67:
+            if not rows or y>rows[-1][-1]+4: rows.append([])
+            rows[-1].append(y)
+    return [(row[0]+row[-1])//2 for row in rows if 36<len(row)<66]
+
+def join(pid,n):
+    if mode=="fresh" and n==1:
+        capture("initial-game")
+        rows=buttons([359,379,410,531,570,710,780,844,905,916])
+        print("First-run buttons",rows,flush=True)
+        if not any(abs(r-354)<9 for r in rows):
+            if rows: tap(812,rows[-1])
+            else: tap(102,72)
+            time.sleep(8)
+    capture(f"menu-{n}")
+    tap(633,354)
+    time.sleep(8)
+    if n==1:
+        for i in range(28):
+            rows=buttons([258,309,349,464,536,570,692,735,820,906,974,1011])
+            if any(y>620 for y in rows): break
+            if i in (1,4,12): capture(f"creating-{i}")
+            time.sleep(2)
+        capture("create-world")
+        print("World creation buttons",rows,flush=True)
+        tap(446,rows[-1] if rows and rows[-1]>620 else 666)
+    else:
+        capture("world-list")
+        tap(532,148)
+        time.sleep(1)
+        capture("selected-world")
+        tap(406,594)
+    time.sleep(6)
+    capture(f"loading-{n}")
+    wait_for(pid,"Builder joined the game",240)
+    time.sleep(16)
+    capture(f"joined-{n}")
+    adb("input","swipe","205","525","205","444","1400")
+    time.sleep(2)
+    adb("input","swipe","515","370","754","387","550")
+    time.sleep(3)
+    capture(f"look-{n}")
+    tap(102,72)
+    time.sleep(4)
+    capture(f"pause-{n}")
+    assert ui["paused"](), "Missing pause menu"
+    for attempt in range(3):
+        adb("input","swipe","629","523","629","523","380")
+        time.sleep(4)
+        if "Stopping server" in adb("tail","-160",log) or not ui["paused"](): break
+    wait_for(pid,"All dimensions are saved",120)
+    time.sleep(15)
+    levels=adb("find",instance+"/saves","-name","level.dat").splitlines()
+    assert len(levels)==1 and levels[0].endswith('/level.dat') and "Demo_World" not in levels[0]
+    print("Saved ordinary world",levels[0],flush=True)
+    capture(f"saved-{n}")
+    ui["quit_game"](parent,n)
+    return levels[0]
+
+try:
+    if mode in ("download","fresh"):
+        ui["download_game"](before_login=True)
+    else:
+        ui["local_login"]()
+        if mode=="fabric": ui["prepare_mod_loader"]("Builder")
+    offline()
+    assert not adb("find",instance+"/saves","-name","level.dat")
+    path=join(start_local(True),1)
+    if mode=="local":
+        assert path==join(start_local(False),2)
+        print("Reopened and resaved the same ordinary world after restart",flush=True)
+finally:
+    capture("last")
+    for line in adb("tail","-80",log).splitlines():
+        if any(x in line for x in ["ERROR","Stopping!","Preparing level","Starting integrated","Preparing spawn"]):
+            print(line[:180],flush=True)

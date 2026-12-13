@@ -13,16 +13,17 @@ test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
 adb shell getconf PAGE_SIZE
-adb install Cheems-Launcher-cheems.27.apk
-pkg=win.cheems.launcher.autonomous.v27
+adb install Cheems-Launcher-cheems.28.apk
+pkg=win.cheems.launcher.autonomous.v28
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
-if [[ "$MODE" == download ]]; then version=1.20.1; fi
+
 if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
 for release in ${version//_/ }; do
   mkdir -p "$RUNNER_TEMP/data/instances/$release"
+  if [[ "$MODE" == fresh ]]; then continue; fi
   printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
 done
 if [[ "$MODE" == quilt ]]; then
@@ -41,7 +42,7 @@ if [[ "$MODE" == fabric || "$MODE" == import ]]; then
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/fabric-api.jar
 fi
 tar cf - -C "$RUNNER_TEMP/data" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
-if [[ "$MODE" == world || "$MODE" == import ]]; then
+if [[ "$MODE" == local || "$MODE" == world || "$MODE" == import ]]; then
   adb shell cmd connectivity airplane-mode enable
   adb shell svc wifi disable
   adb shell svc data disable
@@ -52,7 +53,9 @@ for test_case in ${MODE//_/ }; do
   echo "Begin Android check $test_case"
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
-  if MODE="$test_case" python3 host/independent-test.py; then
+  test_script=host/independent-test.py
+  if [[ "$MODE" =~ ^(fresh|download|local|fabric)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if MODE="$test_case" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
     echo "Failed Android check $test_case"
