@@ -16,7 +16,7 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.31.apk
+adb install Cheems-Launcher-cheems.31.1.apk
 pkg=win.cheems.launcher.autonomous.v31
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
@@ -44,6 +44,12 @@ if [[ "$MODE" == forge* || "$MODE" == neo ]]; then
   name=ProjectE-$version-PE$ver.jar
   curl -fsSL --retry 3 "https://mediafilez.forgecdn.net/files/$id/$name" -o "$dest/mods/$name"
   echo "$digest  $dest/mods/$name" | sha256sum -c -
+fi
+if [[ "$MODE" == iris ]]; then
+  dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
+  mkdir -p "$dest/shaderpacks"
+  cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
+  python3 host/test-shader.py "$dest/shaderpacks/CheemsTest.zip"
 fi
 if [[ "$MODE" == quilt ]]; then
   mkdir -p "$RUNNER_TEMP/data/instances/1.21.1-quilt"
@@ -73,11 +79,12 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" == 1.* || "$MODE" =~ ^(forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == 1.* || "$MODE" =~ ^(iris|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   if MODE="$test_case" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
     sleep 7
+    mkdir -p "evidence/$test_case"
     adb shell "tail -50 $base/files/instances/*/cheems-install.log" || true
     adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
     adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
@@ -85,5 +92,7 @@ for test_case in ${MODE//_/ }; do
     echo "Failed Android check $test_case"
     failed=1
   fi
+  adb logcat -d -s CheemsRenderer:I | tail -5 || true
+  export RESUME_CHEEMS=1
 done
 exit "$failed"

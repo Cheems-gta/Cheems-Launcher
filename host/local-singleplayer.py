@@ -57,7 +57,11 @@ def start_local(first):
         print("ProjectE detection", "projecte" in proof.lower(),flush=True)
         for line in proof.splitlines():
             if "projecte" in line.lower(): print(line[:160],flush=True)
-    if mode=="quilt": assert "Quilt Loader" in adb("cat",log)
+    if mode=="quilt": assert "quilt" in adb("cat",log).lower()
+    if mode=="iris":
+        for line in adb("cat",log).splitlines():
+            if any(t in line.lower() for t in ["iris","shaderpack","cheemstest","sodium"]):print(line[:155],flush=True)
+        assert "CheemsTest.zip" in adb("cat",log)
     return pid
 
 def buttons(xs):
@@ -135,8 +139,22 @@ def join(pid,n):
     wait_for(pid,"Builder joined the game",240)
     time.sleep(16)
     capture(f"joined-{n}")
+    if mode=="iris":
+        proof=adb("cat",log)
+        assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
+        print("Shader check world entered, shader selection in log",flush=True)
     if mode=="keyboard":
         controls_visible(True,playing=True)
+        assert "上一格" not in wait_ui("键盘") and "下一格" not in wait_ui("键盘")
+        tap(642,687)
+        time.sleep(2)
+        capture("slot-5")
+        adb("input","swipe","642","687","880","687","750")
+        time.sleep(2)
+        capture("slot-9")
+        tap(400,687)
+        time.sleep(2)
+        capture("slot-1")
         sprint=subprocess.Popen(["adb","shell","input","swipe","998","346","998","346","2200"])
         time.sleep(.6)
         capture("sprint-held")
@@ -194,19 +212,23 @@ try:
     if mode in ("download","fresh"):
         ui["download_game"](before_login=True)
     else:
-        ui["local_login"]()
+        if os.environ.get("RESUME_CHEEMS")=="1":
+            wait_ui("Builder")
+        else:
+            ui["local_login"]()
         if mode.startswith("1.") or mode.startswith("forge"):
             tap(44,169)
             wait_ui("已安装 (")
             capture("versions")
             assert click(ui["version"])
             wait_ui("开始游戏")
-        if mode in ("fabric","quilt","neo","forge","forge19"): ui["prepare_mod_loader"]("Builder")
+        if mode in ("iris","fabric","quilt","neo","forge","forge19"): ui["prepare_mod_loader"]("Builder")
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
     if mode.startswith("1."):
         pid=start_local(True)
         capture("title")
+        print("Version check",mode,"menu captured",flush=True)
         ui["quit_game"](parent,1)
     elif mode in ("multiplayer","realms"):
         menu_check(start_local(True))

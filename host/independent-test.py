@@ -38,6 +38,7 @@ version = mode if mode[0].isdigit() else "1.21.1"
 if mode=="forge": version="1.20.1"
 if mode=="forge19": version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
+if mode=="iris": instance+="-fabric"
 if mode in ("neo","forge","forge19"): instance += "-neoforge" if mode=="neo" else "-forge"
 log = instance + "/logs/latest.log"
 
@@ -171,6 +172,26 @@ def prepare_mod_loader(player="CheemsDemo"):
         assert click("准备并启用 Fabric")
         wait_ui("已启用 Fabric",120)
     capture(mode+"-ready")
+    if mode=="iris":
+        assert click("管理光影")
+        wait_ui("安装 Iris 和依赖")
+        assert click("安装 Iris 和依赖")
+        wait_ui("确认安装")
+        assert click("确认安装")
+        wait_ui("已检测到 Iris",150)
+        capture("shader-ready")
+        assert click("启用")
+        wait_ui("已选择 CheemsTest.zip")
+        capture("shader-selected")
+        assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")
+        assert click("关闭光影")
+        wait_ui("光影已关闭")
+        assert "enableShaders=false" in adb("cat",instance+"/config/iris.properties")
+        assert click("启用")
+        wait_ui("已选择 CheemsTest.zip")
+        print("Shader check Iris installed, pack enabled, disabled and reselected",flush=True)
+        adb("input","keyevent","BACK")
+        wait_ui("导入 JAR")
     adb("cmd", "connectivity", "airplane-mode", "enable")
     adb("svc","wifi","disable")
     adb("svc","data","disable")
@@ -317,6 +338,14 @@ def import_from_downloads(directory):
     capture("import-list")
     assert adb("sha256sum",path).startswith("0e66918a77abbfac7b564e7002e608fe7d3213c773f05844166032e7eae9569c")
     print("Offline Android picker imported the Fabric mod",flush=True)
+    assert click("停用")
+    wait_ui("已停用")
+    assert adb("ls",path+".disabled") and not adb("ls",path)
+    capture("disabled")
+    assert click("启用")
+    time.sleep(2)
+    assert adb("ls",path) and not adb("ls",path+".disabled")
+    print("Mod toggle restored original JAR",flush=True)
 
 def run(number):
     if number > 1:
