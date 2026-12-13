@@ -38,10 +38,10 @@ for url, expected, version in re.findall(
         """var trial=LaunchArguments.resolve(args,fields,"trial");
     assert trial.contains("--demo") && !trial.contains("--xuid") && trial.contains("--disableMultiplayer");
     var owned=LaunchArguments.resolve(args,fields,"owned");
-    assert !owned.contains("--demo") && owned.contains("--disableMultiplayer");
+    assert !owned.contains("--demo") && !owned.contains("--disableMultiplayer") && owned.contains("--disableChat");
     assert owned.get(owned.indexOf("--gameDir")+1).equals(fields.get("game_directory"));
     var local=LaunchArguments.resolve(args,fields,"local");
-    assert !local.contains("--demo") && local.contains("--disableMultiplayer") && local.contains("--disableChat");
+    assert !local.contains("--demo") && !local.contains("--disableMultiplayer") && local.contains("--disableChat");
     assert !local.contains("--xuid") && local.contains("ExampleUser");
     fields.put("auth_access_token","synthetic");
     fields.put("auth_xuid","00000");

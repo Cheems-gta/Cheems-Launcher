@@ -71,7 +71,7 @@ void main() {
     expect(plan.androidArguments(null, profile)['loader'], isEmpty);
     expect(plan.argumentsForOffline(profile), [
       '--username','TestPlayer','--uuid',profile.profileId,'--accessToken','0',
-      '--userType','legacy','--disableMultiplayer','--disableChat',
+      '--userType','legacy','--disableChat',
     ]);
     expect(OfflineGameProfile.restore(profile.encode())?.playerName,profile.playerName);
     expect(OfflineGameProfile.restore('TestPlayer'),isNull);
@@ -80,7 +80,8 @@ void main() {
     expect(args['mode'], 'owned');
     expect(args['instance'], endsWith('/instances/1.21.1-fabric'));
     expect(plan.argumentsForOffline(named), isNot(contains('--demo')));
-    expect(plan.argumentsForOffline(named), containsAll(['Miner123',profile.profileId,'--disableMultiplayer']));
+    expect(plan.argumentsForOffline(named), containsAll(['Miner123',profile.profileId,'--disableChat']));
+    expect(plan.argumentsForOffline(named),isNot(contains('--disableMultiplayer')));
     await BrowserSignIn.signOut(prefs);
     expect(BrowserSignIn.offlineProfile(prefs), isNull);
     await expectLater(BrowserSignIn.switchToOffline(prefs), throwsA(isA<AuthFailure>()));
@@ -94,7 +95,8 @@ void main() {
       expect((offline['fields'] as Map)['auth_access_token'],'0');
     }
     expect(plan.argumentsForOffline(independent),isNot(contains('--demo')));
-    expect(plan.argumentsForOffline(independent),containsAll(['Builder','--disableMultiplayer','--disableChat']));
+    expect(plan.argumentsForOffline(independent),containsAll(['Builder','--disableChat']));
+    expect(plan.argumentsForOffline(independent),isNot(contains('--disableMultiplayer')));
     await BrowserSignIn.selectTrial(prefs, 'OtherName');
     final local = BrowserSignIn.offlineProfile(prefs)!;
     expect(local.playerName, 'OtherName');

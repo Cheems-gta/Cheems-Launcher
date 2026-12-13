@@ -47,7 +47,8 @@ class AndroidLaunchPlan {
   List<String> argumentsForOffline(OfflineGameProfile profile) => [
     ..._resolveArguments(profile, accessToken: '0', clientId: '', userType: 'legacy'),
     if (profile.demo) '--demo',
-    '--disableMultiplayer', '--disableChat',
+    if (profile.demo) '--disableMultiplayer',
+    '--disableChat',
   ];
 
   Map<String,String> _fields(OfflineGameProfile profile, {

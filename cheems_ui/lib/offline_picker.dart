@@ -65,7 +65,7 @@ class _OfflinePickerState extends State<OfflinePicker> {
           ],
           Text(widget.trial ? '试玩档案' : '本地玩家档案', style: Theme.of(context).textTheme.titleMedium),
           Text(widget.trial ? '仅进入官方限时试玩。'
-              : '使用已获授权的 Java 版离线玩单人和已安装的 Mod，无需微软登录。每个本地昵称有独立玩家 ID，不用于正版联机。'),
+              : '使用已获授权的 Java 版离线玩单人和已安装的 Mod，无需微软登录。本地昵称有独立玩家 ID。正版服务器与 Realms 请用微软登录。'),
           const SizedBox(height: 12),
           TextField(controller: name, textInputAction: TextInputAction.done,
             autocorrect: false, enableSuggestions: false, onSubmitted: (_) => create(),

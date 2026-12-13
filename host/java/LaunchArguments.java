@@ -35,9 +35,12 @@ final class LaunchArguments {
             arguments.add(new StringArgument(t));
         }
         arguments.add(feature("is_demo_user", "--demo"));
-        arguments.add(feature("offline", "--disableMultiplayer", "--disableChat"));
+        // Leave local menu availability to Minecraft. Do not add online credentials.
+        arguments.add(feature("singleplayer_only", "--disableMultiplayer"));
+        arguments.add(feature("offline", "--disableChat"));
         Map<String, Boolean> features = new HashMap<>();
         features.put("is_demo_user", trial);
+        features.put("singleplayer_only", trial);
         features.put("offline", offline);
         List<String> result = Arguments.parseArguments(arguments, keys, features);
         if (result.stream().anyMatch(s -> s.contains("${"))) throw new IllegalArgumentException("Unknown launch field");
