@@ -55,6 +55,7 @@ def start_local(first):
         proof=adb("cat",log)+"\n"+adb("cat",instance+"/logs/debug.log")
         capture("loader-title")
         print("ProjectE detection", "projecte" in proof.lower(),flush=True)
+        assert "projecte" in proof.lower()
         for line in proof.splitlines():
             if "projecte" in line.lower(): print(line[:160],flush=True)
     if mode=="quilt": assert "quilt" in adb("cat",log).lower()
@@ -107,7 +108,8 @@ def join(pid,n):
         capture("menu-expanded")
         tap(1190,65)
         controls_visible(False)
-    tap(633,354)
+    # NeoForge adds a Mods row, moving Singleplayer up by 45 pixels at scale 3.
+    tap(633,309 if mode=="neo" else 354)
     time.sleep(8)
     if n==1:
         for i in range(28):
@@ -178,8 +180,13 @@ def join(pid,n):
     time.sleep(4)
     capture(f"pause-{n}")
     assert ui["paused"](), "Missing pause menu"
+    # Probe the faces on each side of Save and Quit, avoiding text.
+    # Forge inserts an extra Mods row at the old Save location.
+    rows=buttons([361,378,396,413,430,850,870,890,903,925])
+    print("Pause rows",rows,flush=True)
+    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") else 523))
     for attempt in range(3):
-        adb("input","swipe","629","523","629","523","380")
+        adb("input","swipe","629",save,"629",save,"380")
         time.sleep(4)
         if "Stopping server" in adb("tail","-160",log) or not ui["paused"](): break
     wait_for(pid,"All dimensions are saved",120)

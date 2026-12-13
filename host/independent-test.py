@@ -113,13 +113,13 @@ def quit_game(parent, number):
                 if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
                     total+=1
         return total
-    quit_y = max([606,534], key=score)
+    quit_y = max([624] if mode=="neo" else [606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
     if score(quit_y) < 15 and mode.startswith('1.'):
         time.sleep(12)
         capture("delayed-menu")
         raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
-        quit_y = max([606,534],key=score)
+        quit_y = max([624] if mode=="neo" else [606,534],key=score)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
