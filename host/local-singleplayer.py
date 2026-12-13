@@ -91,7 +91,7 @@ def join(pid,n):
         tap(446,rows[-1] if rows and rows[-1]>620 else 666)
     else:
         capture("world-list")
-        tap(532,148)
+        tap(532,205)  # Center of the first existing world row below the search bar.
         time.sleep(1)
         capture("selected-world")
         tap(406,594)
@@ -122,6 +122,22 @@ def join(pid,n):
     ui["quit_game"](parent,n)
     return levels[0]
 
+def menu_check(pid):
+    # Both probes are offline. Never join a server, dismiss a warning or supply credentials.
+    title_x=[355,385,408,440,516,810,835,896,922]
+    def title():
+        rows=buttons(title_x)
+        return all(any(abs(y-r)<10 for r in rows) for y in (354,426,498))
+    capture("title")
+    initially_active = title()
+    tap(604,426 if mode=="multiplayer" else 498)
+    time.sleep(6)
+    capture(mode+"-opened")
+    assert adb("pidof",pkg+":game")==pid
+    assert initially_active, "Missing active menu rows"
+    assert not title(), "Still on title screen"
+    print("Opened menu",mode,"offline",flush=True)
+
 try:
     if mode in ("download","fresh"):
         ui["download_game"](before_login=True)
@@ -130,7 +146,10 @@ try:
         if mode=="fabric": ui["prepare_mod_loader"]("Builder")
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
-    path=join(start_local(True),1)
+    if mode in ("multiplayer","realms"):
+        menu_check(start_local(True))
+    else:
+        path=join(start_local(True),1)
     if mode=="local":
         assert path==join(start_local(False),2)
         print("Reopened and resaved the same ordinary world after restart",flush=True)

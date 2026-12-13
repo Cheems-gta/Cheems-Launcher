@@ -13,12 +13,13 @@ jobs:
       matrix:
         mode:
           - local
-          - download
+          - multiplayer
+          - realms
           - fresh
           - fabric
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49047968288'
+      BUILD_RUN: '49049400492'
     runs-on: ubuntu-latest
     timeout-minutes: 48
     steps:
@@ -43,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.28 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.28.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -61,6 +62,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems28-${{ matrix.mode }}
+          name: cheems281-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

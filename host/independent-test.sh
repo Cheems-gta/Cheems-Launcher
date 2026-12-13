@@ -13,7 +13,7 @@ test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
 adb shell getconf PAGE_SIZE
-adb install Cheems-Launcher-cheems.28.apk
+adb install Cheems-Launcher-cheems.28.1.apk
 pkg=win.cheems.launcher.autonomous.v28
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
@@ -54,7 +54,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" =~ ^(fresh|download|local|fabric)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" =~ ^(fresh|download|local|fabric|multiplayer|realms)$ ]]; then test_script=host/local-singleplayer.py; fi
   if MODE="$test_case" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
