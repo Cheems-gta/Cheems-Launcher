@@ -21,7 +21,7 @@ def offline():
 def start_local(first):
     global parent
     if not first:
-        adb("mv", log, log + ".first")
+        adb("mv", log, log + ".previous")
         adb("am","force-stop",pkg)
         adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
         xml=wait_ui("Builder")
@@ -36,14 +36,14 @@ def start_local(first):
         enter_text("Builder")
         assert click("创建并离线登录")
         print("Selected first local player after download offline",flush=True)
-    for step in range(65):
+    for step in range(220 if mode=="arm" else 65):
         pid=adb("pidof",pkg+":game")
         if pid: break
         if step in (2,6,14): capture("preflight-"+str(step))
         time.sleep(2)
     assert pid and pid != parent
-    wait_for(pid,"Setting user: Builder",120)
-    wait_for(pid,"Created:",180)
+    wait_for(pid,"Setting user: Builder",540 if mode=="arm" else 120)
+    wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
     assert adb("pidof",pkg+":game")==pid
     if mode=="fabric":
@@ -94,7 +94,8 @@ def join(pid,n):
         tap(532,205)  # Center of the first existing world row below the search bar.
         time.sleep(1)
         capture("selected-world")
-        tap(406,594)
+        # Tap the play arrow in the saved world's thumbnail, clear of virtual keys.
+        tap(287,204)
     time.sleep(6)
     capture(f"loading-{n}")
     wait_for(pid,"Builder joined the game",240)
@@ -148,6 +149,13 @@ try:
     assert not adb("find",instance+"/saves","-name","level.dat")
     if mode in ("multiplayer","realms"):
         menu_check(start_local(True))
+    elif mode in ("repeat","arm"):
+        for number in range(1, 11 if mode=="repeat" else 2):
+            pid=start_local(number==1)
+            if mode=="arm": time.sleep(50)
+            capture(f"menu-{number}")
+            assert adb("pidof",pkg+":game")==pid
+            ui["quit_game"](parent,number)
     else:
         path=join(start_local(True),1)
     if mode=="local":

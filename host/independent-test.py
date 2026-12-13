@@ -8,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 
 def adb(*args):
-    return subprocess.run(["adb", "shell", *args], capture_output=True, timeout=30, text=True).stdout.strip()
+    return subprocess.run(["adb", "shell", *args], capture_output=True, timeout=90 if os.environ.get("MODE")=="arm" else 30, text=True).stdout.strip()
 
 def capture(name):
     output = Path("evidence") / mode
@@ -32,7 +32,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v28"
+pkg = "win.cheems.launcher.autonomous.v29"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
@@ -139,6 +139,7 @@ def quit_game(parent, number):
     raise RuntimeError("Did not return to Cheems after clicking Quit")
 
 def wait_ui(label, seconds=45):
+    if mode == "arm": seconds *= 4
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         adb("uiautomator", "dump", "/sdcard/wait.xml")

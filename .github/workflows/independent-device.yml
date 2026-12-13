@@ -12,6 +12,8 @@ jobs:
       max-parallel: 13
       matrix:
         mode:
+          - arm
+          - repeat
           - local
           - multiplayer
           - realms
@@ -19,8 +21,8 @@ jobs:
           - fabric
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49049400492'
-    runs-on: ubuntu-latest
+      BUILD_RUN: '49053150928'
+    runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +30,7 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+          architecture: ${{ matrix.mode == 'arm' && 'arm64' || 'x64' }}
           cache: true
       - name: Stage verified game files for offline cases only
         working-directory: cheems_ui
@@ -44,14 +47,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.28.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.29 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
           cp "$RUNNER_TEMP/download-$i/"{*.apk,SHA256SUMS} .
-          sha256sum -c SHA256SUMS
-      - run: sudo chmod a+rw /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+          if [[ "$MODE" == arm ]]; then shasum -a 256 -c SHA256SUMS; else sha256sum -c SHA256SUMS; fi
+      - if: matrix.mode == 'arm'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+          COPYFILE_DISABLE: "1"
+        with:
+          api-level: '37.0'
+          arch: arm64-v8a
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 12288M
+          emulator-boot-timeout: 900
+          emulator-options: -accel off -no-snapshot -no-window -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none
+          script: bash host/independent-test.sh
+      - if: matrix.mode != 'arm'
+        run: sudo chmod a+rw /dev/kvm
+      - if: matrix.mode != 'arm'
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: '37.0'
           arch: x86_64
@@ -62,6 +81,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems281-${{ matrix.mode }}
+          name: cheems29-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore
