@@ -16,8 +16,8 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.29.1.apk
-pkg=win.cheems.launcher.autonomous.v29
+adb install Cheems-Launcher-cheems.30.apk
+pkg=win.cheems.launcher.autonomous.v30
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"

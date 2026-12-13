@@ -32,7 +32,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v29"
+pkg = "win.cheems.launcher.autonomous.v30"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")

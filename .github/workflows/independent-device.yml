@@ -12,7 +12,8 @@ jobs:
       max-parallel: 13
       matrix:
         mode:
-          - arm
+          # ARM64 requires a host that can boot the API 37 image. Two macOS TCG runs timed out.
+          # - arm
           - repeat
           - local
           - multiplayer
@@ -22,7 +23,7 @@ jobs:
           - keyboard
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49053484720'
+      BUILD_RUN: '49076597563'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -48,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.29.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.30 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -82,6 +83,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems291-${{ matrix.mode }}
+          name: cheems30-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

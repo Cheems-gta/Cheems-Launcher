@@ -68,6 +68,17 @@ def buttons(xs):
             rows[-1].append(y)
     return [(row[0]+row[-1])//2 for row in rows if 36<len(row)<66]
 
+def controls_visible(expanded,playing=False):
+    xml = wait_ui("疾跑" if expanded else "按键",15)
+    assert all(label in xml for label in ("Esc","键盘"))
+    for label in ("攻击","交互","疾跑","跳跃","潜行","背包","移动摇杆"):
+        assert (label in xml) == expanded, label
+    if playing:
+        assert "按键" not in xml and "收起" not in xml
+    else:
+        assert ("收起" if expanded else "按键") in xml
+    print("Controls visible",expanded,"in gameplay" if playing else "in menu",flush=True)
+
 def join(pid,n):
     if mode=="fresh" and n==1:
         capture("initial-game")
@@ -78,6 +89,13 @@ def join(pid,n):
             else: tap(102,72)
             time.sleep(8)
     capture(f"menu-{n}")
+    if mode=="keyboard":
+        controls_visible(False)
+        tap(1190,65)
+        controls_visible(True)
+        capture("menu-expanded")
+        tap(1190,65)
+        controls_visible(False)
     tap(633,354)
     time.sleep(8)
     if n==1:
@@ -102,14 +120,16 @@ def join(pid,n):
         tap(532,205)  # Center of the first existing world row below the search bar.
         time.sleep(1)
         capture("selected-world")
-        # Tap the play arrow in the saved world's thumbnail, clear of virtual keys.
-        tap(287,204)
+        # This part of Play Selected World was previously intercepted by the stick.
+        controls_visible(False)
+        tap(238,592)
     time.sleep(6)
     capture(f"loading-{n}")
     wait_for(pid,"Builder joined the game",240)
     time.sleep(16)
     capture(f"joined-{n}")
     if mode=="keyboard":
+        controls_visible(True,playing=True)
         sprint=subprocess.Popen(["adb","shell","input","swipe","998","346","998","346","2200"])
         time.sleep(.6)
         capture("sprint-held")
@@ -119,8 +139,11 @@ def join(pid,n):
         tap(998,634)
         time.sleep(3)
         capture("inventory")
+        controls_visible(False)
         tap(102,65)
         time.sleep(2)
+        controls_visible(True,playing=True)
+        capture("resumed")
     adb("input","swipe","205","525","205","444","1400")
     time.sleep(2)
     adb("input","swipe","515","370","754","387","550")
