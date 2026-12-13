@@ -14,7 +14,7 @@ def capture(name):
     output = Path("evidence") / mode
     output.mkdir(exist_ok=True)
     with (output / (name+".png")).open("wb") as file:
-        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=file, check=True)
+        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=file, check=True,timeout=20)
 
 def click(label):
     adb("uiautomator", "dump", "/sdcard/screen.xml")
@@ -38,7 +38,7 @@ version = mode if mode[0].isdigit() else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
 if mode=="forge19": version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
-if mode=="iris": instance+="-fabric"
+if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 log = instance + "/logs/latest.log"
 
@@ -190,8 +190,8 @@ def prepare_mod_loader(player="CheemsDemo"):
         assert click("准备并启用 Fabric")
         wait_ui("已启用 Fabric",120)
     capture(mode+"-ready")
-    if mode in ("iris","oculus"):
-        engine=mode.title()
+    if mode in ("iris","oculus","clean"):
+        engine="Iris" if mode=="clean" else mode.title()
         assert click("管理光影")
         wait_ui(f"安装 {engine} 和依赖")
         assert click(f"安装 {engine} 和依赖")
@@ -202,10 +202,10 @@ def prepare_mod_loader(player="CheemsDemo"):
         assert click("启用")
         wait_ui("已选择 CheemsTest.zip")
         capture("shader-selected")
-        assert "enableShaders=true" in adb("cat",instance+f"/config/{mode}.properties")
+        assert "enableShaders=true" in adb("cat",instance+f"/config/{engine.lower()}.properties")
         assert click("关闭光影")
         wait_ui("光影已关闭")
-        assert "enableShaders=false" in adb("cat",instance+f"/config/{mode}.properties")
+        assert "enableShaders=false" in adb("cat",instance+f"/config/{engine.lower()}.properties")
         assert click("启用")
         wait_ui("已选择 CheemsTest.zip")
         print(f"Shader check {engine} installed, pack enabled, disabled and reselected",flush=True)
@@ -220,7 +220,12 @@ def prepare_mod_loader(player="CheemsDemo"):
         import_from_downloads(instance)
         assert click("关闭")
     time.sleep(1)
-    adb("input","keyevent","BACK")
+    if mode=="clean":
+        assert click("原版 · 不加载 Mod 和光影")
+        wait_ui("原版 · 切换加载器")
+        capture("vanilla-selected")
+    else:
+        adb("input","keyevent","BACK")
     wait_ui("开始游戏")
 
 def enter_text(value):

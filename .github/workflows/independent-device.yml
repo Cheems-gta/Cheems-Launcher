@@ -11,11 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode:
-          - iris
-          - oculus
-          - 1.21.8
-          - 1.21.11
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[isolated]') && '["clean","1.21.11"]' || '["keyboard","clean","local","neo","forge","forge19","forge21","fabric","quilt","iris","oculus","1.19_1.20.1_1.21.1","1.19.1_1.20.2_1.21.2","1.19.2_1.20.3_1.21.3","1.19.3_1.20.4_1.21.4","1.19.4_1.20.5_1.21.6_1.21.9","1.20.6_1.21.7_1.21.10","1.20_1.21","1.21.5_1.21.8","1.21.11"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '49112457049'
@@ -70,17 +66,17 @@ jobs:
         run: sudo chmod a+rw /dev/kvm
       - if: matrix.mode != 'arm'
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: ${{ matrix.mode == '1.21.11' && 10 || 36 }}
         with:
           api-level: '37.0'
           arch: x86_64
           target: google_apis
-          emulator-options: -no-window -no-snapshot -no-boot-anim -noaudio -gpu swangle -camera-back none
           ram-size: 6144M
           disk-size: 12288M
           script: bash host/independent-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems321-swangle-${{ matrix.mode }}
+          name: cheems321-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

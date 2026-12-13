@@ -257,7 +257,13 @@ try:
             capture("versions")
             assert click(ui["version"])
             wait_ui("开始游戏")
-        if mode in ("iris","fabric","quilt","neo","forge","forge19","forge21","oculus"): ui["prepare_mod_loader"]("Builder")
+        if mode in ("clean","iris","fabric","quilt","neo","forge","forge19","forge21","oculus"): ui["prepare_mod_loader"]("Builder")
+        if mode=="clean":
+            modded=instance
+            instance=instance.removesuffix("-fabric")
+            log=instance+"/logs/latest.log"
+            ui["wait_for"].__globals__["log"]=log
+            ui["quit_game"].__globals__["log"]=log
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
     if mode.startswith("1."):
@@ -276,6 +282,14 @@ try:
             ui["quit_game"](parent,number)
     else:
         path=join(start_local(True),1)
+    if mode=="clean":
+        recorded=adb("cat",log)
+        assert "Builder joined the game" in recorded
+        assert not any(s in recorded.lower() for s in ("fabric loader","iris shaders","cheemstest.zip","sodium-fabric"))
+        assert "enableShaders=true" in adb("cat",modded+"/config/iris.properties")
+        assert "iris-fabric" in adb("ls",modded+"/mods")
+        assert not adb("find",instance+"/mods","-name","*.jar")
+        print("Shader check vanilla save isolated; enabled shader and mod files retained in Fabric",flush=True)
     if mode=="local":
         assert path==join(start_local(False),2)
         print("Reopened and resaved the same ordinary world after restart",flush=True)

@@ -53,7 +53,7 @@ if [[ "$MODE" == forge21 || "$MODE" == oculus ]]; then
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
   if [[ "$MODE" == oculus ]]; then python3 host/test-shader.py "$dest/shaderpacks/CheemsTest.zip";fi
 fi
-if [[ "$MODE" == iris ]]; then
+if [[ "$MODE" == iris || "$MODE" == clean ]]; then
   dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
   mkdir -p "$dest/shaderpacks"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
@@ -87,13 +87,16 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" == 1.* || "$MODE" =~ ^(iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
-  if MODE="$test_case" timeout -k 15s 675s python3 "$test_script"; then
+  if [[ "$MODE" == 1.* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  wait_limit=675
+  if [[ "$test_case" == 1.21.11 ]]; then wait_limit=220; fi
+  if MODE="$test_case" timeout -k 8s "$wait_limit" python3 "$test_script"; then
     echo "Passed Android check $test_case"
   else
     sleep 7
     mkdir -p "evidence/$test_case"
     timeout 15s adb shell "tail -100 $base/files/instances/*/logs/latest.log" | grep -Ei 'mod resolution|shader|sodium|oculus|embeddium|OpenGL|renderer|vulkan|Caused by:|shaderpack' | cut -c1-175 | tail -35 || true
+    timeout -k 2s 8s adb shell "getprop sys.boot_completed; pidof '$pkg:game'" || true
     timeout 15s adb shell "tail -50 $base/files/instances/*/cheems-install.log" || true
     timeout 15s adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
     timeout 18s adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
