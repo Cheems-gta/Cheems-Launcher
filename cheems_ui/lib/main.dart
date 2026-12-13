@@ -177,6 +177,8 @@ class _LauncherHomeState extends State<LauncherHome> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ModCenter(
         gameVersion: version.id, initialLoader: loader)));
+    final prefs=await SharedPreferences.getInstance();
+    if(mounted)setState(()=>loader=activeLoader(prefs,version.id));
   }
 
   @override

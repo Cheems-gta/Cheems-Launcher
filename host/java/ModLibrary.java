@@ -38,6 +38,11 @@ final class ModLibrary {
     static Object handle(File root, String method, Map<String, Object> arguments) throws Exception {
         String game = segment((String) arguments.get("game"));
         File base = new File(root, "mod-library/" + game);
+        if (method.equals("shaders") || method.equals("selectShader") || method.equals("removeShader")) {
+            String loader = segment((String) arguments.get("loader"));
+            if (entry(game,loader) <= 0) throw new IOException("此实例无法加载光影");
+            return ShaderPacks.handle(modDirectory(root,game,loader).getParentFile(), loader,method,(String)arguments.get("name"));
+        }
         if (method.equals("list")) {
             List<String> entries = new ArrayList<>();
             java.util.Set<String> loaders = new java.util.HashSet<>();
@@ -46,20 +51,28 @@ final class ModLibrary {
             for (String type : new String[]{"fabric","quilt","forge","neoforge"}) if (entry(game,type) > 0) loaders.add(type);
             for (String loader : loaders) {
                 File folder = modDirectory(root, game, segment(loader));
-                File[] jars = folder.listFiles(f -> f.isFile() && f.getName().endsWith(".jar"));
+                File[] jars = folder.listFiles(f -> f.isFile() && (f.getName().endsWith(".jar") || f.getName().endsWith(".jar.disabled")));
                 if (jars != null) for (File jar : jars) entries.add(loader + "/" + jar.getName());
             }
             Collections.sort(entries);
             return entries;
         }
-        if (method.equals("remove")) {
+        if (method.equals("remove") || method.equals("toggle")) {
             String name = (String) arguments.get("name");
             String[] parts = name.split("/", -1);
             if (parts.length != 2) throw new IOException("无效的模组路径");
             File folder = modDirectory(root, game, segment(parts[0]));
-            File jar = new File(folder, parts[1]).getCanonicalFile();
-            if (!jar.getParentFile().equals(folder) || !jar.getName().endsWith(".jar") || !jar.isFile())
-                throw new IOException("找不到这个 Mod");
+            File jar = new File(folder, parts[1]);
+            boolean disabled = parts[1].endsWith(".jar.disabled");
+            if (!jar.equals(jar.getCanonicalFile()) || !jar.getParentFile().equals(folder) ||
+                    (!disabled && !parts[1].endsWith(".jar")) || !jar.isFile()) throw new IOException("找不到这个 Mod");
+            if (method.equals("toggle")) {
+                String next = disabled ? parts[1].substring(0,parts[1].length()-9) : parts[1]+".disabled";
+                File target = new File(folder,next);
+                if (Files.exists(target.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) throw new IOException("已存在同名 Mod");
+                Files.move(jar.toPath(),target.toPath());
+                return parts[0]+"/"+next;
+            }
             Files.delete(jar.toPath());
             return true;
         }
@@ -89,6 +102,9 @@ final class ModLibrary {
                     if (!valid) throw new IOException("模组声明与所选加载器不符");
                 }
                 File target = new File(destination, source.getName());
+                if (new File(destination,source.getName()+".disabled").exists())
+                    throw new IOException("已停用此 Mod，请在管理 Mod 中重新启用");
+                if (!target.equals(target.getCanonicalFile())) throw new IOException("无效的模组路径");
                 if (target.exists()) {
                     if (!Arrays.equals(digest(source), digest(target))) throw new IOException("已存在同名的不同文件");
                     continue;

@@ -45,7 +45,13 @@ with ZipFile(argv[1]) as apk:
             with ZipFile(BytesIO(data)) as runtime:
                 for file in runtime.namelist():
                     check(file,runtime.read(file))
+                assert b'Java_win_cheems_independent_GameControls_frameSize' in runtime.read('graphics/libglfw.so')
+                assert 'graphics/libzink_dri.so' in runtime.namelist()
                 assert b'Java_win_cheems_independent_GameControls_isGrabbed' in runtime.read('graphics/libglfw.so')
+                with ZipFile(BytesIO(runtime.read('cheems-bootstrap.jar'))) as boot:
+                    assert 'win/cheems/bootstrap/ForgeClient.class' in boot.namelist()
+                    for member in boot.namelist():
+                        check(member, boot.read(member))
                 assert b'cheemsGlfwAttach' in runtime.read('graphics/libglfw.so')
                 assert b'Java_win_cheems_independent_GameActivity_launchClient' in runtime.read('libcheemsprobe.so')
                 print(name,'verified',len(runtime.namelist()),'entries',sha256(data).hexdigest())

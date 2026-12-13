@@ -11,6 +11,11 @@ fetch() {
   curl -fLsS --retry 2 --max-time 90 "$base/$1" -o "$staging/$2"
   printf '%s  %s\n' "$3" "$staging/$2" | sha256sum -c
 }
+# Mesa Vulkan translation only. No launcher classes, renderer plug-in or GLX shim.
+fetch app_pojavlauncher/libs/kopper-zink-release.aar mesa.aar 274963d49c63592667244f55ec0ccb3d97f3d26f87fe7205729db8acc84dc5ea
+for component in libEGL_mesa.so libglapi.so libzink_dri.so; do
+  unzip -p "$staging/mesa.aar" "jni/$abi/$component" > "$staging/graphics/$component"
+done
 fetch app_pojavlauncher/libs/MobileGlues-release.aar mobileglues.aar 08e901726be96558c3193ec61aad1d0543c7fb237fcbe5a553e4ac8e07f17612
 fetch app_pojavlauncher/libs/lwjgl-3.3.3-natives-release.aar lwjgl.aar 3ec756806be63e5446964464777146d7c87660d3d4e238d5b74c76d68d6070d7
 # Use only the unmodified shared library from the official MobileGL-Dev release.

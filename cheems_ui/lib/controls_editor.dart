@@ -98,7 +98,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
             items: const [DropdownMenuItem(value:'key',child:Text('键盘按键')), DropdownMenuItem(value:'text',child:Text('输入文字'))],
             onChanged:(v) { if (v != null) change(() => mode=v); }),
           TextFormField(initialValue: action, onChanged: (value) => action = value, maxLines: mode == 'text' ? 3 : 1,
-            decoration: InputDecoration(labelText: mode == 'key' ? '键名或组合键（如 CTRL+Q，热栏用 SCROLL_UP / SCROLL_DOWN）' : '要输入的任意文字')),
+            decoration: InputDecoration(labelText: mode == 'key' ? '键名或组合键（如 CTRL+Q）' : '要输入的任意文字')),
           const SizedBox(height: 12), Text('大小 ${(size*100).round()}%'),
           Slider(value:size,min:.65,max:1.6,onChanged:(v)=>change(()=>size=v)),
           const Text('摇杆负责 WASD。绑定 KEYBOARD 可打开输入框，文字动作暂仅保存。'),
@@ -135,7 +135,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
         TextButton.icon(onPressed:loading||saving?null:save,icon:const Icon(Icons.save_outlined),label:Text(dirty?'保存*':'保存')),
       ]),
       body: loading ? const Center(child:CircularProgressIndicator()) : SafeArea(child: ListView(padding:const EdgeInsets.all(16),children:[
-        const Text('拖动调整位置，双击编辑。左侧摇杆固定，保存后下次启动游戏生效。'),
+        const Text('拖动调整位置，双击编辑。直接点选或横滑底部物品栏。保存后下次启动生效。'),
         if(warning!=null) Text(warning!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
         const SizedBox(height:12),
         Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:900),child:AspectRatio(aspectRatio:16/9,child:

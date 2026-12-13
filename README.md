@@ -1,24 +1,30 @@
-# Cheems Launcher · cheems.30 独立运行层测试版
+# Cheems Launcher · cheems.31.1 独立运行层测试版
 
-本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v30`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
+本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v31`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
 ## 使用
 
 1. 请仅使用已获得许可的 Java 版游戏。在「版本 → 游戏下载」下载所需文件，点「开始游戏」后创建或选择本地昵称即可离线单人游玩。也可在首页先点「离线登录」。本地档案无须微软登录，不提供所有权证明或在线会话。多人入口由游戏管理，离线聊天保持关闭。正版服务器及 Realms 需要微软登录和相应账号权限。首次使用加载器请先联网准备。微软登录、已验证账号的离线身份、官方限时试玩分别保留。不同的本地昵称各有固定玩家 ID，重进世界请选原昵称、版本与加载器。
 2. 「版本」可切换已安装列表和游戏下载。下载中心只提供 Mod 和光影。首页底部保留版本和开始游戏。24 个正式版涵盖 1.19 到 1.21.11。所有版本均在本机校验客户端、依赖和资源。首页推荐 1.21.1。1.21.6 到 1.21.11 放在列表末尾并标注图形兼容测试，部分驱动无法正确显示主菜单。使用 Java 21 运行原本要求 Java 17 的版本属于兼容性测试。
-3. 首页切换原版、Fabric 0.16.14 或 Quilt 0.28.1。加载器选择按版本保存，存档和模组目录各自隔离。打开「本地 Mod」，选加载器，首次联网准备后可以离线导入或卸载可信的 JAR。Forge 和 NeoForge 尚不能运行。测试安装包与 .24 至 .29.1 分开安装，不会自动迁移旧数据。
+3. 首页可切换原版、Fabric 0.16.14 或 Quilt 0.28.1。加载器选择按版本保存，存档和模组目录各自隔离。打开「本地 Mod」，选加载器，首次联网准备后可以离线导入或卸载可信的 JAR。1.19.2 和 1.20.1 提供 Forge，1.21.1 提供 NeoForge。首次使用会下载依赖并在本机生成客户端，请预留时间和空间。实测范围以本版报告为准。测试安装包与 .24 至 .29.1 分开安装，不会自动迁移旧数据。
 
-4. 下载中心的光影 ZIP 经长度和 SHA-512 校验后保存到所选 Fabric 或 Quilt 实例的 shaderpacks 文件夹。需另装兼容的光影模组并在游戏内启用，不自动启用光影。
+4. 下载中心的光影 ZIP 经长度和 SHA-512 校验后保存到所选 加载器实例的 shaderpacks 文件夹。在「管理光影」可导入、选择、关闭、删除光影包。部分组合可安装 Iris 或 Oculus 和配套依赖。原版不读取这些实例的 Mod 和光影。
 
 ## Cheems 经典按键
 
 游戏菜单、背包和选世界时仅保留 Esc、键盘及右上角的「按键」开关。点「按键」可临时展开其余控件，点「收起」让出屏幕。游戏重新捕获鼠标时自动恢复完整布局。自定义布局沿用原有绑定，未绑定的 Esc 或键盘不会额外添加。
 
-默认位置沿用 [Cheems 独立触控原型](https://github.com/Cheems-gta/Cheems-Launcher/blob/6d250be4baa6ad06d4914009dfdfa6f368bb042d/app/src/main/java/win/cheems/independent/TouchActivity.java)。左下移动，右侧按住疾跑，松开释放 Ctrl。先点游戏文本框，再点左上「键盘」，确认写入时经 GLFW 传入文字。不会自动按回车。自定义布局优先，设置中的按键编辑器可恢复经典布局或切到扩展布局，保存后下次启动生效。两种预设由 Cheems 提供，均无需外部启动器或按键文件。
+默认位置沿用 [Cheems 独立触控原型](https://github.com/Cheems-gta/Cheems-Launcher/blob/6d250be4baa6ad06d4914009dfdfa6f368bb042d/app/src/main/java/win/cheems/independent/TouchActivity.java)。直接点按或横滑物品栏选格。左下移动，右侧按住疾跑，松开释放 Ctrl。先点游戏文本框，再点左上「键盘」，确认写入时经 GLFW 传入文字。不会自动按回车。自定义布局优先，设置中的按键编辑器可恢复经典布局或切到扩展布局，保存后下次启动生效。两种预设由 Cheems 提供，均无需外部启动器或按键文件。
 
 ## ARM64 堆指针兼容
 
-cheems.30 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。未改动堆上限、JRE 或渲染器。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
+cheems.31.1 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。未改动堆上限、JRE 或渲染器。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
+
+## 加载器与渲染器
+
+Forge 47.4.0、43.4.0 和 NeoForge 21.1.172 的下载清单来自官方安装器，见 runtime/pin-forge.py。运行时由设备从上游下载并校验，应用不分发游戏 JAR 或安装器补丁。Iris、Oculus 等预设使用 Modrinth 项目提供的下载 URL 和摘要，按需从上游下载。
+
+较新的图形管线和光影模组在支持 Vulkan 1.1 的 Android 10 及以上设备尝试 Mesa Zink。初始化失败回退 MobileGlues。兼容模式可跳过 Zink。Mesa 二进制来自 [固定版本的独立图形归档](https://github.com/AngelAuraMC/Amethyst-Android/blob/9423d6054115767b56de7ed0b83ed18fc1eba3c2/app_pojavlauncher/libs/kopper-zink-release.aar)，保留归档内 Mesa 许可证，不使用其他启动器的 Java 类或虚拟按键。
 
 ## 构建和边界
 

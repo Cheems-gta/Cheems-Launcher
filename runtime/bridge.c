@@ -2,6 +2,7 @@
 #include "glfw-surface.h"
 
 #include <android/native_window_jni.h>
+#include <android/log.h>
 #include <dlfcn.h>
 #include <stdint.h>
 #include <limits.h>
@@ -24,6 +25,7 @@ typedef struct {
     bool compatibility;
     int loader;
     bool modern;
+    bool mesa;
     int width, height;
 } GameStartup;
 
@@ -56,6 +58,31 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
     if (direct) return direct;
     PFNEGLGETPROCADDRESSPROC proc = dlsym(window->renderer, "eglGetProcAddress");
     return proc ? proc(name) : NULL;
+}
+
+// LWJGL on Linux obtains OpenGL entry points via GLX. The Android window
+// remains EGL-owned. Keep the function pointer valid until HotSpot exits.
+static PFNEGLGETPROCADDRESSPROC mesa_proc;
+void (*glXGetProcAddress(const char *name))(void) {
+    return mesa_proc ? mesa_proc(name) : NULL;
+}
+
+static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *root) {
+    char directory[1024], path[1200];
+    snprintf(directory, sizeof(directory), "%s/graphics", root);
+    setenv("LIBGL_DRIVERS_PATH",directory,1);
+    setenv("MESA_LOADER_DRIVER_OVERRIDE","zink",1);
+    setenv("GALLIUM_DRIVER","zink",1);
+    setenv("MESA_SHADER_CACHE_DIR",root,1);
+    const char *preload[] = {"libcutils.so","libglapi.so"};
+    for (unsigned i=0; i<2; i++) {
+        snprintf(path,sizeof(path),"%s/%s",directory,preload[i]);
+        if (!dlopen(path,RTLD_NOW|RTLD_LOCAL)) return false;
+    }
+    snprintf(path,sizeof(path),"%s/libEGL_mesa.so",directory);
+    if (!cheems_window_open(window,surface,path,0,0)) return false;
+    mesa_proc=dlsym(window->renderer,"eglGetProcAddress");
+    return mesa_proc && mesa_proc("glGetString");
 }
 
 static void report_exception(JNIEnv *env, const char *root) {
@@ -137,6 +164,8 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/%s", root,
              startup->modern ? "libmg201.so" : "libmobileglues.so");
+    if (startup->mesa)
+        snprintf(gl_library,sizeof(gl_library),"-Dorg.lwjgl.opengl.libname=%s/libcheemsprobe.so",root);
     snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
     snprintf(jna_path, sizeof(jna_path), "-Djna.boot.library.path=%s/graphics", root);
     snprintf(audio_path, sizeof(audio_path), "-Dorg.lwjgl.openal.libname=%s/graphics/libopenal.so", root);
@@ -183,7 +212,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     }
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
-    if (startup->modern) {
+    if (startup->modern && !startup->mesa) {
         options[option_count++].optionString =
             "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access";
     }
@@ -236,7 +265,18 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         int target_width = view_width;
         int target_height = view_height;
         bool ready = false;
-        if (!startup.compatibility && view_width > 0 && view_height > 0) {
+        if (startup.mesa && !startup.compatibility && view_width>0 && view_height>0) {
+            record_stage(env, &startup, 2);
+            ready=open_mesa(&window,native_window,root);
+            __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Zink EGL initialized=%d",ready);
+            if (!ready) {
+                cheems_window_close(&window);
+                window=(CheemsWindow){0};
+                mesa_proc=NULL;
+            }
+        }
+        startup.mesa=ready;
+        if (!ready && !startup.compatibility && view_width > 0 && view_height > 0) {
             record_stage(env, &startup, 2);
             ready = cheems_window_open(&window, native_window, renderer, 0, 0);
             if (!ready) cheems_window_close(&window);
@@ -304,12 +344,12 @@ static jint launch(JNIEnv *env, jstring directory, jobject surface, jstring clas
 
 JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
         JNIEnv *env, jobject activity, jstring directory, jobject surface, jstring classpath,
-        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jint loader, jboolean modern) {
+        jobjectArray arguments, jstring logging, jstring working_directory, jint heap, jboolean compatibility, jint loader, jboolean modern, jboolean mesa) {
     jclass type = (*env)->GetObjectClass(env, activity);
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, modern, 0, 0};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, modern, mesa, 0, 0};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

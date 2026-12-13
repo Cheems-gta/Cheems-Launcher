@@ -88,6 +88,17 @@ static int pending_count;
 // The Android thread must never dereference GLFW's window. Publish only the
 // cursor mode snapshot from the polling thread under the existing queue lock.
 static int cursor_grabbed;
+static jlong frame_size;
+
+JNIEXPORT jlong JNICALL Java_win_cheems_independent_GameControls_frameSize(
+        JNIEnv *env, jclass type) {
+    (void)env;
+    (void)type;
+    pthread_mutex_lock(&input_lock);
+    jlong size=frame_size;
+    pthread_mutex_unlock(&input_lock);
+    return size;
+}
 
 JNIEXPORT jboolean JNICALL Java_win_cheems_independent_GameControls_isGrabbed(
         JNIEnv *env, jclass type) {
@@ -129,6 +140,7 @@ void cheemsGlfwPollInput(void) {
     }
     TouchEvent events[256];
     pthread_mutex_lock(&input_lock);
+    frame_size = ((jlong)android_surface.width << 32) | (unsigned int)android_surface.height;
     cursor_grabbed = game_window && game_window->cursorMode == GLFW_CURSOR_DISABLED;
     int count = pending_count;
     memcpy(events, input, sizeof(TouchEvent) * count);

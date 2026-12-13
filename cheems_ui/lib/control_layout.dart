@@ -92,8 +92,6 @@ List<VirtualControl> expandedControls() => [
   const VirtualControl(id:'use', label:'放置', action:'MOUSE_RIGHT', x:.80, y:.77),
   const VirtualControl(id:'inventory', label:'背包', action:'E', x:.92, y:.16),
   const VirtualControl(id:'pause', label:'暂停', action:'ESC', x:.08, y:.10),
-  const VirtualControl(id:'previousSlot', label:'上一格', action:'SCROLL_UP', x:.43, y:.82),
-  const VirtualControl(id:'nextSlot', label:'下一格', action:'SCROLL_DOWN', x:.57, y:.82),
   const VirtualControl(id:'chat', label:'聊天', action:'T', x:.70, y:.10),
 ];
 
@@ -110,8 +108,16 @@ List<VirtualControl> migrateLegacyLayout(List<VirtualControl> old) {
   return result;
 }
 
-List<VirtualControl> loadControlLayout(String? current, String? legacy) =>
-  current != null ? decodeLayout(current) : legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
+List<VirtualControl> loadControlLayout(String? current, String? legacy) {
+  final controls = current != null ? decodeLayout(current) :
+      legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
+  final oldSlots = controls.where((c) =>
+      (c.id=='previousSlot' && c.action=='SCROLL_UP') ||
+      (c.id=='nextSlot' && c.action=='SCROLL_DOWN')).toList();
+  if (oldSlots.isEmpty) return controls;
+  final kept = controls.where((c)=>!oldSlots.contains(c)).toList();
+  return encodeLayout(kept)==encodeLayout(expandedControls()) ? defaultControls() : kept;
+}
 
 String encodeRuntimeLayout(List<VirtualControl> controls) {
   final active = controls.where((c) => c.mode == 'key' && supportedControlAction(c.action)).toList();

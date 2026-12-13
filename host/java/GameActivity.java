@@ -51,7 +51,7 @@ public final class GameActivity extends Activity {
 
     private native int launchClient(String directory, Surface surface, String classpath,
                                             String[] arguments, String logOption, String workingDirectory,
-                                            int heapMiB, boolean compatibilityGraphics, int loader, boolean modern);
+                                            int heapMiB, boolean compatibilityGraphics, int loader, boolean modern, boolean mesa);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -108,14 +108,14 @@ public final class GameActivity extends Activity {
             try {
                 System.load(new File(directory, "libcheemsprobe.so").getAbsolutePath());
                 runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) controls = new GameControls(this, layer, game, layout);
+                    if (!isFinishing() && !isDestroyed()) controls = new GameControls(this, layer, game, layout, workingDirectory);
                 });
                 if (!surface.isValid()) {
                     complete(-17);
                     return;
                 }
                 result = launchClient(directory.getAbsolutePath(), surface, plan.classpath,
-                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics, loader, modern);
+                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics, loader, modern, getIntent().getBooleanExtra("mesa", false));
             } catch (LinkageError failure) {
                 result = -30;
             } finally {

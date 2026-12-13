@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/forge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/fabric.dart';
@@ -5,6 +6,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cheems_launcher/main.dart' show VersionList;
 import 'package:flutter/material.dart';
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('Forge profiles are scoped to the correct game and strip original client',()async{
+    for(final game in ['1.19.2','1.20.1','1.21.1']){
+      final loader=game=='1.21.1'?'neoforge':'forge';
+      expect(loadersFor(game),contains(loader));
+      final profile=await forgeProfile(game,loader);
+      expect(profile['processors'],hasLength(5));
+      final original='/root/versions/$game/$game.jar';
+      final keep='/root/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar';
+      final redundant='/root/libraries/org/ow2/asm/asm/9.4/asm-9.4.jar';
+      expect(await forgeClasspath(game,loader,[original,keep,redundant]),[keep]);
+    }
+    expect(loadersFor('1.21.1'),isNot(contains('forge')));
+    expect(loadersFor('1.21.11'),isNot(contains('neoforge')));
+  });
   test('all 24 offline releases have both mappings and verified library pins', () {
     expect(standaloneVersions.length,24);
     for (final v in cachedVersions) {

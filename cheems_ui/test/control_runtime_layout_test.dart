@@ -19,7 +19,13 @@ void main() {
     expect(items.map((c)=>c.action),['ESC','KEYBOARD','CTRL','MOUSE_RIGHT','MOUSE_LEFT','E','SPACE','SHIFT']);
     expect(supportedControlAction('KEYBOARD+CTRL'),isFalse);
     final stored=loadControlLayout(encodeLayout(expandedControls()),null);
-    expect(stored.map((c)=>c.action),containsAll(['SCROLL_UP','SCROLL_DOWN']));
+    expect(stored.any((c)=>c.action.startsWith('SCROLL_')),isFalse);
+    final legacy=[...expandedControls(),
+      const VirtualControl(id:'previousSlot',label:'上一格',action:'SCROLL_UP'),
+      const VirtualControl(id:'nextSlot',label:'下一格',action:'SCROLL_DOWN')];
+    expect(encodeLayout(loadControlLayout(encodeLayout(legacy),null)),encodeLayout(defaultControls()));
+    legacy.add(const VirtualControl(id:'mine',label:'自定义',action:'Q'));
+    expect(loadControlLayout(encodeLayout(legacy),null).last.action,'Q');
     expect(stored.any((c)=>c.action=='KEYBOARD'),isFalse);
     for (final aspect in [4/3,16/9,20/9]) {
       final side = aspect*.072 < .11 ? aspect*.072 : .11;

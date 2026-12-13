@@ -19,6 +19,10 @@ import android.widget.TextView;
 /** Sends button transitions and pointer motion into the game's GLFW event loop. */
 final class GameControls {
     private static native boolean isGrabbed();
+    private static native long frameSize();
+    private Hotbar bar = new Hotbar();
+    private final java.io.File options;
+    private int heldSlot = -1;
     static native void send(int kind, int code, float x, float y);
     private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8, CHARACTER = 9;
     private final Activity activity;
@@ -46,7 +50,8 @@ final class GameControls {
 
     private final java.util.Map<String, Integer> pressed = new java.util.HashMap<>();
 
-    GameControls(Activity activity, FrameLayout overlay, SurfaceView game, String layout) {
+    GameControls(Activity activity, FrameLayout overlay, SurfaceView game, String layout, String directory) {
+        this.options = new java.io.File(directory, "options.txt");
         this.activity = activity;
         this.overlay = overlay;
         game.setOnTouchListener((view, event) -> look(event));
@@ -67,6 +72,10 @@ final class GameControls {
             }
             stick = new Stick();
             place(stick, .17f, .73f, Math.round(Math.min(overlay.getHeight() * .32f, overlay.getWidth() * .18f)));
+            // Split touch dispatch keeps the stick and camera active during a slot gesture.
+            View hotbar = new View(activity);
+            hotbar.setOnTouchListener(this::selectSlot);
+            overlay.addView(hotbar, new FrameLayout.LayoutParams(-1,-1));
             menuToggle = styledButton("按键", unit);
             menuToggle.setOnClickListener(v -> {
                 menuExpanded = !menuExpanded;
@@ -82,7 +91,34 @@ final class GameControls {
         overlay.removeCallbacks(updateMode);
     }
 
+    private boolean selectSlot(View view, MotionEvent event) {
+        int action=event.getActionMasked();
+        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
+            heldSlot=-1;
+            return true;
+        }
+        if (!grabbed || !isGrabbed()) return false;
+        if (action!=MotionEvent.ACTION_DOWN && action!=MotionEvent.ACTION_MOVE) return true;
+        long size=frameSize();
+        int key=bar.key((int)(size>>>32),(int)size,view.getWidth(),view.getHeight(),event.getX(),event.getY());
+        if (action==MotionEvent.ACTION_DOWN) heldSlot=-1;
+        if (key<0) return action!=MotionEvent.ACTION_DOWN;
+        if (heldSlot!=key) {
+            send(KEY,key,1,0);
+            send(KEY,key,0,0);
+            heldSlot=key;
+        }
+        return true;
+    }
+
     private void applyVisibility() {
+        heldSlot=-1;
+        if (grabbed) {
+            new Thread(() -> {
+                Hotbar settings = Hotbar.read(options);
+                overlay.post(() -> bar=settings);
+            }, "CheemsHotbar").start();
+        }
         boolean show = grabbed || menuExpanded;
         menuToggle.setVisibility(grabbed ? View.INVISIBLE : View.VISIBLE);
         menuToggle.setText(menuExpanded ? "收起" : "按键");
@@ -233,6 +269,7 @@ final class GameControls {
     }
 
     void release() {
+        heldSlot=-1;
         pointer = -1;
         pressed.clear();
         for (TextView button : buttons) {

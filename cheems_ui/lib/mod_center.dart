@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'mod_loaders.dart';
+import 'shader_manager.dart';
 import 'fabric.dart';
 import 'catalog.dart' show standaloneVersions, loadersFor;
 import 'game_launch_plan.dart';
@@ -394,7 +395,7 @@ class _ModCenterState extends State<ModCenter> {
         if (mounted) setState(() => progress = value);
       }, extension: '.zip');
       await saveShaderPack(await getApplicationSupportDirectory(), game, target, zip);
-      if (mounted) setState(() => message = '已保存到 $game / ${modLoaders[target]} / shaderpacks。请用兼容的光影模组启用。');
+      if (mounted) setState(() => message = '已保存到 $game / ${modLoaders[target]} / shaderpacks。请到「管理光影」选择启用。');
     } catch (failure) {
       if (mounted) setState(() => message = '光影包保存失败 · ${errorText(failure)}');
     } finally {
@@ -424,7 +425,7 @@ class _ModCenterState extends State<ModCenter> {
       loader = targetLoader;
       progress = 1;
       message = standaloneVersions.contains(game) && loadersFor(game).containsKey(loader)
-          ? '已安装到 $game ${modLoaders[loader]}（新增 $count 个）。请启用对应加载器。'
+          ? '已安装到 $game ${modLoaders[loader]}（新增 $count 个）。请在首页选择对应加载器启动。'
           : '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。该加载器暂不支持启动。';
     });
   }
@@ -554,6 +555,7 @@ class _ModCenterState extends State<ModCenter> {
       staging = await root.createTemp('.publisher-');
       final destination = File('${staging.path}/${file.fileName}');
       final request = http.Request('GET', file.cdnUri)..followRedirects = false;
+      request.headers['User-Agent'] = modrinthAgent;
       final response = await request.send().timeout(const Duration(seconds: 45));
       if (response.statusCode != 200) {
         await response.stream.listen((_) {}).cancel();
@@ -582,6 +584,15 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
+  Future<void> manageShaders() async {
+    if (!standaloneVersions.contains(game)) {
+      setState(() => message='请先选择支持的游戏版本');
+      return;
+    }
+    await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ShaderManager(
+      game:game,initial:loader,client:client,save:saveShaderPack)));
+  }
+
   Future<void> manageMods() async {
     final target = game;
     try {
@@ -594,7 +605,18 @@ class _ModCenterState extends State<ModCenter> {
               ? const Text('这个实例还没有安装 Mod。')
               : ListView(shrinkWrap: true, children: [
                 for (final name in files)
-                  ListTile(title: Text(name), trailing: TextButton(
+                  ListTile(title: Text(name.replaceFirst(RegExp(r'[.]disabled$'),'')),
+                    subtitle:Text(name.endsWith('.disabled')?'已停用 · 保留文件':loadersFor(target).containsKey(name.split('/').first)?'随此加载器启动':'仅保存在文件库'),
+                    trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+                      TextButton(onPressed:() async {
+                        try {
+                          final next = await _modLibrary.invokeMethod<String>('toggle',{'game':target,'name':name});
+                          if(dialog.mounted&&next!=null)update(()=>files=[for(final current in files)current==name?next:current]);
+                        } catch(failure){
+                          if(dialog.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(errorText(failure))));
+                        }
+                      },child:Text(name.endsWith('.disabled')?'启用':'停用')),
+                      TextButton(
                     child: const Text('卸载'),
                     onPressed: () async {
                       final confirmed = await showDialog<bool>(context: dialog, builder: (confirm) =>
@@ -611,7 +633,7 @@ class _ModCenterState extends State<ModCenter> {
                         if (mounted) setState(() => message = '卸载失败：${errorText(failure)}');
                       }
                     },
-                  )),
+                  )])),
               ])),
           actions: [
             TextButton(onPressed: () { Navigator.pop(dialog); importLocal(); }, child: const Text('导入文件')),
@@ -817,6 +839,12 @@ class _ModCenterState extends State<ModCenter> {
             icon: const Icon(Icons.file_open_outlined), label: const Text('导入 JAR')),
           OutlinedButton.icon(onPressed: installing ? null : manageMods,
             icon: const Icon(Icons.inventory_2_outlined), label: const Text('管理 Mod')),
+          OutlinedButton.icon(onPressed: installing ? null : manageShaders,
+            icon: const Icon(Icons.wb_sunny_outlined),label:const Text('管理光影')),
+          OutlinedButton(onPressed: installing ? null : () async {
+            final prefs=await SharedPreferences.getInstance();
+            if(await saveLoader(prefs,game,'') && mounted) Navigator.pop(context);
+          },child:const Text('原版 · 不加载 Mod 和光影')),
         ]),
         const SizedBox(height: 16),
         if (installing) LinearProgressIndicator(value: progress),
@@ -853,6 +881,9 @@ class _ModCenterState extends State<ModCenter> {
               ? null
               : BackButton(onPressed: disabled ? null : closeProject),
           actions: [
+            if (section == CatalogSection.shaders)
+              TextButton.icon(onPressed:disabled ? null : manageShaders,
+                icon:const Icon(Icons.wb_sunny_outlined),label:const Text('管理光影')),
             if (detail == null && section == CatalogSection.mods)
               TextButton.icon(
                 onPressed: disabled || busy ? null : manageMods,

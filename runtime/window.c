@@ -1,13 +1,18 @@
 #include "window.h"
 
 #include <dlfcn.h>
+#include <string.h>
 
 bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height) {
-    static const EGLint config_attributes[] = {
-        EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+    const bool mesa = strstr(renderer,"/libEGL_mesa.so") != NULL;
+    const EGLint config_attributes[] = {
+        EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, mesa ? EGL_OPENGL_BIT : EGL_OPENGL_ES2_BIT,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE
     };
-    static const EGLint context_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+    const EGLint es_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+    const EGLint desktop_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, 0x30FB /* minor */, 3,
+                                        0x30FD /* profile mask */, 1 /* core */, EGL_NONE};
+    const EGLint *context_attributes = mesa ? desktop_attributes : es_attributes;
     *window = (CheemsWindow){0};
     window->renderer = dlopen(renderer, RTLD_NOW | RTLD_LOCAL);
     if (window->renderer == NULL) return false;
@@ -34,7 +39,7 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
 
     EGLConfig config;
     EGLint matches, format;
-    if (!bind_api(EGL_OPENGL_ES_API)
+    if (!bind_api(mesa ? EGL_OPENGL_API : EGL_OPENGL_ES_API)
             || !choose_config(window->display, config_attributes, &config, 1, &matches)
             || matches != 1
             || !config_attrib(window->display, config, EGL_NATIVE_VISUAL_ID, &format)
