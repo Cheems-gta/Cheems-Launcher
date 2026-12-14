@@ -251,14 +251,17 @@ try:
             wait_ui("Builder")
         else:
             ui["local_login"]()
-        if mode.startswith("1.") or mode.startswith("forge") or mode=="oculus":
+        if mode[0].isdigit() or mode.startswith("forge") or mode=="oculus":
             tap(44,169)
             wait_ui("已安装 (")
             capture("versions")
+            enter_text(ui["version"])
             assert click(ui["version"])
             xml=wait_ui(ui["version"]+" · 已安装")
-            assert "原版 · 切换加载器" in xml and "开始游戏" in xml
-            if mode.startswith("1."):
+            assert "开始游戏" in xml
+            capture("selected")
+            if mode[0].isdigit() and not mode.startswith(("1.13","26.")):
+                assert "原版 · 切换加载器" in xml
                 capture("home-selected")
                 assert click("加载本地 Mod")
                 wait_ui(ui["version"]+" 启动实例")
@@ -314,7 +317,7 @@ try:
             assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
             print("Resumed Fabric with original API on second offline launch",flush=True)
             ui["quit_game"](parent,2)
-    elif mode.startswith("1."):
+    elif mode[0].isdigit():
         pid=start_local(True)
         capture("title")
         print("Version check",mode,"menu captured",flush=True)

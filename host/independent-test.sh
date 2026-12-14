@@ -22,8 +22,8 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.35.apk
-pkg=win.cheems.launcher.autonomous.v35
+adb install Cheems-Launcher-cheems.36.apk
+pkg=win.cheems.launcher.autonomous.v36
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -31,7 +31,7 @@ version=1.21.1
 if [[ "$MODE" == forge || "$MODE" == oculus ]]; then version=1.20.1; fi
 if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then version=1.19.2; fi
 
-if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
+if [[ "$MODE" == [12]*.* ]]; then version=$MODE; fi
 for release in ${version//_/ }; do
   mkdir -p "$RUNNER_TEMP/data/instances/$release"
   if [[ "$MODE" == fresh ]]; then continue; fi
@@ -100,7 +100,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
-  if [[ "$MODE" == 1.* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == [12]*.* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
   if [[ "$MODE" == pick* ]]; then wait_limit=1420; fi
   if [[ "$test_case" == 1.21.11 ]]; then wait_limit=220; fi

@@ -21,6 +21,18 @@ def click(label):
     xml = adb("cat", "/sdcard/screen.xml")
     if not xml.startswith("<?xml"):
         return False
+    if label=="加载本地 Mod":
+        switches=[n for n in ET.fromstring(xml).iter("node") if n.get("class")=="android.widget.Switch" or n.get("checkable")=="true" and n.get("clickable")=="true"]
+        if len(switches)==1:
+            x,y,r,b=map(int,re.findall(r"\d+",switches[0].get("bounds")))
+            print("Switch",x,y,r,b,flush=True)
+            if r-x<200:
+                tap((x+r)//2,(y+b)//2)
+                return True
+        assert "开启你的世界" in xml
+        if '1280x582' in adb("wm","size"): tap(392,380)
+        else: tap(267,263)
+        return True
     for node in sorted(ET.fromstring(xml).iter("node"),key=lambda n:n.get("clickable")!="true"):
         if node.get("class") == "android.widget.EditText": continue
         if label not in node.get("content-desc", "") + node.get("text", "") or node.get("enabled") != "true":
@@ -32,7 +44,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v35"
+pkg = "win.cheems.launcher.autonomous.v36"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
@@ -160,7 +172,7 @@ def quit_game(parent, number):
             adb("uiautomator", "dump", "/sdcard/after.xml")
             xml = adb("cat", "/sdcard/after.xml")
             assert "开始游戏" in xml and "复制诊断" not in xml
-            if mode != "26.1":
+            if not mode.startswith("26."):
                 assert "Stopping!" in adb("tail", "-80", log)
             capture(f"quit-{number}")
             print(f"Clean return to Cheems {number}", flush=True)
@@ -301,9 +313,9 @@ def download_game(before_login=False):
     else:
         local_login()
     tap(44,169)
-    wait_ui("游戏下载 (24)")
+    wait_ui("游戏下载 (104)")
     if selection:
-        assert click("游戏下载 (24)")
+        assert click("游戏下载 (104)")
     wait_ui("推荐")
     capture("downloads")
     enter_text(version)
@@ -501,7 +513,7 @@ def run(number):
             time.sleep(1)
         if label == "开始游戏" and mode in ("fabric","quilt"):
             prepare_mod_loader()
-        if mode.startswith("1.") and label == "开始游戏":
+        if mode[0].isdigit() and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
             wait_ui("已安装 (")

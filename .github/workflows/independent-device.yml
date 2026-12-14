@@ -11,14 +11,20 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2_26.1.1_26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49289467375'
+      BUILD_RUN: '49291069088'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ad922ef1b24c5e2477a9db4b9a84ef4fdc4ffc78
+          path: app
+          sparse-checkout: cheems_ui
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
@@ -26,7 +32,7 @@ jobs:
           architecture: ${{ matrix.mode == 'arm' && 'arm64' || 'x64' }}
           cache: true
       - name: Stage verified game files for offline cases only
-        working-directory: cheems_ui
+        working-directory: app/cheems_ui
         run: |
           if [[ "$MODE" == layout || "$MODE" == download || "$MODE" == fresh || "$MODE" == pickfabric ]]; then exit 0; fi
           flutter pub get
@@ -34,7 +40,7 @@ jobs:
           if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
           if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
           if [[ "$MODE" == pickold ]]; then versions="1.19.2 1.21.1"; fi
-          if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
+          if [[ "$MODE" == [12]*.* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
             dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
           done
@@ -43,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.35 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.36 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -78,6 +84,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems35-${{ matrix.mode }}
+          name: cheems36-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore
