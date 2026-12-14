@@ -173,6 +173,9 @@ class ComponentPicker extends StatelessWidget {
               ()=>loader(context,id)),
         ],compact));
       }
+      if(alternatives.isEmpty) {
+        content.add(const Text('可到下载中心查找兼容的资源，不会自动更换游戏版本。'));
+      }
       if(!showMods && active=='forge') {
         content.add(const Padding(padding:EdgeInsets.only(top:10),
           child:Text('想继续用 Forge？可在「本地 Mod」导入兼容的 OptiFine。',style:TextStyle(color:_muted))));

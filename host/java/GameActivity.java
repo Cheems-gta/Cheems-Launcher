@@ -42,7 +42,12 @@ public final class GameActivity extends Activity {
     }
 
     static File runtimeFolder(File files) {
-        return new File(files, "cheems-runtime-21");
+        return runtimeFolder(files, 21);
+    }
+
+    static File runtimeFolder(File files, int major) {
+        if (major != 21 && major != 25) throw new IllegalArgumentException("Unsupported runtime");
+        return new File(files, "cheems-runtime-" + major);
     }
 
     static boolean hasRuntime(File folder) {
@@ -92,7 +97,7 @@ public final class GameActivity extends Activity {
         startedAt = getIntent().getLongExtra("gameAttempt", 0);
         GameHandoff.Plan plan = pending;
         pending = null;
-        File directory = runtimeFolder(getFilesDir());
+        File directory = runtimeFolder(getFilesDir(), getIntent().getIntExtra("javaMajor",21));
         boolean modern = getIntent().getBooleanExtra("modernGraphics", false);
         int loader = getIntent().getIntExtra("loader", 0);
         new Thread(() -> {

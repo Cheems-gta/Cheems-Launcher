@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 const manifestUrl = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const runtimeVersion = GameVersion('1.21.1', 'release', '2024-08-08T12:24:45+00:00',
     url: 'https://piston-meta.mojang.com/v1/packages/c3450e3aea95635510c29b470bb2b720023876e5/1.21.1.json', sha1: 'c3450e3aea95635510c29b470bb2b720023876e5');
-const cachedVersions = [
+const baselineVersions = [
   GameVersion('1.21.11', 'release', '2025-12-09T12:23:30+00:00',
     url: 'https://piston-meta.mojang.com/v1/packages/0cf08675e8ca56593f47d784776cb6cd39d1fde6/1.21.11.json', sha1: '0cf08675e8ca56593f47d784776cb6cd39d1fde6'),
   GameVersion('1.21.10', 'release', '2025-10-07T09:17:23+00:00',
@@ -55,8 +55,186 @@ const cachedVersions = [
     url: 'https://piston-meta.mojang.com/v1/packages/a78840abb2308ea20e02f1092dffc410b771379c/1.19.json', sha1: 'a78840abb2308ea20e02f1092dffc410b771379c'),
 ];
 
-// Only release profiles with pinned game manifests and loader mappings can launch.
-final standaloneVersions = Set<String>.unmodifiable(cachedVersions.map((v) => v.id));
+// Mojang release manifests, pinned by SHA-1. Catalogue presence is not a runtime guarantee.
+const cachedVersions = [
+  ...baselineVersions,
+  GameVersion('26.4', 'release', '2026-12-08T09:55:40+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/3a6156214e8e872d28b5b9e8a0ec6d668db7508c/26.4.json', sha1: '3a6156214e8e872d28b5b9e8a0ec6d668db7508c'),
+  GameVersion('26.3', 'release', '2026-09-15T11:23:02+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7/26.3.json', sha1: 'a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7'),
+  GameVersion('26.2', 'release', '2026-06-16T12:03:33+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/b8e468c898065999058a254550f4bfd8266ffa89/26.2.json', sha1: 'b8e468c898065999058a254550f4bfd8266ffa89'),
+  GameVersion('26.1.2', 'release', '2026-04-09T10:12:23+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/e8f220e0a86281990a85efb5691d99418186ebfb/26.1.2.json', sha1: 'e8f220e0a86281990a85efb5691d99418186ebfb'),
+  GameVersion('26.1.1', 'release', '2026-04-01T09:06:36+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/46ff2a0c995667a92401450491326fb9455d2044/26.1.1.json', sha1: '46ff2a0c995667a92401450491326fb9455d2044'),
+  GameVersion('26.1', 'release', '2026-03-24T12:11:04+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/fd586a6602775d7cfa68bfddc6047a2b0868ef6a/26.1.json', sha1: 'fd586a6602775d7cfa68bfddc6047a2b0868ef6a'),
+  GameVersion('1.18.2', 'release', '2022-02-28T10:42:45+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/1a561f13f2d007d968f01636e726bbb5aabbf01f/1.18.2.json', sha1: '1a561f13f2d007d968f01636e726bbb5aabbf01f'),
+  GameVersion('1.18.1', 'release', '2021-12-10T08:23:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/2acae2f1f84120846115c6e24810791cafa791d1/1.18.1.json', sha1: '2acae2f1f84120846115c6e24810791cafa791d1'),
+  GameVersion('1.18', 'release', '2021-11-30T09:16:29+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/ec767156930dbb04a5aa5444e3a97b33c8a6ca41/1.18.json', sha1: 'ec767156930dbb04a5aa5444e3a97b33c8a6ca41'),
+  GameVersion('1.17.1', 'release', '2021-07-06T12:01:34+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/e0e7ab5ed6f55bbd874ef95be3c9356d67e64b57/1.17.1.json', sha1: 'e0e7ab5ed6f55bbd874ef95be3c9356d67e64b57'),
+  GameVersion('1.17', 'release', '2021-06-08T11:00:40+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/0d9ace8a2ecfd1f4c782786f4b985a499240ff12/1.17.json', sha1: '0d9ace8a2ecfd1f4c782786f4b985a499240ff12'),
+  GameVersion('1.16.5', 'release', '2021-01-14T16:05:32+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/fba9f7833e858a1257d810d21a3a9e3c967f9077/1.16.5.json', sha1: 'fba9f7833e858a1257d810d21a3a9e3c967f9077'),
+  GameVersion('1.16.4', 'release', '2020-10-29T15:49:37+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/596ad61fda7612d9edf8881cf81869276bdb7f82/1.16.4.json', sha1: '596ad61fda7612d9edf8881cf81869276bdb7f82'),
+  GameVersion('1.16.3', 'release', '2020-09-10T13:42:37+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/6485dd131ef68c968041a9f6fd73094b027e42e1/1.16.3.json', sha1: '6485dd131ef68c968041a9f6fd73094b027e42e1'),
+  GameVersion('1.16.2', 'release', '2020-08-11T10:13:46+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/998d9ef5770d05c20d760dc16cf85151f35009f2/1.16.2.json', sha1: '998d9ef5770d05c20d760dc16cf85151f35009f2'),
+  GameVersion('1.16.1', 'release', '2020-06-24T10:31:40+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/54fa3af57d041d2771e66d390197b2c0288e697c/1.16.1.json', sha1: '54fa3af57d041d2771e66d390197b2c0288e697c'),
+  GameVersion('1.16', 'release', '2020-06-23T16:20:52+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/e9d21d375f9c961f0e9731d4e463306d76e77c48/1.16.json', sha1: 'e9d21d375f9c961f0e9731d4e463306d76e77c48'),
+  GameVersion('1.15.2', 'release', '2020-01-17T10:03:52+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/e9d0adb8f642abe422909ede50f651b2b58a3573/1.15.2.json', sha1: 'e9d0adb8f642abe422909ede50f651b2b58a3573'),
+  GameVersion('1.15.1', 'release', '2019-12-16T10:29:47+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/18c3063de87ae126b4e017121219ba802be0755b/1.15.1.json', sha1: '18c3063de87ae126b4e017121219ba802be0755b'),
+  GameVersion('1.15', 'release', '2019-12-09T13:13:38+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/833322370ab320e77717097082effe1d124d48bd/1.15.json', sha1: '833322370ab320e77717097082effe1d124d48bd'),
+  GameVersion('1.14.4', 'release', '2019-07-19T09:25:47+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/be146d5f66a3627ed0a87c234c4d8dde8ab35098/1.14.4.json', sha1: 'be146d5f66a3627ed0a87c234c4d8dde8ab35098'),
+  GameVersion('1.14.3', 'release', '2019-06-24T12:52:52+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/e21618620e02be5a14543d1d17ffdba941d09aa8/1.14.3.json', sha1: 'e21618620e02be5a14543d1d17ffdba941d09aa8'),
+  GameVersion('1.14.2', 'release', '2019-05-27T11:48:25+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/83299b3bf3139ebd9ae5547b3144dcf68d4cb1fd/1.14.2.json', sha1: '83299b3bf3139ebd9ae5547b3144dcf68d4cb1fd'),
+  GameVersion('1.14.1', 'release', '2019-05-13T11:10:12+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/183e49ba0fabb5ef8a304f8f5907fa887f40c466/1.14.1.json', sha1: '183e49ba0fabb5ef8a304f8f5907fa887f40c466'),
+  GameVersion('1.14', 'release', '2019-04-23T14:52:44+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/0fd01dd81eaa451d3130b1cf025a10f129585b10/1.14.json', sha1: '0fd01dd81eaa451d3130b1cf025a10f129585b10'),
+  GameVersion('1.13.2', 'release', '2018-10-22T11:41:07+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/fa3ddc22146c46bfeb0e9d322c6f83b937e25005/1.13.2.json', sha1: 'fa3ddc22146c46bfeb0e9d322c6f83b937e25005'),
+  GameVersion('1.13.1', 'release', '2018-08-22T14:03:42+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/f37fe6f0912ddb7ac3e7d5201a73d56ce170a57f/1.13.1.json', sha1: 'f37fe6f0912ddb7ac3e7d5201a73d56ce170a57f'),
+  GameVersion('1.13', 'release', '2018-07-18T15:11:46+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/c24c2fd37c8ca2e1c18721e2c77caf4d24c87f92/1.13.json', sha1: 'c24c2fd37c8ca2e1c18721e2c77caf4d24c87f92'),
+  GameVersion('1.12.2', 'release', '2017-09-18T08:39:46+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/832d95b9f40699d4961394dcf6cf549e65f15dc5/1.12.2.json', sha1: '832d95b9f40699d4961394dcf6cf549e65f15dc5'),
+  GameVersion('1.12.1', 'release', '2017-08-03T12:40:39+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/5b3e7d137ea360e1d418f0cf68de160acf93fbff/1.12.1.json', sha1: '5b3e7d137ea360e1d418f0cf68de160acf93fbff'),
+  GameVersion('1.12', 'release', '2017-06-02T13:50:27+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/da76e0a25ffccf2765f9e86ce61c063e44b2183b/1.12.json', sha1: 'da76e0a25ffccf2765f9e86ce61c063e44b2183b'),
+  GameVersion('1.11.2', 'release', '2016-12-21T09:29:12+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/fa3f6d94a9fad648ff97d18fd710997261a421e8/1.11.2.json', sha1: 'fa3f6d94a9fad648ff97d18fd710997261a421e8'),
+  GameVersion('1.11.1', 'release', '2016-12-20T14:05:34+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/b244f9fc1721a2ac90b6e12220f5e40246d2c84d/1.11.1.json', sha1: 'b244f9fc1721a2ac90b6e12220f5e40246d2c84d'),
+  GameVersion('1.11', 'release', '2016-11-14T14:34:40+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/935062464617c9904d20045065515cfd3f1b76d2/1.11.json', sha1: '935062464617c9904d20045065515cfd3f1b76d2'),
+  GameVersion('1.10.2', 'release', '2016-06-23T09:17:32+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/819460dcabf1a2e41b0cf65d342b18ad8dc12281/1.10.2.json', sha1: '819460dcabf1a2e41b0cf65d342b18ad8dc12281'),
+  GameVersion('1.10.1', 'release', '2016-06-22T10:13:22+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/9c23be6c5a48ab7dc7698586b5d7177fff4b441a/1.10.1.json', sha1: '9c23be6c5a48ab7dc7698586b5d7177fff4b441a'),
+  GameVersion('1.10', 'release', '2016-06-08T13:06:18+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/a827abf9c022a08ed9c4c7807a8c1b7f2f05deca/1.10.json', sha1: 'a827abf9c022a08ed9c4c7807a8c1b7f2f05deca'),
+  GameVersion('1.9.4', 'release', '2016-05-10T10:17:16+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/b1a314ce2b67b3639bd6407ddcd549ce236de6f6/1.9.4.json', sha1: 'b1a314ce2b67b3639bd6407ddcd549ce236de6f6'),
+  GameVersion('1.9.3', 'release', '2016-05-10T08:33:35+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/4d37195227760207d397224c509ded4b0c68ea37/1.9.3.json', sha1: '4d37195227760207d397224c509ded4b0c68ea37'),
+  GameVersion('1.9.2', 'release', '2016-03-30T15:23:55+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/9623ca73a57c6d183a28513c894c2337cfe65995/1.9.2.json', sha1: '9623ca73a57c6d183a28513c894c2337cfe65995'),
+  GameVersion('1.9.1', 'release', '2016-03-30T13:43:07+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/fdca0cf4bdab9959fce30413202a00a1bce35be5/1.9.1.json', sha1: 'fdca0cf4bdab9959fce30413202a00a1bce35be5'),
+  GameVersion('1.9', 'release', '2016-02-29T13:49:54+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/9178828493e41a24452841039710f05728c466d6/1.9.json', sha1: '9178828493e41a24452841039710f05728c466d6'),
+  GameVersion('1.8.9', 'release', '2015-12-03T09:24:39+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/d546f1707a3f2b7d034eece5ea2e311eda875787/1.8.9.json', sha1: 'd546f1707a3f2b7d034eece5ea2e311eda875787'),
+  GameVersion('1.8.8', 'release', '2015-07-27T10:31:28+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/690172f1227e1c1d2fa8fceadd0f578f7851a69e/1.8.8.json', sha1: '690172f1227e1c1d2fa8fceadd0f578f7851a69e'),
+  GameVersion('1.8.7', 'release', '2015-06-05T10:10:44+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/7152f102903cd3ce7514d84c8ac98efecac30839/1.8.7.json', sha1: '7152f102903cd3ce7514d84c8ac98efecac30839'),
+  GameVersion('1.8.6', 'release', '2015-05-25T10:31:19+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/acccbb056a3e8f3086c4614974fb3a894317853a/1.8.6.json', sha1: 'acccbb056a3e8f3086c4614974fb3a894317853a'),
+  GameVersion('1.8.5', 'release', '2015-05-22T11:15:28+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/16da5f5be7478f3602c25182a90f2057ba2f60d8/1.8.5.json', sha1: '16da5f5be7478f3602c25182a90f2057ba2f60d8'),
+  GameVersion('1.8.4', 'release', '2015-04-17T11:37:50+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/043b84efde9fc25d849e979329c03101ac9b7795/1.8.4.json', sha1: '043b84efde9fc25d849e979329c03101ac9b7795'),
+  GameVersion('1.8.3', 'release', '2015-02-20T14:00:09+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/413ad8fdcf8f29f4f1c2b4425aa0dade00f75dd4/1.8.3.json', sha1: '413ad8fdcf8f29f4f1c2b4425aa0dade00f75dd4'),
+  GameVersion('1.8.2', 'release', '2015-02-19T15:47:29+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/1e35829856a71261f5a7b2b3a83012c7434b2203/1.8.2.json', sha1: '1e35829856a71261f5a7b2b3a83012c7434b2203'),
+  GameVersion('1.8.1', 'release', '2014-11-24T14:13:31+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/62f9f77f67fd7d6c92cfae57cecd445be14ccd4e/1.8.1.json', sha1: '62f9f77f67fd7d6c92cfae57cecd445be14ccd4e'),
+  GameVersion('1.8', 'release', '2014-09-02T08:24:35+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/9eb165eef46294062d8698c8a78e8ac914949e7a/1.8.json', sha1: '9eb165eef46294062d8698c8a78e8ac914949e7a'),
+  GameVersion('1.7.10', 'release', '2014-05-14T17:29:23+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/ed5d8789ed29872ea2ef1c348302b0c55e3f3468/1.7.10.json', sha1: 'ed5d8789ed29872ea2ef1c348302b0c55e3f3468'),
+  GameVersion('1.7.9', 'release', '2014-04-14T13:29:23+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/5579bc9e25a9bb5e3187a2570693a0c6658edce4/1.7.9.json', sha1: '5579bc9e25a9bb5e3187a2570693a0c6658edce4'),
+  GameVersion('1.7.8', 'release', '2014-04-09T07:58:16+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/03d8e2e1c192d48ffc406cb7a483861cf26dfe25/1.7.8.json', sha1: '03d8e2e1c192d48ffc406cb7a483861cf26dfe25'),
+  GameVersion('1.7.7', 'release', '2014-04-09T07:52:16+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/47e228263557da73d0e2be803e5d83e5b246ae75/1.7.7.json', sha1: '47e228263557da73d0e2be803e5d83e5b246ae75'),
+  GameVersion('1.7.6', 'release', '2014-04-09T07:52:06+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/b6dd3e6496ad415f0c57867dea1f97710d5f184c/1.7.6.json', sha1: 'b6dd3e6496ad415f0c57867dea1f97710d5f184c'),
+  GameVersion('1.7.5', 'release', '2014-02-26T09:22:17+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/4afb628501a6a206b80a47ab4f29ea6b98caac90/1.7.5.json', sha1: '4afb628501a6a206b80a47ab4f29ea6b98caac90'),
+  GameVersion('1.7.4', 'release', '2013-12-09T12:28:10+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/5db9d89cb6b89573384f324aa585b4c99525b37a/1.7.4.json', sha1: '5db9d89cb6b89573384f324aa585b4c99525b37a'),
+  GameVersion('1.7.3', 'release', '2013-12-06T13:55:34+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/cd133f90b7e339c50b3cdce64188a51469c6a128/1.7.3.json', sha1: 'cd133f90b7e339c50b3cdce64188a51469c6a128'),
+  GameVersion('1.7.2', 'release', '2013-10-25T13:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/c2e8ecbf355760a74c93d7210767fa043d53f27c/1.7.2.json', sha1: 'c2e8ecbf355760a74c93d7210767fa043d53f27c'),
+  GameVersion('1.6.4', 'release', '2013-09-19T15:52:37+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/b71bae449192fbbe1582ff32fb3765edf0b9b0a8/1.6.4.json', sha1: 'b71bae449192fbbe1582ff32fb3765edf0b9b0a8'),
+  GameVersion('1.6.2', 'release', '2013-07-05T13:09:02+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/c0729761bf65dc58138ce508645dba1442fa78b8/1.6.2.json', sha1: 'c0729761bf65dc58138ce508645dba1442fa78b8'),
+  GameVersion('1.6.1', 'release', '2013-06-28T14:48:41+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/7fd8e0c76f62813eb0465e31bb74b160c01472d6/1.6.1.json', sha1: '7fd8e0c76f62813eb0465e31bb74b160c01472d6'),
+  GameVersion('1.5.2', 'release', '2013-04-25T15:45:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/924a2dcd8bdc31f8e9d36229811c298b3537bbc7/1.5.2.json', sha1: '924a2dcd8bdc31f8e9d36229811c298b3537bbc7'),
+  GameVersion('1.5.1', 'release', '2013-03-20T10:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/3c514114d9c2a3ea78f72c4f9fb4eeb56747135a/1.5.1.json', sha1: '3c514114d9c2a3ea78f72c4f9fb4eeb56747135a'),
+  GameVersion('1.4.7', 'release', '2012-12-27T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/7aa8e9aeacf4e1076bfd81c096f78de9b883ebe6/1.4.7.json', sha1: '7aa8e9aeacf4e1076bfd81c096f78de9b883ebe6'),
+  GameVersion('1.4.6', 'release', '2012-12-19T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/09832797138da79745ade734da775f44c254066b/1.4.6.json', sha1: '09832797138da79745ade734da775f44c254066b'),
+  GameVersion('1.4.5', 'release', '2012-12-19T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/d64a902a48a6a618f9a0a82c183be454e7a1f23b/1.4.5.json', sha1: 'd64a902a48a6a618f9a0a82c183be454e7a1f23b'),
+  GameVersion('1.4.4', 'release', '2012-12-13T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/f7de827181036b09444abb6b64c1fcc663b8e98e/1.4.4.json', sha1: 'f7de827181036b09444abb6b64c1fcc663b8e98e'),
+  GameVersion('1.4.2', 'release', '2012-11-24T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/2fd77aa19aba2860bbf4c1fd9f84f232703dd287/1.4.2.json', sha1: '2fd77aa19aba2860bbf4c1fd9f84f232703dd287'),
+  GameVersion('1.3.2', 'release', '2012-08-15T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/598eedd6f67db4aefbae6ed119029e3d7373ecf5/1.3.2.json', sha1: '598eedd6f67db4aefbae6ed119029e3d7373ecf5'),
+  GameVersion('1.3.1', 'release', '2012-07-31T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/637aa8466c4dac462b88682caaf753290f37798f/1.3.1.json', sha1: '637aa8466c4dac462b88682caaf753290f37798f'),
+  GameVersion('1.2.5', 'release', '2012-03-29T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/5158765caf1ca14958cb6c45d52c8e09ed9b046c/1.2.5.json', sha1: '5158765caf1ca14958cb6c45d52c8e09ed9b046c'),
+  GameVersion('1.2.4', 'release', '2012-03-21T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/69a67fcf11ed1298c6b43a00d64461908a318749/1.2.4.json', sha1: '69a67fcf11ed1298c6b43a00d64461908a318749'),
+  GameVersion('1.2.3', 'release', '2012-03-01T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/2f7eaec33e3017a413c677eefa59df2e5919e536/1.2.3.json', sha1: '2f7eaec33e3017a413c677eefa59df2e5919e536'),
+  GameVersion('1.2.2', 'release', '2012-02-29T22:00:01+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/4e2e449ba0b8b5da7055f0decea1a3257b282f17/1.2.2.json', sha1: '4e2e449ba0b8b5da7055f0decea1a3257b282f17'),
+  GameVersion('1.2.1', 'release', '2012-02-29T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/1a45c035ebb969dbac4e0c39582e974ad7f74a9e/1.2.1.json', sha1: '1a45c035ebb969dbac4e0c39582e974ad7f74a9e'),
+  GameVersion('1.1', 'release', '2012-01-11T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/c0cb9368dbdbb1e8dbcb9363a28d8da74cf6fc5e/1.1.json', sha1: 'c0cb9368dbdbb1e8dbcb9363a28d8da74cf6fc5e'),
+  GameVersion('1.0', 'release', '2011-11-17T22:00:00+00:00',
+    url: 'https://piston-meta.mojang.com/v1/packages/75062586b830dd5160f13f1c9130eb365e01f1b9/1.0.json', sha1: '75062586b830dd5160f13f1c9130eb365e01f1b9'),
+];
+const java25Games = {'26.1', '26.1.1', '26.1.2'};
+const compatibilityGames = <String>{
+  '1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4', '1.14.3', '1.14.2', '1.14.1', '1.14', '1.13.2', '1.13.1', '1.13'
+};
+const olderFabric = <String>{'1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4', '1.14.3', '1.14.2', '1.14.1', '1.14'};
+const olderQuilt = <String>{'1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4'};
+final standaloneVersions = Set<String>.unmodifiable([
+  ...baselineVersions.map((v) => v.id), ...compatibilityGames, ...java25Games,
+]);
+
+String? runtimeGap(String game) {
+  if (standaloneVersions.contains(game)) return null;
+  if (game == '26.3' || game == '26.4') return '尚缺 SDL 窗口与图形适配';
+  if (game == '26.2') return '尚缺新版图形组件';
+  return '尚缺 Java 8 和 LWJGL 2 运行层';
+}
 const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
 // Profile names and loader versions are checked against the pinned installer recipes.
@@ -87,7 +265,11 @@ const forgeLoaders = <String,Map<String,String>>{
   '1.21.9': {'forge':'Forge 59.0.5', 'neoforge':'NeoForge 21.9.16-beta'},
 };
 bool modernFabric(String game) => const {'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'}.contains(game);
-Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) ? {} : {
+Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) || java25Games.contains(game) ? {} :
+    compatibilityGames.contains(game) ? {
+      if (olderFabric.contains(game)) 'fabric': loaders['fabric']!,
+      if (olderQuilt.contains(game)) 'quilt': loaders['quilt']!,
+    } : {
   ...loaders,
   if(modernFabric(game)) 'fabric':'Fabric 0.18.4',
   ...?forgeLoaders[game],
@@ -99,9 +281,10 @@ const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','
 List<GameVersion> displayedReleases(List<GameVersion> versions, String query) {
   final matches = versions.where((v) => v.id.contains(query.trim())).toList();
   return [
-    ...matches.where((v) => v.id == runtimeVersion.id),
-    ...matches.where((v) => v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
-    ...matches.where((v) => graphicsPreview.contains(v.id)),
+    ...matches.where((v) => v.id == query.trim()),
+    ...matches.where((v) => v.id != query.trim() && v.id == runtimeVersion.id),
+    ...matches.where((v) => v.id != query.trim() && v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
+    ...matches.where((v) => v.id != query.trim() && graphicsPreview.contains(v.id)),
   ];
 }
 

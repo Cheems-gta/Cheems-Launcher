@@ -362,6 +362,8 @@ class _LauncherHomeState extends State<LauncherHome> {
   Widget home() {
     final current = selected;
     final busy = changingLoader || launching;
+    final gap = current == null ? null : runtimeGap(current.id);
+    final hasLoaders = current != null && loadersFor(current.id).isNotEmpty;
     return Column(children:[
       Expanded(child: LayoutBuilder(builder:(context,limits) {
         final roomy = limits.maxWidth >= 530;
@@ -375,6 +377,9 @@ class _LauncherHomeState extends State<LauncherHome> {
               TextButton.icon(onPressed:busy ? null : ()=>navigateTo(1),
                 icon:const Icon(Icons.layers_outlined,size:18),
                 label:Text('${current.id} · ${installed.contains(current.id) ? "已安装" : "未安装"}')),
+              if (!hasLoaders)
+                Text(gap == null ? '原版 · 兼容测试' : '仅下载 · $gap')
+              else ...[
               OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
                 onPressed:busy ? null : () => chooseLoader(current),
                 label:Text(loader.isEmpty ? '原版 · 切换加载器' : loaderLabel(current.id,loader,revision))),
@@ -393,6 +398,7 @@ class _LauncherHomeState extends State<LauncherHome> {
                   })),
               ]),
               const Text('关闭后用原版启动，存档与模组版分开。',style:TextStyle(fontSize:11,color:Color(0xff355546))),
+              ],
             ])));
         return ListView(padding:const EdgeInsets.all(4),children:[
           if(roomy) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -412,6 +418,8 @@ class _LauncherHomeState extends State<LauncherHome> {
             OutlinedButton.icon(onPressed:busy ? null : ()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
             if (!installed.contains(current.id))
               FilledButton.icon(onPressed:busy ? null : ()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载游戏'))
+            else if (gap != null)
+              FilledButton.icon(onPressed:()=>openDetails(current),icon:const Icon(Icons.folder_outlined),label:const Text('管理文件'))
             else StartGameButton(key:ValueKey(current.id), version:changingLoader ? null : current,
               onAccountChanged:refreshOfflineGameProfile, onBusyChanged:(value)=>setState(()=>launching=value)),
           ],
@@ -453,8 +461,8 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
     ListTile(title: const Text('构建版本'), subtitle: Text('$launcherVersion · $shortBuildSha')),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
-    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 · 自动分配内存')),
-    if (selected != null) GameStartSettings(key:ValueKey(selected!.id),version:selected!.id),
+    const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 / 25 · 自动分配内存')),
+    if (selected != null && standaloneVersions.contains(selected!.id)) GameStartSettings(key:ValueKey(selected!.id),version:selected!.id),
       ListTile(leading: const Icon(Icons.gamepad_outlined), title: const Text('虚拟按键编辑器'), subtitle: const Text('自定义方框、文字与布局'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ControlsEditor())))]);
 }
 
@@ -494,10 +502,12 @@ class _VersionListState extends State<VersionList> {
           final v=list[i];
           final local=widget.installed.contains(v.id);
           final preview = graphicsPreview.contains(v.id);
+          final gap = runtimeGap(v.id);
           final label = [
             if (preview) '图形兼容测试 · 部分设备主菜单异常',
             if (v.id == runtimeVersion.id) '推荐',
-            ['原版', for (final id in loadersFor(v.id).keys) modLoaders[id]!].join(' / '),
+            if (compatibilityGames.contains(v.id) || java25Games.contains(v.id)) '兼容测试',
+            if (gap != null) '仅下载 · $gap' else ['原版', for (final id in loadersFor(v.id).keys) modLoaders[id]!].join(' / '),
           ].join(' · ');
           return ListTile(selected:v.id==widget.selectedId,selectedTileColor:const Color(0x28408465),dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
               local ? Icons.check_circle_outline : Icons.inventory_2_outlined),

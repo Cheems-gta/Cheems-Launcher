@@ -21,7 +21,11 @@ void main() {
       addTearDown(() => t.binding.setSurfaceSize(null));
       final id = game.id;
       final loaders = loadersFor(id);
-      expect(loaders.keys, containsAll(['fabric', 'quilt']));
+      if (loaders.isEmpty) {
+        await page.open(t,game);
+        expect(find.text('下载游戏'),findsOneWidget);
+        expect(find.text('开始游戏'),runtimeGap(id)==null ? findsOneWidget : findsNothing);
+      }
       for (final loader in loaders.keys) {
         final build = loaderVersions(id, loader).last;
         await saveLoader(prefs,id,loader,revision:build);
@@ -35,7 +39,7 @@ void main() {
         await page.tap(t,'Mod');
         expect(find.text('前置 Mod'), findsOneWidget);
         expect(find.text('BSL'), findsNothing);
-        if (loader == 'fabric') expect(plan.mods, contains(fabricApi));
+        if (loader == 'fabric' && !compatibilityGames.contains(id)) expect(plan.mods, contains(fabricApi));
         for (final name in plan.mods) {
           expect(find.widgetWithText(ComponentTile,name),findsOneWidget);
         }
@@ -46,7 +50,7 @@ void main() {
           expect(find.widgetWithText(ComponentTile,name),findsNothing);
         }
         if (plan.engineFiles.isEmpty) {
-          expect(find.text('选择 Fabric'),findsOneWidget);
+          if (!compatibilityGames.contains(id)) expect(find.text('选择 Fabric'),findsOneWidget);
           expect(find.text('BSL'),findsNothing);
         } else {
           expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);

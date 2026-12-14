@@ -109,6 +109,25 @@ const quiltLibraries = <Library>[
 ];
 
 const intermediary = <String,Library>{
+  '1.18.2': ('net/fabricmc/intermediary/1.18.2/intermediary-1.18.2.jar', 481558, 'c81ff5f544881baa84eb5b04720805bb9fed40494715688fc881655cdf4b352e'),
+  '1.18.1': ('net/fabricmc/intermediary/1.18.1/intermediary-1.18.1.jar', 473455, '290af99ea3d9d2c1cd0dfeb3620f521b7de655bcd2474ca1b13bdafdd513dfe5'),
+  '1.18': ('net/fabricmc/intermediary/1.18/intermediary-1.18.jar', 473381, 'd25ddef8d9bccd87857e8f59897d42097a9b4cc04cba126c2c0125df36fe4ac2'),
+  '1.17.1': ('net/fabricmc/intermediary/1.17.1/intermediary-1.17.1.jar', 458307, '5e2c014969682e99b5d0b79c8f2eeb7ae204703e3f51c7cc2d6b19f548647080'),
+  '1.17': ('net/fabricmc/intermediary/1.17/intermediary-1.17.jar', 457598, '87da075b93bfdaa21d5d09b980d468d25a808c59a79b2a12030a71e3c79639ec'),
+  '1.16.5': ('net/fabricmc/intermediary/1.16.5/intermediary-1.16.5.jar', 406376, '81ce6ae1ac18393416227a0afb805b1923b88a3aed308966ccc3f1badf61d4e2'),
+  '1.16.4': ('net/fabricmc/intermediary/1.16.4/intermediary-1.16.4.jar', 406368, 'd973debe0878c33c06393d896c8c1905121166e02b77ab85b54c50e896ea9e33'),
+  '1.16.3': ('net/fabricmc/intermediary/1.16.3/intermediary-1.16.3.jar', 404386, 'e26cf0c4a32e0555b0a5494d556951cc545ecd7c4d822c7e57fb5673a22624ad'),
+  '1.16.2': ('net/fabricmc/intermediary/1.16.2/intermediary-1.16.2.jar', 404364, 'c34780e171797f21ecd17a5c28c9670fbafc34da8c80c3da7ba65547f0c1c941'),
+  '1.16.1': ('net/fabricmc/intermediary/1.16.1/intermediary-1.16.1.jar', 396588, '11a04e6faa68d9b9ac5c499e6382e0223b83ee95635a07b9b190ea0ac4b20df6'),
+  '1.16': ('net/fabricmc/intermediary/1.16/intermediary-1.16.jar', 396588, 'a1c5ecde1a86c89a6d653dd8fd18ea840592609decfb242ce6921d3d2742b1b9'),
+  '1.15.2': ('net/fabricmc/intermediary/1.15.2/intermediary-1.15.2.jar', 354863, '39733282ac7ea8010506abbec1c143522a812cde1cd4903a0d8b88ced9f64205'),
+  '1.15.1': ('net/fabricmc/intermediary/1.15.1/intermediary-1.15.1.jar', 353947, '653fa940ff9f075cf1f83af04f92d51342735d10e93c2f630565ae505d69f1a9'),
+  '1.15': ('net/fabricmc/intermediary/1.15/intermediary-1.15.jar', 353940, '5c8cc27b721109079f7cf146e74109f75e700896b9d2cddd7f511fdaec678499'),
+  '1.14.4': ('net/fabricmc/intermediary/1.14.4/intermediary-1.14.4.jar', 336764, '4a04f2966028194e33a45f0ca89b15d4595ecde4f0ac5e845aec46e7f7f3a44f'),
+  '1.14.3': ('net/fabricmc/intermediary/1.14.3/intermediary-1.14.3.jar', 318947, '22fa72b7c4d6e55d2c04e5d713995fcc9d0798e352b1348e16072673baec24ce'),
+  '1.14.2': ('net/fabricmc/intermediary/1.14.2/intermediary-1.14.2.jar', 293632, 'd870d315d71bd344f56f27a91dd855e63bf5f05f45124081917224520b1476a6'),
+  '1.14.1': ('net/fabricmc/intermediary/1.14.1/intermediary-1.14.1.jar', 293210, 'dba29df6bee6a55390d5dd3754397048456d0037fdefbb921bbf157da9f95fb8'),
+  '1.14': ('net/fabricmc/intermediary/1.14/intermediary-1.14.jar', 292028, 'c33b213dc5bf826430f071bfc3d8c2f4a22ab5e284628fb6eb51174c9bab723a'),
   '1.21.11': ('net/fabricmc/intermediary/1.21.11/intermediary-1.21.11.jar', 797685,
     '886da9b21bf26b24a18960ec868612630821f161d7e8b23cd64bbaa51298cabc'),
   '1.21.10': ('net/fabricmc/intermediary/1.21.10/intermediary-1.21.10.jar', 778652,
@@ -160,6 +179,21 @@ const intermediary = <String,Library>{
 };
 
 const hashed = <String,Library>{
+  '1.18.2': ('org/quiltmc/hashed/1.18.2/hashed-1.18.2.jar', 675189, 'c4beae0c132d134709e0c9e8915bb15671fc92c6a4b30763b1bca54819f55e89'),
+  '1.18.1': ('org/quiltmc/hashed/1.18.1/hashed-1.18.1.jar', 664372, '6bf4213d392ffb051e0703ff5b6f6cd08588bdb476bb6fa8d62befa014b38f4e'),
+  '1.18': ('org/quiltmc/hashed/1.18/hashed-1.18.jar', 664337, 'c259c3097861c4cc3c49f85192406390e644082c31bced98892866336c778c75'),
+  '1.17.1': ('org/quiltmc/hashed/1.17.1/hashed-1.17.1.jar', 642450, 'bc18f66bbb000a290cc157f4bf8fc3ff2905eb8caeb4c3d0f8969d04ae9cfa66'),
+  '1.17': ('org/quiltmc/hashed/1.17/hashed-1.17.jar', 641733, '7bbb0976f63f337a6cf4538e8640ae81d85cf944b434b5fdcb7741653d995947'),
+  '1.16.5': ('org/quiltmc/hashed/1.16.5/hashed-1.16.5.jar', 543337, '49905c587d537f788891b69f4d676448d2c9302497ded7d728351e6cded37c0c'),
+  '1.16.4': ('org/quiltmc/hashed/1.16.4/hashed-1.16.4.jar', 543322, 'a39536507fb22d4b5f3f54292ec7dac456c8151136581599804ac439a8bed4ad'),
+  '1.16.3': ('org/quiltmc/hashed/1.16.3/hashed-1.16.3.jar', 540699, 'd4760fc7f37c04e83c836cc764d6b8a87acd5ab612c809b47a21222b4ccaf3ee'),
+  '1.16.2': ('org/quiltmc/hashed/1.16.2/hashed-1.16.2.jar', 540667, 'b0dcfba03c2dc576a6f67b1a2e93424a760ce85bcc9ce8bd5707ed1ecd093c8b'),
+  '1.16.1': ('org/quiltmc/hashed/1.16.1/hashed-1.16.1.jar', 530075, '51d87cb1e3b44f3a6176cad292ff25f54fd95478afb67b23875abc7d84877253'),
+  '1.16': ('org/quiltmc/hashed/1.16/hashed-1.16.jar', 530075, '6860fdb79f648611c30b198c7b751083f97b0b8859dd42e3fe330debd7bed0b1'),
+  '1.15.2': ('org/quiltmc/hashed/1.15.2/hashed-1.15.2.jar', 463555, '5da05b13658ac4d00cdf54ddf1679f4488aa0bc3a7b0ca5ca8f2a791afdc8309'),
+  '1.15.1': ('org/quiltmc/hashed/1.15.1/hashed-1.15.1.jar', 462519, '273bfc39f60c1021cd1e04327757625be7e8054c25d7b6e1017878772858b5c9'),
+  '1.15': ('org/quiltmc/hashed/1.15/hashed-1.15.jar', 462500, 'c32f981d8097b881ad2dfbbf9a47978b3bb3d8aded64cb871d127e1bf170147e'),
+  '1.14.4': ('org/quiltmc/hashed/1.14.4/hashed-1.14.4.jar', 438242, '69c1d7aace9639e6c114a2cc2387e038d253302afbc4575a0b29ea6d30353e27'),
   '1.21.11': ('org/quiltmc/hashed/1.21.11/hashed-1.21.11.jar', 1103658,
     'd76039d601a0c54cbe401a0e27c65caff83af31740d0ee021a094f10bb09eaef'),
   '1.21.10': ('org/quiltmc/hashed/1.21.10/hashed-1.21.10.jar', 1076960,
@@ -212,7 +246,7 @@ const hashed = <String,Library>{
 
 
 List<Library> loaderLibraries(String game, String loader) {
-  if (!standaloneVersions.contains(game) || !loaders.containsKey(loader)) {
+  if (!loadersFor(game).containsKey(loader) || !loaders.containsKey(loader)) {
     throw const LaunchPlanFailure('不支持此版本与加载器组合');
   }
   return [

@@ -53,7 +53,7 @@ enum CatalogSection {
 
 // Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
 Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
-  if (!standaloneVersions.contains(game) || !loadersFor(game).containsKey(loader)) {
+  if (loadersFor(game).isEmpty || !loadersFor(game).containsKey(loader)) {
     throw const FormatException('游戏版本或加载器无效');
   }
   final name = modrinthFileName(zip.uri.pathSegments.last, extension: '.zip');
@@ -134,7 +134,7 @@ class _ModCenterState extends State<ModCenter> {
       '1.7.10',
     }.toList();
     if (widget.localOnly) {
-      loader = !standaloneVersions.contains(game) ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
+      loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
       return;
     }
     loader = widget.initialLoader;
@@ -366,7 +366,7 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> installShader(ModJson version) async {
     if (installing) return;
-    if (!standaloneVersions.contains(game)) {
+    if (loadersFor(game).isEmpty) {
       setState(() => message = '当前启动器尚不支持 $game，请切换游戏版本。');
       return;
     }
@@ -585,7 +585,7 @@ class _ModCenterState extends State<ModCenter> {
   }
 
   Future<void> manageShaders() async {
-    if (!standaloneVersions.contains(game)) {
+    if (loadersFor(game).isEmpty) {
       setState(() => message='请先选择支持的游戏版本');
       return;
     }
@@ -793,7 +793,7 @@ class _ModCenterState extends State<ModCenter> {
   }
 
   Future<void> enableLoader() async {
-    if (installing || !standaloneVersions.contains(game)) return;
+    if (installing || loadersFor(game).isEmpty) return;
     final name = modLoaders[loader]!;
     setState(() { installing = true; progress = null; message = '准备 $name'; });
     final downloader = http.Client();
@@ -821,7 +821,7 @@ class _ModCenterState extends State<ModCenter> {
     child: Scaffold(
       appBar: AppBar(title: Text('本地 Mod · $game')),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-        if (standaloneVersions.contains(game)) ...[
+        if (loadersFor(game).isNotEmpty) ...[
           Wrap(spacing: 8, children: [
             for (final entry in loadersFor(game).entries)
               ChoiceChip(label: Text(entry.value), selected: loader == entry.key,
@@ -835,7 +835,7 @@ class _ModCenterState extends State<ModCenter> {
         ] else const Text('本地文件库'),
         const SizedBox(height: 16),
         Wrap(spacing: 10, runSpacing: 8, children: [
-          if (standaloneVersions.contains(game))
+          if (loadersFor(game).isNotEmpty)
             FilledButton.icon(onPressed: installing ? null : enableLoader,
               icon: const Icon(Icons.extension), label: Text('准备并启用 ${modLoaders[loader]}')),
           OutlinedButton.icon(onPressed: installing ? null : importLocal,

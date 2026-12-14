@@ -14,6 +14,9 @@ with ZipFile(argv[1]) as apk:
         with ZipFile(BytesIO(apk.read(f"assets/runtime/{abi}.zip"))) as runtime:
             for name in ("libcheemsprobe.so", "jre/lib/server/libjvm.so", "graphics/libglfw.so", "graphics/libmobileglues.so", "graphics/libmg201.so"):
                 assert name in runtime.namelist(), name
+        with ZipFile(BytesIO(apk.read(f"assets/runtime/{abi}-25.zip"))) as runtime:
+            assert b'JAVA_VERSION="25' in runtime.read("jre/release")
+            assert 'graphics/liblwjgl.so' in runtime.namelist()
     assert "assets/flutter_assets/assets/scenery/meadow.webp" in paths
     for name in paths:
         if name.startswith("classes") and name.endswith(".dex"):
@@ -32,7 +35,7 @@ with ZipFile(argv[1]) as apk:
     from pathlib import Path
     assert profiles == set(json.loads((Path(__file__).resolve().parents[1] / 'runtime/installers.json').read_text()))
     assert set(json.loads(apk.read(prefix+'loader-builds.json'))) == {'fabric','quilt'}
-    assert len(json.loads(apk.read(prefix+'components.json'))) == 88
+    assert len(json.loads(apk.read(prefix+'components.json'))) == 122
     assert len(json.loads(apk.read(prefix+"shaders.json"))) == 65
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
     for cls in ('GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):

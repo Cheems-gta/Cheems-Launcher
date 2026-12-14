@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'downloads.dart';
+import 'catalog.dart' show compatibilityGames;
+import 'compatibility_libraries.dart';
 
 const metadataHosts = {'piston-meta.mojang.com', 'launchermeta.mojang.com'};
 const libraryHosts = {'libraries.minecraft.net', 'piston-data.mojang.com', 'launcher.mojang.com'};
@@ -81,8 +83,12 @@ class AndroidGamePlan {
         if (downloads?['classifiers'] != null || lib['natives'] != null) continue;
         throw FormatException('Missing portable artifact: $name');
       }
-      final path = 'libraries/${artifact['path'] as String}';
-      final file = GameFile.parse(path,artifact,libraryHosts);
+      final key = name.split(':').take(2).join(':');
+      final portable = compatibilityGames.contains(json['id'])
+          ? compatibilityLibraries[key == 'net.java.dev.jna:platform' ? 'net.java.dev.jna:jna-platform' : key] ?? artifact
+          : artifact;
+      final path = 'libraries/${portable['path'] as String}';
+      final file = GameFile.parse(path,portable,libraryHosts);
       if (files.containsKey(path) && files[path]!.hash != file.hash) {
         throw const FormatException('Conflicting library hashes');
       }

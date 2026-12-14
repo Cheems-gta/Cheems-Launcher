@@ -80,15 +80,23 @@ void main() {
         expect(file['hashes']['sha512'],matches(RegExp(r'^[0-9a-f]{128}$')));
       }
     }
-    for(final game in standaloneVersions){
+    for(final game in baselineVersions.map((v)=>v.id)){
       expect(recipes,contains('$game-fabric'));
     }
   });
-  test('all 24 offline releases have both mappings and verified library pins', () {
-    expect(standaloneVersions.length,24);
+  test('all advertised mappings have verified library pins', () {
+    expect(standaloneVersions.length,49);
+    expect(cachedVersions.map((v)=>v.id).toSet().length,104);
+    expect(loadersFor('1.12.2'),isEmpty);
+    expect(loadersFor('1.13.2'),isEmpty);
+    expect(loadersFor('1.14.3').keys,['fabric']);
+    expect(loadersFor('1.18.2').keys,['fabric','quilt']);
+    expect(runtimeGap('1.0'),isNotNull);
+    expect(runtimeGap('26.3'),isNotNull);
+    expect(runtimeGap('26.1'),isNull);
     for (final v in cachedVersions) {
       expect(v.url,contains(v.sha1));
-      for (final loader in loaders.keys) {
+      for (final loader in loaders.keys.where(loadersFor(v.id).containsKey)) {
         final libs = loaderLibraries(v.id,loader);
         expect(libs.length,loader == 'fabric' ? 8 : 11);
         expect(libs.last.$1,endsWith('/intermediary-${v.id}.jar'));
@@ -103,7 +111,7 @@ void main() {
   test('prefer the tested world path and keep affected versions discoverable', () {
     final list = displayedReleases(cachedVersions, '');
     expect(list.first.id,'1.21.1');
-    expect(list.length,24);
+    expect(list.length,104);
     expect(list.take(18).any((v) => graphicsPreview.contains(v.id)),isFalse);
     expect(displayedReleases(cachedVersions,'1.21.8').single.id,'1.21.8');
   });
@@ -123,7 +131,7 @@ void main() {
       versions:cachedVersions,installed:const <String>{},onlyLocal:false,
       onDetails:(_){},onPick:(_){},onToggle:(_){},
     ))));
-    expect(find.text('游戏下载 (24)'),findsOneWidget);
+    expect(find.text('游戏下载 (104)'),findsOneWidget);
     expect(find.widgetWithText(ListTile,'1.21.1'),findsOneWidget);
     await t.enterText(find.byType(TextField),'1.21.8');
     await t.pumpAndSettle();

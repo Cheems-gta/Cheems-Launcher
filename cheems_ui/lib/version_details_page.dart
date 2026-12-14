@@ -131,7 +131,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
       });
       final prefs = await SharedPreferences.getInstance();
       try {
-        if (!await saveLoader(prefs, widget.version.id, target, revision:revision)) {
+        if (standaloneVersions.contains(widget.version.id) && !await saveLoader(prefs, widget.version.id, target, revision:revision)) {
           throw const LaunchPlanFailure('无法保存加载器选择，请重试。');
         }
       } catch (_) {
@@ -211,7 +211,12 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     final screen=MediaQuery.sizeOf(context);
     final small=screen.height<430 || screen.width<850;
     final count=(plan?.jars.length??0)+(plan?.pack==null?0:1);
-    final metadata=value==null?'':'Java ${value.javaMajor==17?"17（兼容运行）":"21"}  ·  客户端 ${mib(value.client.size)} MiB';
+    final game = widget.version.id;
+    final gap = runtimeGap(game);
+    final java = value?.javaMajor ?? 8;
+    final runtime = java25Games.contains(game) ? 25 : 21;
+    final javaLabel = gap != null || java == runtime ? '$java' : '$java → $runtime（兼容测试）';
+    final metadata=value==null?'':'Java $javaLabel  ·  客户端 ${mib(value.client.size)} MiB';
     final listButton=TextButton.icon(
       onPressed:disabled?null:summary,
       icon:const Icon(Icons.checklist_rounded),
@@ -222,7 +227,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
       children:[
         OutlinedButton.icon(
           onPressed:disabled?null:download,icon:const Icon(Icons.download_rounded),label:Text(action)),
-        StartGameButton(
+        if (gap == null) StartGameButton(
           version:installed && !changed && !loading && !downloading && error==null?widget.version:null,
           onBusyChanged:(busy)=>setState(()=>launching=busy),
           onAccountChanged:widget.onAccountChanged,
@@ -251,7 +256,16 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         Expanded(child:Column(children:[
           if(loading) const LinearProgressIndicator(),
           if(!downloading && !loading && plan!=null && value!=null)
-            Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
+            if (loadersFor(game).isEmpty)
+              Expanded(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(12),child:Column(
+                mainAxisSize:MainAxisSize.min,children:[
+                  Icon(gap == null ? Icons.inventory_2_outlined : Icons.download_for_offline_outlined,
+                      size:32,color:const Color(0xff185d49)),
+                  Text(gap == null ? '原版 · 兼容测试' : '仅下载游戏文件',style:theme.textTheme.titleMedium),
+                  const SizedBox(height:5),
+                  Text(gap == null ? '此版本暂不提供自动加载器安装。' : '$gap。下载后暂时无法在手机上启动。',textAlign:TextAlign.center),
+                ]))))
+            else Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),
               onLoader:choose,onChange:edit)),
           if(downloading) Expanded(child:Center(child:SingleChildScrollView(child:Padding(
@@ -270,8 +284,8 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                 Text(error!,style:TextStyle(color:theme.colorScheme.error)),
                 if(value==null) TextButton(onPressed:loading?null:load,child:const Text('重试')),
               ])))),
-          if(done) const Padding(padding:EdgeInsets.symmetric(vertical:3),
-            child:Text('游戏文件已就绪，可以开始游戏。',style:TextStyle(color:Color(0xff185d49)))),
+          if(done) Padding(padding:EdgeInsets.symmetric(vertical:3),
+            child:Text(gap == null ? '游戏文件已就绪，可以开始游戏。' : '文件已校验，仅下载。',style:const TextStyle(color:Color(0xff185d49)))),
           if(graphicsPreview.contains(widget.version.id) && !downloading)
             const Text('图形兼容测试 · 部分设备可能黑屏，建议先选择 1.21.1。',style:TextStyle(color:Color(0xff924818))),
         ])),

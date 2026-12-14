@@ -42,9 +42,14 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     for (final game in cachedVersions) {
       await open(t, game);
-      expect(find.text('原版'), findsOneWidget);
       expect(find.text('下载游戏'), findsOneWidget);
       final available = loadersFor(game.id);
+      if (available.isEmpty) {
+        expect(find.text(runtimeGap(game.id)==null ? '原版 · 兼容测试' : '仅下载游戏文件'), findsOneWidget);
+        expect(find.byType(StartGameButton),runtimeGap(game.id)==null ? findsOneWidget : findsNothing);
+      } else {
+        expect(find.text('原版'), findsOneWidget);
+      }
       for (final loader in modLoaders.entries) {
         expect(find.text(loader.value),
             available.containsKey(loader.key) ? findsOneWidget : findsNothing,

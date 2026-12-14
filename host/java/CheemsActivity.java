@@ -67,13 +67,14 @@ public final class CheemsActivity extends FlutterActivity {
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
                 case "prepare":
-                    if (!Integer.valueOf(21).equals(call.argument("javaMajor"))) {
-                        result.error("java_version", "当前支持 Java 21", null);
+                    Integer requestedMajor = call.argument("javaMajor");
+                    if (requestedMajor == null || (requestedMajor != 21 && requestedMajor != 25)) {
+                        result.error("java_version", "当前支持 Java 21 和 25", null);
                         return;
                     }
                     worker.execute(() -> {
                         try {
-                            BundledRuntime.install(this);
+                            BundledRuntime.install(this, requestedMajor);
                             runOnUiThread(() -> result.success(null));
                         } catch (IOException failure) {
                             runOnUiThread(() -> result.error("prepare_failed", "运行组件准备失败，请检查设备架构和可用空间", null));
@@ -149,7 +150,9 @@ public final class CheemsActivity extends FlutterActivity {
         if (!instance.getPath().equals(call.argument("instance"))) throw new LaunchFailure("启动实例路径不匹配");
         if (jars == null || jars.isEmpty()) throw new LaunchFailure("游戏依赖列表为空");
         if (expires == null || expires.longValue() <= System.currentTimeMillis()) throw new LaunchFailure("账号会话已过期");
-        if (!GameActivity.hasRuntime(GameActivity.runtimeFolder(root))) throw new LaunchFailure("Java 运行组件未就绪");
+        int major = version.startsWith("26.") ? 25 : 21;
+        if (!Integer.valueOf(major).equals(call.argument("javaMajor"))) throw new LaunchFailure("Java 版本不匹配");
+        if (!GameActivity.hasRuntime(GameActivity.runtimeFolder(root, major))) throw new LaunchFailure("Java 运行组件未就绪");
         int index = arguments.indexOf("--gameDir");
         if (index < 0 || index + 1 >= arguments.size() || !instance.getPath().equals(arguments.get(index + 1))) {
             throw new LaunchFailure("启动参数中的游戏目录不匹配");
@@ -187,7 +190,8 @@ public final class CheemsActivity extends FlutterActivity {
         boolean preferMesa = version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
         extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
                 getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
-        extras.putBoolean("modernGraphics", version.matches("1[.]21[.]([5-9]|1[01])"));
+        extras.putInt("javaMajor", major);
+        extras.putBoolean("modernGraphics", major == 25 || version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
         extras.putBoolean("compatibilityGraphics", compatibility);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
