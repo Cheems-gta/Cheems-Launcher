@@ -1,0 +1,69 @@
+// Run inside cheems_ui/test with version_details_test.dart's local fixture.
+// Menu and world tests run separately against the signed APK on Android.
+import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/component_icon.dart';
+import 'package:cheems_launcher/component_picker.dart';
+import 'package:cheems_launcher/fabric.dart';
+import 'package:cheems_launcher/install_components.dart';
+import 'package:cheems_launcher/mod_loaders.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'version_details_test.dart' as page;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  for (final game in cachedVersions) {
+    testWidgets('${game.id} categories, revision and vanilla isolation', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      await t.binding.setSurfaceSize(const Size(818, 372));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final id = game.id;
+      final loaders = loadersFor(id);
+      expect(loaders.keys, containsAll(['fabric', 'quilt']));
+      for (final loader in loaders.keys) {
+        final build = loaderVersions(id, loader).last;
+        await saveLoader(prefs,id,loader,revision:build);
+        await page.open(t,game);
+        expect(find.text('安装组件 · $id'), findsOneWidget);
+        expect(find.text(loaderLabel(id,loader,build)), findsOneWidget);
+        expect(find.widgetWithText(ComponentTile,modLoaders[loader]!),findsOneWidget);
+        final plan = t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan;
+        expect(plan.game, id);
+        expect(plan.loader,loader);
+        await page.tap(t,'Mod');
+        expect(find.text('前置 Mod'), findsOneWidget);
+        expect(find.text('BSL'), findsNothing);
+        if (loader == 'fabric') expect(plan.mods, contains(fabricApi));
+        for (final name in plan.mods) {
+          expect(find.widgetWithText(ComponentTile,name),findsOneWidget);
+        }
+        expect(find.byType(ComponentIcon), findsWidgets);
+        await page.tap(t,'光影');
+        expect(find.text('光影与图形组件'),findsOneWidget);
+        for (final name in plan.mods) {
+          expect(find.widgetWithText(ComponentTile,name),findsNothing);
+        }
+        if (plan.engineFiles.isEmpty) {
+          expect(find.text('选择 Fabric'),findsOneWidget);
+          expect(find.text('BSL'),findsNothing);
+        } else {
+          expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);
+          for (final pack in plan.packs) {
+            expect(find.widgetWithText(ComponentTile,pack),findsOneWidget);
+          }
+        }
+        await saveLoader(prefs,id,'');
+        await prefs.reload();
+        expect(activeLoader(prefs,id),'');
+        expect(activeRevision(prefs,id),'');
+        await saveLoader(prefs,id,loaderChoice(prefs,id).loader);
+        expect(activeLoader(prefs,id),loader);
+        expect(activeRevision(prefs,id),build);
+        expect(t.takeException(),isNull);
+        debugPrint('Verified $id $loader $build · ${plan.mods.length} front mods · ${plan.engineFiles.isEmpty ? "manual" : plan.engineName}');
+      }
+    });
+  }
+}
