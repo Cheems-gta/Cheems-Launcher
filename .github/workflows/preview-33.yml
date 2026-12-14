@@ -1,0 +1,38 @@
+name: Cheems 33 verified preview download
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-33.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-33]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the original build and attach the tested APK to a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=c8ea67697e5a216b7a4596ec7c8a57e11dcd895c
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49233511085" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16725858675/zip" > verified.zip
+          echo '824874fe3bd64913f5fd17f652659a0bc15918d19cd6bcf36c90561f9013be07  verified.zip' | sha256sum -c -
+          unzip -q verified.zip Cheems-Launcher-cheems.33.apk cheems.33-source.tar.gz
+          echo 'ad17d634607cd582ec68b9201140aef0a0725031e9c65de5fdd5bafa9ae45354  Cheems-Launcher-cheems.33.apk' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gzip -dc cheems.33-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          gh release create cheems-autonomy-33 -R "$GITHUB_REPOSITORY" --target "$commit" --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.33 · 下载游戏时选择 Mod 加载器' \
+            --notes '手机安装请点 **Cheems-Launcher-cheems.33.apk**，无需解压。此测试包与旧版并存，存档、模组和设置不会自动迁移，请保留原应用。
+
+          在「版本 → 游戏下载」点版本号，选择原版或对应的 Fabric、Quilt、Forge、NeoForge，再点「下载游戏」。当前列表覆盖 1.19 至 1.21.11 的 24 个正式版。
+
+          Android 37 x86_64 模拟器六组测试通过。1.21.1 原版和 Fabric 已验证创建世界及保存退出。ARM64 真机及其他组合仍待验证，1.21.6 至 1.21.11 存在图形兼容风险。
+
+          [选择范围与测试记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/6e4668481d703f922d0448db510bcb90080d7fa0/TEST-REPORT-33.md) · [对应源码与许可](https://github.com/Cheems-gta/Cheems-Launcher/tree/c8ea67697e5a216b7a4596ec7c8a57e11dcd895c)' \
+            Cheems-Launcher-cheems.33.apk SHA256SUMS cheems.33-source.tar.gz
