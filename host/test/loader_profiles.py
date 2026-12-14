@@ -13,7 +13,7 @@ pins = json.loads((root / 'runtime/installers.json').read_text())
 libraries = {}
 for key, (url, digest) in pins.items():
     profile = json.loads((assets / (key + '.json')).read_text())
-    assert profile['game'] + '-' + profile['loader'] == key
+    assert profile['game'] + '-' + profile['loader'] == '-'.join(key.split('-')[:2])
     assert profile['files'][profile['installer']][::2] == [url, digest]
     for name, (source, size, checksum) in profile['files'].items():
         assert libraries.setdefault(name, (size, checksum)) == (size, checksum), name

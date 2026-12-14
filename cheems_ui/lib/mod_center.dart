@@ -798,10 +798,11 @@ class _ModCenterState extends State<ModCenter> {
     setState(() { installing = true; progress = null; message = '准备 $name'; });
     final downloader = http.Client();
     try {
-      await prepareLoader(game, loader, await getApplicationSupportDirectory(), downloader,
-        (label) { if (mounted) setState(() => message = label); });
-      if (!mounted) return;
       final prefs = await SharedPreferences.getInstance();
+      final revision = activeLoader(prefs, game) == loader ? activeRevision(prefs, game) : '';
+      await prepareLoader(game, loader, await getApplicationSupportDirectory(), downloader,
+        (label) { if (mounted) setState(() => message = label); }, revision: revision);
+      if (!mounted) return;
       if (!await saveLoader(prefs, game, loader)) throw const LaunchPlanFailure('无法保存加载器选择');
       if (mounted) setState(() => message = '已启用 $name。请确认已下载 $game 游戏文件，回首页即可启动。');
     } on LaunchPlanFailure catch (e) {

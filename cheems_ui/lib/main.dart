@@ -64,7 +64,11 @@ class _LauncherHomeState extends State<LauncherHome> {
   String? wallpaperPath;
   bool pickingWallpaper = false;
   bool signingIn = false;
-  String loader = '';
+  String loader = '', revision = '';
+  void syncLoader(SharedPreferences prefs, String game) {
+    loader = activeLoader(prefs, game);
+    revision = activeRevision(prefs, game);
+  }
   Set<String> installed = {};
   bool installedOnly = false;
   Future<void> refreshInstalled() async {
@@ -89,7 +93,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (!mounted) return;
       setState(() {
         offlineGameProfile = BrowserSignIn.offlineProfile(p);
-        loader = activeLoader(p, defaultVersion?.id ?? runtimeVersion.id);
+        syncLoader(p, defaultVersion?.id ?? runtimeVersion.id);
         wallpaperPath = exists ? file.path : null;
         scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
       });
@@ -134,7 +138,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       final cached = cachedVersions.where((v) => v.id == saved).firstOrNull;
       if (cached != null && selected == null) setState(() {
         selected = cached;
-        loader = activeLoader(prefs, cached.id);
+        syncLoader(prefs, cached.id);
       });
     }
     if (!mounted) return;
@@ -151,7 +155,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   Future<void> selectVersion(GameVersion version) async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() { selected = version; loader = activeLoader(prefs, version.id); });
+    setState(() { selected = version; syncLoader(prefs, version.id); });
     await prefs.setString('selected_game_version',version.id);
   }
   Future<void> openDetails(GameVersion version) async {
@@ -162,7 +166,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         onAccountChanged: refreshOfflineGameProfile)));
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => loader = activeLoader(prefs, version.id));
+    setState(() => syncLoader(prefs, version.id));
     await refreshInstalled();
   }
   Future<void> navigateTo(int index) async {
@@ -183,7 +187,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       builder: (_) => ModCenter(
         gameVersion: version.id, initialLoader: loader)));
     final prefs=await SharedPreferences.getInstance();
-    if(mounted)setState(()=>loader=activeLoader(prefs,version.id));
+    if(mounted)setState(()=>syncLoader(prefs,version.id));
   }
 
   @override
@@ -320,21 +324,22 @@ class _LauncherHomeState extends State<LauncherHome> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ModCenter(gameVersion: game.id, initialLoader: loader, localOnly: true)));
     final prefs = await SharedPreferences.getInstance();
-    if (mounted) setState(() => loader = activeLoader(prefs, game.id));
+    if (mounted) setState(() => syncLoader(prefs, game.id));
   }
 
   Future<void> chooseLoader(GameVersion game) async {
     final choice = await showDialog<String>(context:context,builder:(dialog)=>SimpleDialog(
       title:Text('${game.id} 启动实例'), children:[
-        for (final entry in {'':'原版 · 不加载 Mod 和光影', ...loadersFor(game.id)}.entries)
+        for (final entry in {'':'原版 · 不加载 Mod 和光影', for (final id in loadersFor(game.id).keys) id: loaderLabel(game.id, id, id == loader ? revision : '')}.entries)
           SimpleDialogOption(onPressed:()=>Navigator.pop(dialog,entry.key),
             child:Text(entry.value)),
         const Padding(padding:EdgeInsets.symmetric(horizontal:24,vertical:8),child:Text(
           '各实例的存档和 Mod 分开保存。首次使用加载器需联网下载。')),
       ]));
     if (!mounted || choice == null) return;
-    final saved = await saveLoader(await SharedPreferences.getInstance(), game.id, choice);
-    if (mounted && saved) setState(()=>loader=choice);
+    final prefs = await SharedPreferences.getInstance();
+    final saved = await saveLoader(prefs, game.id, choice);
+    if (mounted && saved) setState(()=>syncLoader(prefs, game.id));
     if (mounted && !saved) notify('无法保存启动实例');
   }
 
@@ -353,7 +358,7 @@ class _LauncherHomeState extends State<LauncherHome> {
             Text(current==null?'选择游戏版本':'${current.id} · ${installed.contains(current.id) ? "已安装" : versionKind(current)}',style:const TextStyle(fontSize:14,fontWeight:FontWeight.w600,color:Color(0xff254e42))),
             if (current != null) Wrap(spacing: 6, runSpacing: 4, children: [
               OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
-                onPressed: () => chooseLoader(current), label: Text(loadersFor(current.id)[loader] ?? '原版 · 切换加载器')),
+                onPressed: () => chooseLoader(current), label: Text(loader.isEmpty ? '原版 · 切换加载器' : loaderLabel(current.id, loader, revision))),
               OutlinedButton.icon(onPressed: () => openLocalMods(current),
                 icon: const Icon(Icons.folder_open_outlined, size:16), label: const Text('本地 Mod')),
             ]),

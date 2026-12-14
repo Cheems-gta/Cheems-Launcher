@@ -9,12 +9,12 @@ def path(coord):
     group, artifact, version, *classifier = name.split(':')
     return '/'.join([group.replace('.','/'), artifact, version, '-'.join([artifact,version]+classifier)+'.'+(ext or 'jar')])
 for key,(url,digest) in pins.items():
-    game,loader=key.split('-')
+    game,loader=key.split('-')[:2]
     neo = loader=='neoforge'
     base = 'https://maven.neoforged.net/releases/' if neo else 'https://maven.minecraftforge.net/'
     assert url.startswith(base)
     installer = url[len(base):]
-    jar = Path(sys.argv[1])/(('neo' if neo else 'forge')+'-'+game+'.jar')
+    jar = Path(sys.argv[1])/(key+'.jar')
     if not jar.exists(): urllib.request.urlretrieve(url,jar)
     assert hashlib.sha256(jar.read_bytes()).hexdigest()==digest
     with ZipFile(jar) as z:
@@ -55,4 +55,4 @@ for key,(url,digest) in pins.items():
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
     assert all(k in files for k in cp+modules+sum([p['cp'] for p in processors],[]))
-    (root/f'cheems_ui/assets/forge/{key}.json').write_text(json.dumps(result,indent=1)+'\n')
+    (root/f'cheems_ui/assets/forge/{key}.json').write_text((json.dumps(result,indent=1) if key.count('-')==1 else json.dumps(result,separators=(',',':')))+'\n')

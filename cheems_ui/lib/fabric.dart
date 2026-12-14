@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'forge.dart';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -11,14 +13,24 @@ String activeLoader(SharedPreferences prefs, String game) {
   if (!standaloneVersions.contains(game)) return '';
   final key = prefs.getString('cheems.loader.$game') ??
       (game == '1.21.1' && prefs.getBool('cheems.1.21.1.fabric') == true ? 'fabric' : '');
-  return loadersFor(game).containsKey(key) ? key : '';
+  final loader = key.split('@').first;
+  return loadersFor(game).containsKey(loader) ? loader : '';
 }
 
-Future<bool> saveLoader(SharedPreferences prefs, String game, String loader) async {
+String activeRevision(SharedPreferences prefs, String game) {
+  final parts = prefs.getString('cheems.loader.$game')?.split('@');
+  return parts != null && parts.length == 2 ? parts.last : '';
+}
+
+Future<bool> saveLoader(SharedPreferences prefs, String game, String loader, {String? revision}) async {
+  final choice = revision ?? (loader == activeLoader(prefs, game) ? activeRevision(prefs, game) : '');
+  if (choice.isNotEmpty && !loaderVersions(game,loader).contains(choice)) {
+    throw const LaunchPlanFailure('没有对应的加载器版本');
+  }
   if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !loadersFor(game).containsKey(loader))) {
     throw const LaunchPlanFailure('不支持此游戏实例');
   }
-  return prefs.setString('cheems.loader.$game', loader);
+  return prefs.setString('cheems.loader.$game', choice.isEmpty ? loader : '$loader@$choice');
 }
 
 typedef Library = (String, int, String);
@@ -196,11 +208,29 @@ List<Library> loaderLibraries(String game, String loader) {
   ];
 }
 
+Future<List<Library>> versionLibraries(String game, String loader, String revision) async {
+  if (revision.isEmpty) return loaderLibraries(game, loader);
+  if (!loaders.containsKey(loader) || !loaderVersions(game, loader).contains(revision)) {
+    throw const LaunchPlanFailure('未适配的加载器版本');
+  }
+  if (revision == loaderVersions(game, loader).first) return loaderLibraries(game, loader);
+  if (loader == 'fabric' && revision == '0.18.4') {
+    return [...currentFabricLibraries, intermediary[game]!];
+  }
+  final data = jsonDecode(await rootBundle.loadString('assets/forge/loader-builds.json')) as Map;
+  final files = data[loader][revision] as List;
+  return [
+    for (final f in files) (f[0] as String, f[1] as int, f[2] as String),
+    if (loader == 'quilt') hashed[game]!,
+    intermediary[game]!,
+  ];
+}
+
 Future<List<String>> prepareLoader(String game, String loader, Directory root,
-    http.Client client, void Function(String) progress) async {
-  if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress);
-  final libraries = loaderLibraries(game, loader);
-  final title = loadersFor(game)[loader]!;
+    http.Client client, void Function(String) progress, {String revision = ''}) async {
+  if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress,revision:revision);
+  final libraries = await versionLibraries(game, loader, revision);
+  final title = loaderLabel(game,loader,revision);
   final classpath = <String>[];
   for (final (path, size, hash) in libraries) {
     progress('校验 $title ${classpath.length + 1}/${libraries.length}');

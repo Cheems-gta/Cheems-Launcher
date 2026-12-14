@@ -29,7 +29,10 @@ with ZipFile(argv[1]) as apk:
     prefix = "assets/flutter_assets/assets/forge/"
     profiles = {path[len(prefix):-5] for path in apk.namelist()
                 if path.startswith(prefix+"1.") and path.endswith(".json")}
-    assert len(profiles) == 40
+    from pathlib import Path
+    assert profiles == set(json.loads((Path(__file__).resolve().parents[1] / 'runtime/installers.json').read_text()))
+    assert set(json.loads(apk.read(prefix+'loader-builds.json'))) == {'fabric','quilt'}
+    assert len(json.loads(apk.read(prefix+'components.json'))) == 88
     assert len(json.loads(apk.read(prefix+"shaders.json"))) == 65
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
     for cls in ('GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):

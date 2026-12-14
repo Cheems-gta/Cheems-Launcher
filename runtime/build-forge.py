@@ -9,7 +9,7 @@ with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar
     for p in classes.rglob('*.class'): jar.write(p,p.relative_to(classes))
     for loader_id, version in enumerate(json.loads(Path('runtime/installers.json').read_text()),3):
         meta=json.loads(Path('cheems_ui/assets/forge/'+version+'.json').read_text())
-        assert meta['game']+'-'+meta['loader']==version
+        assert meta['game']+'-'+meta['loader']=='-'.join(version.split('-')[:2])
         assert f'case "{version}" -> {loader_id};' in Path('host/java/ModLibrary.java').read_text()
         recipe=dict(main=meta['main'],addClient=str(meta['addClient']).lower(),installer=meta['installer'],outputs=meta['outputs'],game=meta['arguments'])
         for i,p in enumerate(meta['processors']):

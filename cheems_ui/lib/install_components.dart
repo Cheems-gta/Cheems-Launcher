@@ -1,0 +1,125 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import 'mod_center.dart' show saveShaderPack;
+import 'modrinth_client.dart';
+
+const _channel = MethodChannel('win.cheems/mod-library');
+const packNames = ['BSL', 'Complementary Reimagined'];
+const fabricApi = 'Fabric API', quiltApi = 'Quilt API';
+
+String componentFile(ModJson item) => item['file']['filename'] as String;
+String componentVersion(ModJson item) => (item['version'] as String?) ??
+    componentFile(item).replaceFirst(RegExp(r'\.(jar|zip)$'), '');
+
+class ComponentCatalog {
+  final Map items, shaders;
+  ComponentCatalog(this.items, this.shaders);
+
+  static Future<ComponentCatalog> read() async {
+    Future<Map> readMap(String file) async =>
+        jsonDecode(await rootBundle.loadString('assets/forge/$file.json')) as Map;
+    return ComponentCatalog(await readMap('components'), await readMap('shaders'));
+  }
+
+  ComponentPlan plan(String game, String loader) {
+    final key = '$game-$loader';
+    final options = (items[key] as Map?) ?? const {};
+    return ComponentPlan(game, loader, {
+      for (final e in options.entries) e.key as String: (e.value as List).cast<ModJson>(),
+    }, ((shaders[key] as List?) ?? const []).cast<ModJson>());
+  }
+}
+
+// An installation request adds files. It never removes the user's existing mods.
+class ComponentPlan {
+  final String game, loader;
+  final Map<String,List<ModJson>> options;
+  final List<ModJson> engineFiles;
+  final selected = <String, ModJson>{};
+  bool engine = false;
+  String? pack;
+  ComponentPlan(this.game, this.loader, this.options, this.engineFiles);
+
+  String get engineName => engineFiles.any((i) =>
+      componentFile(i).toLowerCase().startsWith('oculus-')) ? 'Oculus' : 'Iris';
+  Iterable<String> get mods => options.keys.where((k) => !packNames.contains(k));
+  Iterable<String> get packs => packNames.where(options.containsKey);
+  bool get pending => selected.isNotEmpty || engine;
+  bool get needsApi => selected.containsKey('Architectury API') && options.containsKey(fabricApi);
+  bool get bundledApi => engine && engineFiles.any((v) => v['project_id'] == 'P7dR8mSH');
+
+  void choose(String key, ModJson? item) {
+    if (item == null) {
+      selected.remove(key);
+      return;
+    }
+    if (key == quiltApi) selected.remove(fabricApi);
+    if (key == fabricApi) selected.remove(quiltApi);
+    selected[key] = item;
+  }
+
+  List<ModJson> get jars {
+    final files = <String,ModJson>{};
+    void include(ModJson item) {
+      final id = item['project_id'] as String;
+      if (files.containsKey(id) && files[id]!['id'] != item['id']) {
+        throw const FormatException('所选组件需要不同版本的前置 Mod');
+      }
+      files[id] = item;
+    }
+    if (engine) {
+      for (final item in engineFiles) {
+        if (item['project_id'] == 'P7dR8mSH' &&
+            (selected.containsKey(fabricApi) || selected.containsKey(quiltApi))) continue;
+        include(item);
+      }
+    }
+    for (final item in selected.values) {
+      include(item);
+    }
+    if (needsApi && !selected.containsKey(quiltApi) && !files.containsKey('P7dR8mSH')) {
+      include(options[fabricApi]!.first);
+    }
+    return files.values.toList();
+  }
+
+  Future<void> install(Directory root, ModrinthClient client, void Function(String) report) async {
+    if (!pending) return;
+    final args = {'game':game, 'loader':loader};
+    final existing = await _channel.invokeListMethod<String>('list', {'game':game}) ?? [];
+    final targets = jars;
+    final current = existing.where((path) => path.startsWith('$loader/'))
+        .map((path) => path.substring(loader.length + 1)).toList();
+    for (final item in targets) {
+      final name = componentFile(item);
+      final prefix = name.split('-').first.toLowerCase();
+      final prefixes = {'fabric','qfapi'}.contains(prefix)
+          ? ['fabric-api-', 'qfapi-'] : ['$prefix-'];
+      for (final previous in current) {
+        if (previous != name && prefixes.any(previous.toLowerCase().startsWith)) {
+          throw FormatException('已存在 $previous。请先在「本地 Mod」中核对，未覆盖文件。');
+        }
+      }
+    }
+    final paths = <String>[];
+    for (final item in targets) {
+      report('准备 ${componentFile(item)}');
+      paths.add((await client.download(item,item['file'] as ModJson,(_){ })).path);
+    }
+    File? zip;
+    if (pack != null) {
+      final item = options[pack]!.first;
+      report('下载光影包 ${componentFile(item)}');
+      zip = await client.download(item,item['file'] as ModJson,(_){ },extension:'.zip');
+      await saveShaderPack(root,game,loader,zip);
+    }
+    // Android checks each mod manifest and rolls back new JARs on a failed batch.
+    await _channel.invokeMethod<int>('import', {...args, 'files':paths});
+    if (zip != null) {
+      await _channel.invokeMethod<bool>('selectShader', {...args, 'name':zip.uri.pathSegments.last});
+    }
+  }
+}

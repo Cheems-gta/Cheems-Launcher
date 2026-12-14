@@ -1,3 +1,4 @@
+import 'loader_revisions.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -130,4 +131,28 @@ Future<Catalog> fetchCatalog() async {
     if (response.statusCode != 200) throw Exception('HTTP ${response.statusCode}');
     return Catalog.parse(response.body);
   } finally { client.close(); }
+}
+
+// The first revision preserves the previously tested launch recipe.
+List<String> loaderVersions(String game, String loader) {
+  final base = loadersFor(game)[loader];
+  if (base == null) return const [];
+  return [
+    base.split(' ').last,
+    if (loader == 'fabric') ...[
+      if (!modernFabric(game)) '0.18.4',
+      for (final v in fabricRevisions)
+        if (!modernFabric(game) || v.startsWith('0.20.') ||
+            v.startsWith('0.19.') || v == '0.18.6' || v == '0.18.5') v,
+    ] else if (loader == 'quilt')
+      ...quiltRevisions
+    else
+      ...?additionalForgeVersions['$game-$loader'],
+  ];
+}
+
+String loaderLabel(String game, String loader, String revision) {
+  final base = loadersFor(game)[loader];
+  if (base == null) return '原版';
+  return revision.isEmpty ? base : '${base.split(' ').first} $revision';
 }

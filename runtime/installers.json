@@ -158,5 +158,469 @@
  "1.21.9-neoforge": [
   "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.9.16-beta/neoforge-21.9.16-beta-installer.jar",
   "fde025c65f042a39308e5313b6023db9f17f3d77c35a27c66d9065115759a78e"
+ ],
+ "1.21.1-neoforge-21.1.268": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar",
+  "6e9da1f350ab34b303ebdec2d446389bd176632d84b61f7ba52eb5a80086c8ff"
+ ],
+ "1.21.1-neoforge-21.1.267": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-installer.jar",
+  "25bbe66e82205abeccdfd23bdac61e6a8e9ff1333885f3c9f31d392a5ec97e60"
+ ],
+ "1.21.1-neoforge-21.1.266": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.266/neoforge-21.1.266-installer.jar",
+  "4f312ec39ff935c661f4053ef398056a8f946057b04be1c1eebf0518a18b2ba2"
+ ],
+ "1.20.1-forge-47.4.29": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.29/forge-1.20.1-47.4.29-installer.jar",
+  "a60f4e219abc6ae5ab5c9c0458741fbb8aba15deaf444810ff61bf3e94e907f4"
+ ],
+ "1.20.1-forge-47.4.28": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-installer.jar",
+  "d615397a6b2f1e99d4b454e2db2b4ca2e94be91d5e0243c8c7e023d965db39e7"
+ ],
+ "1.20.1-forge-47.4.27": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.27/forge-1.20.1-47.4.27-installer.jar",
+  "14d3c95898b2d7b21cec9fc337ec497388062c1eae4d2cc8bb9fee4670410576"
+ ],
+ "1.19.2-forge-43.5.2": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.2-43.5.2/forge-1.19.2-43.5.2-installer.jar",
+  "cee6837e368a579e10b6c9677a29e789b5a7e424ea6143996e1c8794d0b01cf1"
+ ],
+ "1.19.2-forge-43.5.1": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.2-43.5.1/forge-1.19.2-43.5.1-installer.jar",
+  "8de3be02b74b0cc582c539a338e04d1cb89a29e358bf7980ac66473043414fcd"
+ ],
+ "1.19.2-forge-43.5.0": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.2-43.5.0/forge-1.19.2-43.5.0-installer.jar",
+  "4869e60456321e99eb5120ae39171c382c27a05858cdfd4b90ff123e3750e681"
+ ],
+ "1.19-forge-41.0.113": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19-41.0.113/forge-1.19-41.0.113-installer.jar",
+  "bb7b388e1f049c3f59fbf6898b0e6cf9c67e6145f5f9c5c97447a5b030d5131a"
+ ],
+ "1.19-forge-41.0.112": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19-41.0.112/forge-1.19-41.0.112-installer.jar",
+  "0402fc64972c32f25fee421b6ba72820d1d47f7323dc533b78e1c6d0c286dad8"
+ ],
+ "1.19-forge-41.0.111": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19-41.0.111/forge-1.19-41.0.111-installer.jar",
+  "190dd139c72988819bd94ece2f0f03116e3fc32436357d21f749b74833814df4"
+ ],
+ "1.19.1-forge-42.0.8": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.1-42.0.8/forge-1.19.1-42.0.8-installer.jar",
+  "3e1fb2d3c1e198014c68bb068612297d9021de70b793d8db9c0aedd7ea01d46c"
+ ],
+ "1.19.1-forge-42.0.5": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.1-42.0.5/forge-1.19.1-42.0.5-installer.jar",
+  "f60e7eaed2af0162611a81f49d9a83fba24e316a30ff70bc0deea6173efa63e4"
+ ],
+ "1.19.1-forge-42.0.4": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.1-42.0.4/forge-1.19.1-42.0.4-installer.jar",
+  "f8b6ef06c5a565afbe044b07fa2329daf4987ef354edcf45e3e02e774ac032c9"
+ ],
+ "1.19.3-forge-44.1.23": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.3-44.1.23/forge-1.19.3-44.1.23-installer.jar",
+  "3d9df7302958414b8bd52af8f52f486652e3f5be877e4a881d7c0ea6f968ae56"
+ ],
+ "1.19.3-forge-44.1.22": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.3-44.1.22/forge-1.19.3-44.1.22-installer.jar",
+  "14cdcc9cf55adba964736b2177b530ea578a884bcab3dedfc5ab1d049a9e40e6"
+ ],
+ "1.19.3-forge-44.1.21": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.3-44.1.21/forge-1.19.3-44.1.21-installer.jar",
+  "9f5e417801b80ea793181909ecd0a079edf9310c79f14062ff64f1740fe34e34"
+ ],
+ "1.19.4-forge-45.4.5": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.4-45.4.5/forge-1.19.4-45.4.5-installer.jar",
+  "1b4475d6ece01e7242855504fbe0fe37ac79efd7b3281bf42b8dcf390d421f35"
+ ],
+ "1.19.4-forge-45.4.3": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.4-45.4.3/forge-1.19.4-45.4.3-installer.jar",
+  "5c43f532eeee2edacd74cc5d0e069975f267f49950740e8a1a893c9ccc74a53a"
+ ],
+ "1.19.4-forge-45.4.2": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.19.4-45.4.2/forge-1.19.4-45.4.2-installer.jar",
+  "8c7f7f077bff13a61bf5d0fe0f7b22f81bc9b46076c415bb80b6b24133cd0e1c"
+ ],
+ "1.20-forge-46.0.13": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20-46.0.13/forge-1.20-46.0.13-installer.jar",
+  "64ca6ce54e0dea9e90684ec2c24903a83be659d7765a496ccf74dab93bf22f22"
+ ],
+ "1.20-forge-46.0.12": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20-46.0.12/forge-1.20-46.0.12-installer.jar",
+  "84962129713b19700c37636f2c0532177ad6e8f1598410bf34b94f70ef7f2949"
+ ],
+ "1.20-forge-46.0.11": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20-46.0.11/forge-1.20-46.0.11-installer.jar",
+  "120aed5d6808613c3e45679dce363d64cf29842b38d796425d065290530d0f7c"
+ ],
+ "1.20.1-neoforge-47.1.105": [
+  "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.105/forge-1.20.1-47.1.105-installer.jar",
+  "519a4fa40eaaaea0e8d7149c628c6955b853076eb18f08b6d91c1e3287b66421"
+ ],
+ "1.20.1-neoforge-47.1.104": [
+  "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.104/forge-1.20.1-47.1.104-installer.jar",
+  "e7975523b381732f0f3f2f19c74d52e2323f137cee6818e8a095d1f95af18bea"
+ ],
+ "1.20.1-neoforge-47.1.103": [
+  "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.103/forge-1.20.1-47.1.103-installer.jar",
+  "e93b123d633420a961566109ccf1a55523af317a233fd8f487b5c55058fbba93"
+ ],
+ "1.20.2-forge-48.0.49": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.2-48.0.49/forge-1.20.2-48.0.49-installer.jar",
+  "8c06a0d16ac7e130bf07085944698378d21e3fadaf551e66185116c2e49af7c0"
+ ],
+ "1.20.2-forge-48.0.48": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.2-48.0.48/forge-1.20.2-48.0.48-installer.jar",
+  "fd91b8feb644ecabe89d1ea874248c124f1ee041cc49af8cfca91eb93399f02e"
+ ],
+ "1.20.2-forge-48.0.47": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.2-48.0.47/forge-1.20.2-48.0.47-installer.jar",
+  "dd87bd3457e481a79ecac5161f12945373b40dcf3f34399f9109cf68f15e9cdc"
+ ],
+ "1.20.2-neoforge-20.2.92": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.2.92/neoforge-20.2.92-installer.jar",
+  "f1da5e245d67c7c03e1be0d92bdc332e3921ef14ca85e7fe9f8f25b720c78098"
+ ],
+ "1.20.2-neoforge-20.2.91": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.2.91/neoforge-20.2.91-installer.jar",
+  "a83a722bd65ee56ab0a37014d3921c5d4e76a015b2f03ee1fe621b34b52d9f42"
+ ],
+ "1.20.2-neoforge-20.2.90": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.2.90/neoforge-20.2.90-installer.jar",
+  "e49956d62e919d760a5290febaea2b1d2d165e0c11fe1221eb27e52c532fdf29"
+ ],
+ "1.20.3-forge-49.0.1": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.3-49.0.1/forge-1.20.3-49.0.1-installer.jar",
+  "9c028dfc58727bbe22412cfc16adbe8021133edcce2db48be9baaf974d295e6c"
+ ],
+ "1.20.3-neoforge-20.3.7-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.3.7-beta/neoforge-20.3.7-beta-installer.jar",
+  "4628656019533b2748d5d010a3e2536d118fe033c8d704934d46ab8a8a77488f"
+ ],
+ "1.20.3-neoforge-20.3.6-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.3.6-beta/neoforge-20.3.6-beta-installer.jar",
+  "86f4cd671ee7cf62a122dd72c4e997675eb1e078be91b83e3fc52a5225af19b4"
+ ],
+ "1.20.3-neoforge-20.3.4-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.3.4-beta/neoforge-20.3.4-beta-installer.jar",
+  "c0300b0e888852ef7e9885cd07a372c527ec44be374dbb6dbcc01fecbf0eb3b8"
+ ],
+ "1.20.4-forge-49.2.12": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.4-49.2.12/forge-1.20.4-49.2.12-installer.jar",
+  "cd433ef1753c8c121d00570feb1ac8824000283542d5909b2a2bb59cd814399f"
+ ],
+ "1.20.4-forge-49.2.11": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.4-49.2.11/forge-1.20.4-49.2.11-installer.jar",
+  "e888e8bb4a97246aa3f9a0b9fc56b41e80a0239c1a07b07eba8b154cf9447c82"
+ ],
+ "1.20.4-forge-49.2.9": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.4-49.2.9/forge-1.20.4-49.2.9-installer.jar",
+  "da58931c54f7c2a3d1e7036a5cb2cc90f559cb0c4676e97ba33a6695fac9ba11"
+ ],
+ "1.20.4-neoforge-20.4.251": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.4.251/neoforge-20.4.251-installer.jar",
+  "ba50598a03d733d7483fdcefd49e3acf4667210fd84ca9531f90cba68897fe44"
+ ],
+ "1.20.4-neoforge-20.4.250": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.4.250/neoforge-20.4.250-installer.jar",
+  "649e243c58ee6ae9d9afe29382619cc1cdb1c183d1324a83b22fe079f278ee21"
+ ],
+ "1.20.4-neoforge-20.4.249": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.4.249/neoforge-20.4.249-installer.jar",
+  "3a2bb8d5f848c5a50ca2cfa9d73396714d66260ba5f77f80d29531b03d36d6d4"
+ ],
+ "1.20.5-neoforge-20.5.20-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.5.20-beta/neoforge-20.5.20-beta-installer.jar",
+  "651f6a0727847fe28db6d7273a552fedbd283992ed3bbe61e85b88f6e23c2e34"
+ ],
+ "1.20.5-neoforge-20.5.19-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.5.19-beta/neoforge-20.5.19-beta-installer.jar",
+  "71d6e44348a6d5f35661f7c3815b691439fe63f4a09904ca818abb26db9dbc7b"
+ ],
+ "1.20.5-neoforge-20.5.18-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.5.18-beta/neoforge-20.5.18-beta-installer.jar",
+  "2678a2232988f093e326f9ef66e339be63f9ed2f19318da2a77d9ba42a1bf659"
+ ],
+ "1.20.6-forge-50.2.15": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.6-50.2.15/forge-1.20.6-50.2.15-installer.jar",
+  "69e5be0258757de8ac84217fdcb81ec55942171a30b1c2b0dcc4eb77dd7cf40e"
+ ],
+ "1.20.6-forge-50.2.13": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.6-50.2.13/forge-1.20.6-50.2.13-installer.jar",
+  "9f47a0c2a4f70d2bdd98d10c2a3444992b24afcda0986c22030c9318b812a252"
+ ],
+ "1.20.6-forge-50.2.12": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.6-50.2.12/forge-1.20.6-50.2.12-installer.jar",
+  "85522bb5949181b0972d35133a1d27bd6a5604e8ecf39d0d98290561e4753920"
+ ],
+ "1.20.6-neoforge-20.6.141": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.6.141/neoforge-20.6.141-installer.jar",
+  "ad9e9af2c321f87d143b6907318fb0b8ebdfeaf529edc76a97fe5dce0e5b8ceb"
+ ],
+ "1.20.6-neoforge-20.6.139": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.6.139/neoforge-20.6.139-installer.jar",
+  "c0e94d21f90dff9b3ae2df5b893874a95b12450d241f8d9e39870fa30a15af8b"
+ ],
+ "1.20.6-neoforge-20.6.138": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/20.6.138/neoforge-20.6.138-installer.jar",
+  "8edc858063f7cdc9f5db8e199469f110ed8d2711f780f40d0cbb0476a80fc9d9"
+ ],
+ "1.21-forge-51.0.32": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21-51.0.32/forge-1.21-51.0.32-installer.jar",
+  "7a8169eeab394bef9d75d920cea157cd82cb9bf6c16333dfe3fe0657a6ab659b"
+ ],
+ "1.21-forge-51.0.31": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21-51.0.31/forge-1.21-51.0.31-installer.jar",
+  "7749a4d565459417ea86608caa3c3681ab5f9388d77ec910903c7be9d7a3c20d"
+ ],
+ "1.21-forge-51.0.30": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21-51.0.30/forge-1.21-51.0.30-installer.jar",
+  "247f3c377dd3265e53b87dff6100a9acb34504c7dd29c0cdfba887e87e31ee19"
+ ],
+ "1.21-neoforge-21.0.166": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.0.166/neoforge-21.0.166-installer.jar",
+  "08672c3e258e066f0807c4639488307bfa975523a50b43ac9862dd7a83be52f0"
+ ],
+ "1.21-neoforge-21.0.165": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.0.165/neoforge-21.0.165-installer.jar",
+  "cd0af0fe17859af190d3c0852f94d4e987c8376b9d5b004eff44750dc28efaee"
+ ],
+ "1.21-neoforge-21.0.164": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.0.164/neoforge-21.0.164-installer.jar",
+  "128c7f5f1b8ee33db32530bbba2d279d63169136b1c5f8be63f43703b9c6c93e"
+ ],
+ "1.21.1-forge-52.1.21": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.1-52.1.21/forge-1.21.1-52.1.21-installer.jar",
+  "3a67cbffd8761df06256cf7bf31abf9e056edba686082270e9eef9a87cb84901"
+ ],
+ "1.21.1-forge-52.1.19": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.1-52.1.19/forge-1.21.1-52.1.19-installer.jar",
+  "1317f146f25a7df3603ff06fa15af2d832c66398e92a21d5d49ba926f09b0d29"
+ ],
+ "1.21.1-forge-52.1.18": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.1-52.1.18/forge-1.21.1-52.1.18-installer.jar",
+  "e7e3c25a82147113e472fb9d3038ac2727c8986d172ea2cae96526b6f65a2f6a"
+ ],
+ "1.21.10-forge-60.1.17": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.10-60.1.17/forge-1.21.10-60.1.17-installer.jar",
+  "ee1a012c9704898acd2bb857ad52af22687580feced47a7504c6667c1a84dc5e"
+ ],
+ "1.21.10-forge-60.1.15": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.10-60.1.15/forge-1.21.10-60.1.15-installer.jar",
+  "988819dd81a0f6ad22210ec7a50c1d7644088b0a821d6d5cdf2aaebfe8a69e97"
+ ],
+ "1.21.10-forge-60.1.14": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.10-60.1.14/forge-1.21.10-60.1.14-installer.jar",
+  "97e7a8d4cf607fa279514914c021339223ae11aa00fb704b6c1a193e9acf80a3"
+ ],
+ "1.21.10-neoforge-21.10.63": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.10.63/neoforge-21.10.63-installer.jar",
+  "f935d0bba4a3f34cbacc0a36f638c0422a1750855af2b7a2362a9bedadec6bd6"
+ ],
+ "1.21.10-neoforge-21.10.62-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.10.62-beta/neoforge-21.10.62-beta-installer.jar",
+  "a265a942a33552acf46d20710c8d76d1788c32e44aa590b2c2c1733f9acbf4ad"
+ ],
+ "1.21.10-neoforge-21.10.61-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.10.61-beta/neoforge-21.10.61-beta-installer.jar",
+  "71937ec6aa067a3ac5f2854773ca6180d339d333972e1a3bf5af1bf41a7b9d79"
+ ],
+ "1.21.11-forge-61.2.5": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.11-61.2.5/forge-1.21.11-61.2.5-installer.jar",
+  "4b1a7d08cd598f7e2513c10c239acc581b3934a455ea9752a1ef43de02914221"
+ ],
+ "1.21.11-forge-61.2.3": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.11-61.2.3/forge-1.21.11-61.2.3-installer.jar",
+  "423c771814d1589fa74f893b08608c85b829aef3222854420bb82db3e0d138c1"
+ ],
+ "1.21.11-forge-61.2.1": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.11-61.2.1/forge-1.21.11-61.2.1-installer.jar",
+  "5561990509a45d3af6732175249514d08d795043e85b4c9f889f9318368cc54a"
+ ],
+ "1.21.11-neoforge-21.11.45": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.11.45/neoforge-21.11.45-installer.jar",
+  "e54350cc68d7dec6cb0523a0597a6a2fa664c1acd878b456af4564ee126da00a"
+ ],
+ "1.21.11-neoforge-21.11.44": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.11.44/neoforge-21.11.44-installer.jar",
+  "b8ae291c1ebdf4d92e5f699e2323ec5493f10e7793452256b3682aebab3eb54f"
+ ],
+ "1.21.11-neoforge-21.11.42": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.11.42/neoforge-21.11.42-installer.jar",
+  "6917a43438905b6c000fc03d5b0148f67f6b303ce517b2dba1ea962f13050c87"
+ ],
+ "1.21.2-neoforge-21.2.0-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.2.0-beta/neoforge-21.2.0-beta-installer.jar",
+  "6e01c9c724522a5c61e8eff47a5d5f5f52fff2e79c5b81ee5caf183be72959b5"
+ ],
+ "1.21.3-forge-53.1.15": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.3-53.1.15/forge-1.21.3-53.1.15-installer.jar",
+  "09d4049616477b08232b4a6d315acf59f7ac1ba7f3307ac77929b9321e68d56f"
+ ],
+ "1.21.3-forge-53.1.14": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.3-53.1.14/forge-1.21.3-53.1.14-installer.jar",
+  "d2c80901e8f93bc090d7753ab911bdb2f02b26c1712b52ed432e3701e27e2ec2"
+ ],
+ "1.21.3-forge-53.1.12": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.3-53.1.12/forge-1.21.3-53.1.12-installer.jar",
+  "6d54f75acddb285759579762eead3ecac2ff4ca3f60f67e3997aa030adf48462"
+ ],
+ "1.21.3-neoforge-21.3.97": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.3.97/neoforge-21.3.97-installer.jar",
+  "86bac20916c03344848ee42f18e4beaa99c113f358d90f9e4731abeea5fad6eb"
+ ],
+ "1.21.3-neoforge-21.3.96": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.3.96/neoforge-21.3.96-installer.jar",
+  "6bbf12a91390b2d41b98d27e1bb813064df9434c8772942f07ef2b1a0c5f757d"
+ ],
+ "1.21.3-neoforge-21.3.95": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.3.95/neoforge-21.3.95-installer.jar",
+  "e3d809610c7219bb42d4c7f066a1f61921cc4efe23049bd0b443418b005cf5f4"
+ ],
+ "1.21.4-forge-54.1.21": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.4-54.1.21/forge-1.21.4-54.1.21-installer.jar",
+  "171360d28135d8bc60feb05300ba0fe5bead8b5b9cd8f4ea57dc3db2de8bf79a"
+ ],
+ "1.21.4-forge-54.1.20": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.4-54.1.20/forge-1.21.4-54.1.20-installer.jar",
+  "559a7910f762bc279f0f0269c2a699cf2ab3ecc0ecdf13823ec280cf052e9c71"
+ ],
+ "1.21.4-forge-54.1.18": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.4-54.1.18/forge-1.21.4-54.1.18-installer.jar",
+  "30b61a2e1f8755370ba8e8791789ceb95d5d9d230a68cfc300baa9356e4e6e62"
+ ],
+ "1.21.4-neoforge-21.4.158": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.4.158/neoforge-21.4.158-installer.jar",
+  "f392445f5f5c4523d5ba8f6481c14e83a6167d7ea16438d92ea7bfcd5a0e125a"
+ ],
+ "1.21.4-neoforge-21.4.157": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.4.157/neoforge-21.4.157-installer.jar",
+  "a17bacb5d6ef902da2f64a8e98a461a57e2564392d9dac46687cdbe543a59a76"
+ ],
+ "1.21.4-neoforge-21.4.156": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.4.156/neoforge-21.4.156-installer.jar",
+  "8652fdb5dd95774b5a1d1b141e4b852e8405ce929d2dd49adc0dfbbab1914158"
+ ],
+ "1.21.5-forge-55.1.17": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.5-55.1.17/forge-1.21.5-55.1.17-installer.jar",
+  "782c8de9acaa91ce7696d664f1388024b8bc0143226b210d604a80de3599769b"
+ ],
+ "1.21.5-forge-55.1.16": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.5-55.1.16/forge-1.21.5-55.1.16-installer.jar",
+  "122e17cfa6ce9e36119c1ae371252570f262387d9c3e12998d5da4c019460948"
+ ],
+ "1.21.5-forge-55.1.14": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.5-55.1.14/forge-1.21.5-55.1.14-installer.jar",
+  "1475ac027567ec2e4403a2690878511967c7242169a34a074a42a4413e45eaf5"
+ ],
+ "1.21.5-neoforge-21.5.98": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.5.98/neoforge-21.5.98-installer.jar",
+  "da85958099ea79b6f69561c3e3ee1420032e541aa33cef8639416ccf512ec42b"
+ ],
+ "1.21.5-neoforge-21.5.97": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.5.97/neoforge-21.5.97-installer.jar",
+  "84f30c4e98d2721b9d1e1645d26d78554b159669ff9196c6dbc60e2a664016ef"
+ ],
+ "1.21.5-neoforge-21.5.96": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.5.96/neoforge-21.5.96-installer.jar",
+  "b30dc0d5cdcf2eaa558fe530e0e5e56012c62afe2a5ebd3dcc42004ed29a3c8f"
+ ],
+ "1.21.6-forge-56.0.8": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.6-56.0.8/forge-1.21.6-56.0.8-installer.jar",
+  "301ebe847b7cc73c301d0238fd4693f557c2d5bf42a7e2fd6d96aa22d3bfb8cc"
+ ],
+ "1.21.6-forge-56.0.7": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.6-56.0.7/forge-1.21.6-56.0.7-installer.jar",
+  "edeefa3aee979508cdfa67e43802dd35a8a1027c350a67501fcb0266693e575c"
+ ],
+ "1.21.6-forge-56.0.6": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.6-56.0.6/forge-1.21.6-56.0.6-installer.jar",
+  "6ca950b52f477c2345ce0067ff523f52b742bb64bfcabffef2b7a0431c615a5a"
+ ],
+ "1.21.6-neoforge-21.6.19-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.6.19-beta/neoforge-21.6.19-beta-installer.jar",
+  "0e4e29cfac9617f98e1b50acf6670b8d660543c7b6102064aaa9a6316d5a2ca4"
+ ],
+ "1.21.6-neoforge-21.6.18-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.6.18-beta/neoforge-21.6.18-beta-installer.jar",
+  "f1fbec19280333976304c04aec3e17bb3148cec5f2d2bff27c412ac12d2ea80e"
+ ],
+ "1.21.6-neoforge-21.6.17-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.6.17-beta/neoforge-21.6.17-beta-installer.jar",
+  "181f4cdbd6d5c0d70e83652f104c2a6575516a0efd6cfe159f12c1fb99f5ff75"
+ ],
+ "1.21.7-forge-57.0.2": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.7-57.0.2/forge-1.21.7-57.0.2-installer.jar",
+  "9805cebda44698ed1bd5d35d94dd795445fa277fd3ec18a6c718e149c8608afd"
+ ],
+ "1.21.7-forge-57.0.1": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.7-57.0.1/forge-1.21.7-57.0.1-installer.jar",
+  "5cae7271672c030dc434af82ffab570c23aa49d1d42a4b35d2bd993f0eac0822"
+ ],
+ "1.21.7-forge-57.0.0": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.7-57.0.0/forge-1.21.7-57.0.0-installer.jar",
+  "449441149080791d36a89226191d92fb54ee5954461ed8d545fb98c82fd54ed6"
+ ],
+ "1.21.7-neoforge-21.7.24-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.7.24-beta/neoforge-21.7.24-beta-installer.jar",
+  "b8d3b7a3b2f0ee611e67a28db25bf9c412f41a198c032fb420dcdf493658edeb"
+ ],
+ "1.21.7-neoforge-21.7.23-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.7.23-beta/neoforge-21.7.23-beta-installer.jar",
+  "1a9fdb76b8d5d9f08b36ec3a6189f66aaef339c073b6340c5e8e244df3174a0e"
+ ],
+ "1.21.7-neoforge-21.7.22-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.7.22-beta/neoforge-21.7.22-beta-installer.jar",
+  "d221c85631ddc14f6da099d81480c63c5e83c82d2554427a7a3761c6216f4f49"
+ ],
+ "1.21.8-forge-58.1.25": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.8-58.1.25/forge-1.21.8-58.1.25-installer.jar",
+  "523e253f591c224a8ee113c48584eb1bde99d127ac67da5b5bdca3faf51d8303"
+ ],
+ "1.21.8-forge-58.1.24": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.8-58.1.24/forge-1.21.8-58.1.24-installer.jar",
+  "500048f29a5dcc07242564f7f0d81d69f43833d044c481f415ac291e5eb17dea"
+ ],
+ "1.21.8-forge-58.1.22": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.8-58.1.22/forge-1.21.8-58.1.22-installer.jar",
+  "1d40092ff54ae6b1bfea6cf7b76566097d91dc9df8496e8065fc42ea528a1fdc"
+ ],
+ "1.21.8-neoforge-21.8.54": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.8.54/neoforge-21.8.54-installer.jar",
+  "8771de3b3df9d5382103245dcdcf6cd6ebe84a8c3b26a2b21d43153613ff191b"
+ ],
+ "1.21.8-neoforge-21.8.53": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.8.53/neoforge-21.8.53-installer.jar",
+  "457f94c8bfb6f6daf608ea77263f868105cab6c38698b99a511baec65d664f9d"
+ ],
+ "1.21.8-neoforge-21.8.52": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.8.52/neoforge-21.8.52-installer.jar",
+  "5143db4f3ea53b7f58f92cc32271f9ecdfc773b1e04ac1681836f7a0e471f839"
+ ],
+ "1.21.9-forge-59.0.4": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.9-59.0.4/forge-1.21.9-59.0.4-installer.jar",
+  "cdab5d150d1c354b8ca1748f11f73dd92255eef6f7fe6d89fc367d0c6ea268a6"
+ ],
+ "1.21.9-forge-59.0.3": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.9-59.0.3/forge-1.21.9-59.0.3-installer.jar",
+  "8bc59cda5bea783e2d87ede888211ca55e54b58362771402aa80166fa2889181"
+ ],
+ "1.21.9-forge-59.0.2": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.9-59.0.2/forge-1.21.9-59.0.2-installer.jar",
+  "a6d626ef4ed168f3fa06e22112abc5c328c57b841ddedeaecdeccd8e71fd6376"
+ ],
+ "1.21.9-neoforge-21.9.15-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.9.15-beta/neoforge-21.9.15-beta-installer.jar",
+  "845f8d0561f699e81ab556ffa20ab835dcf24e2595c1bcd314ffca73c0481bc6"
+ ],
+ "1.21.9-neoforge-21.9.14-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.9.14-beta/neoforge-21.9.14-beta-installer.jar",
+  "303cd3c2bc6163a6e80e4d2f5ade05a8a22cd65a2b70c09adcc7d20369ace654"
+ ],
+ "1.21.9-neoforge-21.9.13-beta": [
+  "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.9.13-beta/neoforge-21.9.13-beta-installer.jar",
+  "7c86248588ac055289d90468bd5da4807d3b63dd3fdff2fbfd2b6c6590346538"
  ]
 }

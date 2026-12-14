@@ -141,7 +141,7 @@ public final class CheemsActivity extends FlutterActivity {
         String version = call.argument("version");
         if (!ModLibrary.supportsGame(version)) throw new LaunchFailure("不支持此游戏版本");
         String loader = call.argument("loader");
-        int entry = ModLibrary.entry(version, loader);
+        int entry = ModLibrary.entry(version, loader, call.argument("forgeRevision"));
         if (entry < 0) throw new LaunchFailure("不支持此版本与加载器组合");
         String instanceId = loader.isEmpty() ? version : version + "-" + loader;
         File instance = new File(root, "instances/" + instanceId).getCanonicalFile();

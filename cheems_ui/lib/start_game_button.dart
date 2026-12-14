@@ -41,16 +41,17 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   if (!active()) return;
   final prefs = await SharedPreferences.getInstance();
   final loader = activeLoader(prefs, version.id);
+  final revision = activeRevision(prefs, version.id);
   final jars = <String>[];
   if (loader.isNotEmpty) {
     final client = http.Client();
     try {
       jars.addAll(await prepareLoader(version.id, loader, await getApplicationSupportDirectory(), client,
-          (label) { if (active()) progress(label); }));
+          (label) { if (active()) progress(label); }, revision: revision));
     } finally { client.close(); }
   }
   if (loader == 'forge' || loader == 'neoforge') {
-    jars.addAll(await forgeClasspath(version.id,loader,plan.portableClasspath));
+    jars.addAll(await forgeClasspath(version.id,loader,plan.portableClasspath,revision:revision));
   } else {
     jars.addAll(plan.portableClasspath);
   }
@@ -71,6 +72,8 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
+    if (loader == 'forge' || loader == 'neoforge')
+      'forgeRevision': revision == loaderVersions(version.id,loader).first ? '' : revision,
     'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
     'javaMajor':plan.javaMajor, 'controls':layout, 'classpath':jars, 'logging':plan.loggingConfig,
     ...plan.androidArguments(session, offlineProfile, loader:loader),

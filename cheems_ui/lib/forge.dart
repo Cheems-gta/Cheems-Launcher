@@ -7,19 +7,23 @@ import 'game_install.dart';
 import 'catalog.dart';
 import 'game_launch_plan.dart';
 
-Future<Map<String,dynamic>> forgeProfile(String game, String loader) async {
+Future<Map<String,dynamic>> forgeProfile(String game, String loader, {String revision = ''}) async {
+  if (revision.isNotEmpty && !loaderVersions(game,loader).contains(revision)) {
+    throw const LaunchPlanFailure('加载器版本和游戏不匹配');
+  }
   if (forgeLoaders[game]?[loader]==null) {
     throw const LaunchPlanFailure('此版本暂未适配 Forge 系列加载器');
   }
-  final data = jsonDecode(await rootBundle.loadString('assets/forge/$game-$loader.json')) as Map<String,dynamic>;
+  final extra = revision.isEmpty || revision == loaderVersions(game,loader).first ? '' : '-$revision';
+  final data = jsonDecode(await rootBundle.loadString('assets/forge/$game-$loader$extra.json')) as Map<String,dynamic>;
   if (data['game'] != game || data['loader'] != loader) throw const LaunchPlanFailure('加载器与游戏版本不符');
   return data;
 }
 
 // A private list of pinned URLs and hashes. No code or client patches are bundled.
 Future<List<String>> prepareForge(String game, String loader, Directory root,
-    http.Client client, void Function(String) progress) async {
-  final data = await forgeProfile(game,loader);
+    http.Client client, void Function(String) progress, {String revision = ''}) async {
+  final data = await forgeProfile(game,loader,revision:revision);
   final files = (data['files'] as Map<String,dynamic>).entries.toList();
   final base = '${await root.resolveSymbolicLinks()}/libraries';
   var next = 0, done = 0;
@@ -89,8 +93,8 @@ Future<List<String>> prepareForge(String game, String loader, Directory root,
 
 // Forge locates its patched client through libraryDirectory. Do not expose
 // Mojang's unpatched jar or a second version of a module on the classpath.
-Future<List<String>> forgeClasspath(String game,String loader,List<String> vanilla) async {
-  final profile=await forgeProfile(game,loader);
+Future<List<String>> forgeClasspath(String game,String loader,List<String> vanilla, {String revision = ''}) async {
+  final profile=await forgeProfile(game,loader,revision:revision);
   String key(String p)=>p.split('/').reversed.skip(2).toList().reversed.join('/');
   final replaced={for(final p in [...(profile['modules'] as List),...(profile['classpath'] as List)]) key(p as String)};
   return vanilla.where((p)=>p.contains('/libraries/') && !replaced.contains(key(p.split('/libraries/').last))).toList();
