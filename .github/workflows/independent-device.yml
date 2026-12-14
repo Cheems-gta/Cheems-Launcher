@@ -14,7 +14,7 @@ jobs:
         mode: [layout, pickfabric, pickquilt, pickforge, pickneoforge, pickvanilla, pickold, pickshader]
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49287187884'
+      BUILD_RUN: '49289467375'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -33,6 +33,7 @@ jobs:
           versions=1.21.1
           if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
           if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
+          if [[ "$MODE" == pickold ]]; then versions="1.19.2 1.21.1"; fi
           if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
             dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"

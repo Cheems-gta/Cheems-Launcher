@@ -16,8 +16,10 @@ def snapshot(name):
 
 try:
     wait_ui('同意并继续')
-    press('同意并继续','离线登录')
-    press('版本','游戏下载 (24)')
+    xml=press('同意并继续','选择版本')
+    assert '开启你的世界' not in xml and '本地 Mod' not in xml and '1.21.1' not in xml
+    snapshot('empty-home')
+    press('选择版本','游戏下载 (24)')
     press('1.21.1','模组加载器')
     snapshot('loaders')
     press('Forge','Forge 加载器版本')
@@ -35,7 +37,11 @@ try:
     press('选择 Fabric','Fabric 加载器版本')
     press('0.16.14 · 默认','BSL')
     snapshot('shaders')
-    press('BSL','安装清单 (')
+    if not click('BSL'):
+        adb('input','swipe','885','419','885','186','380')
+        time.sleep(.8)
+        assert click('BSL')
+    wait_ui('安装清单 (')
     snapshot('bsl')
     xml=press('Mod','前置 Mod')
     assert 'BSL' not in xml
@@ -43,10 +49,10 @@ try:
     press('Fabric API','0.116.5+1.21.1')
     press('0.116.5+1.21.1','前置 Mod')
     snapshot('api-selected')
-    xml=press('安装清单','组件与依赖')
+    xml=press('安装清单','Minecraft 1.21.1')
     snapshot('summary')
     for i in range(4):
-        if 'BSL_v' in xml: break
+        if 'BSL_v' in xml and 'fabric-api-0.116.5' in xml: break
         adb('input','swipe','624','350','624','214','480')
         time.sleep(.6)
         adb('uiautomator','dump','/sdcard/summary.xml')

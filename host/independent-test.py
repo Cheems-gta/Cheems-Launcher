@@ -295,6 +295,8 @@ def download_game(before_login=False):
         assert click("同意并继续")
         xml=wait_ui("离线登录")
         assert "欢迎回来" in xml and "Builder" not in xml
+        assert "选择版本" in xml and "本地 Mod" not in xml and "开启你的世界" not in xml
+        assert "1.21.1" not in xml and "开始游戏" not in xml
         capture("before-login")
     else:
         local_login()
@@ -380,7 +382,29 @@ def download_game(before_login=False):
         adb("am","force-stop",pkg)
         adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
         wait_ui(selection if mode!="pickvanilla" else "切换加载器")
+        xml=wait_ui(version+" · 已安装")
+        assert "开启你的世界" in xml and "本地 Mod" in xml
         capture("restored-home")
+        if mode in ("pickforge","pickold"):
+            assert click("加载本地 Mod")
+            wait_ui("原版 · 切换加载器")
+            capture("mods-off")
+            adb("am","force-stop",pkg)
+            adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+            wait_ui("原版 · 切换加载器")
+            assert click("加载本地 Mod")
+            wait_ui(selection)
+            capture("mods-on")
+            print("Restored exact revision after pause and restart",selection,flush=True)
+        if mode=="pickold":
+            for game,expected in [("1.21.1","原版 · 切换加载器"),("1.19.2",selection)]:
+                tap(44,169)
+                wait_ui("已安装 (2)")
+                assert click(game)
+                xml=wait_ui(game+" · 已安装")
+                assert expected in xml
+                capture("switch-"+game)
+                print("Home switched",game,expected,flush=True)
         print("Restored loader",version,selection,flush=True)
     if before_login:
         return
