@@ -3,6 +3,9 @@
 本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v33`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
 在「版本 → 游戏下载」中点击版本号，在游戏文件页选原版或对应的 Mod 加载器，再点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
+
+[直接下载 cheems.33 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-33/Cheems-Launcher-cheems.33.apk) · [GitHub 预发布页与对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-33)
+
 [本版 Android 验证记录、画面异常与下载](TEST-REPORT-33.md) · [上一版记录](TEST-REPORT-32.md)
 
 ## 使用

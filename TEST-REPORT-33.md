@@ -1,12 +1,12 @@
 # Cheems Launcher · cheems.33 · 下载游戏时选择 Mod 加载器
 
-[GitHub 下载 APK 与对应源码](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49233511085/artifacts/16725858675) · [应用源码 c8ea676](https://github.com/Cheems-gta/Cheems-Launcher/commit/c8ea67697e5a216b7a4596ec7c8a57e11dcd895c) · [构建和测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49233511085)
+[直接下载 cheems.33 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-33/Cheems-Launcher-cheems.33.apk) · [GitHub 预发布页与对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-33) · [应用源码 c8ea676](https://github.com/Cheems-gta/Cheems-Launcher/commit/c8ea67697e5a216b7a4596ec7c8a57e11dcd895c) · [构建和测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49233511085)
 
 在「版本 → 游戏下载」点版本号，在游戏文件页上方选「原版」或一个 Mod 加载器，再点「下载游戏」。已安装的游戏也可以从「游戏下载」进入，选好后点「安装加载器」或「切换到原版」。在「已安装」列表点版本号仍会回到主页，右侧齿轮可管理游戏文件。
 
 - 点选时只预览。客户端下载、资源与加载器文件通过校验后才按游戏版本保存选择。下载失败可重试，直接返回不切换加载器。Forge 系列首次启动还要处理客户端文件。
 - 返回首页或重启后使用已保存的实例。原版与各加载器的存档、Mod 和光影目录分开，切回原版保留其他实例。Mod 本身可从「下载中心 → Mod」获取，也可在「本地 Mod」中管理。
-- Android 测试包 win.cheems.launcher.autonomous.v33，内部版本 1392。与 cheems.32.1 分开安装，应用私有存档和设置不自动迁移，请保留旧版。仅发布开发构建，未发布正式 Release。
+- Android 测试包 win.cheems.launcher.autonomous.v33，内部版本 1392。与 cheems.32.1 分开安装，应用私有存档和设置不自动迁移，请保留旧版。[预发布工作流](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49236887459) 上传了同一份开发构建。未登录下载返回 HTTP 200，APK 摘要与测试包一致。
 - APK SHA-256 为 `ad17d634607cd582ec68b9201140aef0a0725031e9c65de5fdd5bafa9ae45354`。
 
 ## 选择范围
