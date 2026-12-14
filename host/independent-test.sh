@@ -14,12 +14,16 @@ done
 test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell wm size 1280x720
 adb shell wm density 160
+if [[ "$MODE" == layout ]]; then
+  adb shell wm size 1280x582
+  adb shell wm density 250
+fi
 adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.34.apk
-pkg=win.cheems.launcher.autonomous.v34
+adb install Cheems-Launcher-cheems.35.apk
+pkg=win.cheems.launcher.autonomous.v35
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -95,6 +99,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
+  if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
   if [[ "$MODE" == 1.* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
   if [[ "$MODE" == pick* ]]; then wait_limit=1420; fi

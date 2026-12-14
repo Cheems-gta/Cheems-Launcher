@@ -1,0 +1,58 @@
+"""Reproduce the reported short landscape viewport and verify the category layout."""
+import runpy
+import time
+from pathlib import Path
+
+ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
+adb, capture, click, wait_ui = [ui[key] for key in ('adb','capture','click','wait_ui')]
+
+def press(label, expected):
+    assert click(label), label
+    return wait_ui(expected)
+
+def snapshot(name):
+    time.sleep(.6)
+    capture(name)
+
+try:
+    wait_ui('同意并继续')
+    press('同意并继续','离线登录')
+    press('版本','游戏下载 (24)')
+    press('1.21.1','模组加载器')
+    snapshot('loaders')
+    press('Forge','Forge 加载器版本')
+    snapshot('versions')
+    press('52.1.20 · 默认','Forge 52.1.20')
+    snapshot('selected')
+    xml=press('Mod','Cloth Config')
+    assert 'BSL' not in xml
+    snapshot('forge-mods')
+    press('Cloth Config','15.0.166+forge')
+    press('15.0.166+forge','安装清单 (')
+    xml=press('光影','选择 Fabric')
+    assert 'Cloth Config' not in xml and 'Forge 1.21.1 暂无' in xml
+    snapshot('forge-shaders')
+    press('选择 Fabric','Fabric 加载器版本')
+    press('0.16.14 · 默认','BSL')
+    snapshot('shaders')
+    press('BSL','安装清单 (')
+    snapshot('bsl')
+    xml=press('Mod','前置 Mod')
+    assert 'BSL' not in xml
+    snapshot('mods')
+    press('Fabric API','0.116.5+1.21.1')
+    press('0.116.5+1.21.1','前置 Mod')
+    snapshot('api-selected')
+    xml=press('安装清单','组件与依赖')
+    snapshot('summary')
+    for i in range(4):
+        if 'BSL_v' in xml: break
+        adb('input','swipe','624','350','624','214','480')
+        time.sleep(.6)
+        adb('uiautomator','dump','/sdcard/summary.xml')
+        xml += adb('cat','/sdcard/summary.xml')
+    assert 'fabric-api-0.116.5' in xml and 'BSL_v' in xml and 'cloth-config' not in xml
+    snapshot('summary-bottom')
+    print('Verified separated categories on 1280x582', flush=True)
+finally:
+    capture('last')

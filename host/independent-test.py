@@ -32,7 +32,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v34"
+pkg = "win.cheems.launcher.autonomous.v35"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
@@ -308,12 +308,11 @@ def download_game(before_login=False):
     assert click(version)
     wait_ui("客户端",60)
     if selection:
-        xml = wait_ui("Mod 加载器")
+        xml = wait_ui("模组加载器")
+        capture("loaders")
         if mode == "pickold": assert "NeoForge" not in xml
         assert click(selection.split()[0])
         if mode != "pickvanilla":
-            wait_ui("加载器版本")
-            assert click("· 默认")
             wait_ui(selection.split()[0]+" 加载器版本")
             capture("revisions")
             if not click(selection.split()[1]):
@@ -322,19 +321,34 @@ def download_game(before_login=False):
                 assert click(selection.split()[1])
             wait_ui(selection)
         if mode == "pickfabric":
+            assert click("Mod")
+            xml = wait_ui("前置 Mod")
+            assert "BSL" not in xml
+            capture("mods")
             assert click("Fabric API")
             wait_ui("0.116.5+1.21.1")
             capture("api-versions")
             assert click("0.116.5+1.21.1")
-            wait_ui("本次添加")
+            wait_ui("安装清单 (")
         if mode == "pickshader":
+            assert click("光影")
+            xml = wait_ui("光影包")
+            assert "Cloth Config" not in xml
             assert click("BSL")
+            wait_ui("安装清单 (")
+            capture("shaders")
+            assert click("安装清单")
             wait_ui("BSL_v")
+            capture("file-summary")
+            adb("input","keyevent","BACK")
+            wait_ui("安装所选组件")
         if mode == "pickforge":
+            assert click("Mod")
+            wait_ui("前置 Mod")
             assert click("Cloth Config")
             wait_ui("15.0.166+forge")
             assert click("15.0.166+forge")
-            wait_ui("本次添加")
+            wait_ui("安装清单 (")
     capture("before-download")
     buttons={"pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
