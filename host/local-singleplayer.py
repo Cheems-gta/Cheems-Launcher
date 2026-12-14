@@ -29,7 +29,7 @@ def start_local(first):
         capture("restored-after-save")
     parent = adb("pidof",pkg)
     assert parent and click("开始游戏")
-    if first and mode in ("fresh","download"):
+    if first and (mode in ("fresh","download") or mode.startswith("pick")):
         xml=wait_ui("创建并离线登录")
         assert "验证并继续" not in xml and "创建并选择试玩档案" not in xml
         capture("first-local-picker")
@@ -43,7 +43,7 @@ def start_local(first):
         time.sleep(2)
     print("Original game PID",pid,flush=True)
     assert pid and pid != parent
-    wait_for(pid,"Setting user: Builder",540 if mode in ("arm","forge","forge19","neo") else 150)
+    wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
     wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
     assert ui["same_process"](pid)
@@ -244,7 +244,7 @@ def menu_check(pid):
     print("Opened menu",mode,"offline",flush=True)
 
 try:
-    if mode in ("download","fresh"):
+    if mode in ("download","fresh") or mode.startswith("pick"):
         ui["download_game"](before_login=True)
     else:
         if os.environ.get("RESUME_CHEEMS")=="1":
@@ -266,7 +266,20 @@ try:
             ui["quit_game"].__globals__["log"]=log
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
-    if mode.startswith("1."):
+    if mode.startswith("pick"):
+        pid=start_local(True)
+        capture("title")
+        proof = adb("cat",log).lower()
+        if mode == "pickvanilla":
+            assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
+        else:
+            assert ui["selection"].split()[0].lower() in proof
+        print("Runtime loader log verified",ui["selection"],flush=True)
+        if mode in ("pickfabric","pickvanilla"):
+            join(pid,1)
+        else:
+            ui["quit_game"](parent,1)
+    elif mode.startswith("1."):
         pid=start_local(True)
         capture("title")
         print("Version check",mode,"menu captured",flush=True)

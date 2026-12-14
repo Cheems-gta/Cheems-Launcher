@@ -11,10 +11,10 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[isolated]') && '["clean","1.21.11"]' || '["keyboard","clean","local","neo","forge","forge19","forge21","fabric","quilt","iris","oculus","1.19_1.20.1_1.21.1","1.19.1_1.20.2_1.21.2","1.19.2_1.20.3_1.21.3","1.19.3_1.20.4_1.21.4","1.19.4_1.20.5_1.21.6_1.21.9","1.20.6_1.21.7_1.21.10","1.20_1.21","1.21.5_1.21.8","1.21.11"]') }}
+        mode: [pickfabric, pickquilt, pickforge, pickneoforge, pickvanilla, pickold]
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49112457049'
+      BUILD_RUN: '49233511085'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
@@ -28,11 +28,11 @@ jobs:
       - name: Stage verified game files for offline cases only
         working-directory: cheems_ui
         run: |
-          if [[ "$MODE" == download || "$MODE" == fresh ]]; then exit 0; fi
+          if [[ "$MODE" == download || "$MODE" == fresh || ( "$MODE" == pick* && "$MODE" != pickold && "$MODE" != pickquilt ) ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
           if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
-          if [[ "$MODE" == forge19 ]]; then versions=1.19.2; fi
+          if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
           if [[ "$MODE" == 1.* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
             dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.32.1 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.33 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -77,6 +77,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems321-${{ matrix.mode }}
+          name: cheems33-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore

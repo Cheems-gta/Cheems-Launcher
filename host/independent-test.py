@@ -32,14 +32,21 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v32"
+pkg = "win.cheems.launcher.autonomous.v33"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
-if mode=="forge19": version="1.19.2"
+if mode in ("forge19","pickold"): version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
+selection = {
+    "pickfabric": "Fabric 0.16.14", "pickquilt": "Quilt 0.28.1",
+    "pickneoforge": "NeoForge 21.1.172", "pickforge": "Forge 52.1.20",
+    "pickvanilla": "原版", "pickold": "Forge 43.4.0",
+}.get(mode)
+if selection and mode != "pickvanilla":
+    instance += "-" + selection.split()[0].lower()
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -131,13 +138,13 @@ def quit_game(parent, number):
                 if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
                     total+=1
         return total
-    quit_y = max([624] if mode=="neo" else [606,534], key=score)
+    quit_y = max([624] if mode in ("neo","pickneoforge") else [606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
     if score(quit_y) < 15 and mode.startswith('1.'):
         time.sleep(12)
         capture("delayed-menu")
         raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
-        quit_y = max([624] if mode=="neo" else [606,534],key=score)
+        quit_y = max([624] if mode in ("neo","pickneoforge") else [606,534],key=score)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -293,14 +300,20 @@ def download_game(before_login=False):
         local_login()
     tap(44,169)
     wait_ui("游戏下载 (24)")
+    if selection:
+        assert click("游戏下载 (24)")
     wait_ui("推荐")
     capture("downloads")
     enter_text(version)
     assert click(version)
-    wait_ui("下载游戏",60)
     wait_ui("客户端",60)
+    if selection:
+        xml = wait_ui("Mod 加载器")
+        if mode == "pickold": assert "NeoForge" not in xml
+        assert click(selection.split()[0])
+        wait_ui(selection)
     capture("before-download")
-    assert click("下载游戏")
+    assert click("安装加载器" if mode in ("pickquilt", "pickold") else "下载游戏")
     for i in range(240):
         time.sleep(3)
         adb("uiautomator","dump","/sdcard/check.xml")
@@ -310,10 +323,21 @@ def download_game(before_login=False):
             capture("downloaded")
             print("Verified in-app download without Microsoft", version, flush=True)
             break
-        if "下载失败" in xml:
+        if "失败" in xml:
             raise RuntimeError("Download failed")
     else:
         raise RuntimeError("Download timeout")
+    if selection:
+        adb("input","keyevent","BACK")
+        wait_ui("游戏下载 (")
+        tap(44,108)
+        wait_ui(selection if mode!="pickvanilla" else "切换加载器")
+        capture("active-home")
+        adb("am","force-stop",pkg)
+        adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+        wait_ui(selection if mode!="pickvanilla" else "切换加载器")
+        capture("restored-home")
+        print("Restored loader",version,selection,flush=True)
     if before_login:
         return
     adb("input","keyevent","BACK")

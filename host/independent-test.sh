@@ -18,14 +18,14 @@ adb shell getconf PAGE_SIZE
 abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
-adb install Cheems-Launcher-cheems.32.1.apk
-pkg=win.cheems.launcher.autonomous.v32
+adb install Cheems-Launcher-cheems.33.apk
+pkg=win.cheems.launcher.autonomous.v33
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
 if [[ "$MODE" == forge || "$MODE" == oculus ]]; then version=1.20.1; fi
-if [[ "$MODE" == forge19 ]]; then version=1.19.2; fi
+if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then version=1.19.2; fi
 
 if [[ "$MODE" == 1.* ]]; then version=$MODE; fi
 for release in ${version//_/ }; do
@@ -33,6 +33,13 @@ for release in ${version//_/ }; do
   if [[ "$MODE" == fresh ]]; then continue; fi
   printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
 done
+if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
+  loader=${MODE#pick}
+  if [[ "$MODE" == pickold ]]; then loader=forge; fi
+  dest="$RUNNER_TEMP/data/instances/$version-$loader"
+  mkdir -p "$dest"
+  cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
+fi
 if [[ "$MODE" == forge || "$MODE" == forge19 || "$MODE" == neo ]]; then
   loader=forge
   case "$MODE" in
@@ -87,8 +94,9 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" == 1.* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == 1.* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
+  if [[ "$MODE" == pick* ]]; then wait_limit=1420; fi
   if [[ "$test_case" == 1.21.11 ]]; then wait_limit=220; fi
   if MODE="$test_case" timeout -k 8s "$wait_limit" python3 "$test_script"; then
     echo "Passed Android check $test_case"
