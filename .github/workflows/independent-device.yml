@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '49289467375'

@@ -256,6 +256,20 @@ try:
             wait_ui("已安装 (")
             capture("versions")
             assert click(ui["version"])
+            xml=wait_ui(ui["version"]+" · 已安装")
+            assert "原版 · 切换加载器" in xml and "开始游戏" in xml
+            if mode.startswith("1."):
+                capture("home-selected")
+                assert click("加载本地 Mod")
+                wait_ui(ui["version"]+" 启动实例")
+                assert click("Fabric 0.")
+                time.sleep(1)
+                xml=wait_ui("Fabric 0.")
+                assert "启动实例" not in xml and mode+" · 已安装" in xml
+                capture("home-fabric")
+                assert click("加载本地 Mod")
+                wait_ui("原版 · 切换加载器")
+                print("Verified clear vanilla and Fabric toggle",mode,flush=True)
             wait_ui("开始游戏")
         if mode in ("clean","iris","fabric","quilt","neo","forge","forge19","forge21","oculus"): ui["prepare_mod_loader"]("Builder")
         if mode=="clean":
