@@ -39,7 +39,7 @@ for release in ${version//_/ }; do
 done
 if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
-  if [[ "$MODE" == pickshader ]]; then loader=fabric; fi
+  if [[ "$MODE" == pickshader || "$MODE" == pickpause ]]; then loader=fabric; fi
   if [[ "$MODE" == pickold ]]; then loader=forge; fi
   dest="$RUNNER_TEMP/data/instances/$version-$loader"
   mkdir -p "$dest"

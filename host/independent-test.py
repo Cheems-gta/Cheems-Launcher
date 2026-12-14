@@ -41,11 +41,11 @@ instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if 
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
-    "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
+    "pickpause": "Fabric 0.19.5", "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
     "pickneoforge": "NeoForge 21.1.268", "pickforge": "Forge 52.1.19",
     "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
 }.get(mode)
-if selection and mode != "pickvanilla":
+if selection and mode not in ("pickpause","pickvanilla"):
     instance += "-" + selection.split()[0].lower()
 log = instance + "/logs/latest.log"
 
@@ -322,7 +322,7 @@ def download_game(before_login=False):
                 time.sleep(1)
                 assert click(selection.split()[1])
             wait_ui(selection)
-        if mode == "pickfabric":
+        if mode in ("pickfabric","pickpause"):
             assert click("Mod")
             xml = wait_ui("前置 Mod")
             assert "BSL" not in xml
@@ -352,7 +352,7 @@ def download_game(before_login=False):
             assert click("15.0.166+forge")
             wait_ui("安装清单 (")
     capture("before-download")
-    buttons={"pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    buttons={"pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
@@ -385,6 +385,22 @@ def download_game(before_login=False):
         xml=wait_ui(version+" · 已安装")
         assert "开启你的世界" in xml and "本地 Mod" in xml
         capture("restored-home")
+        if mode=="pickpause":
+            adb("wm","size","1280x582")
+            adb("wm","density","250")
+            time.sleep(4)
+            wait_ui(selection)
+            capture("short-enabled")
+            assert click("加载本地 Mod")
+            wait_ui("原版 · 切换加载器")
+            capture("short-disabled")
+            adb("am","force-stop",pkg)
+            adb("wm","size","1280x720")
+            adb("wm","density","160")
+            time.sleep(2)
+            adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+            wait_ui("原版 · 切换加载器")
+            assert "fabric-api-0.116.5" in adb("ls",instance+"-fabric/mods")
         if mode in ("pickforge","pickold"):
             assert click("加载本地 Mod")
             wait_ui("原版 · 切换加载器")

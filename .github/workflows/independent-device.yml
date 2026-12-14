@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: [layout, pickfabric, pickquilt, pickforge, pickneoforge, pickvanilla, pickold, pickshader]
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
       BUILD_RUN: '49289467375'

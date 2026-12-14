@@ -270,7 +270,7 @@ try:
         pid=start_local(True)
         capture("title")
         proof = adb("cat",log).lower()
-        if mode == "pickvanilla":
+        if mode in ("pickvanilla","pickpause"):
             assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
         else:
             assert ui["selection"].split()[0].lower() in proof
@@ -283,6 +283,23 @@ try:
             join(pid,1)
         else:
             ui["quit_game"](parent,1)
+        if mode=="pickpause":
+            assert not adb("find",instance+"/mods","-name","*.jar")
+            assert "fabric-api-0.116.5" in adb("ls",instance+"-fabric/mods")
+            print("Vanilla ran offline with installed Fabric API isolated",flush=True)
+            assert click("加载本地 Mod")
+            wait_ui(ui["selection"])
+            capture("resumed")
+            instance += "-fabric"
+            log=instance+"/logs/latest.log"
+            ui["wait_for"].__globals__["log"]=log
+            ui["quit_game"].__globals__["log"]=log
+            pid=start_local(False)
+            capture("title-resumed")
+            proof=adb("cat",log).lower()
+            assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
+            print("Resumed Fabric with original API on second offline launch",flush=True)
+            ui["quit_game"](parent,2)
     elif mode.startswith("1."):
         pid=start_local(True)
         capture("title")
