@@ -1,0 +1,38 @@
+name: Cheems 34 verified preview download
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-34.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-34]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the original build and attach the tested APK to a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=2fbb731677468f98beacb0eb31a74f6a0532b724
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49246516369" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16731824085/zip" > verified.zip
+          echo 'b65183150979fdd4f091e5794748061feaa98e470be78fb14f48ffaf84f1c572  verified.zip' | sha256sum -c -
+          unzip -q verified.zip Cheems-Launcher-cheems.34.apk cheems.34-source.tar.gz
+          echo '3df8b62e29292a61cfc8ba0af0dbcb7eba91a19f7e5d26b2a2f59d5eddd419f8  Cheems-Launcher-cheems.34.apk' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gzip -dc cheems.34-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          gh release create cheems-autonomy-34 -R "$GITHUB_REPOSITORY" --target "$commit" --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.34 · 自选加载器版本、前置 Mod 和光影' \
+            --notes '请直接下载 **Cheems-Launcher-cheems.34.apk**。测试包和旧版可并存，旧版存档不自动迁移，请保留原应用。
+
+          在「版本 → 游戏下载」点击游戏版本，选择加载器，点版本号切换构建。可按需选择前置 Mod 和光影，也可选原版。安装页面不会卸载已装的组件。
+
+          这是 Android 测试包。ARM64 真机仍待验证，光影可能导致地形缺失或黑屏，建议先不添加光影进行测试。
+
+          [已测组合和已知问题](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-34.md) · [源码与许可](https://github.com/Cheems-gta/Cheems-Launcher/tree/2fbb731677468f98beacb0eb31a74f6a0532b724)' \
+            Cheems-Launcher-cheems.34.apk SHA256SUMS cheems.34-source.tar.gz
