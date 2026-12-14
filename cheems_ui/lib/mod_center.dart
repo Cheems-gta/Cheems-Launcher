@@ -799,7 +799,8 @@ class _ModCenterState extends State<ModCenter> {
     final downloader = http.Client();
     try {
       final prefs = await SharedPreferences.getInstance();
-      final revision = activeLoader(prefs, game) == loader ? activeRevision(prefs, game) : '';
+      final saved = loaderChoice(prefs, game);
+      final revision = saved.loader == loader ? saved.revision : '';
       await prepareLoader(game, loader, await getApplicationSupportDirectory(), downloader,
         (label) { if (mounted) setState(() => message = label); }, revision: revision);
       if (!mounted) return;

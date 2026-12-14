@@ -8,6 +8,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cheems_launcher/main.dart' show VersionList;
 import 'package:flutter/material.dart';
 void main() {
+  test('pausing mods launches vanilla and restores the exact loader per game', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await saveLoader(prefs, '1.21.1', 'forge', revision: '52.1.19');
+    await saveLoader(prefs, '1.20.1', 'quilt');
+    await saveLoader(prefs, '1.21.1', '');
+    await prefs.reload();
+    expect(activeLoader(prefs, '1.21.1'), '');
+    expect(activeRevision(prefs, '1.21.1'), '');
+    expect(activeLoader(prefs, '1.20.1'), 'quilt');
+    final choice = loaderChoice(prefs, '1.21.1');
+    expect(choice, (loader: 'forge', revision: '52.1.19', enabled: false));
+    await saveLoader(prefs, '1.21.1', choice.loader);
+    expect(activeLoader(prefs, '1.21.1'), 'forge');
+    expect(activeRevision(prefs, '1.21.1'), '52.1.19');
+    await saveLoader(prefs, '1.21.1', '');
+    await saveLoader(prefs, '1.21.1', 'fabric');
+    expect(activeRevision(prefs, '1.21.1'), '');
+  });
+
+  test('missing or stale Mod selections never leak a revision into vanilla', () async {
+    SharedPreferences.setMockInitialValues({
+      'cheems.loader.1.21.1': 'off:forge@0.0.1',
+      'cheems.loader.1.20.1': 'unknown@1.2.3',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    for (final id in ['1.21.1','1.20.1','1.19.2']) {
+      expect(loaderChoice(prefs, id), (loader: '', revision: '', enabled: false));
+    }
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   test('Forge profiles are scoped to the correct game and strip original client',()async{
     for(final game in ['1.19.2','1.20.1','1.21.1']){

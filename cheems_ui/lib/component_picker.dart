@@ -124,7 +124,7 @@ class ComponentPicker extends StatelessWidget {
 
   Widget grid(List<Widget> items,bool compact) => LayoutBuilder(builder:(context,box){
     final gap=compact?8.0:12.0;
-    final double width=box.maxWidth>=440 && MediaQuery.textScalerOf(context).scale(14)<=18
+    final double width=items.length>1 && box.maxWidth>=440 && MediaQuery.textScalerOf(context).scale(14)<=18
         ? (box.maxWidth-gap)/2 : box.maxWidth;
     return Wrap(spacing:gap,runSpacing:gap,children:[
       for(final item in items) SizedBox(width:width,child:item),

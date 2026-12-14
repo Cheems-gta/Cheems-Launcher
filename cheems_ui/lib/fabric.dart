@@ -9,28 +9,42 @@ import 'game_launch_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog.dart';
 
-String activeLoader(SharedPreferences prefs, String game) {
-  if (!standaloneVersions.contains(game)) return '';
+// Keep the switch and remembered revision atomic in the same per-game preference.
+// A paused loader must never contribute a classpath or revision to a vanilla launch.
+({String loader, String revision, bool enabled}) loaderChoice(SharedPreferences prefs, String game) {
+  const empty = (loader: '', revision: '', enabled: false);
   final key = prefs.getString('cheems.loader.$game') ??
       (game == '1.21.1' && prefs.getBool('cheems.1.21.1.fabric') == true ? 'fabric' : '');
-  final loader = key.split('@').first;
-  return loadersFor(game).containsKey(loader) ? loader : '';
+  final paused = key.startsWith('off:');
+  final parts = (paused ? key.substring(4) : key).split('@');
+  if (parts.length > 2 || !loadersFor(game).containsKey(parts.first)) return empty;
+  if (parts.length == 2 && !loaderVersions(game, parts.first).contains(parts.last)) return empty;
+  return (loader: parts.first, revision: parts.length == 2 ? parts.last : '', enabled: !paused);
+}
+
+String activeLoader(SharedPreferences prefs, String game) {
+  final saved = loaderChoice(prefs, game);
+  return saved.enabled ? saved.loader : '';
 }
 
 String activeRevision(SharedPreferences prefs, String game) {
-  final parts = prefs.getString('cheems.loader.$game')?.split('@');
-  return parts != null && parts.length == 2 ? parts.last : '';
+  final saved = loaderChoice(prefs, game);
+  return saved.enabled ? saved.revision : '';
 }
 
 Future<bool> saveLoader(SharedPreferences prefs, String game, String loader, {String? revision}) async {
-  final choice = revision ?? (loader == activeLoader(prefs, game) ? activeRevision(prefs, game) : '');
+  final previous = loaderChoice(prefs, game);
+  final choice = revision ?? (loader == previous.loader ? previous.revision : '');
   if (choice.isNotEmpty && !loaderVersions(game,loader).contains(choice)) {
     throw const LaunchPlanFailure('没有对应的加载器版本');
   }
   if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !loadersFor(game).containsKey(loader))) {
     throw const LaunchPlanFailure('不支持此游戏实例');
   }
-  return prefs.setString('cheems.loader.$game', choice.isEmpty ? loader : '$loader@$choice');
+  String encode(String id, String build) => build.isEmpty ? id : '$id@$build';
+  final value = loader.isEmpty && previous.loader.isNotEmpty
+      ? 'off:${encode(previous.loader, previous.revision)}' : encode(loader, choice);
+  return prefs.setString('cheems.loader.$game', value);
 }
 
 typedef Library = (String, int, String);
