@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/install_components.dart';
 import 'dart:async';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/downloads.dart';
@@ -12,7 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> open(WidgetTester t, GameVersion game, {InstallFiles? installer,
     bool installed = false}) async {
+  // Large bundled manifests use Flutter's background UTF-8 decoder.
+  final catalog = await t.runAsync(ComponentCatalog.read);
+  expect(catalog, isNotNull);
   await t.pumpWidget(MaterialApp(home: VersionDetailsPage(
+    componentCatalog: catalog,
     key: UniqueKey(), version: game, installed: installed, installFiles: installer,
     loadDetails: (v) async => VersionDetails(v.id, 'net.minecraft.client.main.Main',
         21, ClientDownload(Uri.https('piston-data.mojang.com', '/client.jar'), 'hash', 16384)),

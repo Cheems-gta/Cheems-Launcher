@@ -24,6 +24,7 @@ class VersionDetailsPage extends StatefulWidget {
   final VoidCallback? onAccountChanged;
   final Future<VersionDetails> Function(GameVersion)? loadDetails;
   final InstallFiles? installFiles;
+  final ComponentCatalog? componentCatalog;
   const VersionDetailsPage({
     super.key,
     required this.version,
@@ -31,6 +32,7 @@ class VersionDetailsPage extends StatefulWidget {
     this.onAccountChanged,
     this.loadDetails,
     this.installFiles,
+    this.componentCatalog,
   });
   @override
   State<VersionDetailsPage> createState() => _VersionDetailsPageState();
@@ -84,7 +86,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
-      final catalog = await ComponentCatalog.read();
+      final catalog = widget.componentCatalog ?? await ComponentCatalog.read();
       if (!mounted) return;
       setState(() {
         components = catalog;
