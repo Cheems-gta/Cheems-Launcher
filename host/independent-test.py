@@ -32,7 +32,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v33"
+pkg = "win.cheems.launcher.autonomous.v34"
 mode = os.environ["MODE"]
 version = mode if mode[0].isdigit() else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
@@ -41,9 +41,9 @@ instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if 
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
-    "pickfabric": "Fabric 0.16.14", "pickquilt": "Quilt 0.28.1",
-    "pickneoforge": "NeoForge 21.1.172", "pickforge": "Forge 52.1.20",
-    "pickvanilla": "原版", "pickold": "Forge 43.4.0",
+    "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
+    "pickneoforge": "NeoForge 21.1.268", "pickforge": "Forge 52.1.19",
+    "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
 }.get(mode)
 if selection and mode != "pickvanilla":
     instance += "-" + selection.split()[0].lower()
@@ -311,9 +311,33 @@ def download_game(before_login=False):
         xml = wait_ui("Mod 加载器")
         if mode == "pickold": assert "NeoForge" not in xml
         assert click(selection.split()[0])
-        wait_ui(selection)
+        if mode != "pickvanilla":
+            wait_ui("加载器版本")
+            assert click("· 默认")
+            wait_ui(selection.split()[0]+" 加载器版本")
+            capture("revisions")
+            if not click(selection.split()[1]):
+                adb("input","swipe","615","538","615","228","380")
+                time.sleep(1)
+                assert click(selection.split()[1])
+            wait_ui(selection)
+        if mode == "pickfabric":
+            assert click("Fabric API")
+            wait_ui("0.116.5+1.21.1")
+            capture("api-versions")
+            assert click("0.116.5+1.21.1")
+            wait_ui("本次添加")
+        if mode == "pickshader":
+            assert click("BSL")
+            wait_ui("BSL_v")
+        if mode == "pickforge":
+            assert click("Cloth Config")
+            wait_ui("15.0.166+forge")
+            assert click("15.0.166+forge")
+            wait_ui("本次添加")
     capture("before-download")
-    assert click("安装加载器" if mode in ("pickquilt", "pickold") else "下载游戏")
+    buttons={"pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
         adb("uiautomator","dump","/sdcard/check.xml")
@@ -328,6 +352,12 @@ def download_game(before_login=False):
     else:
         raise RuntimeError("Download timeout")
     if selection:
+        if mode == "pickshader":
+            assert "BSL_v" in adb("ls",instance+"/shaderpacks")
+            assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")
+            assert "iris-fabric" in adb("ls",instance+"/mods")
+        if mode == "pickforge":
+            assert "cloth-config-15.0.166-forge.jar" in adb("ls",instance+"/mods")
         adb("input","keyevent","BACK")
         wait_ui("游戏下载 (")
         tap(44,108)

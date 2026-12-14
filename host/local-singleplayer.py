@@ -274,6 +274,10 @@ try:
             assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
         else:
             assert ui["selection"].split()[0].lower() in proof
+        if mode == "pickfabric":
+            assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
+        if mode == "pickshader":
+            assert "bsl_v" in proof
         print("Runtime loader log verified",ui["selection"],flush=True)
         if mode in ("pickfabric","pickvanilla"):
             join(pid,1)
