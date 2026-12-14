@@ -37,7 +37,7 @@ class ComponentTile extends StatelessWidget {
     return Semantics(selected:selected, button:true,
       child:Material(
         color:selected ? const Color(0xffe0f4e9) : Colors.white,
-        shape:RoundedRectangleBorder(borderRadius:radius,borderSide:BorderSide(
+        shape:RoundedRectangleBorder(borderRadius:radius,side:BorderSide(
           width:selected ? 1.5 : 1,color:selected ? const Color(0xff398264) : const Color(0xffd9e6df))),
         child:InkWell(onTap:onTap,borderRadius:radius,child:Padding(
           padding:EdgeInsets.fromLTRB(compact?9:15,compact?7:14,compact?8:12,compact?7:14),
