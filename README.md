@@ -1,10 +1,10 @@
-# Cheems Launcher · cheems.34 独立运行层测试版
+# Cheems Launcher · cheems.35 独立运行层测试版
 
-本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v34`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
+本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v35`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
-在「版本 → 游戏下载」中点击版本号，在游戏文件页选原版或对应的 Mod 加载器，在「加载器版本」选具体构建，按需添加前置 Mod、光影加载器与光影包，最后点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
+在「版本 → 游戏下载」中点击版本号，在「加载器」点原版或加载器卡片选择版本。「Mod」只列前置组件，「光影」单独选择引擎和光影包。可在底部「安装清单」查看将要添加的文件，然后点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
 
-[直接下载 cheems.34 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-34/Cheems-Launcher-cheems.34.apk) · [安装选项及实测报告](TEST-REPORT-34.md) · [预发布与源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-34)
+[上一版 cheems.34 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-34/Cheems-Launcher-cheems.34.apk) · [安装选项及实测报告](TEST-REPORT-34.md) · [预发布与源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-34)
 
 [上一版 cheems.33 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-33/Cheems-Launcher-cheems.33.apk) · [GitHub 预发布页与对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-33)
 

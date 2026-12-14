@@ -11,7 +11,7 @@ import 'downloads.dart';
 import 'fabric.dart';
 import 'game_install.dart';
 import 'game_launch_plan.dart';
-import 'mod_loaders.dart';
+import 'component_icon.dart';
 import 'start_game_button.dart';
 
 typedef InstallFiles = Future<void> Function(
@@ -41,7 +41,8 @@ class VersionDetailsPage extends StatefulWidget {
 class _VersionDetailsPageState extends State<VersionDetailsPage> {
   final client = http.Client();
   late final service = DownloadService(client);
-  late final options = loadersFor(widget.version.id);
+  InstallTab tab = InstallTab.loaders;
+  final drafts = <String,ComponentPlan>{};
   VersionDetails? details;
   bool loading = true, downloading = false, launching = false, done = false;
   late bool installed = widget.installed || widget.version.kind == 'installed';
@@ -92,7 +93,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         components = catalog;
         saved = choice = activeLoader(prefs, widget.version.id);
         savedRevision = revision = activeRevision(prefs, widget.version.id);
-        plan = catalog.plan(widget.version.id,choice);
+        plan = drafts[choice] = catalog.plan(widget.version.id,choice);
       });
       final value = await (widget.loadDetails ?? readDetails)(widget.version);
       if (mounted) setState(() => details = value);
@@ -143,6 +144,8 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         saved = target;
         savedRevision = revision;
         done = installed = true;
+        drafts.clear();
+        plan = drafts[choice] = components!.plan(widget.version.id, choice);
       });
     } on LaunchPlanFailure catch (e) {
       if (mounted) setState(() => error = e.reason);
@@ -162,109 +165,133 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
   }
 
   String mib(int n) => (n / 1048576).toStringAsFixed(1);
+
+  void choose(String loader,String build) {
+    choice=loader;
+    revision=build;
+    plan=drafts.putIfAbsent(choice,()=>components!.plan(widget.version.id,choice));
+    edit();
+  }
+
+  String get current => loaderLabel(widget.version.id,choice,revision);
+
+  Future<void> summary() async {
+    final value=plan!;
+    final files=value.jars;
+    await showDialog<void>(context:context,builder:(dialog)=>AlertDialog(
+      title:const Text('安装清单'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
+        crossAxisAlignment:CrossAxisAlignment.start,children:[
+          ListTile(contentPadding:EdgeInsets.zero,leading:ComponentIcon(choice),
+            title:Text('Minecraft ${widget.version.id}'),subtitle:Text(current)),
+          if(files.isNotEmpty) ...[
+            const Divider(),
+            const Text('组件与依赖',style:TextStyle(fontWeight:FontWeight.bold)),
+            for(final file in files)
+              Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(componentFile(file))),
+          ],
+          if(value.pack!=null) ...[
+            const Divider(),
+            const Text('光影包',style:TextStyle(fontWeight:FontWeight.bold)),
+            Text(componentFile(value.options[value.pack]!.first)),
+          ],
+          const SizedBox(height:12),
+          const Text('只添加所选组件。已有的文件可在「本地 Mod」和「管理光影」中管理。'),
+        ])),
+      actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('返回'))],
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final value = details;
-    final p = progress;
-    final disabled = loading || downloading || launching || value == null;
-    final theme = Theme.of(context);
-    return PopScope(
-      canPop: !downloading,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 48,
-          title: Text('游戏文件 · ${widget.version.id}'),
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  children: [
-                    Wrap(spacing: 14, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text('Mod 加载器', style: theme.textTheme.titleMedium),
-                      Text(choice.isEmpty ? '原版 · 不加载 Mod' : loaderLabel(widget.version.id,choice,revision),
-                          style: TextStyle(color: theme.colorScheme.primary)),
-                    ]),
-                    Wrap(spacing: 8, children: [
-                      for (final id in ['', ...options.keys])
-                        ChoiceChip(
-                          label: Text(id.isEmpty ? '原版' : modLoaders[id]!),
-                          selected: choice == id,
-                          onSelected: disabled ? null : (_) {
-                            if (choice == id) return;
-                            setState(() {
-                              choice = id;
-                              revision = choice == saved ? savedRevision : '';
-                              plan = components!.plan(widget.version.id, choice);
-                              progress = null;
-                              done = false;
-                              error = null;
-                            });
-                          },
-                        ),
-                    ]),
-                    if (choice.isNotEmpty && plan != null && !downloading && !done)
-                      ComponentPicker(plan: plan!, revision:revision, disabled:disabled,
-                        onRevision:(v) { revision=v; edit(); }, onChange:edit),
-                    if (loading || downloading) LinearProgressIndicator(value: p?.fraction),
-                    if (downloading && p != null)
-                      Text(p.total > 0
-                          ? '${p.stage} · ${p.completed}/${p.total} 文件 · ${mib(p.bytes)}/${mib(p.totalBytes)} MiB'
-                          : p.stage),
-                    if (done) Wrap(crossAxisAlignment:WrapCrossAlignment.center, children:[
-                      const Text('游戏文件已就绪，可以开始游戏。'),
-                      if (choice.isNotEmpty) TextButton(onPressed: disabled ? null : () {
-                        plan = components!.plan(widget.version.id,choice);
-                        edit();
-                      }, child:const Text('继续选择组件')),
-                    ]),
-                    if (error != null)
-                      Text(error!, style: TextStyle(color: theme.colorScheme.error)),
-                    if (error != null && value == null)
-                      TextButton(onPressed: loading ? null : load, child: const Text('重试')),
-                    if (!done && !downloading && value != null)
-                      Text(choice.isNotEmpty
-                          ? '只添加本次选择的组件，已安装的 Mod 和光影可在下载中心管理。'
-                          : '选择加载器后可指定版本、前置 Mod 和光影。原版不加载 Mod。'),
-                    const SizedBox(height: 6),
-                    if (value != null)
-                      Wrap(spacing: 16, children: [
-                        Text(value.javaMajor == 17 ? 'Java 17 版本 · 使用 Java 21 兼容运行' : 'Java 21'),
-                        Text('客户端：${mib(value.client.size)} MiB'),
-                      ]),
-                    if (graphicsPreview.contains(widget.version.id))
-                      Text('图形兼容测试 · 部分设备可能只显示背景或黑屏，建议先选择 1.21.1。',
-                          style: TextStyle(color: theme.colorScheme.error)),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: disabled ? null : download,
-                      icon: const Icon(Icons.download),
-                      label: Text(action),
-                    ),
-                    StartGameButton(
-                      version: installed && !changed && !loading &&
-                              !downloading && error == null
-                          ? widget.version : null,
-                      onBusyChanged: (busy) => setState(() => launching = busy),
-                      onAccountChanged: widget.onAccountChanged,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final value=details;
+    final p=progress;
+    final disabled=loading || downloading || launching || value==null;
+    final theme=Theme.of(context);
+    final screen=MediaQuery.sizeOf(context);
+    final small=screen.height<430 || screen.width<850;
+    final count=(plan?.jars.length??0)+(plan?.pack==null?0:1);
+    final metadata=value==null?'':'Java ${value.javaMajor==17?"17（兼容运行）":"21"}  ·  客户端 ${mib(value.client.size)} MiB';
+    final listButton=TextButton.icon(
+      onPressed:disabled?null:summary,
+      icon:const Icon(Icons.checklist_rounded),
+      label:Text(count==0?'安装清单':'安装清单 ($count)'),
     );
+    final actions=Wrap(
+      spacing:8,runSpacing:4,alignment:WrapAlignment.end,crossAxisAlignment:WrapCrossAlignment.center,
+      children:[
+        OutlinedButton.icon(
+          onPressed:disabled?null:download,icon:const Icon(Icons.download_rounded),label:Text(action)),
+        StartGameButton(
+          version:installed && !changed && !loading && !downloading && error==null?widget.version:null,
+          onBusyChanged:(busy)=>setState(()=>launching=busy),
+          onAccountChanged:widget.onAccountChanged,
+        ),
+      ],
+    );
+    return PopScope(canPop:!downloading,child:Scaffold(
+      appBar:AppBar(toolbarHeight:small?46:60,
+        automaticallyImplyLeading:false,
+        leading:BackButton(onPressed:downloading?(){}:null),
+        centerTitle:false,titleSpacing:0,
+        title:Text('安装组件 · ${widget.version.id}',style:TextStyle(
+          fontSize:small?18:22,fontWeight:FontWeight.w700,color:const Color(0xff16372c))),
+        actions:[
+          if(screen.width>=640 && metadata.isNotEmpty && MediaQuery.textScalerOf(context).scale(14)<19)
+            Text(metadata,style:theme.textTheme.bodySmall),
+          if(screen.width<640 && value!=null) IconButton(icon:const Icon(Icons.info_outline),
+            tooltip:'游戏文件',onPressed:()=>showDialog<void>(context:context,builder:(dialog)=>AlertDialog(
+              title:const Text('游戏文件'),content:Text(metadata),actions:[
+                TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('返回')),
+              ]))),
+          const SizedBox(width:10),
+        ]),
+      body:SafeArea(top:false,child:Column(children:[
+        const Divider(height:1,color:Color(0xffdce6e0)),
+        Expanded(child:Column(children:[
+          if(loading) const LinearProgressIndicator(),
+          if(!downloading && !loading && plan!=null && value!=null)
+            Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
+              tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),
+              onLoader:choose,onChange:edit)),
+          if(downloading) Expanded(child:Center(child:SingleChildScrollView(child:Padding(
+            padding:const EdgeInsets.symmetric(horizontal:30,vertical:8),
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              ComponentIcon(choice),const SizedBox(height:8),
+              Text('${widget.version.id} · $current',style:theme.textTheme.titleMedium),
+              const SizedBox(height:10),LinearProgressIndicator(value:p?.fraction),
+              const SizedBox(height:8),Text(p?.stage??'准备游戏文件'),
+              if(p!=null && p.total>0)
+                Text('${p.completed}/${p.total} 文件 · ${mib(p.bytes)}/${mib(p.totalBytes)} MiB'),
+            ]))))),
+          if(error!=null) ConstrainedBox(constraints:BoxConstraints(maxHeight:screen.height*.24),
+              child:SingleChildScrollView(child:Padding(padding:const EdgeInsets.all(6),child:Wrap(
+                crossAxisAlignment:WrapCrossAlignment.center,children:[
+                Text(error!,style:TextStyle(color:theme.colorScheme.error)),
+                if(value==null) TextButton(onPressed:loading?null:load,child:const Text('重试')),
+              ])))),
+          if(done) const Padding(padding:EdgeInsets.symmetric(vertical:3),
+            child:Text('游戏文件已就绪，可以开始游戏。',style:TextStyle(color:Color(0xff185d49)))),
+          if(graphicsPreview.contains(widget.version.id) && !downloading)
+            const Text('图形兼容测试 · 部分设备可能黑屏，建议先选择 1.21.1。',style:TextStyle(color:Color(0xff924818))),
+        ])),
+        const Divider(height:1,color:Color(0xffdce6e0)),
+        Padding(padding:EdgeInsets.symmetric(horizontal:small?10:20,vertical:small?3:10),
+          child:LayoutBuilder(builder:(context,box){
+            if(box.maxWidth<570 || MediaQuery.textScalerOf(context).scale(14)>18) {
+              return Wrap(alignment:WrapAlignment.center,crossAxisAlignment:WrapCrossAlignment.center,
+                children:[listButton,actions]);
+            }
+            return Row(children:[
+              ComponentIcon(choice,size:small?30:38),
+              const SizedBox(width:8),
+              Expanded(child:Text(choice.isEmpty?'已选原版':current,style:theme.textTheme.titleSmall,overflow:TextOverflow.ellipsis)),
+              const SizedBox(width:4),listButton,
+              const SizedBox(width:6),
+              actions,
+            ]);
+          })),
+      ])),
+    ));
   }
 }

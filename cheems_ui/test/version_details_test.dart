@@ -26,6 +26,10 @@ Future<void> open(WidgetTester t, GameVersion game, {InstallFiles? installer,
 }
 
 Future<void> tap(WidgetTester t, String text) async {
+  if (find.text(text).hitTestable().evaluate().isEmpty) {
+    await t.ensureVisible(find.text(text));
+    await t.pumpAndSettle();
+  }
   await t.tap(find.text(text));
   await t.pumpAndSettle();
 }
@@ -59,11 +63,13 @@ void main() {
       await gate.future;
     });
     await tap(t, 'Fabric');
+    await tap(t, '0.16.14 · 默认');
     expect(find.text('Fabric 0.16.14'), findsOneWidget);
     expect(t.widget<StartGameButton>(find.byType(StartGameButton)).version, isNull);
     await t.tap(find.text('下载游戏'));
     await t.pump();
-    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Forge')).onSelected, isNull);
+    expect(find.text('Forge'), findsNothing);
+    expect(find.text('下载中'), findsOneWidget);
     expect(activeLoader(prefs, '1.21.1'), '');
     gate.complete();
     await t.pumpAndSettle();
@@ -86,6 +92,7 @@ void main() {
     });
     expect(find.text('Quilt 0.28.1'), findsOneWidget);
     await tap(t, 'NeoForge');
+    await tap(t, '21.1.172 · 默认');
     expect(activeLoader(prefs, '1.21.1'), 'quilt');
     await tap(t, '安装加载器');
     expect(find.text('组件校验失败'), findsOneWidget);
