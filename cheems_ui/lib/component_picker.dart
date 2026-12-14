@@ -65,6 +65,7 @@ class ComponentPicker extends StatelessWidget {
         group('前置 Mod',[
           for (final name in plan.mods)
             FilterChip(
+              visualDensity: VisualDensity.compact,
               selected: plan.selected.containsKey(name),
               label: Text(plan.selected[name] == null ? name :
                   '$name ${componentVersion(plan.selected[name]!)}'),
@@ -76,12 +77,12 @@ class ComponentPicker extends StatelessWidget {
           Text(plan.loader == 'forge' ? '暂无自动安装方案，可在本地 Mod 导入兼容的 OptiFine。' :
               '该组合暂无兼容的光影加载器。',style:theme.textTheme.bodySmall)
         else ...[
-          ChoiceChip(label:const Text('不添加'),selected:!plan.engine,
+          ChoiceChip(visualDensity: VisualDensity.compact, label:const Text('不添加'),selected:!plan.engine,
             onSelected:disabled ? null : (_){plan.engine=false;plan.pack=null;onChange();}),
-          ChoiceChip(label:Text('仅装 ${plan.engineName}'),selected:plan.engine && plan.pack==null,
+          ChoiceChip(visualDensity: VisualDensity.compact, label:Text('仅装 ${plan.engineName}'),selected:plan.engine && plan.pack==null,
             onSelected:disabled ? null : (_){plan.engine=true;plan.pack=null;onChange();}),
           for(final name in plan.packs)
-            ChoiceChip(label:Text(name),selected:plan.pack==name,
+            ChoiceChip(visualDensity: VisualDensity.compact, label:Text(name),selected:plan.pack==name,
               onSelected:disabled ? null : (_){plan.engine=true;plan.pack=name;onChange();}),
         ],
       ]),

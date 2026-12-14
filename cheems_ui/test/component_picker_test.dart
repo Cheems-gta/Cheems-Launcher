@@ -66,7 +66,9 @@ void main() {
     await page.tap(t,'0.20.1');
     await page.tap(t,'Fabric API');
     await page.tap(t,'0.116.5+1.21.1');
-    await t.ensureVisible(find.text('BSL'));
+    await t.ensureVisible(find.widgetWithText(ChoiceChip, 'BSL'));
+    await t.pumpAndSettle();
+    expect(find.text('BSL').hitTestable(), findsOneWidget);
     await page.tap(t,'BSL');
     expect(find.textContaining('BSL_v'), findsOneWidget);
     await page.tap(t,'下载游戏');
