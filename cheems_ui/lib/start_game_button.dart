@@ -82,7 +82,8 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
 class StartGameButton extends StatefulWidget {
   final GameVersion? version;
   final VoidCallback? onAccountChanged;
-  const StartGameButton({super.key, this.version, this.onAccountChanged});
+  final ValueChanged<bool>? onBusyChanged;
+  const StartGameButton({super.key, this.version, this.onAccountChanged, this.onBusyChanged});
 
   @override
   State<StartGameButton> createState() => _StartGameButtonState();
@@ -94,6 +95,7 @@ class _StartGameButtonState extends State<StartGameButton> {
   Future<void> start() async {
     final version = widget.version;
     if (progress != null || version == null) return;
+    widget.onBusyChanged?.call(true);
     setState(() => progress = '准备启动');
     try {
       if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
@@ -128,7 +130,10 @@ class _StartGameButtonState extends State<StartGameButton> {
     } catch (_) {
       message('游戏启动请求失败');
     } finally {
-      if (mounted) setState(() => progress = null);
+      if (mounted) {
+        setState(() => progress = null);
+        widget.onBusyChanged?.call(false);
+      }
     }
   }
 

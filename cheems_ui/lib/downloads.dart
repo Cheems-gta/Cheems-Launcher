@@ -63,6 +63,22 @@ class DownloadService {
     }
     return result;
   }
+  Future<VersionDetails> installedDetails(GameVersion version, Directory root) async {
+    final id = safeVersionId(version.id);
+    final file = File('${root.path}/versions/$id/$id.json');
+    try {
+      if (await file.length() <= 8 * 1024 * 1024) {
+        final bytes = await file.readAsBytes();
+        if (sha1.convert(bytes).toString() == version.sha1.toLowerCase()) {
+          return VersionDetails.parse(bytes, id);
+        }
+      }
+    } on FileSystemException {
+      // Missing or unreadable metadata can be repaired by a fresh download.
+    }
+    return details(version);
+  }
+
   Future<VersionDetails> details(GameVersion version) async {
     safeVersionId(version.id);
     if (!_hashPattern.hasMatch(version.sha1)) throw const FormatException('Missing metadata SHA-1');

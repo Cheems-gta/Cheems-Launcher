@@ -1,7 +1,8 @@
-# Cheems Launcher · cheems.32.1 独立运行层测试版
+# Cheems Launcher · cheems.33 独立运行层测试版
 
-本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v32`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
+本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v33`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 
+在「版本 → 游戏下载」中点击版本号，在游戏文件页选原版或对应的 Mod 加载器，再点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
 [本版 Android 验证记录、画面异常与下载](TEST-REPORT-32.md) · [上一版记录](TEST-REPORT-31.md)
 
 ## 使用
@@ -20,7 +21,7 @@
 
 ## ARM64 堆指针兼容
 
-cheems.32.1 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。本次保留原堆上限和 JRE。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
+cheems.33 在应用清单使用 Android 的 [allowNativeHeapPointerTagging 兼容选项](https://source.android.com/docs/security/test/tagged-pointers)，针对含有「堆指针标签被截断」的原生 SIGABRT。该选项对整个应用生效，会减少系统检测部分原生内存错误的能力。本次保留原堆上限和 JRE。更新原生组件时应重新测试是否可以恢复系统默认标记。此选项不能修复所有原生崩溃，仍需在出现问题的 ARM64 手机上复测。构建同时检查源清单与签名 APK 中的合并清单。
 
 ## 加载器与渲染器
 

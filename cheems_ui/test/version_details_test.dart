@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/downloads.dart';
+import 'package:cheems_launcher/fabric.dart';
+import 'package:cheems_launcher/game_launch_plan.dart';
+import 'package:cheems_launcher/mod_loaders.dart';
+import 'package:cheems_launcher/start_game_button.dart';
+import 'package:cheems_launcher/version_details_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> open(WidgetTester t, GameVersion game, {InstallFiles? installer,
+    bool installed = false}) async {
+  await t.pumpWidget(MaterialApp(home: VersionDetailsPage(
+    key: UniqueKey(), version: game, installed: installed, installFiles: installer,
+    loadDetails: (v) async => VersionDetails(v.id, 'net.minecraft.client.main.Main',
+        21, ClientDownload(Uri.https('piston-data.mojang.com', '/client.jar'), 'hash', 16384)),
+  )));
+  await t.pumpAndSettle();
+}
+
+Future<void> tap(WidgetTester t, String text) async {
+  await t.tap(find.text(text));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('every game download offers precisely its pinned loader choices', (t) async {
+    await t.binding.setSurfaceSize(const Size(568, 320));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    for (final game in cachedVersions) {
+      await open(t, game);
+      expect(find.text('原版'), findsOneWidget);
+      expect(find.text('下载游戏'), findsOneWidget);
+      final available = loadersFor(game.id);
+      for (final loader in modLoaders.entries) {
+        expect(find.text(loader.value),
+            available.containsKey(loader.key) ? findsOneWidget : findsNothing,
+            reason: '${game.id} / ${loader.key}');
+      }
+      expect(t.takeException(), isNull);
+    }
+  });
+
+  testWidgets('install locks choices, persists only on success and can switch back', (t) async {
+    final prefs = await SharedPreferences.getInstance();
+    final gate = Completer<void>();
+    final requested = <String>[];
+    await open(t, runtimeVersion, installer: (details, loader, progress) async {
+      requested.add('${details.id}/$loader');
+      await gate.future;
+    });
+    await tap(t, 'Fabric');
+    expect(find.text('Fabric 0.16.14'), findsOneWidget);
+    expect(t.widget<StartGameButton>(find.byType(StartGameButton)).version, isNull);
+    await t.tap(find.text('下载游戏'));
+    await t.pump();
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Forge')).onSelected, isNull);
+    expect(activeLoader(prefs, '1.21.1'), '');
+    gate.complete();
+    await t.pumpAndSettle();
+    expect(activeLoader(prefs, '1.21.1'), 'fabric');
+    expect(activeLoader(prefs, '1.20.1'), '');
+    expect(t.widget<StartGameButton>(find.byType(StartGameButton)).version, runtimeVersion);
+    await tap(t, '原版');
+    await tap(t, '切换到原版');
+    expect(requested, ['1.21.1/fabric', '1.21.1/']);
+    expect(activeLoader(prefs, '1.21.1'), '');
+  });
+
+  testWidgets('restore previous loader and retry without replacing it on failure', (t) async {
+    final prefs = await SharedPreferences.getInstance();
+    await saveLoader(prefs, '1.21.1', 'quilt');
+    var tries = 0;
+    await open(t, runtimeVersion, installed: true, installer: (_, loader, report) async {
+      expect(loader, 'neoforge');
+      if (++tries == 1) throw const LaunchPlanFailure('组件校验失败');
+    });
+    expect(find.text('Quilt 0.28.1'), findsOneWidget);
+    await tap(t, 'NeoForge');
+    expect(activeLoader(prefs, '1.21.1'), 'quilt');
+    await tap(t, '安装加载器');
+    expect(find.text('组件校验失败'), findsOneWidget);
+    expect(activeLoader(prefs, '1.21.1'), 'quilt');
+    await tap(t, '安装加载器');
+    expect(activeLoader(prefs, '1.21.1'), 'neoforge');
+    await open(t, runtimeVersion, installed: true);
+    expect(find.text('NeoForge 21.1.172'), findsOneWidget);
+  });
+}

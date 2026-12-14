@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'browser_sign_in.dart';
 import 'offline_picker.dart';
 import 'fabric.dart';
+import 'mod_loaders.dart';
 import 'first_run.dart';
 import 'microsoft_auth.dart';
 import 'launcher_scenery.dart';
@@ -157,7 +158,11 @@ class _LauncherHomeState extends State<LauncherHome> {
     await selectVersion(version);
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
-      VersionDetailsPage(version: version, onAccountChanged: refreshOfflineGameProfile)));
+      VersionDetailsPage(version: version, installed: installed.contains(version.id),
+        onAccountChanged: refreshOfflineGameProfile)));
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => loader = activeLoader(prefs, version.id));
     await refreshInstalled();
   }
   Future<void> navigateTo(int index) async {
@@ -390,7 +395,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   Widget versions() => VersionList(versions:supported, installed:installed, onlyLocal:installedOnly,
     onToggle:(value) => setState(() => installedOnly=value),
     onDetails:openDetails, onPick:(version) async {
-      if (!installed.contains(version.id)) return openDetails(version);
+      if (!installedOnly || !installed.contains(version.id)) return openDetails(version);
       await selectVersion(version);
       if (mounted) setState(() => page=0);
     });
@@ -456,8 +461,11 @@ class _VersionListState extends State<VersionList> {
           final v=list[i];
           final local=widget.installed.contains(v.id);
           final preview = graphicsPreview.contains(v.id);
-          final label = preview ? '图形兼容测试 · 部分设备主菜单异常'
-              : v.id == runtimeVersion.id ? '推荐 · 原版 / Fabric / Quilt' : '原版 / Fabric / Quilt';
+          final label = [
+            if (preview) '图形兼容测试 · 部分设备主菜单异常',
+            if (v.id == runtimeVersion.id) '推荐',
+            ['原版', for (final id in loadersFor(v.id).keys) modLoaders[id]!].join(' / '),
+          ].join(' · ');
           return ListTile(dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
               local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
             title:Text(v.id),subtitle:Text('${local ? "已安装" : "正式版"} · $label'),
