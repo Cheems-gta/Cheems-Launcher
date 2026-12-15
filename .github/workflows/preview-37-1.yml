@@ -1,0 +1,56 @@
+name: Cheems 37.1 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-37-1.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-37-1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=d423989883b7cafc18d76ea82cfb77e1b8427fe6
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49511225935" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16864792947/zip" > verified.zip
+          echo '1ab69c6147f3ce6eeaef489b06aebb6d2e57a87001eaa3f0d30d1b0cb56d9deb  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.37.1-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.37.1.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/37.1.json
+          echo "d3a87a0d9bc6d6a1ff0ef239843d009c1f05a630250d733554879c94010def6a  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1400'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-37.1 -R "$GITHUB_REPOSITORY" --target d423989883b7cafc18d76ea82cfb77e1b8427fe6 --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.37.1 · 历史版本、跨版本存档与应用内更新' \
+            --notes '下载 **Cheems-Launcher-cheems.37.1.apk**。旧测试包的包名和签名不同，请先保留旧版和存档。此版开始固定签名，下一版可在「设置 → 检查更新」中更新。
+
+          「版本 → 游戏下载」点搜索框左侧分类，选择正式版、快照、愚人节、预发布、远古 Beta 或远古 Alpha。933 项中有 59 项仅可下载，兼容测试不保证可玩。建议先试 1.21.1 原版。下载后到「版本 → 已安装」点版本名称，首页才会显示游戏卡片。
+
+          「版本 → 已安装」可复制其他实例的世界。卸载会清除该版本各加载器的 Mod、光影、资源包和设置，世界会保留在存档库。高版本世界不保证可降级。卸载整个应用会删除应用私有数据。
+
+          [实测范围和已知问题](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-37.md) · [源码](https://github.com/Cheems-gta/Cheems-Launcher/tree/d423989883b7cafc18d76ea82cfb77e1b8427fe6)' \
+            Cheems-Launcher-cheems.37.1.apk SHA256SUMS checked/cheems.37.1-source.tar.gz

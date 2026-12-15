@@ -1,8 +1,10 @@
-# Cheems Launcher · cheems.37 历史版本兼容测试版
+# Cheems Launcher · cheems.37.1 历史版本兼容测试版
 
-本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.v37`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
+[下载 cheems.37.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk) · [测试记录](TEST-REPORT-37.md)
 
-首次打开时首页不预选版本。在「版本 → 游戏下载」点搜索框左侧的「正式版」切换分类，可选快照、愚人节、预发布、远古 Beta、远古 Alpha 和全部。直接搜索完整编号也能跨分类定位，例如 `24w14a`、`24w14potato`、`b1.7.3` 或 `a1.2.6`。
+本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.stable`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
+
+首次打开、只浏览下载详情或下载完尚未选中时，首页左侧留空。在「版本 → 已安装」点版本名称后才显示「开启你的世界」和对应的启动选项。重启保留手动选择，卸载当前版本后恢复留空。在「版本 → 游戏下载」点搜索框左侧的「正式版」切换分类，可选快照、愚人节、预发布、远古 Beta、远古 Alpha 和全部。直接搜索完整编号也能跨分类定位，例如 `24w14a`、`24w14potato`、`b1.7.3` 或 `a1.2.6`。
 
 本次固定了 933 份 Mojang 版本清单，包含 104 个正式版、768 个快照及预发布条目、26 个 Beta 和 35 个 Alpha。874 个条目接入实验启动路径，另 59 个只开放文件下载。界面、文件检查和游戏运行分别记录。请保留存档备份，避免用其他版本直接覆盖世界。
 
@@ -15,6 +17,13 @@
 [cheems.33 验证记录](TEST-REPORT-33.md) · [cheems.32.1 记录](TEST-REPORT-32.md)
 
 选择只会新增组件。同一游戏和加载器的不同构建共用存档、Mod 和光影，重复安装不会替换已有的其他版本。若要关闭或移除已装组件，请到「本地 Mod」和「管理光影」操作。选择原版会回到独立的原版实例。
+
+## 更新、卸载和跨版本存档
+
+- 「设置 → 检查更新」会读取本仓库的版本信息。发现新版时点「下载并更新」，在安卓安装窗口确认。更新不要求重新下载游戏。包名或签名不同的旧版需要单独保留，请勿先卸载旧版。首次使用更新功能可能需要系统确认安装权限。
+- 「版本 → 已安装」中，点对应行的文件夹图标打开「跨版本存档」。先选择目标版本的加载器，再从存档库复制世界。世界复制后独立保存，原存档不被覆盖。系统不会自动迁移 Mod 或转换存档格式。请勿用旧版游戏打开较新版本的唯一存档。
+- 点垃圾桶图标，确认后删除这一版的客户端、所有加载器实例、Mod、光影、设置、截图及资源包。该版本的世界移入应用内存档库。不会删除其他版本、共用依赖或下载缓存。清除应用数据或卸载整个启动器会同时清除存档库。
+- 启动器只在游戏退出后允许复制世界、卸载版本或更新。构建与签名说明见 [Android 更新签名](audit/signing/README.md)。
 
 ## 使用
 
@@ -46,7 +55,7 @@ Forge 和 NeoForge 的 40 组游戏版本与加载器组合来自官方安装器
 
 ## 构建和边界
 
-使用 [独立构建工作流](.github/workflows/autonomy.yml)。在 Linux 上准备 JDK 21、Flutter 3.50.1、Android SDK 和 NDK。设置 ANDROID_NDK_HOME、RUNNER_TEMP 和注册应用的公开 CHEEMS_MICROSOFT_CLIENT_ID。运行以下命令，目标必须是新目录。CI 使用 Android 开发证书。不同构建的证书可能不同。
+使用 [独立构建工作流](.github/workflows/autonomy.yml)。在 Linux 上准备 JDK 21、Flutter 3.50.1、Android SDK 和 NDK。设置 ANDROID_NDK_HOME、RUNNER_TEMP 和注册应用的公开 CHEEMS_MICROSOFT_CLIENT_ID。运行以下命令，目标必须是新目录。CI 使用 Android 开发证书。不同构建的证书可能不同。公开 APK 使用[固定发布证书](audit/signing/README.md)，应用内更新只接受与已安装应用签名一致的新版。
 
 ```bash
 bash host/build.sh "$RUNNER_TEMP/app"
@@ -60,9 +69,9 @@ python3 host/verify-apk.py "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-r
 | Android 与 Java | CheemsActivity 通过一次性同 UID Binder 将参数交给独立的 :game 进程。RuntimeStore 校验按 ABI 打包的 SHA-256，暂存解包并保留可恢复副本。bridge.c 调用 JNI_CreateJavaVM。 |
 | 渲染与输入 | SurfaceView、window.c、GLFW 3.4 Null 平台适配、LWJGL 3.3.3、MobileGlues 和可选 Mesa Zink。GameControls 将触屏事件排入游戏线程队列。Surface 销毁时会请求关闭窗口，暂未实现同一游戏会话的热重绑。 |
 | 诊断 | GameExitReport、GameCrashAnalysis、NativeCrashTrace 结合启动阶段、堆上限、Android 退出记录和可读取的崩溃线程。 |
-| FCL 边界 | stability 目录及旧工作流只供历史对照。旧 Flutter 平台通道文件归档在 stability/legacy-ui，独立构建不读取它们。编辑器保留 FCL JSON 按键导入和样式字段。检查脚本核验 DEX、Flutter、资源及两个运行包内的已知标记，无法单靠字符串证明所有源码的来源。 |
+| FCL 边界 | stability 目录及旧工作流只供历史对照。旧 Flutter 平台通道文件归档在 stability/legacy-ui，独立构建不读取它们。编辑器保留 FCL JSON 按键导入和样式字段。检查脚本核验 DEX、Flutter、资源及四个按架构和 Java 版本区分的运行包内的已知标记，无法单靠字符串证明所有源码的来源。 |
 
-Java 8、17、25 独立运行包、其他加载器和原基线的所有渲染器尚未迁移。Android 37 模拟器结果只适用于相应 CPU 架构和测试档案。不能据此判断 ARM64 手机上原生状态 6 的具体根因。
+Java 8、17 独立运行包、其他加载器和原基线的所有渲染器尚未迁移。Android 37 模拟器结果只适用于相应 CPU 架构和测试档案。不能据此判断 ARM64 手机上原生状态 6 的具体根因。
 
 走 MobileGlues 路径时，1.21.5 至 1.21.11 使用 MobileGlues 2.0.1 的图形库与单独缓存，LWJGL 对持久映射和 DSA 使用兼容路径。旧式固定功能渲染路径使用 GL4ES。见 [MobileGL-Dev 对应源码](https://github.com/MobileGL-Dev/MobileGlues/tree/99c5dbf69077621124bcd8ba97204aa295f7c955) 与 [许可证](host/notices/MobileGlues-LICENSE)。
 
