@@ -18,7 +18,7 @@ void main() {
     expect(groupOf(byVersionId['24w14a']!), ReleaseGroup.weekly);
     for (final id in ['b1.7.3','a1.2.6','rd-132211']) {
       expect(loadersFor(id), isEmpty);
-      expect(runtimeGap(id), isNotNull);
+      expect(historicalGames,contains(id));
     }
     expect(lwjgl2Profiles,contains('1.12.2'));
   });
@@ -116,13 +116,13 @@ void main() {
     }
   });
   test('all advertised mappings have verified library pins', () {
-    expect(standaloneVersions.length,745);
+    expect(standaloneVersions.length,874);
     expect(cachedVersions.map((v)=>v.id).toSet().length,104);
     expect(loadersFor('1.12.2'),isEmpty);
     expect(loadersFor('1.13.2'),isEmpty);
     expect(loadersFor('1.14.3').keys,['fabric']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt']);
-    expect(runtimeGap('1.0'),isNotNull);
+    expect(runtimeGap('1.0'),isNull);
     expect(runtimeGap('26.3'),isNotNull);
     expect(runtimeGap('26.1'),isNull);
     for (final v in cachedVersions) {

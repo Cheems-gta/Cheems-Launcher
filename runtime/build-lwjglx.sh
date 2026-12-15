@@ -19,5 +19,6 @@ fetch https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.
 fetch https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar libs/jsr305.jar 766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources"
+java -m jdk.compiler/com.sun.tools.javac.Main -d "$dir/classes" runtime/LegacyClient.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java

@@ -19,6 +19,9 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   if (!standaloneVersions.contains(version.id)) {
     throw const LaunchPlanFailure('此版本还未适配 Cheems 安卓运行层');
   }
+  if (historicalGames.contains(version.id) && offlineProfile?.demo == true) {
+    throw const LaunchPlanFailure('这个历史版本没有兼容的官方试玩入口');
+  }
   const channel = MethodChannel('win.cheems/game');
   final plan = await prepareAndroidLaunchPlan(version, await getApplicationSupportDirectory(),
       onProgress:(checked,total) {

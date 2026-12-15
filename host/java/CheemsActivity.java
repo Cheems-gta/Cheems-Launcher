@@ -154,7 +154,12 @@ public final class CheemsActivity extends FlutterActivity {
         int major = profile.equals("java25") ? 25 : 21;
         if (!Integer.valueOf(major).equals(call.argument("javaMajor"))) throw new LaunchFailure("Java 版本不匹配");
         if (!GameActivity.hasRuntime(GameActivity.runtimeFolder(root, major))) throw new LaunchFailure("Java 运行组件未就绪");
+        boolean early = switch (profile) {
+            case "wrapper", "classic", "ruby", "historicalMain" -> true;
+            default -> false;
+        };
         int index = arguments.indexOf("--gameDir");
+        if (early && index < 0) index = arguments.indexOf("--workDir");
         if (index < 0 || index + 1 >= arguments.size() || !instance.getPath().equals(arguments.get(index + 1))) {
             throw new LaunchFailure("启动参数中的游戏目录不匹配");
         }
@@ -174,7 +179,20 @@ public final class CheemsActivity extends FlutterActivity {
             option = "-Dlog4j.configurationFile=" + file.toURI().toASCIIString();
         }
         String cp = String.join(":", jars);
-        if (profile.equals("lwjgl2")) {
+        if (early) {
+            if ("trial".equals(call.argument("mode")) || entry != 0)
+                throw new LaunchFailure("远古版本不支持当前启动方式");
+            arguments = new java.util.ArrayList<>(arguments);
+            // Old clients predate the current account protocol. No credentials
+            // or unsupported modern switches are sent to them.
+            arguments.remove("--disableChat");
+            int token = arguments.indexOf("--accessToken");
+            if (token >= 0) arguments.set(token + 1, "0");
+            if (profile.equals("classic") || profile.equals("ruby")) {
+                arguments = new java.util.ArrayList<>(arguments.subList(0, 2));
+            }
+        }
+        if (early || profile.equals("lwjgl2")) {
             File shim = new File(GameActivity.runtimeFolder(root), "lwjglx.jar");
             if (!shim.isFile()) throw new LaunchFailure("旧版窗口适配组件未就绪");
             cp = shim.getAbsolutePath() + ":" + cp;
@@ -189,14 +207,21 @@ public final class CheemsActivity extends FlutterActivity {
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
-        extras.putInt("loader", entry);
+        // Negative values are reserved for allowlisted historical entry points.
+        extras.putInt("loader", switch (profile) {
+            case "wrapper" -> -1;
+            case "classic" -> -2;
+            case "ruby" -> -3;
+            case "historicalMain" -> -4;
+            default -> entry;
+        });
         // Vulkan is optional. The existing compatibility setting always selects MobileGlues.
         File[] shaderEngines = new File(instance,"mods").listFiles(f ->
                 f.getName().matches("(?i)(iris|oculus|sodium|embeddium|rubidium|optifine)[-_].*[.]jar"));
         boolean preferMesa = version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
         extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
                 getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
-        extras.putBoolean("fixedFunction", profile.equals("fixed") || profile.equals("lwjgl2"));
+        extras.putBoolean("fixedFunction", early || profile.equals("fixed") || profile.equals("lwjgl2"));
         extras.putInt("javaMajor", major);
         extras.putBoolean("modernGraphics", major == 25 || profile.equals("modern") || version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));

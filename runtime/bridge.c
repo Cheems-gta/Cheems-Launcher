@@ -125,7 +125,10 @@ static void report_exception(JNIEnv *env, const char *root) {
 }
 
 static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray arguments, const GameStartup *startup) {
-    const char *main_type = startup->loader >= 3 ? "win/cheems/bootstrap/ForgeClient"
+    const char *main_type = startup->loader == -1 ? "win/cheems/bootstrap/LegacyClient"
+                          : startup->loader == -2 ? "com/mojang/minecraft/RubyDung"
+                          : startup->loader == -3 ? "com/mojang/rubydung/RubyDung"
+                          : startup->loader >= 3 ? "win/cheems/bootstrap/ForgeClient"
                           : startup->loader == 2 ? "org/quiltmc/loader/impl/launch/knot/KnotClient"
                           : startup->loader == 1 ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
     jclass entry = (*hotspot)->FindClass(hotspot, main_type);
@@ -135,7 +138,8 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
     if (main == NULL || string_class == NULL) return -32;
 
     jsize count = (*android)->GetArrayLength(android, arguments);
-    jobjectArray args = (*hotspot)->NewObjectArray(hotspot, count + 4, string_class, NULL);
+    const int size_count = startup->loader < 0 ? 0 : 4;
+    jobjectArray args = (*hotspot)->NewObjectArray(hotspot, count + size_count, string_class, NULL);
     if (args == NULL) return -33;
     for (jsize i = 0; i < count; ++i) {
         jstring source = (*android)->GetObjectArrayElement(android, arguments, i);
@@ -156,7 +160,7 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
     snprintf(width, sizeof(width), "%d", startup->width);
     snprintf(height, sizeof(height), "%d", startup->height);
     const char *size_args[] = {"--width", width, "--height", height};
-    for (jsize i = 0; i < 4; ++i) {
+    for (jsize i = 0; i < size_count; ++i) {
         jstring value = (*hotspot)->NewStringUTF(hotspot, size_args[i]);
         if (!value) return -34;
         (*hotspot)->SetObjectArrayElement(hotspot, args, count + i, value);

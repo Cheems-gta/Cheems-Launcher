@@ -7,6 +7,7 @@ import 'catalog.dart';
 import 'downloads.dart';
 import 'game_install.dart';
 import 'launch_preflight.dart';
+import 'historical_assets.dart';
 import 'microsoft_auth.dart';
 
 class LaunchPlanFailure implements Exception {
@@ -58,7 +59,11 @@ class AndroidLaunchPlan {
     return <String,String>{
       'user_properties':'{}', 'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
       'auth_access_token':accessToken, 'clientid':clientId,
-      'version_name':version, 'version_type':byVersionId[version]?.kind=='snapshot' ? 'snapshot' : 'release', 'user_type':userType,
+      'version_name':version, 'version_type':byVersionId[version]?.kind ?? 'release',
+      if (historicalGames.contains(version)) ...{
+        'game_assets':'$gameDirectory/resources',
+        'auth_session':'0',
+      }, 'user_type':userType,
       'game_directory':gameDirectory, 'assets_root':assetsDirectory,
       'assets_index_name':assetIndex, if (xboxUserId != null) 'auth_xuid':xboxUserId,
     };
@@ -139,7 +144,12 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
   if (!standaloneVersions.contains(id) || (java25 ? requiredMajor != 25 : !compatible)) {
     throw LaunchPlanFailure('该版本要求 Java $requiredMajor，当前内置 Java 21。请从支持的版本列表选择。');
   }
-  if (details.mainClass != 'net.minecraft.client.main.Main') {
+  final historical = historicalGames.contains(id);
+  final expectedMain = wrapperProfiles.contains(id) ? 'net.minecraft.launchwrapper.Launch'
+      : rubyProfiles.contains(id) ? 'com.mojang.rubydung.RubyDung'
+      : classicProfiles.contains(id) ? 'com.mojang.minecraft.RubyDung'
+      : 'net.minecraft.client.main.Main';
+  if (details.mainClass != expectedMain) {
     throw const LaunchPlanFailure('当前运行层仅支持原版 Minecraft 游戏入口。');
   }
   final metadata = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
@@ -175,16 +185,26 @@ Future<AndroidLaunchPlan> prepareAndroidLaunchPlan(GameVersion version, Director
       throw const LaunchPlanFailure('invalid_game_argument');
     }
   }
+  if (historical) {
+    // The earliest clients take only the name and session. The host verifies
+    // this internal directory pair before removing it from RubyDung's args.
+    if (rubyProfiles.contains(id) || classicProfiles.contains(id)) {
+      templates.addAll(['--gameDir',r'${game_directory}']);
+    }
+    final target = Directory('$canonicalRoot/instances/$id/resources');
+    await prepareHistoricalAssets(Directory(canonicalRoot), target, plan.index);
+  }
   final placeholders = RegExp(r'\$\{([^}]+)\}');
   for (final arg in templates) {
     if (arg.contains('\u0000') || arg.length > 4096 ||
-        placeholders.allMatches(arg).any((m) => !_allowedGameFields.contains(m.group(1)))) {
+        placeholders.allMatches(arg).any((m) => !_allowedGameFields.contains(m.group(1)) &&
+            !(historical && const {'auth_session','game_assets'}.contains(m.group(1))))) {
       throw const LaunchPlanFailure('unknown_game_argument_placeholder');
     }
   }
-  if (!templates.contains('--accessToken') ||
+  if (!historical && (!templates.contains('--accessToken') ||
       !templates.contains(r'${auth_access_token}') ||
-      !templates.contains(r'${auth_uuid}')) {
+      !templates.contains(r'${auth_uuid}'))) {
     throw const LaunchPlanFailure('required_auth_arguments_missing');
   }
   return AndroidLaunchPlan._(

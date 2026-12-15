@@ -263,7 +263,8 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                       size:32,color:const Color(0xff185d49)),
                   Text(gap == null ? '原版 · 兼容测试' : '仅下载游戏文件',style:theme.textTheme.titleMedium),
                   const SizedBox(height:5),
-                  Text(gap == null ? '此版本暂不提供自动加载器安装。' : '$gap。下载后暂时无法在手机上启动。',textAlign:TextAlign.center),
+                  Text(historicalGames.contains(game) ? '早期版本使用独立的资源目录，仅测试原版单人游戏。' :
+                    gap == null ? '此版本暂不提供自动加载器安装。' : '$gap。下载后暂时无法在手机上启动。',textAlign:TextAlign.center),
                 ]))))
             else Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),

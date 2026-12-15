@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'downloads.dart';
-import 'catalog.dart' show compatibilityGames, lwjgl2Profiles, byVersionId;
+import 'catalog.dart' show compatibilityGames, legacyWindowGames, byVersionId;
 import 'compatibility_libraries.dart';
 
 const metadataHosts = {'piston-meta.mojang.com', 'launchermeta.mojang.com'};
@@ -78,7 +78,7 @@ class AndroidGamePlan {
     }
     final indexId = safeVersionId(index['id'] as String);
     final files = <String,GameFile>{};
-    final legacy = lwjgl2Profiles.contains(json['id']);
+    final legacy = legacyWindowGames.contains(json['id']);
     if (legacy) {
       for (final binding in compatibilityLibraries.entries) {
         if (!binding.key.startsWith('org.lwjgl:')) continue;
