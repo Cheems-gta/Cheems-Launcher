@@ -139,11 +139,15 @@ void main() {
     }
     expect(() => loaderLibraries('1.12.2','forge'),throwsA(anything));
   });
-  test('prefer the tested world path and keep affected versions discoverable', () {
+  test('sort all game versions newest first without demoting preview graphics', () {
     final list = displayedReleases(cachedVersions, '');
-    expect(list.first.id,'1.21.1');
+    expect(list.first.id,'26.4');
     expect(list.length,104);
-    expect(list.take(18).any((v) => graphicsPreview.contains(v.id)),isFalse);
+    final ids = list.map((v) => v.id).toList();
+    expect(ids.sublist(ids.indexOf('1.21.11'), ids.indexOf('1.21.1')+1),
+        [for(int i=11;i>=1;i--) '1.21.$i']);
+    expect(displayedReleases(allVersions, '1.21.1').first.id,'1.21.1');
+    expect(displayedReleases(allVersions, '1.21.').where((v)=>v.kind=='release').first.id,'1.21.11');
     expect(displayedReleases(cachedVersions,'1.21.8').single.id,'1.21.8');
   });
   test('loader preference is per game and opt-in', () async {
@@ -163,7 +167,7 @@ void main() {
       onDetails:(_){},onPick:(_){},onToggle:(_){},
     ))));
     expect(find.text('游戏下载 (104)'),findsOneWidget);
-    expect(find.widgetWithText(ListTile,'1.21.1'),findsOneWidget);
+    expect(find.widgetWithText(ListTile,'26.4'),findsOneWidget);
     await t.enterText(find.byType(TextField),'1.21.8');
     await t.pumpAndSettle();
     expect(find.textContaining('部分设备主菜单异常'),findsOneWidget);

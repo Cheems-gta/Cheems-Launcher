@@ -14,6 +14,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('all later 1.21 releases expose compatible mod and shader recipes', () async {
+    final data = await ComponentCatalog.read();
+    for (var i=2; i<=11; i++) {
+      final game = '1.21.$i';
+      expect(loadersFor(game),contains('fabric'));
+      final plan = data.plan(game,'fabric');
+      expect(plan.mods,isNotEmpty,reason:game);
+      expect(plan.engineFiles,isNotEmpty,reason:game);
+      expect(plan.packs,isNotEmpty,reason:game);
+    }
+  });
+
   test('every revision in the picker resolves to its own actual loader', () async {
     var forgeCount = 0;
     for (final game in standaloneVersions) {

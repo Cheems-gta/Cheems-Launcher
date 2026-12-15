@@ -464,7 +464,28 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (mounted) setState(() => page=0);
     });
 
+  Future<void> manageInstalledMods() async {
+    if (installed.isEmpty) {
+      notify('请先在「版本」下载游戏');
+      return;
+    }
+    final versions = displayedReleases(supported.where((v) => installed.contains(v.id)).toList(), '');
+    final id = versions.length == 1 ? versions.first.id :
+      await showDialog<String>(context: context, builder: (dialog) => SimpleDialog(
+        title: const Text('选择要管理 Mod 的版本'),
+        children: [
+          for (final v in versions) SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialog, v.id),
+            child: Text(v.id == selected?.id ? '${v.id} · 当前版本' : v.id)),
+        ],
+      ));
+    if (mounted && id != null && installed.contains(id)) await showInstalledMods(context, id);
+  }
+
   Widget settings() => ListView(children: [
+    ListTile(leading:const Icon(Icons.extension_outlined),title:const Text('管理与卸载 Mod'),
+      subtitle:const Text('按游戏版本启用、停用或卸载单个 Mod'),
+      trailing:const Icon(Icons.chevron_right),onTap:manageInstalledMods),
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
     Wrap(spacing:8,runSpacing:6,children:[

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 
 import 'package:cheems_launcher/featured_mods.dart';
 import 'package:cheems_launcher/mod_center.dart';
@@ -9,6 +10,39 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  testWidgets('manage a disabled Mod and confirm just one removal', (t) async {
+    const channel = MethodChannel('win.cheems/mod-library');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final removed = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.arguments['game'],'1.21.11');
+      if (call.method=='list') return ['fabric/a.jar','neoforge/b.jar'];
+      if (call.method=='toggle') return 'fabric/a.jar.disabled';
+      expect(call.method,'remove');
+      removed.add(call.arguments['name'] as String);
+      return true;
+    });
+    addTearDown(()=>messenger.setMockMethodCallHandler(channel,null));
+    await t.pumpWidget(MaterialApp(home:Scaffold(body:Builder(builder:(ctx)=>
+      TextButton(onPressed:()=>showInstalledMods(ctx,'1.21.11'),child:const Text('管理与卸载 Mod'))))));
+    Future<void> press(String text) async {
+      await t.tap(find.text(text).first);
+      await t.pumpAndSettle();
+    }
+    await press('管理与卸载 Mod');
+    await press('停用');
+    expect(find.text('启用'),findsOneWidget);
+    await press('卸载');
+    await press('取消');
+    expect(removed,isEmpty);
+    await press('卸载');
+    await t.tap(find.widgetWithText(FilledButton,'卸载'));
+    await t.pumpAndSettle();
+    expect(removed,['fabric/a.jar.disabled']);
+    expect(find.text('neoforge/b.jar'),findsOneWidget);
+    expect(find.text('fabric/a.jar'),findsNothing);
+  });
+
   test('shader packs use an isolated instance and never overwrite conflicting data', () async {
     final root = await Directory.systemTemp.createTemp('shaders-');
     addTearDown(() => root.delete(recursive:true));

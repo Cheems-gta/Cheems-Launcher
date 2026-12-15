@@ -310,12 +310,17 @@ List<GameVersion> displayedReleases(List<GameVersion> versions, String query) {
   final key = query.trim().toLowerCase();
   final matches = versions.where((v) => v.id.toLowerCase().contains(key) ||
       (aprilGames[v.id] ?? '').contains(key)).toList();
-  return [
-    ...matches.where((v) => v.id.toLowerCase() == key),
-    ...matches.where((v) => v.id.toLowerCase() != key && v.id == runtimeVersion.id),
-    ...matches.where((v) => v.id.toLowerCase() != key && v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
-    ...matches.where((v) => v.id.toLowerCase() != key && graphicsPreview.contains(v.id)),
-  ];
+  // Compatibility warnings belong on the row, never in the sort order.
+  final dates = {for (final v in matches)
+    v.id: DateTime.tryParse(v.releaseTime)?.millisecondsSinceEpoch ?? 0};
+  matches.sort((a,b) {
+    final exactA = a.id.toLowerCase() == key;
+    final exactB = b.id.toLowerCase() == key;
+    if (exactA != exactB) return exactA ? -1 : 1;
+    final byDate = dates[b.id]!.compareTo(dates[a.id]!);
+    return byDate != 0 ? byDate : a.id.compareTo(b.id);
+  });
+  return matches;
 }
 
 class GameVersion {

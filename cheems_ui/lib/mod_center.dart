@@ -76,6 +76,66 @@ Future<void> saveShaderPack(Directory root, String game, String loader, File zip
   }
 }
 
+String _errorText(Object error) => switch (error) {
+    PlatformException() => error.message ?? error.code,
+    FormatException() => error.message,
+    HttpException() => error.message,
+    _ => error.toString(),
+  };
+
+Future<void> showInstalledMods(BuildContext context, String target, {VoidCallback? onImport}) async {
+    try {
+      var files = await _modLibrary.invokeListMethod<String>('list', {'game': target}) ?? [];
+      if (!context.mounted) return;
+      await showDialog<void>(context: context, builder: (dialog) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: Text('管理 Mod · $target'),
+          content: SizedBox(width: 520, child: files.isEmpty
+              ? const Text('这个实例还没有安装 Mod。')
+              : ListView(shrinkWrap: true, children: [
+                for (final name in files)
+                  ListTile(title: Text(name.replaceFirst(RegExp(r'[.]disabled$'),'')),
+                    subtitle:Text(name.endsWith('.disabled')?'已停用 · 保留文件':loadersFor(target).containsKey(name.split('/').first)?'随此加载器启动':'仅保存在文件库'),
+                    trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+                      TextButton(onPressed:() async {
+                        try {
+                          final next = await _modLibrary.invokeMethod<String>('toggle',{'game':target,'name':name});
+                          if(dialog.mounted&&next!=null)update(()=>files=[for(final current in files)current==name?next:current]);
+                        } catch(failure){
+                          if(dialog.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(_errorText(failure))));
+                        }
+                      },child:Text(name.endsWith('.disabled')?'启用':'停用')),
+                      TextButton(
+                    child: const Text('卸载'),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(context: dialog, builder: (confirm) =>
+                        AlertDialog(title: const Text('卸载 Mod'), content: Text('$target · $name\n仅删除这个 Mod 文件，保留游戏版本和存档。'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(confirm), child: const Text('取消')),
+                            FilledButton(onPressed: () => Navigator.pop(confirm, true), child: const Text('卸载')),
+                          ]));
+                      if (confirmed != true || !dialog.mounted) return;
+                      try {
+                        final removed = await _modLibrary.invokeMethod<bool>('remove', {'game': target, 'name': name});
+                        if (removed != true) throw const FormatException('文件未删除');
+                        if (dialog.mounted) update(() => files = files.where((file) => file != name).toList());
+                      } catch (failure) {
+                        if (dialog.mounted) ScaffoldMessenger.of(dialog).showSnackBar(SnackBar(content:Text('卸载失败：${_errorText(failure)}')));
+                      }
+                    },
+                  )])),
+              ])),
+          actions: [
+            if (onImport != null) TextButton(onPressed: () { Navigator.pop(dialog); onImport(); }, child: const Text('导入文件')),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('关闭')),
+          ],
+        ),
+      ));
+    } catch (failure) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('读取实例失败：${_errorText(failure)}')));
+    }
+  }
+
 class ModCenter extends StatefulWidget {
   final String gameVersion;
   final String initialLoader;
@@ -265,7 +325,7 @@ class _ModCenterState extends State<ModCenter> {
       if (mounted)
         setState(() {
           pageFailed = true;
-          message = '加载失败：${errorText(failure)}';
+          message = '加载失败：${_errorText(failure)}';
         });
     } finally {
       if (mounted) setState(() => busy = false);
@@ -322,7 +382,7 @@ class _ModCenterState extends State<ModCenter> {
         ],
       );
     } catch (failure) {
-      if (mounted) setState(() => message = '版本获取失败：${errorText(failure)}');
+      if (mounted) setState(() => message = '版本获取失败：${_errorText(failure)}');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -357,13 +417,6 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
-  String errorText(Object error) => switch (error) {
-    PlatformException() => error.message ?? error.code,
-    FormatException() => error.message,
-    HttpException() => error.message,
-    _ => error.toString(),
-  };
-
   Future<void> installShader(ModJson version) async {
     if (installing) return;
     if (loadersFor(game).isEmpty) {
@@ -397,7 +450,7 @@ class _ModCenterState extends State<ModCenter> {
       await saveShaderPack(await getApplicationSupportDirectory(), game, target, zip);
       if (mounted) setState(() => message = '已保存到 $game / ${modLoaders[target]} / shaderpacks。请到「管理光影」选择启用。');
     } catch (failure) {
-      if (mounted) setState(() => message = '光影包保存失败 · ${errorText(failure)}');
+      if (mounted) setState(() => message = '光影包保存失败 · ${_errorText(failure)}');
     } finally {
       if (mounted) setState(() { installing = false; progress = null; });
     }
@@ -534,7 +587,7 @@ class _ModCenterState extends State<ModCenter> {
     } catch (failure) {
       if (mounted)
         setState(() {
-          message = '安装失败：${errorText(failure)}';
+          message = '安装失败：${_errorText(failure)}';
           progress = null;
         });
     } finally {
@@ -577,7 +630,7 @@ class _ModCenterState extends State<ModCenter> {
       if (digest.toString() != file.sha256) throw const FormatException('文件校验失败');
       if (mounted) await installFiles([destination], file.loader, local: true, targetGame: file.game);
     } catch (failure) {
-      if (mounted) setState(() => message = '安装失败：${errorText(failure)}');
+      if (mounted) setState(() => message = '安装失败：${_errorText(failure)}');
     } finally {
       try { await staging?.delete(recursive: true); } on FileSystemException { /* Staging is isolated. */ }
       if (mounted) setState(() => installing = false);
@@ -593,58 +646,7 @@ class _ModCenterState extends State<ModCenter> {
       game:game,initial:loader,client:client,save:saveShaderPack)));
   }
 
-  Future<void> manageMods() async {
-    final target = game;
-    try {
-      var files = await _modLibrary.invokeListMethod<String>('list', {'game': target}) ?? [];
-      if (!mounted) return;
-      await showDialog<void>(context: context, builder: (dialog) => StatefulBuilder(
-        builder: (context, update) => AlertDialog(
-          title: Text('管理 Mod · $target'),
-          content: SizedBox(width: 520, child: files.isEmpty
-              ? const Text('这个实例还没有安装 Mod。')
-              : ListView(shrinkWrap: true, children: [
-                for (final name in files)
-                  ListTile(title: Text(name.replaceFirst(RegExp(r'[.]disabled$'),'')),
-                    subtitle:Text(name.endsWith('.disabled')?'已停用 · 保留文件':loadersFor(target).containsKey(name.split('/').first)?'随此加载器启动':'仅保存在文件库'),
-                    trailing:Row(mainAxisSize:MainAxisSize.min,children:[
-                      TextButton(onPressed:() async {
-                        try {
-                          final next = await _modLibrary.invokeMethod<String>('toggle',{'game':target,'name':name});
-                          if(dialog.mounted&&next!=null)update(()=>files=[for(final current in files)current==name?next:current]);
-                        } catch(failure){
-                          if(dialog.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(errorText(failure))));
-                        }
-                      },child:Text(name.endsWith('.disabled')?'启用':'停用')),
-                      TextButton(
-                    child: const Text('卸载'),
-                    onPressed: () async {
-                      final confirmed = await showDialog<bool>(context: dialog, builder: (confirm) =>
-                        AlertDialog(title: const Text('卸载 Mod'), content: Text(name),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.pop(confirm), child: const Text('取消')),
-                            FilledButton(onPressed: () => Navigator.pop(confirm, true), child: const Text('卸载')),
-                          ]));
-                      if (confirmed != true || !dialog.mounted) return;
-                      try {
-                        await _modLibrary.invokeMethod<bool>('remove', {'game': target, 'name': name});
-                        if (dialog.mounted) update(() => files = files.where((file) => file != name).toList());
-                      } catch (failure) {
-                        if (mounted) setState(() => message = '卸载失败：${errorText(failure)}');
-                      }
-                    },
-                  )])),
-              ])),
-          actions: [
-            TextButton(onPressed: () { Navigator.pop(dialog); importLocal(); }, child: const Text('导入文件')),
-            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('关闭')),
-          ],
-        ),
-      ));
-    } catch (failure) {
-      if (mounted) setState(() => message = '读取实例失败：${errorText(failure)}');
-    }
-  }
+  Future<void> manageMods() => showInstalledMods(context, game, onImport: () => importLocal());
 
   Future<void> importLocal({PublisherFile? publisherFile}) async {
     if (busy || installing) return;
@@ -701,7 +703,7 @@ class _ModCenterState extends State<ModCenter> {
       await source.saveTo(file.path);
       await installFiles([file], selected, local: true, targetGame: publisherFile?.game);
     } catch (failure) {
-      if (mounted) setState(() => message = '导入失败：${errorText(failure)}');
+      if (mounted) setState(() => message = '导入失败：${_errorText(failure)}');
     } finally {
       try {
         await staging?.delete(recursive: true);
