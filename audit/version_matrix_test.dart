@@ -13,7 +13,7 @@ import 'version_details_test.dart' as page;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  for (final game in cachedVersions) {
+  for (final game in allVersions) {
     testWidgets('${game.id} categories, revision and vanilla isolation', (t) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
