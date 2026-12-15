@@ -1,6 +1,10 @@
-# Cheems Launcher · cheems.37.1 历史版本兼容测试版
+# Cheems Launcher · cheems.38 安卓测试版
 
-[下载 cheems.37.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk) · [测试记录](TEST-REPORT-37.md)
+[下载 cheems.38 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38/Cheems-Launcher-cheems.38.apk) · [测试记录](TEST-REPORT-38.md)
+
+cheems.37.1 可在「设置 → 检查更新」中升级。游戏列表按发布时间从新到旧显示，输入 `1.21.` 可查找同系列新版。在「设置 → 管理与卸载 Mod」可停用、启用或卸载单个 Mod。
+
+[上一版 cheems.37.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk) · [测试记录](TEST-REPORT-37.md)
 
 本分支从 [cheems.24 对照版本](https://github.com/Cheems-gta/Cheems-Launcher/tree/3c39a7942eedaa6c1bfb0694c96f5a0a578ea206) 分出，使用 cheems.23 的独立运行路径。测试包名为 `win.cheems.launcher.autonomous.stable`，可与基线并存。保留旧版与存档，两个应用不自动迁移游戏文件、正版档案或按键设置。清除数据或卸载会删除本应用的私有存档。
 

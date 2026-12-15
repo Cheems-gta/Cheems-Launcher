@@ -1,0 +1,24 @@
+# Cheems Launcher · cheems.38
+
+[下载 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38/Cheems-Launcher-cheems.38.apk) · [发布页和对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-38) · [上一版记录](TEST-REPORT-37.md)
+
+## 找到新版本
+
+「版本 → 游戏下载」默认按发布时间从新到旧显示。可以输入 `1.21.` 找 1.21 系列，也可以直接输入 `1.21.11`。完整匹配排在搜索结果最前面。1.21.1 保留推荐标记。此前有图形兼容提示的版本被放在整个列表末尾，本版仅在对应行保留警告。
+
+## 单独卸载 Mod
+
+在「设置 → 管理与卸载 Mod」选游戏版本。只安装一个版本时直接显示文件。文件名前的目录名表示所属加载器。点「停用」可保留文件，点「卸载」并再次确认将删除对应的 Mod 文件。卸载前确认没有其他模组需要它。版本页的垃圾桶会卸载整个版本。
+
+## 安装组件仍有三栏
+
+- 「加载器」选原版或一个兼容的加载器和版本。NeoForge 是加载器之一。
+- 「Mod」提供可选前置。Architectury API 给支持多种加载器的模组提供通用接口。Cloth Config 提供模组设置界面。只在目标模组需要时选装。
+- 「光影」中的 Iris 是运行光影包的引擎。BSL 和 Complementary Reimagined 是不同光影包，选一个即可。安装清单会计入需要一起下载的组件，例如光影引擎及图形依赖。点清单可看具体文件。
+
+## 构建与验证
+
+- [应用源码 7c53cee](https://github.com/Cheems-gta/Cheems-Launcher/tree/7c53cee3ba037090f25c441e1f82794076b65c24) 的 [Android 构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49519348629)通过。84 项 Flutter 测试通过，覆盖新版排序、1.21.2 至 1.21.11 的 Fabric 组件清单，以及选择、停用、取消和确认卸载。另通过 Java 的 Mod 目录等检查。
+- 版本号 1401。发布 APK 大小 308066779 字节，SHA-256 为 `710c21fb926233ffc4cea56f716675638d96dcd2ef5154e2db698d1ae1058ab6`。[签名证书](docs/cheems-38/checks/signed.txt)与 cheems.37.1 一致。[DEX 清单](docs/cheems-38/checks/inventory.txt)和[运行包检查](docs/cheems-38/checks/signed-check.txt)未发现指定的旧 FCL 运行标记。保留 HMCL 参数解析和[上游声明](host/notices)。
+- [Android 37 模拟器测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49568963327)使用同一构建的 CI 签名包，部署前比较应用文件。发布版另行核验。
+- 版本排序不改变游戏运行兼容性。1.21.6 至 1.21.11 有已知图形风险，26.2、26.3、26.4 仅可下载。此次没有验证全部版本进世界、ARM64 手机、微软登录、在线多人、连续启动十次或长时间游玩。

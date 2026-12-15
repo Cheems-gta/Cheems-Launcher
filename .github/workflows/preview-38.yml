@@ -1,0 +1,56 @@
+name: Cheems 38 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-38.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-38]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=7c53cee3ba037090f25c441e1f82794076b65c24
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49519348629" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868253691/zip" > verified.zip
+          echo '65b7d6988c8174403bfb345960cafc523469be7b83712ce52cb35c190d8025af  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.38-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.38.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/38.json
+          echo "710c21fb926233ffc4cea56f716675638d96dcd2ef5154e2db698d1ae1058ab6  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1401'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-38 -R "$GITHUB_REPOSITORY" --target 7c53cee3ba037090f25c441e1f82794076b65c24 --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.38 · 新版排序与单个 Mod 卸载' \
+            --notes '已安装 cheems.37.1 的用户可在「设置 → 检查更新」中升级。首次安装请下载 Cheems-Launcher-cheems.38.apk。
+
+          在「版本 → 游戏下载」选择正式版，按发布时间从新到旧排列。输入 1.21. 可查找对应系列。1.21.6 至 1.21.11 仍有图形兼容提示，26.2 至 26.4 仅下载。
+
+          在「设置 → 管理与卸载 Mod」选择游戏版本，可单独停用、启用或卸载 Mod。版本页的垃圾桶用于卸载整个游戏版本。安装组件页原来的加载器、Mod 和光影三栏均保留。
+
+          [验证记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-38.md)' \
+            Cheems-Launcher-cheems.38.apk SHA256SUMS checked/cheems.38-source.tar.gz
