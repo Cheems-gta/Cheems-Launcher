@@ -22,3 +22,15 @@
 - 版本号 1401。发布 APK 大小 308066779 字节，SHA-256 为 `710c21fb926233ffc4cea56f716675638d96dcd2ef5154e2db698d1ae1058ab6`。[签名证书](docs/cheems-38/checks/signed.txt)与 cheems.37.1 一致。[DEX 清单](docs/cheems-38/checks/inventory.txt)和[运行包检查](docs/cheems-38/checks/signed-check.txt)未发现指定的旧 FCL 运行标记。保留 HMCL 参数解析和[上游声明](host/notices)。
 - [Android 37 模拟器测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49568963327)使用同一构建的 CI 签名包，部署前比较应用文件。发布版另行核验。
 - 版本排序不改变游戏运行兼容性。1.21.6 至 1.21.11 有已知图形风险，26.2、26.3、26.4 仅可下载。此次没有验证全部版本进世界、ARM64 手机、微软登录、在线多人、连续启动十次或长时间游玩。
+
+### 单个 Mod 卸载
+
+Android API 37 x86_64 模拟器上使用测试文件模拟已装的 1.21 与 1.21.1，两边各有同名的 Fabric Mod。打开[设置](docs/cheems-38/settings.png)，[选 1.21.1](docs/cheems-38/versions.png)，[停用并重新启用](docs/cheems-38/manager.png)，第一次取消卸载，文件仍在。第二次[确认卸载](docs/cheems-38/confirm.png)后[该项消失](docs/cheems-38/removed.png)。文件系统确认目标已删除，另一个版本的同名文件、原游戏客户端、世界与光影测试文件仍在。
+
+### 公开文件检查
+
+[发布流程](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49569404819)再次验证构建来源、包名、签名、版本号和摘要。匿名下载公开 APK 返回 HTTP 200，逐字节对比通过。公开源码包提交为 7c53cee，更新清单由 338b274 提交，远端读取结果与发布文件匹配。
+
+### 新版本列表与下载
+
+空白安卓模拟器的[游戏下载页](docs/cheems-38/newest.png)首先显示 26.4。搜索 [1.21.](docs/cheems-38/later-releases.png) 看到 1.21.11、1.21.10 等版本，图形兼容提示仍在。进入 [1.21.11 安装页](docs/cheems-38/details.png)，加载器、Mod、光影三栏保留，下载并[校验游戏文件](docs/cheems-38/verified.png)通过。此项仅测试安装。
