@@ -1,5 +1,6 @@
 import 'app_update.dart';
 import 'version_actions.dart';
+import 'version_storage.dart' show homeVersionKey, savedHomeVersion;
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -76,7 +77,9 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
   Set<String> installed = {};
   bool installedOnly = false;
+  int inventoryRequest = 0;
   Future<void> refreshInstalled() async {
+    final request = ++inventoryRequest;
     final root = await getApplicationSupportDirectory();
     final found = <String>{};
     final directory = Directory('${root.path}/versions');
@@ -90,7 +93,21 @@ class _LauncherHomeState extends State<LauncherHome> {
       if (await File('$base.json').exists() && await File('$base.jar').exists()) found.add(version.id);
       }
     }
-    if (mounted) setState(() => installed = found);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted || request != inventoryRequest) return;
+    final confirmed = savedHomeVersion(prefs, found);
+    setState(() {
+      installed = found;
+      selected = confirmed;
+      if (confirmed == null) {
+        loader=preferred=revision='';
+      } else {
+        syncLoader(prefs, confirmed.id);
+      }
+    });
+    if (confirmed == null && prefs.containsKey(homeVersionKey)) {
+      await prefs.remove(homeVersionKey);
+    }
   }
   @override
   void initState() { super.initState(); restoreAppearance(); refresh(); refreshInstalled(); }
@@ -142,16 +159,6 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
   Future<void> refresh() async {
     setState(() => loading = true);
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString('selected_game_version');
-    if (saved != null && mounted) {
-      final cached = byVersionId[saved];
-      if (cached != null && selected == null) setState(() {
-        selected = cached;
-        syncLoader(prefs, cached.id);
-      });
-    }
-    if (!mounted) return;
     try {
       final result = await fetchCatalog();
       if (!mounted) return;
@@ -164,13 +171,14 @@ class _LauncherHomeState extends State<LauncherHome> {
 
   Future<void> selectVersion(GameVersion version) async {
     final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
+    if (!mounted || !installed.contains(version.id)) return;
     setState(() { selected = version; syncLoader(prefs, version.id); });
-    await prefs.setString('selected_game_version',version.id);
+    await prefs.setString(homeVersionKey,version.id);
   }
   void removed(GameVersion version) {
     if (!mounted) return;
     setState(() {
+      inventoryRequest++;
       installed.remove(version.id);
       if (installed.isEmpty) installedOnly=false;
       if (selected?.id == version.id) {
@@ -182,16 +190,11 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
 
   Future<void> openDetails(GameVersion version) async {
-    await selectVersion(version);
-    if (!mounted) return;
     final uninstalled = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) =>
       VersionDetailsPage(version: version, installed: installed.contains(version.id),
         onAccountChanged: refreshOfflineGameProfile)));
     if (uninstalled == true) { removed(version); return; }
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() => syncLoader(prefs, version.id));
-    await refreshInstalled();
+    if (mounted) await refreshInstalled();
   }
   Future<void> navigateTo(int index) async {
     if (launching || changingLoader) return;
@@ -398,7 +401,7 @@ class _LauncherHomeState extends State<LauncherHome> {
               const Text('开启你的世界',style:TextStyle(fontSize:22,height:1.15,fontWeight:FontWeight.w800,color:Color(0xff173f33))),
               TextButton.icon(onPressed:busy ? null : ()=>navigateTo(1),
                 icon:const Icon(Icons.layers_outlined,size:18),
-                label:Text('${current.id} · ${installed.contains(current.id) ? "已安装" : "未安装"}')),
+                label:Text('${current.id} · 已安装')),
               if (!hasLoaders)
                 Text(gap == null ? '原版 · 兼容测试' : '仅下载 · $gap')
               else ...[
@@ -438,9 +441,7 @@ class _LauncherHomeState extends State<LauncherHome> {
             FilledButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('选择版本'))
           else ...[
             OutlinedButton.icon(onPressed:busy ? null : ()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
-            if (!installed.contains(current.id))
-              FilledButton.icon(onPressed:busy ? null : ()=>openDetails(current),icon:const Icon(Icons.download),label:const Text('下载游戏'))
-            else if (gap != null)
+            if (gap != null)
               FilledButton.icon(onPressed:()=>openDetails(current),icon:const Icon(Icons.folder_outlined),label:const Text('管理文件'))
             else StartGameButton(key:ValueKey(current.id), version:changingLoader ? null : current,
               onAccountChanged:refreshOfflineGameProfile, onBusyChanged:(value)=>setState(()=>launching=value)),

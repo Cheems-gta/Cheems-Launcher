@@ -4,6 +4,14 @@ import 'catalog.dart';
 import 'game_start_settings.dart';
 import 'mod_loaders.dart';
 
+// The old selected_game_version also recorded visits to the download page.
+// Only a confirmed pick from the installed list can populate the home panel.
+const homeVersionKey = 'cheems.home.installedSelection';
+GameVersion? savedHomeVersion(SharedPreferences prefs, Set<String> installed) {
+  final id = prefs.getString(homeVersionKey);
+  return id != null && installed.contains(id) ? byVersionId[id] : null;
+}
+
 typedef SavedWorld = ({String source, String name, Directory folder, bool archived});
 
 String instanceName(String game, String loader) {
@@ -78,6 +86,7 @@ class VersionStorage {
     for (final key in [
       'cheems.loader.$game', graphicsKey(game),
       if (game == '1.21.1') 'cheems.1.21.1.fabric',
+      if (prefs.getString(homeVersionKey) == game) homeVersionKey,
       if (prefs.getString('selected_game_version') == game) 'selected_game_version',
     ]) {
       if (prefs.containsKey(key) && !await prefs.remove(key)) {

@@ -33,6 +33,17 @@ void main() {
     await put('instances/1.21-fabric/saves/世界/session.lock');
   });
   tearDown(() async => root.delete(recursive:true));
+  test('viewing details or installing alone never selects a home version', () async {
+    expect(savedHomeVersion(prefs, {'1.21','1.21.1'}), isNull);
+    await prefs.setString(homeVersionKey,'1.21');
+    expect(savedHomeVersion(prefs, {'1.21.1'}), isNull);
+    expect(savedHomeVersion(prefs, {'1.21','1.21.1'})?.id,'1.21');
+    await prefs.reload();
+    expect(savedHomeVersion(prefs, {'1.21','1.21.1'})?.id,'1.21');
+    await storage.uninstall('1.21',prefs);
+    expect(prefs.containsKey(homeVersionKey),isFalse);
+  });
+
   test('remove exactly one version, preserving vanilla and modded saves', () async {
     final removed = ['instances/1.21-fabric/mods/api.jar','instances/1.21/shaderpacks/a.zip',
       'instances/1.21-quilt/mods/x.jar.disabled','instances/1.21-forge/config/a',

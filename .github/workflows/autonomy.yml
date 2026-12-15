@@ -33,7 +33,7 @@ jobs:
           python3 host/test/loader_profiles.py
           out=$(mktemp -d)
           jar="$out/protobuf.jar"
-          for domain in repo.maven.apache.org repo1.maven.org maven-central.storage-download.googleapis.com; do
+          for domain in maven-central.storage-download.googleapis.com repo.maven.apache.org repo1.maven.org; do
             if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar" -o "$jar"; then break; fi
           done
           echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
@@ -50,7 +50,22 @@ jobs:
       - name: Compile native bridges and standalone Android app
         env:
           CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
-        run: bash host/build.sh "$RUNNER_TEMP/app"
+        run: |
+          # Use Google's Central mirror first for Gradle's plugin classpath too.
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/central-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories.google()
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              project.repositories.maven { url = centralMirror }
+          }
+          GRADLE
+          bash host/build.sh "$RUNNER_TEMP/app"
       - name: Inspect manifest, compiled UI, DEX, packaged ABIs and nested archives
         run: |
           set -euo pipefail
