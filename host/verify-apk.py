@@ -35,9 +35,17 @@ with ZipFile(argv[1]) as apk:
                 if path.startswith(prefix+"1.") and path.endswith(".json")}
     from pathlib import Path
     assert profiles == set(json.loads((Path(__file__).resolve().parents[1] / 'runtime/installers.json').read_text()))
+    # Match the exact checked-in recipes, not just the number of profiles.
+    assets = Path(__file__).resolve().parents[1] / "cheems_ui/assets/forge"
+    for name in ("loader-builds.json", "components.json", "shaders.json"):
+        assert apk.read(prefix+name) == (assets / name).read_bytes(), name
     assert set(json.loads(apk.read(prefix+'loader-builds.json'))) == {'fabric','quilt'}
-    assert len(json.loads(apk.read(prefix+'components.json'))) == 122
-    assert len(json.loads(apk.read(prefix+"shaders.json"))) == 65
+    components = json.loads(apk.read(prefix+'components.json'))
+    shaders = json.loads(apk.read(prefix+'shaders.json'))
+    assert len(components) == 132 and len(shaders) == 80
+    assert set(shaders) <= set(components)
+    assert "Legacy Fabric API" in components["1.12.2-legacyfabric"]
+    assert {"1.16.5-fabric","1.18.2-quilt","26.1.2-fabric"} <= set(shaders)
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
     for cls in ('AppUpdate','GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
         assert f'Lwin/cheems/independent/{cls};'.encode() in dex, cls
