@@ -39,7 +39,7 @@ with ZipFile(argv[1]) as apk:
     assert len(json.loads(apk.read(prefix+'components.json'))) == 122
     assert len(json.loads(apk.read(prefix+"shaders.json"))) == 65
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
-    for cls in ('GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
+    for cls in ('AppUpdate','GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
         assert f'Lwin/cheems/independent/{cls};'.encode() in dex, cls
     for cls in ('Arguments','CompatibilityRule','RuledArgument','StringArgument'):
         assert f'Lorg/jackhuang/hmcl/game/{cls};'.encode() in dex, cls

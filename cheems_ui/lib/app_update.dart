@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'build_info.dart';
 
 const _feed = 'https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json';
@@ -33,8 +32,9 @@ class AndroidUpdate {
       (await sha256.bind(apk.openRead()).first).toString()==digest;
 
   Future<void> save(File apk,Stream<List<int>> stream,ValueChanged<double> progress) async {
-    final part=File('${apk.path}.part');
-    await part.parent.create(recursive:true);
+    await apk.parent.create(recursive:true);
+    final staging=await apk.parent.createTemp('.pending-');
+    final part=File('${staging.path}/download');
     try {
       final out=await part.open(mode:FileMode.write);
       try {
@@ -50,7 +50,7 @@ class AndroidUpdate {
       } finally { await out.close(); }
       if (!await valid(part)) throw const FormatException('安装包不完整或校验失败');
       await part.rename(apk.path);
-    } finally { if (await part.exists()) await part.delete(); }
+    } finally { if (await staging.exists()) await staging.delete(recursive:true); }
   }
 }
 
@@ -82,7 +82,7 @@ class UpdatePage extends StatefulWidget {
 
 class _UpdatePageState extends State<UpdatePage> {
   final client=HttpClient();
-  bool busy=true;
+  bool busy=false;
   AndroidUpdate? latest;
   String status='正在检查更新…', action='重新检查';
   double? progress;
@@ -91,10 +91,18 @@ class _UpdatePageState extends State<UpdatePage> {
   @override
   void dispose(){client.close(force:true);super.dispose();}
   Future<void> run() async {
-    setState((){busy=true;progress=null;});
+    if (busy) return;
+    setState(() {
+      busy=true;
+      progress=null;
+      status=latest==null?'正在检查更新…':'正在准备更新…';
+    });
     try {
       final next=latest;
-      final cache=File('${(await getTemporaryDirectory()).path}/cheems-updates/update.apk');
+      final path=await _channel.invokeMethod<String>('updateFile');
+      if (path==null || path.isEmpty) throw const FormatException('无法确定更新目录');
+      final cache=File(path);
+      if (!mounted) return;
       if (next==null) {
         final code=await _channel.invokeMethod<int>('updateVersion');
         if (code==null) throw const FormatException('无法确认版本');
@@ -118,6 +126,7 @@ class _UpdatePageState extends State<UpdatePage> {
           status='请先退出游戏并保存世界，再更新启动器。';
           return;
         }
+        if (!mounted) return;
         if (!await next.valid(cache)) {
           if (!mounted) return;
           setState((){status='正在下载 ${next.version}';progress=0;});
@@ -134,6 +143,8 @@ class _UpdatePageState extends State<UpdatePage> {
     } on PlatformException catch(e) {
       status=e.message??'无法更新';
       if (e.code=='integrity') {latest=null; action='重新检查';}
+    } on SocketException {
+      status='无法连接 GitHub，请检查网络后重试。';
     } on FormatException catch(e) {
       status=e.message;
     } catch (_) {

@@ -18,6 +18,10 @@ void main(){
     final target=File('${root.path}/update.apk');
     final item=AndroidUpdate.parse(jsonEncode(packet));
     await item.save(target,Stream.value([1,2,3]),(_){});
+    await expectLater(item.save(target,Stream<List<int>>.error(const SocketException('offline')),(_){}),
+        throwsA(isA<SocketException>()));
+    expect(await item.valid(target),true);
+    expect(await root.list().length,1);
     for (final bytes in [[1],[3,2,1],[1,2,3,4]]) {
       await expectLater(item.save(target,Stream.value(bytes),(_){}),throwsFormatException);
       expect(await item.valid(target),true);

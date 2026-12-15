@@ -27,9 +27,13 @@ final class AppUpdate {
     static PackageInfo current(Activity host) throws PackageManager.NameNotFoundException {
         return host.getPackageManager().getPackageInfo(host.getPackageName(), flags());
     }
+    static File file(Activity host) {
+        return new File(host.getCacheDir(),"cheems-updates/update.apk");
+    }
     static File check(Activity host, Number code, String digest) throws Exception {
-        File apk = new File(host.getCacheDir(),"cheems-updates/update.apk");
-        if (!apk.isFile() || !apk.equals(apk.getCanonicalFile()) || digest == null || code == null)
+        File apk = file(host);
+        File expected = new File(host.getCacheDir().getCanonicalFile(),"cheems-updates/update.apk");
+        if (!apk.isFile() || !expected.equals(apk.getCanonicalFile()) || digest == null || code == null)
             throw new IOException("Missing update");
         try (var stream = new java.io.FileInputStream(apk)) {
             if (!digest.equals(RuntimeStore.checksum(stream))) throw new IOException("APK digest mismatch");

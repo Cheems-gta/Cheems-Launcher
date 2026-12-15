@@ -66,6 +66,9 @@ public final class CheemsActivity extends FlutterActivity {
         var messenger = engine.getDartExecutor().getBinaryMessenger();
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
+                case "updateFile":
+                    result.success(AppUpdate.file(this).getAbsolutePath());
+                    break;
                 case "updateVersion":
                     try { result.success(AppUpdate.version(AppUpdate.current(this))); }
                     catch (Exception error) { result.error("version", "无法确认当前版本", null); }

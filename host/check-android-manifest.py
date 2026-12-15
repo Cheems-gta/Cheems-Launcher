@@ -15,3 +15,9 @@ for path in sys.argv[1:]:
     assert game.get(android + "process") == ":game", f"{path}: missing isolated game process"
     assert game.get(android + "exported") == "false", f"{path}: game activity exposed"
     print(f"{path}: native heap pointer tagging opt-out and private :game process verified")
+
+    permissions = {node.get(android+"name") for node in root.findall("uses-permission")}
+    assert "android.permission.REQUEST_INSTALL_PACKAGES" in permissions
+    provider = next(n for n in app.findall("provider") if n.get(android+"authorities","").endswith(".updates"))
+    assert provider.get(android+"exported") == "false"
+    assert provider.get(android+"grantUriPermissions") == "true"
