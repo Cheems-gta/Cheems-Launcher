@@ -56,13 +56,18 @@ jobs:
           cat > "$HOME/.gradle/init.d/central-mirror.gradle" <<'GRADLE'
           def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
           gradle.beforeSettings { settings ->
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
               settings.pluginManagement.repositories.google()
               settings.pluginManagement.repositories.maven { url = centralMirror }
               settings.pluginManagement.repositories.gradlePluginPortal()
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories.maven { url = centralMirror }
-              project.repositories.maven { url = centralMirror }
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') {
+                      repo.setUrl(centralMirror)
+                  }
+              }
           }
           GRADLE
           bash host/build.sh "$RUNNER_TEMP/app"
