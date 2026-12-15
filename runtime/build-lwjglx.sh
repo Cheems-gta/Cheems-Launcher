@@ -4,7 +4,13 @@ set -euo pipefail
 dir="$1"
 mkdir -p "$dir"/{src,classes,libs}
 fetch() {
-  curl --proto '=https' -fsSL --retry 3 --max-time 120 "$1" -o "$dir/$2"
+  if [[ "$1" == https://repo.maven.apache.org/* ]]; then
+    for host in maven-central.storage-download.googleapis.com repo.maven.apache.org repo1.maven.org; do
+      if curl --proto '=https' -fsSL --retry 1 --max-time 45 "https://$host/${1#https://repo.maven.apache.org/}" -o "$dir/$2"; then break; fi
+    done
+  else
+    curl --proto '=https' -fsSL --retry 3 --max-time 120 "$1" -o "$dir/$2"
+  fi
   echo "$3  $dir/$2" | sha256sum -c -
 }
 fetch https://codeload.github.com/BoyOrigin/lwjglx/tar.gz/1ecad7a7939156810a0a1e1d4500b1d15ce35d3a src.tgz 892d133ca1643e3eb8ddfa3693013a4fd424a5cd73df532b7073023480acd143
