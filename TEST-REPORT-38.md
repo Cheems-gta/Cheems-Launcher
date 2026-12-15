@@ -35,6 +35,13 @@
 
 另一个 NeoForge 21.1.268 实例先安装 Cloth Config，再通过设置[移除最后一个 Mod](docs/cheems-38/382/empty-after-removal.png)。实际进入世界后，测试角色前行时从高处掉落，测试脚本未能打开暂停菜单。该次测试失败，不能算作保存成功。
 
+### GitHub 公开安装包复测
+
+[复测记录](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49577870224)使用 GitHub Release 的 APK，先校验 SHA-256，两个独立模拟器用例均通过。测试脚本提交 [44985ec](https://github.com/Cheems-gta/Cheems-Launcher/tree/44985ec6977f79bdf3f770f7e7d82a6f10526b92)。
+
+- 1.21.1 + NeoForge 21.1.268 从设置[卸载最后一个 Mod](docs/cheems-38/382/retest-empty-list.png)后，加载器仍保持选中，外加 JAR 为零。[创建并进入世界](docs/cheems-38/382/retest-joined-1.png)后原地转动视角，打开暂停菜单，[保存并返回主菜单](docs/cheems-38/382/retest-saved-1.png)。日志确认维度已保存，实例中存在 level.dat，随后[退出到 Cheems](docs/cheems-38/382/retest-quit-1.png)。
+- 1.20.1 + Forge 47.4.0 在「光影加载器」中[只选 Oculus](docs/cheems-38/382/oculus-only.png)。[清单](docs/cheems-38/382/oculus-summary.png)和磁盘检查确认安装了 Oculus 1.8.0 与 Embeddium 0.3.31，未加入光影包。成功[到达主菜单](docs/cheems-38/382/oculus-title.png)并正常退出。未验证世界内光影效果。
+
 ### 公开包与升级
 
 [发布检查](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49576410637)通过。GitHub 直链匿名下载返回 HTTP 200，APK 和源码包与本地逐字节一致，源码提交为 71afbd7。更新清单提交 687b8de，远程清单比对通过。
