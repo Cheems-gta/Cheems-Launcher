@@ -376,7 +376,7 @@ def download_game(before_login=False):
             assert click("15.0.166+forge")
             wait_ui("安装清单 (")
     capture("before-download")
-    buttons={"pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    buttons={"pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
