@@ -10,6 +10,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         for file in sorted((root / directory).rglob('*')):
             if file.is_file() and (directory != 'graphics' or file.suffix == '.so'):
                 bundle.write(file, file.relative_to(root))
+    if not target.name.endswith('-25.zip'):
+        bundle.write(root / 'lwjglx.jar', 'lwjglx.jar')
     bundle.write(root / 'cheems-bootstrap.jar', 'cheems-bootstrap.jar')
     bundle.write(root / 'libcheemsprobe.so', 'libcheemsprobe.so')
     bundle.write(root / 'glfw-3.4/LICENSE.md', 'licenses/glfw/LICENSE.md')
@@ -19,6 +21,7 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
                 if not member.endswith('/') and ('license' in member.lower() or 'notice' in member.lower()):
                     bundle.writestr('licenses/' + name + '/' + member, aar.read(member))
     bundle.writestr('licenses/sources.txt', (
+        'LWJGLX (MIT): https://github.com/BoyOrigin/lwjglx/tree/1ecad7a7939156810a0a1e1d4500b1d15ce35d3a\n'
         'Java 25 runtime: https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/tag/download_jre25\n'
         'OpenJDK for Android: https://github.com/AngelAuraMC/angelauramc-openjdk-build\n'
         'GL4ES (MIT): https://github.com/PojavLauncherTeam/gl4es\n'

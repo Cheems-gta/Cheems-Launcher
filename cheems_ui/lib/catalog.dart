@@ -2,6 +2,8 @@ import 'loader_revisions.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+part 'snapshot_pins.dart';
+
 const manifestUrl = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const runtimeVersion = GameVersion('1.21.1', 'release', '2024-08-08T12:24:45+00:00',
     url: 'https://piston-meta.mojang.com/v1/packages/c3450e3aea95635510c29b470bb2b720023876e5/1.21.1.json', sha1: 'c3450e3aea95635510c29b470bb2b720023876e5');
@@ -219,21 +221,45 @@ const cachedVersions = [
   GameVersion('1.0', 'release', '2011-11-17T22:00:00+00:00',
     url: 'https://piston-meta.mojang.com/v1/packages/75062586b830dd5160f13f1c9130eb365e01f1b9/1.0.json', sha1: '75062586b830dd5160f13f1c9130eb365e01f1b9'),
 ];
-const java25Games = {'26.1', '26.1.1', '26.1.2'};
-const compatibilityGames = <String>{
-  '1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4', '1.14.3', '1.14.2', '1.14.1', '1.14', '1.13.2', '1.13.1', '1.13'
+const java25Games = java25Profiles;
+const compatibilityGames = <String>{...fixedProfiles, ...bindingsProfiles, ...lwjgl2Profiles};
+const allVersions = [...cachedVersions, ...archivePins];
+final byVersionId = Map<String,GameVersion>.unmodifiable({for(final v in allVersions) v.id:v});
+
+// Mojang calls these snapshots. Dates alone also match unrelated April releases.
+const aprilGames = {
+  '26w14a':'2026 愚人节', '25w14craftmine':'合成世界', '24w14potato':'毒马铃薯',
+  '23w13a_or_b':'投票更新', '22w13oneblockatatime':'一次一个方块',
+  '20w14infinite':'无限维度', '3D Shareware v1.34':'3D 共享软件',
+  '1.RV-Pre1':'潮流更新', '15w14a':'爱与拥抱',
 };
+enum ReleaseGroup {
+  release('正式版'), weekly('快照'), april('愚人节'), preview('预发布'), beta('远古 Beta'), alpha('远古 Alpha'), all('全部');
+  const ReleaseGroup(this.label);
+  final String label;
+}
+
+final _weekly = RegExp(r'^[0-9]{2}w[0-9]{2}[a-z]$|[-]snapshot-[0-9]+$');
+ReleaseGroup groupOf(GameVersion v) {
+  if(v.kind=='old_alpha') return ReleaseGroup.alpha;
+  if(v.kind=='old_beta') return ReleaseGroup.beta;
+  if(v.kind != 'snapshot') return ReleaseGroup.release;
+  if(aprilGames.containsKey(v.id)) return ReleaseGroup.april;
+  return _weekly.hasMatch(v.id) ? ReleaseGroup.weekly : ReleaseGroup.preview;
+}
+
 const olderFabric = <String>{'1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4', '1.14.3', '1.14.2', '1.14.1', '1.14'};
 const olderQuilt = <String>{'1.18.2', '1.18.1', '1.18', '1.17.1', '1.17', '1.16.5', '1.16.4', '1.16.3', '1.16.2', '1.16.1', '1.16', '1.15.2', '1.15.1', '1.15', '1.14.4'};
 final standaloneVersions = Set<String>.unmodifiable([
-  ...baselineVersions.map((v) => v.id), ...compatibilityGames, ...java25Games,
+  ...regularProfiles, ...modernProfiles, ...compatibilityGames, ...java25Games,
 ]);
 
 String? runtimeGap(String game) {
   if (standaloneVersions.contains(game)) return null;
   if (game == '26.3' || game == '26.4') return '尚缺 SDL 窗口与图形适配';
   if (game == '26.2') return '尚缺新版图形组件';
-  return '尚缺 Java 8 和 LWJGL 2 运行层';
+  if (game.startsWith('26.')) return '新版图形接口待适配';
+  return '早期资源和启动参数待适配';
 }
 const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
@@ -265,7 +291,7 @@ const forgeLoaders = <String,Map<String,String>>{
   '1.21.9': {'forge':'Forge 59.0.5', 'neoforge':'NeoForge 21.9.16-beta'},
 };
 bool modernFabric(String game) => const {'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'}.contains(game);
-Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) || java25Games.contains(game) ? {} :
+Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) || java25Games.contains(game) || byVersionId[game]?.kind == 'snapshot' ? {} :
     compatibilityGames.contains(game) ? {
       if (olderFabric.contains(game)) 'fabric': loaders['fabric']!,
       if (olderQuilt.contains(game)) 'quilt': loaders['quilt']!,
@@ -279,12 +305,14 @@ Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game)
 const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
 
 List<GameVersion> displayedReleases(List<GameVersion> versions, String query) {
-  final matches = versions.where((v) => v.id.contains(query.trim())).toList();
+  final key = query.trim().toLowerCase();
+  final matches = versions.where((v) => v.id.toLowerCase().contains(key) ||
+      (aprilGames[v.id] ?? '').contains(key)).toList();
   return [
-    ...matches.where((v) => v.id == query.trim()),
-    ...matches.where((v) => v.id != query.trim() && v.id == runtimeVersion.id),
-    ...matches.where((v) => v.id != query.trim() && v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
-    ...matches.where((v) => v.id != query.trim() && graphicsPreview.contains(v.id)),
+    ...matches.where((v) => v.id.toLowerCase() == key),
+    ...matches.where((v) => v.id.toLowerCase() != key && v.id == runtimeVersion.id),
+    ...matches.where((v) => v.id.toLowerCase() != key && v.id != runtimeVersion.id && !graphicsPreview.contains(v.id)),
+    ...matches.where((v) => v.id.toLowerCase() != key && graphicsPreview.contains(v.id)),
   ];
 }
 

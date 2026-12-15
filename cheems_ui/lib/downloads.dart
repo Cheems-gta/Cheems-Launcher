@@ -16,6 +16,8 @@ Uri trustedUri(String url, Set<String> hosts) {
   return uri;
 }
 String safeVersionId(String id) {
+  // A handful of Mojang snapshot IDs contain spaces. Only allow pinned names.
+  if (id.contains(' ') && byVersionId[id]?.kind=='snapshot') return id;
   if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,127}$').hasMatch(id) ||
       id.endsWith('.') || id.contains('..')) {
     throw const FormatException('Unsupported version ID');

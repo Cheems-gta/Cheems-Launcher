@@ -58,7 +58,7 @@ class AndroidLaunchPlan {
     return <String,String>{
       'user_properties':'{}', 'auth_player_name':profile.playerName, 'auth_uuid':profile.profileId,
       'auth_access_token':accessToken, 'clientid':clientId,
-      'version_name':version, 'version_type':'release', 'user_type':userType,
+      'version_name':version, 'version_type':byVersionId[version]?.kind=='snapshot' ? 'snapshot' : 'release', 'user_type':userType,
       'game_directory':gameDirectory, 'assets_root':assetsDirectory,
       'assets_index_name':assetIndex, if (xboxUserId != null) 'auth_xuid':xboxUserId,
     };

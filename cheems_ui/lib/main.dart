@@ -77,10 +77,16 @@ class _LauncherHomeState extends State<LauncherHome> {
   Future<void> refreshInstalled() async {
     final root = await getApplicationSupportDirectory();
     final found = <String>{};
-    for (final version in cachedVersions) {
+    final directory = Directory('${root.path}/versions');
+    if (await directory.exists()) {
+      await for (final entry in directory.list(followLinks:false)) {
+        if (entry is! Directory) continue;
+        final version = byVersionId[entry.path.split(Platform.pathSeparator).last];
+        if (version == null) continue;
       final base = '${root.path}/versions/${version.id}/${version.id}';
       // Fast inventory only. Start still verifies the complete game plan.
       if (await File('$base.json').exists() && await File('$base.jar').exists()) found.add(version.id);
+      }
     }
     if (mounted) setState(() => installed = found);
   }
@@ -137,7 +143,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('selected_game_version');
     if (saved != null && mounted) {
-      final cached = cachedVersions.where((v) => v.id == saved).firstOrNull;
+      final cached = byVersionId[saved];
       if (cached != null && selected == null) setState(() {
         selected = cached;
         syncLoader(prefs, cached.id);
@@ -430,7 +436,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   // Keep the verified pins available offline and when Mojang republishes a metadata file.
   List<GameVersion> get supported {
     final remote = {for (final item in catalog?.versions ?? <GameVersion>[]) item.id: item};
-    return [for (final v in cachedVersions) remote[v.id]?.sha1 == v.sha1 ? remote[v.id]! : v];
+    return [for (final v in allVersions) remote[v.id]?.sha1 == v.sha1 ? remote[v.id]! : v];
   }
 
   Widget versions() => VersionList(versions:supported, installed:installed, onlyLocal:installedOnly, selectedId:selected?.id,
@@ -481,10 +487,21 @@ class VersionList extends StatefulWidget {
 
 class _VersionListState extends State<VersionList> {
   String query = '';
+  ReleaseGroup group = ReleaseGroup.release;
+  final search = TextEditingController();
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final list = displayedReleases(widget.versions, query)
-        .where((v) => !widget.onlyLocal || widget.installed.contains(v.id)).toList();
+    final list = displayedReleases(widget.versions, query).where((v) {
+      if (widget.onlyLocal) return widget.installed.contains(v.id);
+      return group==ReleaseGroup.all || groupOf(v)==group;
+    }).toList();
     return Column(children:[
       Wrap(spacing:8,children:[
         if (widget.onToggle != null) ...[
@@ -494,24 +511,48 @@ class _VersionListState extends State<VersionList> {
             onSelected:(_) => widget.onToggle!(false)),
         ],
       ]),
-      TextField(onChanged:(value)=>setState(()=>query=value),
-        decoration:const InputDecoration(isDense:true,prefixIcon:Icon(Icons.search),
-          hintText:'搜索版本号',border:OutlineInputBorder())),
+      Row(children:[
+        if (!widget.onlyLocal && widget.versions.any((v)=>v.kind=='snapshot')) ...[
+          PopupMenuButton<ReleaseGroup>(tooltip:'版本分类',initialValue:group,
+            onSelected:(value)=>setState((){
+              group=value;
+              query='';
+              search.clear();
+            }),
+            itemBuilder:(_)=>[for(final item in ReleaseGroup.values)
+              CheckedPopupMenuItem(value:item,checked:item==group,
+                child:Text('${item.label} (${item==ReleaseGroup.all ? widget.versions.length : widget.versions.where((v)=>groupOf(v)==item).length})'))],
+            child:Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:12),
+              child:Row(children:[const Icon(Icons.filter_list,size:19),const SizedBox(width:6),
+                Text(group.label),const Icon(Icons.arrow_drop_down)]))),
+          const SizedBox(width:6),
+        ],
+        Expanded(child:TextField(controller:search,onChanged:(value)=>setState((){
+          query=value;
+          if (value.trim().isNotEmpty && !widget.onlyLocal && group!=ReleaseGroup.all) {
+            final exact=byVersionId.values.where((v)=>v.id.toLowerCase()==value.trim().toLowerCase()).firstOrNull;
+            if (exact!=null) group=groupOf(exact);
+            else if (group==ReleaseGroup.release && RegExp(r'^[0-9]{2}w',caseSensitive:false).hasMatch(value.trim())) group=ReleaseGroup.all;
+          }
+        }), decoration:const InputDecoration(isDense:true,prefixIcon:Icon(Icons.search),
+          hintText:'搜索版本号',border:OutlineInputBorder()))),
+      ]),
       Expanded(child:list.isEmpty ? const Center(child:Text('没有匹配的版本，请切换到游戏下载或更改搜索内容。'))
-        : ListView.builder(itemCount:list.length,itemBuilder:(context,i) {
+        : ListView.builder(key:ValueKey((group,widget.onlyLocal,query)),itemCount:list.length,itemBuilder:(context,i) {
           final v=list[i];
           final local=widget.installed.contains(v.id);
           final preview = graphicsPreview.contains(v.id);
           final gap = runtimeGap(v.id);
           final label = [
             if (preview) '图形兼容测试 · 部分设备主菜单异常',
+            if (aprilGames.containsKey(v.id)) aprilGames[v.id]!,
             if (v.id == runtimeVersion.id) '推荐',
-            if (compatibilityGames.contains(v.id) || java25Games.contains(v.id)) '兼容测试',
+            if (gap==null && (v.kind=='snapshot' || compatibilityGames.contains(v.id) || java25Games.contains(v.id))) '兼容测试',
             if (gap != null) '仅下载 · $gap' else ['原版', for (final id in loadersFor(v.id).keys) modLoaders[id]!].join(' / '),
           ].join(' · ');
           return ListTile(selected:v.id==widget.selectedId,selectedTileColor:const Color(0x28408465),dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
               local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
-            title:Text(v.id),subtitle:Text('${local ? "已安装" : "正式版"} · $label'),
+            title:Text(v.id),subtitle:Text('${local ? "已安装" : groupOf(v).label} · $label'),
             trailing:IconButton(tooltip:local?'管理版本':'下载版本',
               icon:Icon(local?Icons.settings_outlined:Icons.download_outlined),
               onPressed:()=>widget.onDetails(v)), onTap:()=>widget.onPick(v));

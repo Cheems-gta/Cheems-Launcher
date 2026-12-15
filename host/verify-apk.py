@@ -56,6 +56,12 @@ with ZipFile(argv[1]) as apk:
         if name.startswith('assets/runtime/') and name.endswith('.zip'):
             assert sha256(data).hexdigest() == apk.read(name+'.sha256').decode().strip()
             with ZipFile(BytesIO(data)) as runtime:
+                if not name.endswith('-25.zip'):
+                    with ZipFile(BytesIO(runtime.read('lwjglx.jar'))) as shim:
+                        for member in ('LICENSE', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
+                            assert member in shim.namelist()
+                        for entry in shim.namelist():
+                            check(entry, shim.read(entry))
                 for file in runtime.namelist():
                     check(file,runtime.read(file))
                 assert b'Java_win_cheems_independent_GameControls_frameSize' in runtime.read('graphics/libglfw.so')

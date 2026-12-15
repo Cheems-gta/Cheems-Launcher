@@ -8,6 +8,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cheems_launcher/main.dart' show VersionList;
 import 'package:flutter/material.dart';
 void main() {
+  test('catalogue includes historical and special versions without invented loaders', () {
+    expect(byVersionId.length, 933);
+    expect(allVersions.where((v)=>groupOf(v)==ReleaseGroup.alpha),hasLength(35));
+    expect(allVersions.where((v)=>groupOf(v)==ReleaseGroup.beta),hasLength(26));
+    for (final id in aprilGames.keys) {
+      expect(groupOf(byVersionId[id]!), ReleaseGroup.april);
+    }
+    expect(groupOf(byVersionId['24w14a']!), ReleaseGroup.weekly);
+    for (final id in ['b1.7.3','a1.2.6','rd-132211']) {
+      expect(loadersFor(id), isEmpty);
+      expect(runtimeGap(id), isNotNull);
+    }
+    expect(lwjgl2Profiles,contains('1.12.2'));
+  });
+  testWidgets('direct search and switching categories reset stale filters', (t) async {
+    await t.pumpWidget(MaterialApp(home:Scaffold(body:VersionList(
+      versions:allVersions,installed:const <String>{},onlyLocal:false,
+      onDetails:(_){},onPick:(_){},onToggle:(_){},
+    ))));
+    for (final id in ['24w14potato','b1.7.3','a1.2.6','3D Shareware v1.34']) {
+      await t.enterText(find.byType(TextField),id);
+      await t.pumpAndSettle();
+      expect(find.widgetWithText(ListTile,id),findsOneWidget);
+    }
+    await t.tap(find.byTooltip('版本分类'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('远古 Beta (26)'));
+    await t.pumpAndSettle();
+    expect(find.text('b1.8.1'), findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
   test('pausing mods launches vanilla and restores the exact loader per game', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -85,7 +116,7 @@ void main() {
     }
   });
   test('all advertised mappings have verified library pins', () {
-    expect(standaloneVersions.length,49);
+    expect(standaloneVersions.length,745);
     expect(cachedVersions.map((v)=>v.id).toSet().length,104);
     expect(loadersFor('1.12.2'),isEmpty);
     expect(loadersFor('1.13.2'),isEmpty);

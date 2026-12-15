@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'downloads.dart';
-import 'catalog.dart' show compatibilityGames;
+import 'catalog.dart' show compatibilityGames, lwjgl2Profiles, byVersionId;
 import 'compatibility_libraries.dart';
 
 const metadataHosts = {'piston-meta.mojang.com', 'launchermeta.mojang.com'};
@@ -12,10 +12,15 @@ const libraryHosts = {'libraries.minecraft.net', 'piston-data.mojang.com', 'laun
 const assetHosts = {'resources.download.minecraft.net'};
 final _sha = RegExp(r'^[a-fA-F0-9]{40}$');
 
+bool _validComponent(String part) {
+  if (RegExp(r'^[A-Za-z0-9._+@-]+$').hasMatch(part)) return true;
+  final id = part.replaceFirst(RegExp(r'[.](jar|json)$'),'');
+  return id.contains(' ') && byVersionId[id]?.kind=='snapshot';
+}
 String safeInstallPath(String path) {
   final components = path.split('/');
   if (path.length > 1024 || components.any((p) => p.isEmpty || p == '.' ||
-      p == '..' || p.endsWith('.') || !RegExp(r'^[A-Za-z0-9._+@-]+$').hasMatch(p))) {
+      p == '..' || p.endsWith('.') || !_validComponent(p))) {
     throw const FormatException('Invalid installation path');
   }
   return path;
@@ -73,9 +78,18 @@ class AndroidGamePlan {
     }
     final indexId = safeVersionId(index['id'] as String);
     final files = <String,GameFile>{};
+    final legacy = lwjgl2Profiles.contains(json['id']);
+    if (legacy) {
+      for (final binding in compatibilityLibraries.entries) {
+        if (!binding.key.startsWith('org.lwjgl:')) continue;
+        final path = 'libraries/${binding.value['path']}';
+        files[path] = GameFile.parse(path, binding.value, libraryHosts);
+      }
+    }
     for (final raw in libraries) {
       final lib = raw as Map<String,dynamic>;
       final name = lib['name'] as String;
+      if (legacy && name.startsWith('org.lwjgl.lwjgl:')) continue;
       if (!libraryAllowed(lib) || name.split(':').skip(3).any((p)=>p.startsWith('natives-'))) continue;
       final downloads = lib['downloads'] as Map<String,dynamic>?;
       final artifact = downloads?['artifact'] as Map<String,dynamic>?;

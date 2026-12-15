@@ -14,7 +14,7 @@ import java.util.zip.ZipFile;
 /** Stores mods separately for each game version and loader while loaders are migrated. */
 final class ModLibrary {
     static boolean supportsGame(String version) {
-        return version != null && version.matches("26[.]1(?:[.][12])?|1[.](13(?:[.][12])?|14(?:[.][1-4])?|15(?:[.][12])?|16(?:[.][1-5])?|17(?:[.]1)?|18(?:[.][12])?|19(?:\\.[1-4])?|20(?:\\.[1-6])?|21(?:\\.(?:[1-9]|1[01]))?)");
+        return version != null && !GameProfiles.profile(version).isEmpty();
     }
 
     static int entry(String game, String loader) {
@@ -25,7 +25,7 @@ final class ModLibrary {
         if (!supportsGame(game) || loader == null) return -1;
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
-        if (!loader.isEmpty() && (game.startsWith("26.") || game.startsWith("1.13"))) return -1;
+        if (!loader.isEmpty() && !game.matches("1[.](1[4-9]|20|21)([.][0-9]+)?")) return -1;
         if ("quilt".equals(loader) && game.startsWith("1.14") && !game.equals("1.14.4")) return -1;
         return switch (loader) {
             case "" -> 0;

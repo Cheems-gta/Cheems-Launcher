@@ -150,7 +150,8 @@ public final class CheemsActivity extends FlutterActivity {
         if (!instance.getPath().equals(call.argument("instance"))) throw new LaunchFailure("启动实例路径不匹配");
         if (jars == null || jars.isEmpty()) throw new LaunchFailure("游戏依赖列表为空");
         if (expires == null || expires.longValue() <= System.currentTimeMillis()) throw new LaunchFailure("账号会话已过期");
-        int major = version.startsWith("26.") ? 25 : 21;
+        String profile = GameProfiles.profile(version);
+        int major = profile.equals("java25") ? 25 : 21;
         if (!Integer.valueOf(major).equals(call.argument("javaMajor"))) throw new LaunchFailure("Java 版本不匹配");
         if (!GameActivity.hasRuntime(GameActivity.runtimeFolder(root, major))) throw new LaunchFailure("Java 运行组件未就绪");
         int index = arguments.indexOf("--gameDir");
@@ -173,6 +174,11 @@ public final class CheemsActivity extends FlutterActivity {
             option = "-Dlog4j.configurationFile=" + file.toURI().toASCIIString();
         }
         String cp = String.join(":", jars);
+        if (profile.equals("lwjgl2")) {
+            File shim = new File(GameActivity.runtimeFolder(root), "lwjglx.jar");
+            if (!shim.isFile()) throw new LaunchFailure("旧版窗口适配组件未就绪");
+            cp = shim.getAbsolutePath() + ":" + cp;
+        }
         if (entry >= 3) cp = new File(GameActivity.runtimeFolder(root), "cheems-bootstrap.jar").getAbsolutePath() + ":" + cp;
         var plan = new GameHandoff.Plan(cp, arguments.toArray(new String[0]), option);
         long remaining = expires.longValue() - System.currentTimeMillis();
@@ -190,9 +196,9 @@ public final class CheemsActivity extends FlutterActivity {
         boolean preferMesa = version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
         extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
                 getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
-        extras.putBoolean("fixedFunction", version.matches("1[.]1[3-6]([.][0-9]+)?"));
+        extras.putBoolean("fixedFunction", profile.equals("fixed") || profile.equals("lwjgl2"));
         extras.putInt("javaMajor", major);
-        extras.putBoolean("modernGraphics", major == 25 || version.matches("1[.]21[.]([5-9]|1[01])"));
+        extras.putBoolean("modernGraphics", major == 25 || profile.equals("modern") || version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
         extras.putBoolean("compatibilityGraphics", compatibility);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
