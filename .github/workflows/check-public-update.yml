@@ -17,12 +17,12 @@ jobs:
           persist-credentials: false
       - name: Check the previous public release before installing
         run: |
-          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk' -o previous.apk
-          echo "d3a87a0d9bc6d6a1ff0ef239843d009c1f05a630250d733554879c94010def6a  previous.apk" | sha256sum -c -
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38/Cheems-Launcher-cheems.38.apk' -o previous.apk
+          echo "710c21fb926233ffc4cea56f716675638d96dcd2ef5154e2db698d1ae1058ab6  previous.apk" | sha256sum -c -
       - name: Wait for tested update to be available
         run: |
           for i in {1..45}; do
-            if curl --proto '=https' --max-time 10 -fsS https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json | grep -F '"code": 1401'; then exit 0; fi
+            if curl --proto '=https' --max-time 10 -fsS https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json | grep -F '"code": 1403'; then exit 0; fi
             sleep 15
           done
           exit 1
