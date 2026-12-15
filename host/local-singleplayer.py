@@ -138,7 +138,7 @@ def join(pid,n):
         tap(1190,65)
         controls_visible(False)
     # NeoForge adds a Mods row, moving Singleplayer up by 45 pixels at scale 3.
-    tap(633,309 if mode=="neo" else 354)
+    tap(633,309 if mode=="neo" or (ui["selection"] or "").startswith("NeoForge ") else 354)
     time.sleep(8)
     if n==1:
         for i in range(28):
@@ -225,7 +225,7 @@ def join(pid,n):
     # Forge inserts an extra Mods row at the old Save location.
     rows=buttons([361,378,396,413,430,850,870,890,903,925])
     print("Pause rows",rows,flush=True)
-    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") or mode=="oculus" else 523))
+    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") or mode in ("pickbareforge","oculus") else 523))
     for attempt in range(3):
         adb("input","swipe","629",save,"629",save,"380")
         time.sleep(4)
@@ -361,7 +361,7 @@ try:
             assert '等待游戏画面' not in xml
             print("Confirmed directory and controls after startup. JAR count",len(files.splitlines()),flush=True)
         print("Runtime loader log verified",ui["selection"],flush=True)
-        if mode in ("pickfabric","pickvanilla"):
+        if mode in ("pickfabric","pickvanilla") or os.environ.get("LOADER_WORLDS")=="true":
             join(pid,1)
         else:
             ui["quit_game"](parent,1)
