@@ -20,9 +20,10 @@ try:
         assert click("下载游戏")
         for i in range(144):
             time.sleep(3)
+            adb('rm','-f','/sdcard/game.xml')
             adb('uiautomator','dump','/sdcard/game.xml')
             xml=adb('cat','/sdcard/game.xml')
-            if "文件已校验，仅下载" in xml: break
+            if "文件已校验，仅下载" in xml and "安装组件 · "+game in xml: break
             if "失败" in xml: raise RuntimeError("download failed "+game)
         else: raise RuntimeError("timeout "+game)
         capture("verified-"+game)

@@ -183,6 +183,7 @@ def wait_ui(label, seconds=45):
     if mode == "arm": seconds *= 4
     end = time.monotonic() + seconds
     while time.monotonic() < end:
+        adb("rm","-f","/sdcard/wait.xml")
         adb("uiautomator", "dump", "/sdcard/wait.xml")
         xml = adb("cat", "/sdcard/wait.xml")
         if label in xml: return xml
