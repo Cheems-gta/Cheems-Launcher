@@ -28,11 +28,19 @@ if [[ "$MODE" == upgrade ]]; then
   bash host/check-upgrade.sh
   exit 0
 fi
-adb install Cheems-Launcher-cheems.38.2.apk
+adb install Cheems-Launcher-cheems.*.apk
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
+if [[ "$MODE" == picklegacy8 ]]; then version=1.8.9; fi
+if [[ "$MODE" == picklegacy12 ]]; then version=1.12.2; fi
+if [[ "$MODE" == picklegacy13 ]]; then version=1.13.2; fi
+if [[ "$MODE" == pickoldiris ]]; then version=1.16.5; fi
+if [[ "$MODE" == pickiris18 ]]; then version=1.18.2; fi
+if [[ "$MODE" == picknew ]]; then version=26.1.2; fi
+if [[ "$MODE" == picknewiris ]]; then version=26.1.2; fi
+if [[ "$MODE" == pickopti ]]; then version=1.21.1; fi
 if [[ "$MODE" == forge || "$MODE" == oculus || "$MODE" == pickoculus ]]; then version=1.20.1; fi
 if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then version=1.19.2; fi
 
@@ -45,6 +53,15 @@ for release in ${version//_/ }; do
 done
 if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
+  if [[ "$MODE" == picklegacy8 ]]; then loader=legacyfabric; fi
+  if [[ "$MODE" == picklegacy12 ]]; then loader=legacyfabric; fi
+  if [[ "$MODE" == picklegacy13 ]]; then loader=legacyfabric; fi
+  if [[ "$MODE" == pickoldiris ]]; then loader=fabric; fi
+  if [[ "$MODE" == pickiris18 ]]; then loader=fabric; fi
+  if [[ "$MODE" == picknew ]]; then loader=fabric; fi
+  if [[ "$MODE" == picknewiris ]]; then loader=fabric; fi
+  if [[ "$MODE" == pickopti ]]; then loader=forge; fi
+
   if [[ "$MODE" == pickshader || "$MODE" == pickpause ]]; then loader=fabric; fi
   if [[ "$MODE" == pickold || "$MODE" == pickbareforge || "$MODE" == pickdefaultforge || "$MODE" == pickoculus ]]; then loader=forge; fi
   if [[ "$MODE" == pickbarefabric ]]; then loader=fabric; fi

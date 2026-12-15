@@ -12,18 +12,18 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[public-loaders]') && '["pickremove","pickoculus"]' || contains(github.event.head_commit.message, '[split]') && '["pickneoforge","pickbarefabric","pickbareforge","pickquilt","pickremove","pickshader","modsettings","pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[clean-loaders]') && '["pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[loader-worlds]') && '["pickbarefabric","pickquilt","pickbareforge","pickneoforge"]' || contains(github.event.head_commit.message, '[empty]') && '["pickneoforge","pickbareforge","pickbarefabric","pickquilt","pickmodneo","pickremove","pickdefaultneo","pickvanilla","modsettings"]' || contains(github.event.head_commit.message, '[catalog]') && '["modsettings","newcatalog"]' || contains(github.event.head_commit.message, '[cross]') && '["cross","repeat"]' || contains(github.event.head_commit.message, '[font]') && '["b1.7.3","a1.2.6","1.0","historicdownload","storage","layout","pickvanilla","24w14potato","1.12.2","cross","repeat","pickfabric"]' || contains(github.event.head_commit.message, '[upgrade]') && '["upgrade","storage","layout","pickvanilla","pickfabric","pickpause","a1.2.6","b1.7.3","1.12.2","24w14a","24w14potato"]' || contains(github.event.head_commit.message, '[management]') && '["storage","a1.2.6","b1.7.3","1.0","pickvanilla"]' || contains(github.event.head_commit.message, '[legacy-window]') && '["b1.7.3","a1.2.6","1.0","historicdownload"]' || contains(github.event.head_commit.message, '[old-download]') && '["historicdownload"]' || contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[compat39]') && '["picklegacy8","picklegacy12","picklegacy13","pickoldiris","pickiris18","picknew","picknewiris","pickopti","pickshader","pickoculus","pickneoforge","pickquilt"]' || contains(github.event.head_commit.message, '[public-loaders]') && '["pickremove","pickoculus"]' || contains(github.event.head_commit.message, '[split]') && '["pickneoforge","pickbarefabric","pickbareforge","pickquilt","pickremove","pickshader","modsettings","pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[clean-loaders]') && '["pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[loader-worlds]') && '["pickbarefabric","pickquilt","pickbareforge","pickneoforge"]' || contains(github.event.head_commit.message, '[empty]') && '["pickneoforge","pickbareforge","pickbarefabric","pickquilt","pickmodneo","pickremove","pickdefaultneo","pickvanilla","modsettings"]' || contains(github.event.head_commit.message, '[catalog]') && '["modsettings","newcatalog"]' || contains(github.event.head_commit.message, '[cross]') && '["cross","repeat"]' || contains(github.event.head_commit.message, '[font]') && '["b1.7.3","a1.2.6","1.0","historicdownload","storage","layout","pickvanilla","24w14potato","1.12.2","cross","repeat","pickfabric"]' || contains(github.event.head_commit.message, '[upgrade]') && '["upgrade","storage","layout","pickvanilla","pickfabric","pickpause","a1.2.6","b1.7.3","1.12.2","24w14a","24w14potato"]' || contains(github.event.head_commit.message, '[management]') && '["storage","a1.2.6","b1.7.3","1.0","pickvanilla"]' || contains(github.event.head_commit.message, '[legacy-window]') && '["b1.7.3","a1.2.6","1.0","historicdownload"]' || contains(github.event.head_commit.message, '[old-download]') && '["historicdownload"]' || contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
       LOADER_WORLDS: ${{ contains(github.event.head_commit.message, '[loader-worlds]') }}
-      BUILD_RUN: '49574318555'
+      BUILD_RUN: '49675370624'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 71afbd7a20f63e6409ebfe6df5ae54145b822668
+          ref: 8086a7f406b593ba34fe1a3804e988a771dab584
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
@@ -39,6 +39,15 @@ jobs:
           if [[ "$MODE" == newcatalog || "$MODE" == modsettings || "$MODE" == upgrade || "$MODE" == storage || "$MODE" == historicdownload || "$MODE" == archive || "$MODE" == layout || "$MODE" == download || "$MODE" == fresh || "$MODE" == pickfabric || "$MODE" == pickdefault* ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
+          if [[ "$MODE" == picklegacy8 ]]; then versions=1.8.9; fi
+          if [[ "$MODE" == picklegacy12 ]]; then versions=1.12.2; fi
+          if [[ "$MODE" == picklegacy13 ]]; then versions=1.13.2; fi
+          if [[ "$MODE" == pickoldiris ]]; then versions=1.16.5; fi
+          if [[ "$MODE" == pickiris18 ]]; then versions=1.18.2; fi
+          if [[ "$MODE" == picknew ]]; then versions=26.1.2; fi
+          if [[ "$MODE" == picknewiris ]]; then versions=26.1.2; fi
+          if [[ "$MODE" == pickopti ]]; then versions=1.21.1; fi
+
           if [[ "$MODE" == cross ]]; then versions="1.21 1.21.1"; fi
           if [[ "$MODE" == forge || "$MODE" == oculus || "$MODE" == pickoculus ]]; then versions=1.20.1; fi
           if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
@@ -62,7 +71,7 @@ jobs:
             exit 0
           fi
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.38.2 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.39 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done

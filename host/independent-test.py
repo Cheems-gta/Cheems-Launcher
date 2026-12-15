@@ -49,10 +49,27 @@ mode = os.environ["MODE"]
 version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
 if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
+if mode=="picklegacy8": version="1.8.9"
+if mode=="picklegacy12": version="1.12.2"
+if mode=="picklegacy13": version="1.13.2"
+if mode=="pickoldiris": version="1.16.5"
+if mode=="pickiris18": version="1.18.2"
+if mode=="picknew": version="26.1.2"
+if mode=="picknewiris": version="26.1.2"
+if mode=="pickopti": version="1.21.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
+    "picklegacy8":"Legacy Fabric 0.16.14",
+    "picklegacy12":"Legacy Fabric 0.16.14",
+    "picklegacy13":"Legacy Fabric 0.16.14",
+    "pickoldiris":"Fabric 0.16.14",
+    "pickiris18":"Fabric 0.16.14",
+    "picknew":"Fabric 0.20.1",
+    "picknewiris":"Fabric 0.20.1",
+    "pickopti":"Forge 52.1.20",
+
     "pickdefaultforge":"Forge 52.1.20",
     "pickdefaultneo":"NeoForge 21.1.172",
     "pickbarefabric":"Fabric 0.19.5", "pickbareforge":"Forge 52.1.19",
@@ -63,7 +80,7 @@ selection = {
     "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
 }.get(mode)
 if selection and mode not in ("pickpause","pickvanilla"):
-    instance += "-" + selection.split()[0].lower()
+    instance += "-" + selection.rsplit(" ",1)[0].replace(" ", "").lower()
 log = instance + "/logs/latest.log"
 
 def tap(x, y):
@@ -331,15 +348,22 @@ def download_game(before_login=False):
         xml = wait_ui("Mod 加载器")
         assert "光影加载器" in xml and "BSL" not in xml
         capture("loaders")
+        if mode=="pickopti":
+            assert click("光影加载器")
+            xml=wait_ui("OptiFine")
+            capture("grouped")
+            assert xml.count("Iris")==1
+            assert click("Mod 加载器")
+            wait_ui("NeoForge")
         if mode == "pickold": assert "NeoForge" not in xml
-        assert click(selection.split()[0])
+        assert click(selection.rsplit(" ",1)[0])
         if mode != "pickvanilla":
-            wait_ui(selection.split()[0]+" 加载器版本")
+            wait_ui(selection.rsplit(" ",1)[0]+" 加载器版本")
             capture("revisions")
-            if not click(selection.split()[1]):
+            if not click(selection.rsplit(" ",1)[1]):
                 adb("input","swipe","615","538","615","228","380")
                 time.sleep(1)
-                assert click(selection.split()[1])
+                assert click(selection.rsplit(" ",1)[1])
             wait_ui(selection)
         if mode in ("pickmodneo","pickremove"):
             assert click("Mod")
@@ -358,6 +382,25 @@ def download_game(before_login=False):
             capture("api-versions")
             assert click("0.116.5+1.21.1")
             wait_ui("安装清单 (")
+        if mode in ("pickoldiris","pickiris18","picknewiris"):
+            assert click("光影加载器")
+            wait_ui("可单独安装光影加载器")
+            assert click("Iris")
+            wait_ui("安装清单 (")
+            capture("iris-only")
+            assert click("安装清单")
+            wait_ui("sodium-")
+            capture("files")
+            adb("input","keyevent","BACK")
+            wait_ui("安装所选组件")
+        if mode=="pickopti":
+            assert click("光影加载器")
+            wait_ui("导入本地 JAR")
+            assert click("OptiFine")
+            wait_ui("Forge 52.0.16")
+            capture("publisher")
+            assert click("取消")
+            wait_ui("导入本地 JAR")
         if mode == "pickoculus":
             assert click("光影加载器")
             xml=wait_ui("可单独安装光影加载器")
@@ -397,7 +440,7 @@ def download_game(before_login=False):
             assert click("15.0.166+forge")
             wait_ui("安装清单 (")
     capture("before-download")
-    buttons={"pickoculus":"安装所选组件","pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    buttons={"pickoldiris":"安装所选组件","pickiris18":"安装所选组件","picknewiris":"安装所选组件","pickoculus":"安装所选组件","pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
@@ -413,6 +456,10 @@ def download_game(before_login=False):
     else:
         raise RuntimeError("Download timeout")
     if selection:
+        if mode in ("pickoldiris","pickiris18","picknewiris"):
+            jars=adb("ls",instance+"/mods")
+            assert "iris-" in jars and "sodium-" in jars
+            print("Verified installed Iris files",jars,flush=True)
         if mode == "pickshader":
             assert "BSL_v" in adb("ls",instance+"/shaderpacks")
             assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")

@@ -57,6 +57,10 @@ def start_local(first):
             if i in (3,7,11): capture("display-"+str(i))
         return pid
     wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
+    if mode.startswith("picklegacy"):
+        time.sleep(32)
+        assert ui["same_process"](pid)
+        return pid
     wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
     assert ui["same_process"](pid)
@@ -349,7 +353,11 @@ try:
         if mode in ("pickvanilla","pickpause"):
             assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
         else:
-            assert ui["selection"].split()[0].lower() in proof
+            assert ui["selection"].split()[-2].lower() in proof
+            if mode in ("pickoldiris","pickiris18","picknewiris"):
+                assert "iris" in proof and "sodium" in proof
+            if mode.startswith("picklegacy") or mode.startswith("picknew"):
+                assert "fabric loader" in proof
         if mode == "pickfabric":
             assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
         if mode == "pickshader":
