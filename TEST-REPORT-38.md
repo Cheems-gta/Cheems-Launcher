@@ -9,6 +9,14 @@
 3. 「光影加载器」可单独添加 Iris 或 Oculus。按游戏版本和 Mod 加载器筛选，尚未选平台时先选兼容组合。1.21.1 NeoForge 支持 Iris，1.20.1 Forge 支持 Oculus。1.21.1 Forge 暂无自动安装的光影加载器。
 4. 左侧「Mod」选前置组件，「光影」选 BSL 等光影包。直接选光影包会自动添加所需的光影加载器和依赖。「不添加光影」只清除本次光影选择，已安装的文件保持原样。
 
+| Mod 加载器 | 光影加载器 | 光影包 |
+| --- | --- | --- |
+| ![Mod 加载器](docs/cheems-38/382/loaders.png) | ![光影加载器](docs/cheems-38/382/engine-only.png) | ![光影包](docs/cheems-38/382/shaders.png) |
+
+在 1.21.1 上选择 Fabric 0.18.6 后切换到光影加载器，单独选择 Iris，再选择 BSL。[安装清单](docs/cheems-38/382/file-summary.png)显示 Fabric API、Sodium、Iris 和 BSL。完成安装后检查了 Iris JAR、BSL ZIP、启用配置和游戏日志，实际到达主菜单并退出。未验证 BSL 在世界中的渲染效果。
+
+在「设置 → 管理与卸载 Mod」可以按游戏版本[单独卸载](docs/cheems-38/382/uninstall.png)。测试覆盖停用、启用、取消和确认。确认删除 1.21.1 的测试文件后，另一版本的同名 Mod、光影与存档均保留。
+
 ### 构建与验证范围
 
 [应用提交 71afbd7](https://github.com/Cheems-gta/Cheems-Launcher/tree/71afbd7a20f63e6409ebfe6df5ae54145b822668) 的 [构建和 85 项 Flutter 测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49574318555)通过。覆盖加载器分类、选择平台版本、单独选 Iris、添加 BSL、返回和取消光影。版本号 1403，308070875 字节。SHA-256 为 `1a2f982735a1265d66f39e824bd672507af5b83166b3cab6f7f16339f3fa6b32`。
@@ -16,6 +24,22 @@
 [签名证书](docs/cheems-38/382/signed.txt)与 cheems.38 一致。[DEX](docs/cheems-38/382/inventory.txt)及[嵌套运行包](docs/cheems-38/382/signed-check.txt)未发现检测范围内的旧 FCL 运行标记，保留 HMCL 的启动参数处理。对比 cheems.38.1 和 cheems.38.2 的签名包，classes.dex 和四套 Android 运行包递归解压后的各文件内容一致。Flutter 界面有变化。
 
 [Android 37 x86_64 模拟器回归](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49574639481)单独记录。ARM64 手机持续黑屏是否解决仍待验证。
+
+1.21.1 的四组加载器在启动前、主菜单都检查了 mods 目录。未安装额外 JAR，飞行模式下使用本地档案，均到达主菜单、显示按键、创建世界并进入游戏。检查了日志中的加入世界与维度保存完成记录，确认存在 level.dat，随后正常退出。
+
+| Fabric 0.19.5 | Quilt 0.29.2 | Forge 52.1.19 | NeoForge 21.1.268 |
+| --- | --- | --- | --- |
+| ![Fabric](docs/cheems-38/382/barefabric.png) | ![Quilt](docs/cheems-38/382/quilt.png) | ![Forge](docs/cheems-38/382/bareforge.png) | ![NeoForge](docs/cheems-38/382/neoforge.png) |
+
+从空白实例内下载的两组默认加载器 [Forge 52.1.20](docs/cheems-38/382/default-forge.png) 和 [NeoForge 21.1.172](docs/cheems-38/382/default-neoforge.png) 也通过了无额外 Mod 启动、主菜单和退出测试。[NeoForge 启动提示](docs/cheems-38/382/wait.png)展示了替代纯黑等待界面的阶段信息。
+
+另一个 NeoForge 21.1.268 实例先安装 Cloth Config，再通过设置[移除最后一个 Mod](docs/cheems-38/382/empty-after-removal.png)。实际进入世界后，测试角色前行时从高处掉落，测试脚本未能打开暂停菜单。该次测试失败，不能算作保存成功。
+
+### 公开包与升级
+
+[发布检查](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49576410637)通过。GitHub 直链匿名下载返回 HTTP 200，APK 和源码包与本地逐字节一致，源码提交为 71afbd7。更新清单提交 687b8de，远程清单比对通过。
+
+[应用内升级测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49576632978)从 GitHub 下载 cheems.38，通过设置中的[检查更新](docs/cheems-38/382/available.png)和 Android 安装器升级，复查[当前版本](docs/cheems-38/382/current.png)确认为 cheems.38.2。应用 UID 和私有目录中的存档、Mod、光影、配置测试文件保留。卸载后重装无法通过这一机制恢复私有文件。
 
 ## 运行层对照 · cheems.38.1（内部测试）
 
