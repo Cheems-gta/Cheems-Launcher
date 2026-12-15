@@ -1,0 +1,53 @@
+name: Cheems public upgrade check
+on:
+  push:
+    branches: [autonomy-device]
+    paths: ['.github/workflows/check-public-update.yml', 'host/update-ui.py','host/update-ui.sh']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  public:
+    if: contains(github.event.head_commit.message, '[public-update]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b382f57f7144ecc84264e2ecd2157abd12b3c57
+          path: app
+          sparse-checkout: audit/signing
+          persist-credentials: false
+      - name: Reconstruct private test install from signed release block
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49507384178 -n Cheems-Launcher-cheems.37 -D old
+          python3 app/audit/signing/prepare.py apply old/Cheems-Launcher-cheems.37.apk previous.apk app/audit/signing/37.json
+          echo "02ae39051704542ed1fda940829e8d578b8ca206ab0c67e1edbd232f14d5ccf9  previous.apk" | sha256sum -c -
+      - name: Wait for tested update to be available
+        run: |
+          for i in {1..45}; do
+            if curl --proto '=https' --max-time 10 -fsS https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json | grep -F '"code": 1400'; then exit 0; fi
+            sleep 15
+          done
+          exit 1
+      - name: Enable emulator acceleration
+        run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 12288M
+          script: bash host/update-ui.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-display
+          path: evidence/
+          if-no-files-found: ignore
