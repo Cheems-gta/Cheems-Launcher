@@ -34,3 +34,7 @@ Android API 37 x86_64 模拟器上使用测试文件模拟已装的 1.21 与 1.2
 ### 新版本列表与下载
 
 空白安卓模拟器的[游戏下载页](docs/cheems-38/newest.png)首先显示 26.4。搜索 [1.21.](docs/cheems-38/later-releases.png) 看到 1.21.11、1.21.10 等版本，图形兼容提示仍在。进入 [1.21.11 安装页](docs/cheems-38/details.png)，加载器、Mod、光影三栏保留，下载并[校验游戏文件](docs/cheems-38/verified.png)通过。此项仅测试安装。
+
+### 应用内升级
+
+[公开版升级用例](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49569497654)从 GitHub 下载并校验 37.1，在干净的 Android 37 x86_64 模拟器中安装。通过[检查更新](docs/cheems-38/available.png)下载 cheems.38，系统安装器确认后版本为 1401。[升级后再次检查](docs/cheems-38/current.png)显示已是最新版本。应用 UID、存档、Mod、光影与配置合成文件均保留。卸载应用再重装不属于此路径。
