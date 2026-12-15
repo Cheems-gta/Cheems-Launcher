@@ -2,20 +2,39 @@
 
 import hashlib, json, re, subprocess, tempfile
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
 catalog = Path("cheems_ui/lib/catalog.dart").read_text()
 src = [
     "package win.cheems.independent; import java.util.*; class OfficialArgs { public static void main(String[] ignored) {"
 ]
-for url, expected, version in re.findall(
+pins = re.findall(
     r"(https://piston-meta.mojang.com/v1/packages/(\w{40})/([\d.]+).json)", catalog
-):
+)
+assert len(pins) == len(set(p[2] for p in pins)) == 104
+
+def read(pin):
+    url, expected, version = pin
     data = subprocess.check_output(
         ["curl", "-fsSL", "--max-time", "20", "--retry", "1", url]
     )
     assert hashlib.sha1(data).hexdigest() == expected
     manifest = json.loads(data)
-    assert manifest["javaVersion"]["majorVersion"] in (17, 21)
+    assert manifest["id"] == version and manifest["type"] == "release"
+    assert manifest["downloads"]["client"]["sha1"] and manifest["assetIndex"]["sha1"]
+    return version, manifest
+
+with ThreadPoolExecutor(max_workers=5) as pool:
+    manifests = dict(pool.map(read, pins))
+print(len(manifests), "official release manifests verified", flush=True)
+for version, manifest in manifests.items():
+    # File-only profiles must not pass through the modern argument resolver.
+    if not re.fullmatch(r"1[.](1[3-9]|20|21)([.][0-9]+)?|26[.]1([.][12])?",version):
+        continue
+    major = manifest["javaVersion"]["majorVersion"]
+    assert major in (8,16,17,21,25)
+    assert (major==25) == version.startswith("26.")
+    assert manifest["mainClass"] == "net.minecraft.client.main.Main"
     template = [arg for arg in manifest["arguments"]["game"] if isinstance(arg, str)]
     fields = {arg[2:-1]: arg[2:-1] for arg in template if arg.startswith("${")}
     fields.update(
@@ -47,16 +66,16 @@ for url, expected, version in re.findall(
     fields.put("auth_xuid","00000");
     var online=LaunchArguments.resolve(args,fields,"online");
     assert !online.contains("--demo") && !online.contains("--disableMultiplayer") && (!args.contains("--xuid") || online.contains("00000"));
-    System.out.println(fields.get("version_name")+" Java 21 verified templates passed for local, trial, cached and online flag sets"); }"""
+    System.out.println(fields.get("version_name")+" verified templates passed for local, trial, cached and online flag sets"); }"""
     )
-assert len([s for s in src if s.startswith("{ var")]) == 24
+assert len([s for s in src if s.startswith("{ var")]) == 49
 src.append("}}")
 workspace = tempfile.TemporaryDirectory()
 root = Path(workspace.name)
 (root / "OfficialArgs.java").write_text("\n".join(src))
 subprocess.run(
     [
-        "javac",
+        "java", "-m", "jdk.compiler/com.sun.tools.javac.Main",
         "-encoding",
         "UTF-8",
         "-d",

@@ -51,9 +51,13 @@ pins = {p: (int(n), h) for p, n, h in re.findall(r"\('([^']+\.jar)', (\d+),\s*'(
 catalog = Path("cheems_ui/lib/catalog.dart").read_text()
 modern_games = set(re.findall(r"'([0-9.]+)'", catalog.split("bool modernFabric(")[1].split(";")[0]))
 games = sorted(set(re.findall(r"GameVersion\('([0-9.]+)', 'release'", catalog)))
-assert len(games) == 24 and len(modern_games) == 6 and modern_games <= set(games)
-assert len(pins) == 71
+assert len(games) == 104 and len(modern_games) == 6 and modern_games <= set(games)
+assert len(pins) == 105
+pairs = [(loader,game) for game in games for loader in ("fabric", "quilt")
+         if maven_path("net.fabricmc:intermediary:"+game) in pins and
+         (loader == "fabric" or maven_path("org.quiltmc:hashed:"+game) in pins)]
+assert len(pairs) == 82
 with ThreadPoolExecutor(max_workers=4) as pool:
-    for pair in pool.map(compare, [(loader, game) for game in games for loader in ("fabric", "quilt")]):
+    for pair in pool.map(compare, pairs):
         print(*pair, "upstream classpath matched", flush=True)
     print(len(list(pool.map(verify, pins.items()))), "verified loader and mapping JARs")
