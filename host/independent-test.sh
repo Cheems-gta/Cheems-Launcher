@@ -37,6 +37,7 @@ if [[ "$MODE" == forge || "$MODE" == oculus ]]; then version=1.20.1; fi
 if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then version=1.19.2; fi
 
 if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* ]]; then version=$MODE; fi
+if [[ "$MODE" == cross ]]; then version="1.21_1.21.1"; fi
 for release in ${version//_/ }; do
   mkdir -p "$RUNNER_TEMP/data/instances/$release"
   if [[ "$MODE" == fresh ]]; then continue; fi
@@ -120,8 +121,9 @@ for test_case in ${MODE//_/ }; do
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
   if [[ "$MODE" == storage ]]; then test_script=host/storage-test.py; fi
   if [[ "$MODE" == archive ]]; then test_script=host/archive-test.py; fi
-  if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|cross|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
+  if [[ "$MODE" == cross || "$MODE" == repeat ]]; then wait_limit=1900; fi
   if [[ "$MODE" == pick* || "$MODE" == archive ]]; then wait_limit=1420; fi
   if [[ "$test_case" == 1.21.11 ]]; then wait_limit=220; fi
   if MODE="$test_case" timeout -k 8s "$wait_limit" python3 "$test_script"; then

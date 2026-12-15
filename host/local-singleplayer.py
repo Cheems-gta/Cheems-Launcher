@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import runpy
+import shlex
 import subprocess
 import time
 
@@ -289,7 +290,51 @@ try:
             ui["quit_game"].__globals__["log"]=log
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
-    if mode.startswith("pick"):
+    if mode in ("cross","repeat"):
+        def select_release(release, y):
+            global instance, log
+            tap(44,169)
+            wait_ui("已安装 (")
+            time.sleep(1)
+            capture("installed-"+release)
+            tap(252,y)
+            wait_ui(release+" · 已安装")
+            instance="/data/user/0/"+pkg+"/files/instances/"+release
+            log=instance+"/logs/latest.log"
+            ui["wait_for"].__globals__["log"]=log
+            ui["quit_game"].__globals__["log"]=log
+        select_release("1.21" if mode=="cross" else "1.21.1",281 if mode=="cross" else 211)
+    if mode=="cross":
+        def checksum(file):
+            value=adb("sha256sum",shlex.quote(file)).split()[0]
+            assert len(value)==64
+            return value
+        source=join(start_local(True),1)
+        original=checksum(source)
+        tap(44,169)
+        wait_ui("已安装 (2)")
+        time.sleep(1)
+        capture("before-copy")
+        tap(1129,211)
+        wait_ui("跨版本存档")
+        capture("library")
+        assert click("复制")
+        wait_ui("确认复制")
+        capture("confirm")
+        assert click("确认复制")
+        wait_ui("已复制",90)
+        capture("copied")
+        destination=source.replace("/instances/1.21/","/instances/1.21.1/")
+        assert source!=destination and checksum(destination)==original
+        assert checksum(source)==original
+        adb("am","force-stop",pkg)
+        adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
+        wait_ui("Builder")
+        select_release("1.21.1",211)
+        assert join(start_local(True),2)==destination
+        assert checksum(source)==original
+        print("Preserved original 1.21 level.dat, reopened and saved the copy on 1.21.1",flush=True)
+    elif mode.startswith("pick"):
         pid=start_local(True)
         capture("title")
         proof = adb("cat",log).lower()
