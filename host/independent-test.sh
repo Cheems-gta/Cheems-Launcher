@@ -46,7 +46,7 @@ done
 if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
   if [[ "$MODE" == pickshader || "$MODE" == pickpause ]]; then loader=fabric; fi
-  if [[ "$MODE" == pickold || "$MODE" == pickbareforge ]]; then loader=forge; fi
+  if [[ "$MODE" == pickold || "$MODE" == pickbareforge || "$MODE" == pickdefaultforge ]]; then loader=forge; fi
   if [[ "$MODE" == pickbarefabric ]]; then loader=fabric; fi
   if [[ "$MODE" == pickdefaultneo || "$MODE" == pickremove || "$MODE" == pickmodneo ]]; then loader=neoforge; fi
   dest="$RUNNER_TEMP/data/instances/$version-$loader"

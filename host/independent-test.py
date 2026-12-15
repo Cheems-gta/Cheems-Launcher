@@ -53,6 +53,7 @@ instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if 
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
+    "pickdefaultforge":"Forge 52.1.20",
     "pickdefaultneo":"NeoForge 21.1.172",
     "pickbarefabric":"Fabric 0.19.5", "pickbareforge":"Forge 52.1.19",
     "pickmodneo":"NeoForge 21.1.268", "pickremove":"NeoForge 21.1.268",
@@ -466,7 +467,7 @@ def download_game(before_login=False):
                 assert expected in xml
                 capture("switch-"+game)
                 print("Home switched",game,expected,flush=True)
-        if mode in ("pickdefaultneo","pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+        if mode in ("pickdefaultforge","pickdefaultneo","pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
             files=adb("find",instance+"/mods","-name","*.jar")
             if mode=="pickmodneo":assert "cloth-config" in files
             else:assert not files
