@@ -100,6 +100,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
+  if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
   if [[ "$MODE" == archive ]]; then test_script=host/archive-test.py; fi
   if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
