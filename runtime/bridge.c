@@ -199,6 +199,17 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         return -11;
     }
     if (dlopen(java_path, RTLD_NOW | RTLD_GLOBAL) == NULL) return -12;
+    // AWT in early clients loads libfontmanager from the JRE. Bionic
+    // cannot resolve its sibling libfreetype by SONAME until it is loaded.
+    // Do not override the separate LWJGL FreeType used by modern clients.
+    if (startup->loader < 0) {
+        char font_path[1024];
+        snprintf(font_path,sizeof(font_path),"%s/jre/lib/libfreetype.so",root);
+        if (dlopen(font_path, RTLD_NOW | RTLD_GLOBAL) == NULL) {
+            __android_log_print(ANDROID_LOG_ERROR, "CheemsRenderer", "Legacy FreeType: %s", dlerror());
+            return -38;
+        }
+    }
     // Android's linker does not search the adjacent JRE directory for libnio's dependency.
     char net_path[1024];
     snprintf(net_path, sizeof(net_path), "%s/jre/lib/libnet.so", root);

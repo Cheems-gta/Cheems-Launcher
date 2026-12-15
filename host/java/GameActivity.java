@@ -150,6 +150,7 @@ public final class GameActivity extends Activity {
                 finishNormally();
             } else {
                 String detail = switch (outcome) {
+                    case -38 -> "旧版字体组件加载失败，请检查运行包";
                     case -11, -12, -13, -14, -22, -30 -> "Java " + javaMajor + " 运行环境初始化失败";
                     case -37 -> "Java 25 的 C++ 运行库无法加载";
                     case -38 -> "旧版 OpenGL 兼容库无法加载";

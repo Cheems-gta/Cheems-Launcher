@@ -57,6 +57,8 @@ with ZipFile(argv[1]) as apk:
             assert sha256(data).hexdigest() == apk.read(name+'.sha256').decode().strip()
             with ZipFile(BytesIO(data)) as runtime:
                 if not name.endswith('-25.zip'):
+                    assert b'libfreetype.so' in runtime.read('jre/lib/libfontmanager.so')
+                    assert runtime.read('jre/lib/libfreetype.so')[:4] == b'\x7fELF'
                     with ZipFile(BytesIO(runtime.read('lwjglx.jar'))) as shim:
                         for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'win/cheems/bootstrap/AndroidWindowTweaker.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
                             assert member in shim.namelist()
