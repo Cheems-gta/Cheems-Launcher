@@ -179,6 +179,10 @@ for test_case in ${MODE//_/ }; do
     if [[ "$test_case" == historicdownload || "$test_case" == b1.7.3 || "$test_case" == 1.0 || "$test_case" == a1.2.6 ]]; then
       adb shell "tail -200 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:|at (net.minecraft|org.lwjgl|java[.])' | head -35 || true
     fi
+    if [[ "$test_case" == pick* ]]; then
+      timeout 15s adb shell "head -60 $base/files/instances/*/crash-reports/crash*.txt" | grep -Ei 'description:|Error|Exception|caused by|^\s+at ' | cut -c1-220 | head -42 || true
+      timeout 15s adb shell "tail -150 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:' | cut -c1-210 | tail -12 || true
+    fi
     echo "Failed Android check $test_case"
     failed=1
   fi
