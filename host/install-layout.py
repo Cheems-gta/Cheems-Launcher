@@ -60,6 +60,10 @@ try:
     assert 'fabric-api-0.116.5' in xml and 'BSL_v' in xml and 'cloth-config' not in xml
     snapshot('summary-bottom')
     adb('input','keyevent','BACK')
+    # Back first dismisses the install summary, then leaves details.
+    wait_ui('安装组件')
+    time.sleep(.7)
+    adb('input','keyevent','BACK')
     wait_ui('游戏下载 (')
     assert click('主页')
     xml=wait_ui('选择版本')
