@@ -28,7 +28,7 @@ if [[ "$MODE" == upgrade ]]; then
   bash host/check-upgrade.sh
   exit 0
 fi
-adb install Cheems-Launcher-cheems.37.1.apk
+adb install Cheems-Launcher-cheems.38.apk
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -92,7 +92,7 @@ if [[ "$MODE" == fabric || "$MODE" == import ]]; then
   adb push "$jar" /sdcard/Download/fabric-api.jar
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/fabric-api.jar
 fi
-if [[ "$MODE" == storage ]]; then
+if [[ "$MODE" == storage || "$MODE" == modsettings ]]; then
   (
     cd "$RUNNER_TEMP/data"
     for id in 1.21.1 1.21; do
@@ -100,6 +100,8 @@ if [[ "$MODE" == storage ]]; then
       touch "versions/$id/$id.jar" "versions/$id/$id.json" "instances/$id/shaderpacks/other.zip"
     done
     mkdir -p instances/1.21.1-fabric/{mods,saves/TestWorld}
+    mkdir -p instances/1.21-fabric/mods
+    touch instances/1.21-fabric/mods/test.jar
     touch instances/1.21.1-fabric/mods/test.jar instances/1.21.1-fabric/saves/TestWorld/session.lock
     echo fixture > instances/1.21.1-fabric/saves/TestWorld/level.dat
   )
@@ -117,6 +119,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
+  if [[ "$MODE" == modsettings || "$MODE" == newcatalog ]]; then test_script=host/catalog-settings.py; fi
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
   if [[ "$MODE" == storage ]]; then test_script=host/storage-test.py; fi
