@@ -17,8 +17,10 @@ fetch https://libraries.minecraft.net/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.
 fetch https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.5/commons-lang3-3.5.jar libs/commons-lang3-3.5.jar 8ac96fc686512d777fca85e144f196cd7cfe0c0aec23127229497d1a38ff651c
 fetch https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar libs/jinput-2.0.5.jar 79b5a4f5829e1a49a415711f7fb8eb5b9ad22defa72929fda2da96ec30d3f018
 fetch https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar libs/jsr305.jar 766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7
+fetch https://libraries.minecraft.net/net/minecraft/launchwrapper/1.5/launchwrapper-1.5.jar libs/launchwrapper.jar c9fa09f5815f1d8ce5b7d59a53168b9a1b0ab9663e43b2440311391df7a78d52
+fetch https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar libs/asm-all.jar 165b583b0b548405dd97019666f94a86ee1d1e3af227ae4dc82c6e27d6885bb1
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
-java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources"
+java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java
 java -m jdk.compiler/com.sun.tools.javac.Main -d "$dir/classes" runtime/LegacyClient.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java

@@ -1,3 +1,4 @@
+import 'version_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -242,9 +243,11 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         title:Text('安装组件 · ${widget.version.id}',style:TextStyle(
           fontSize:small?18:22,fontWeight:FontWeight.w700,color:const Color(0xff16372c))),
         actions:[
-          if(screen.width>=640 && metadata.isNotEmpty && MediaQuery.textScalerOf(context).scale(14)<19)
+          if(installed) InstalledActions(game:game,onRemoved:downloading || launching ? null :
+              ()=>Navigator.pop(context,true)),
+          if(screen.width>=(installed?790:640) && metadata.isNotEmpty && MediaQuery.textScalerOf(context).scale(14)<19)
             Text(metadata,style:theme.textTheme.bodySmall),
-          if(screen.width<640 && value!=null) IconButton(icon:const Icon(Icons.info_outline),
+          if(screen.width<(installed?790:640) && value!=null) IconButton(icon:const Icon(Icons.info_outline),
             tooltip:'游戏文件',onPressed:()=>showDialog<void>(context:context,builder:(dialog)=>AlertDialog(
               title:const Text('游戏文件'),content:Text(metadata),actions:[
                 TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('返回')),

@@ -14,6 +14,11 @@ public final class LegacyClient {
         // Game threads can outlive main. This loader lives until the game process exits.
         URLClassLoader loader = new URLClassLoader(urls, ClassLoader.getPlatformClassLoader());
         Thread.currentThread().setContextClassLoader(loader);
+        if (!java.util.Arrays.asList(args).contains("--tweakClass")) {
+            args = java.util.Arrays.copyOf(args, args.length + 2);
+            args[args.length - 2] = "--tweakClass";
+            args[args.length - 1] = "win.cheems.bootstrap.AndroidWindowTweaker";
+        }
         Class.forName("net.minecraft.launchwrapper.Launch", true, loader)
                 .getMethod("main", String[].class).invoke(null, (Object)args);
     }

@@ -1,3 +1,4 @@
+import 'version_actions.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -166,12 +167,26 @@ class _LauncherHomeState extends State<LauncherHome> {
     setState(() { selected = version; syncLoader(prefs, version.id); });
     await prefs.setString('selected_game_version',version.id);
   }
+  void removed(GameVersion version) {
+    if (!mounted) return;
+    setState(() {
+      installed.remove(version.id);
+      if (installed.isEmpty) installedOnly=false;
+      if (selected?.id == version.id) {
+        selected=null;
+        loader=preferred=revision='';
+      }
+    });
+    notify('已卸载 ${version.id}，世界已保留在跨版本存档库');
+  }
+
   Future<void> openDetails(GameVersion version) async {
     await selectVersion(version);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+    final uninstalled = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) =>
       VersionDetailsPage(version: version, installed: installed.contains(version.id),
         onAccountChanged: refreshOfflineGameProfile)));
+    if (uninstalled == true) { removed(version); return; }
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() => syncLoader(prefs, version.id));
@@ -441,7 +456,7 @@ class _LauncherHomeState extends State<LauncherHome> {
 
   Widget versions() => VersionList(versions:supported, installed:installed, onlyLocal:installedOnly, selectedId:selected?.id,
     onToggle:(value) => setState(() => installedOnly=value),
-    onDetails:openDetails, onPick:(version) async {
+    onDetails:openDetails, onRemoved:removed, onPick:(version) async {
       if (!installedOnly || !installed.contains(version.id)) return openDetails(version);
       await selectVersion(version);
       if (mounted) setState(() => page=0);
@@ -479,8 +494,9 @@ class VersionList extends StatefulWidget {
   final String? selectedId;
   final ValueChanged<bool>? onToggle;
   final ValueChanged<GameVersion> onDetails, onPick;
+  final ValueChanged<GameVersion>? onRemoved;
   const VersionList({super.key, required this.versions, required this.installed,
-    required this.onlyLocal, this.selectedId, this.onToggle, required this.onDetails, required this.onPick});
+    required this.onlyLocal, this.selectedId, this.onToggle, this.onRemoved, required this.onDetails, required this.onPick});
   @override
   State<VersionList> createState() => _VersionListState();
 }
@@ -553,9 +569,12 @@ class _VersionListState extends State<VersionList> {
           return ListTile(selected:v.id==widget.selectedId,selectedTileColor:const Color(0x28408465),dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
               local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
             title:Text(v.id),subtitle:Text('${local ? "已安装" : groupOf(v).label} · $label'),
-            trailing:IconButton(tooltip:local?'管理版本':'下载版本',
+            trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+              if (widget.onlyLocal && local && widget.onRemoved!=null)
+                InstalledActions(game:v.id,onRemoved:()=>widget.onRemoved!(v)),
+              IconButton(tooltip:local?'管理版本':'下载版本',
               icon:Icon(local?Icons.settings_outlined:Icons.download_outlined),
-              onPressed:()=>widget.onDetails(v)), onTap:()=>widget.onPick(v));
+              onPressed:()=>widget.onDetails(v)),]), onTap:()=>widget.onPick(v));
         })),
     ]);
   }

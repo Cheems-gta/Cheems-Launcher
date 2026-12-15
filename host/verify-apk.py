@@ -58,7 +58,7 @@ with ZipFile(argv[1]) as apk:
             with ZipFile(BytesIO(data)) as runtime:
                 if not name.endswith('-25.zip'):
                     with ZipFile(BytesIO(runtime.read('lwjglx.jar'))) as shim:
-                        for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
+                        for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'win/cheems/bootstrap/AndroidWindowTweaker.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
                             assert member in shim.namelist()
                         for entry in shim.namelist():
                             check(entry, shim.read(entry))

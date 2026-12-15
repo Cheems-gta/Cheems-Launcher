@@ -66,6 +66,16 @@ public final class CheemsActivity extends FlutterActivity {
         var messenger = engine.getDartExecutor().getBinaryMessenger();
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
+                case "gameRunning": {
+                    ActivityManager manager = getSystemService(ActivityManager.class);
+                    var processes = manager == null ? null : manager.getRunningAppProcesses();
+                    boolean running = processes == null;
+                    if (processes != null) for (var process : processes) {
+                        if ((getPackageName() + ":game").equals(process.processName)) running = true;
+                    }
+                    result.success(running);
+                    break;
+                }
                 case "prepare":
                     Integer requestedMajor = call.argument("javaMajor");
                     if (requestedMajor == null || (requestedMajor != 21 && requestedMajor != 25)) {
