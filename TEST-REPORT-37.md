@@ -53,8 +53,46 @@
 - 安卓包管理器拒绝了不同签名的更新。用相同测试证书对 1398 和 1399 签名后覆盖安装成功，应用 UID 及世界、Mod、光影和设置四类测试文件保留。此用例使用 adb。
 - 首次构建 1400 时，字体库和 OpenGL 兼容库重复使用同一错误码导致 [Java 编译失败](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49508968171)。0a0d846 已区分两个错误码。[第二次构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49509906912)遇到 Maven Central 限流。22635fd 为 Gradle 添加 Google 的 Central 镜像，同时移除下载详情对首页的自动选择。该提交通过了 82 项 Flutter 测试，[Gradle 拒绝添加项目级仓库](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49510718554)。随后将镜像配置放在设置级，并沿用各项目的仓库策略。
 - [签名校验](docs/cheems-37/checks/signed.txt) · [应用与嵌套运行包检查](docs/cheems-37/checks/signed-check.txt) · [早期 1.21.7 菜单异常](docs/cheems-37/broken-1.21.7.png)
-- 构建 1400 通过 82 项 Flutter 测试，另通过启动参数、运行库、物品栏、Mod 管理、内存、崩溃分析和原生堆栈测试。最终包有 1050 个 DEX 类，其中 39 个为 Cheems 独立主机类，6 个来自 HMCL。Android 回归结果随测试完成补充。
+- 构建 1400 通过 82 项 Flutter 测试，另通过启动参数、运行库、物品栏、Mod 管理、内存、崩溃分析和原生堆栈测试。最终包有 1050 个 DEX 类，其中 39 个为 Cheems 独立主机类，6 个来自 HMCL。对应 Android 运行情况见下文。
 
+
+## 1400 的实际运行记录
+
+[构建日志](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49511225935) · [Android 测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49511827613) · [发布和证书检查](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49512772846) · [更新清单](updates/android.json)
+
+GitHub 预发布包的直接下载地址已用匿名 GET 验证，HTTP 200。完整文件与本地签名包逐字节一致，对应源码包中的 Git 提交与 d423989 一致。更新清单在核验后由 bd0624e 提交。
+
+### 首页选择
+
+| 场景 | 安卓截图与结果 |
+| --- | --- |
+| 初次打开 | [草原背景保留，游戏卡片留空](docs/cheems-37/build-1400/initial.png) |
+| 浏览安装详情后直接返回 | [左侧仍为空](docs/cheems-37/build-1400/after-browse.png) |
+| 首次下载 Fabric 后尚未选中 | [左侧仍为空](docs/cheems-37/build-1400/fabric/downloaded-unselected.png) |
+| 已完成文件校验，尚未选择 | [首页继续留空](docs/cheems-37/build-1400/downloaded-unselected.png) |
+| 点已安装的 1.21.1 | [显示已选版本与 Mod 开关](docs/cheems-37/build-1400/active-home.png) |
+| 关闭启动器后重开 | [恢复上次主动选择](docs/cheems-37/build-1400/restored-home.png) |
+| 卸载当前版本，仍有其他版本 | [不自动切换，游戏卡片清空](docs/cheems-37/build-1400/after-removal.png) |
+
+小屏布局首次测试在安装清单弹层打开时只按了一次返回，未回到版本页。用例改为先关清单，再退出详情。[相同构建的 1280 × 582 回归](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49513493258)通过。
+
+### 应用内更新
+
+[实际升级测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49512064892)通过。在一次性 Android 37 模拟器上安装同一发布证书签名的内部版 1399，从设置中[发现新版](docs/cheems-37/build-1400/available.png)、[下载公开 APK](docs/cheems-37/build-1400/downloading-1.png)，在系统设置确认安装来源，返回点「继续安装」，[确认系统更新](docs/cheems-37/build-1400/system-4.png)。再次启动后版本号为 1400，检查页显示[当前已是最新版本](docs/cheems-37/build-1400/current.png)。核查 UID、存档、Mod、光影和设置四类合成文件内容均保留。此前未使用固定证书的旧预览版不能使用这条升级路径。
+
+### 1.21.1 离线单人
+
+原版用例预置游戏文件，在 Cheems 中重新校验，手动选择版本并重启。切换至飞行模式，首次创建本地玩家，进入[新建的世界](docs/cheems-37/build-1400/joined-1.png)，使用触控操作后[保存退出](docs/cheems-37/build-1400/saved-1.png)。日志出现所有维度保存完成，且检测到普通世界的 level.dat。
+
+另一次从干净的应用环境在 Cheems 内下载 1.21.1、Fabric 0.19.5 和 Fabric API 0.116.5。选择版本后[显示对应加载器](docs/cheems-37/build-1400/fabric/active-home.png)。[重启恢复](docs/cheems-37/build-1400/fabric/restored-home.png)后，断网进入[模组版世界](docs/cheems-37/build-1400/fabric/joined-1.png)并保存。日志核实 Fabric 版本和 API。
+
+### 旧版兼容性
+
+JRE 预加载 FreeType 后，[Beta b1.7.3](docs/cheems-37/build-1400/b1.7.3.png) 与 [1.0](docs/cheems-37/build-1400/1.0.png) 都看到了可辨认的主菜单。在独立空白环境中从「版本 → 游戏下载」选 Beta，完成[应用内下载](docs/cheems-37/build-1400/installed-beta.png)，切换飞行模式后[启动并保持运行 60 秒](docs/cheems-37/build-1400/started-beta.png)。另有 [Alpha a1.2.6](docs/cheems-37/build-1400/a1.2.6.png)、[1.12.2](docs/cheems-37/build-1400/1.12.2.png) 和 [愚人节 24w14potato](docs/cheems-37/build-1400/24w14potato.png) 主菜单截图。这些旧版没有做建档和长期游玩验收。
+
+### 跨版本打开真实世界
+
+使用两个已准备好客户端文件的原版实例。飞行模式下在 [1.21 新建并进入世界](docs/cheems-37/build-1400/cross/joined-1.png)，保存退出。在「已安装」中打开 1.21.1 的存档库，[确认复制](docs/cheems-37/build-1400/cross/confirm.png)。复制后两个 level.dat 的 SHA-256 一致。重启 Cheems，选 1.21.1，在[世界列表](docs/cheems-37/build-1400/cross/world-list.png)中选中副本，成功[进入并再次保存](docs/cheems-37/build-1400/cross/joined-2.png)。复核原 1.21 的 level.dat 摘要未变。只覆盖此次原版升级，未覆盖降级或更换 Mod。
 
 ## 依赖和许可
 
@@ -65,4 +103,4 @@
 
 ## 仍待验证
 
-手机 ARM64 真机、此前反馈的 Android 37 堆指针 SIGABRT、真实微软账号登录、在线多人游戏、所有版本与 Mod 组合、真实世界的跨版本兼容性、连续启动 10 次和连续游玩 30 分钟均未完成验收。切换 Android 应用包名不会迁移私有数据。更新器的线上跨正式发布版本流程需有下一版同签名 APK 后复测。
+手机 ARM64 真机、此前反馈的 Android 37 堆指针 SIGABRT、真实微软账号登录、在线多人游戏、所有版本与 Mod 组合、跨版本降级或跨 Mod 的存档兼容性、连续启动 10 次和连续游玩 30 分钟均未完成验收。切换 Android 应用包名不会迁移私有数据。本次升级起点为内部签名版，后续正式包之间的升级需随发布复测。
