@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'optifine.dart';
 
 import 'catalog.dart';
 import 'component_icon.dart';
@@ -20,6 +23,7 @@ const _accent = Color(0xff185d49);
 const _ink = Color(0xff173b32);
 const _muted = Color(0xff51675f);
 const _modHelp = {
+  'Legacy Fabric API': '旧版 Fabric 模组所需的基础库',
   fabricApi: '许多 Fabric 模组需要的基础库',
   quiltApi: 'Quilt 专用的模组基础库',
   'Architectury API': '让模组适配多种加载器',
@@ -98,6 +102,49 @@ class ComponentPicker extends StatelessWidget {
     if(context.mounted && index!=null) onLoader(id,index==0?'':versions[index]);
   }
 
+  Future<void> chooseEnginePlatform(BuildContext context,String name,List<String> ids) async {
+    final index=await pick(context,name,'$name · 选择 Mod 加载器',
+        [for(final id in ids) modLoaders[id]!],-1);
+    if(!context.mounted || index==null) return;
+    await loader(context,ids[index]);
+  }
+
+  Future<void> importOptiFine(BuildContext context) async {
+    final files=optiFineFiles[plan.game]!;
+    final forge=revision.isEmpty?loaderVersions(plan.game,'forge').first:revision;
+    final accept=await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
+      title:Text('OptiFine · ${plan.game}'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
+        crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('当前选择 Forge $forge。请从官网获取对应 JAR，以下为官网标注的测试版本。'),
+          for(final item in files.entries) ListTile(contentPadding:EdgeInsets.zero,
+            title:Text(item.key),subtitle:Text(item.value)),
+          if(!files.values.contains('Forge $forge')) const Text('当前 Forge 与官网测试版本不同，兼容性未确认。'),
+          const Text('请先停用 Oculus、Rubidium 和 Embeddium。只导入可信来源的文件。'),
+        ])),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('取消')),
+        TextButton(onPressed:()=>Navigator.pop(dialog,false),child:const Text('打开官网')),
+        FilledButton(onPressed:()=>Navigator.pop(dialog,true),child:const Text('选择 JAR')),
+      ]));
+    if(!context.mounted || accept==null) return;
+    try {
+      if(!accept) {
+        if(!await launchUrl(Uri.https('optifine.net','/downloads'),mode:LaunchMode.externalApplication)) {
+          throw const FormatException('无法打开官网，请访问 https://optifine.net/downloads');
+        }
+        return;
+      }
+      final file=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'OptiFine',extensions:['jar'],mimeTypes:['*/*'])]);
+      if(file==null || !context.mounted) return;
+      plan.chooseOptiFine(file);
+      onChange();
+    } catch(e) {
+      if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content:Text(e is FormatException?e.message:'文件选择或打开官网失败')));
+    }
+  }
+
   Future<void> mod(BuildContext context,String name) async {
     final choices=plan.options[name]!;
     final index=await pick(context,name,name,['不添加',...choices.map(componentVersion)],
@@ -168,7 +215,7 @@ class ComponentPicker extends StatelessWidget {
       ));
     }
     if(tab==InstallTab.loaders) {
-      const descriptions={'fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
+      const descriptions={'legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
       content.add(grid([
         tile('vanilla','原版','不加载 Mod 和光影',()=>loader(context,''),selected:active.isEmpty),
         for(final id in ids)
@@ -177,27 +224,48 @@ class ComponentPicker extends StatelessWidget {
             : '${descriptions[id]} · ${loaderVersions(game,id).length} 个版本',
             ()=>loader(context,id),selected:active==id),
       ],compact));
+    } else if(engines && plan.engineFiles.isEmpty) {
+      final choices=<String,List<String>>{};
+      for(final id in ids) {
+        final candidate=catalog.plan(game,id);
+        if(candidate.engineFiles.isNotEmpty) {
+          (choices[candidate.engineName]??=[]).add(id);
+        }
+        if(candidate.supportsOptiFine) (choices['OptiFine']??=[]).add(id);
+      }
+      content.add(heading('光影支持 · $game',active.isEmpty
+          ? '选光影加载器，再选兼容的 Mod 平台'
+          : plan.supportsOptiFine?'可导入官网 JAR，其他平台使用独立实例':'${modLoaders[active]} 暂无自动安装方案'));
+      if(choices.isEmpty) content.add(const Text('该版本暂无匹配的光影加载器。可只装 Mod 加载器。'));
+      content.add(grid([
+        for(final item in choices.entries)
+          if(item.key=='OptiFine' && plan.supportsOptiFine)
+            tile('OptiFine','OptiFine',plan.optiFine?.name??'官网获取 · 导入本地 JAR',()=>importOptiFine(context),
+              selected:plan.optiFine!=null,remove:plan.optiFine==null?null:(){plan.selectShader(false,null);onChange();})
+          else
+            tile(item.key,item.key,'${item.value.map((id)=>modLoaders[id]).join(" / ")} · ${item.key=="OptiFine"?"手动导入":"自动安装"}',
+              ()=>chooseEnginePlatform(context,item.key,item.value)),
+      ],compact));
+      if(active.isNotEmpty && choices.values.any((list)=>!list.contains(active))) {
+        content.add(const Text('切换 Mod 加载器会切换到独立的模组和存档目录。'));
+      }
     } else if((showMods && plan.mods.isEmpty) || (!showMods && plan.engineFiles.isEmpty)) {
       final alternatives=[for(final id in ids)
         if(showMods?catalog.plan(game,id).mods.isNotEmpty:catalog.plan(game,id).engineFiles.isNotEmpty) id];
-      content.add(heading(showMods?'前置 Mod':engines?'选择兼容平台':'光影包',active.isEmpty
+      content.add(heading(showMods?'前置 Mod':'光影包',active.isEmpty
           ? '原版不加载${showMods?"模组":"光影"}，请先选择加载器。'
           : '${modLoaders[active]} $game 暂无可自动安装的${showMods?"前置 Mod":"光影引擎"}。'));
+      if(!showMods && plan.supportsOptiFine) {
+        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),child:const Text('前往光影加载器导入 OptiFine')));
+      }
       if(alternatives.isNotEmpty) {
         content.add(grid([
           for(final id in alternatives)
-            tile(engines?catalog.plan(game,id).engineName:id,
-              engines?'${catalog.plan(game,id).engineName} · ${modLoaders[id]}':'选择 ${modLoaders[id]}',
-              showMods?'查看可用的前置 Mod':engines?'先选择 ${modLoaders[id]} 版本，再添加光影加载器':'支持 ${catalog.plan(game,id).engineName} 和光影包',
+            tile(id,'选择 ${modLoaders[id]}',showMods?'查看可用的前置 Mod':'支持 ${catalog.plan(game,id).engineName} 和光影包',
               ()=>loader(context,id)),
         ],compact));
-      }
-      if(alternatives.isEmpty) {
-        content.add(const Text('可到下载中心查找兼容的资源，不会自动更换游戏版本。'));
-      }
-      if(!showMods && active=='forge') {
-        content.add(const Padding(padding:EdgeInsets.only(top:10),
-          child:Text('想继续用 Forge？可在「本地 Mod」导入兼容的 OptiFine。',style:TextStyle(color:_muted))));
+      } else {
+        content.add(const Text('暂无可自动添加的组件，仍可安装所选的 Mod 加载器。'));
       }
       if(active.isNotEmpty && alternatives.isNotEmpty) {
         content.add(const Text('换加载器将使用独立的存档和模组目录。',style:TextStyle(color:_muted)));
@@ -215,20 +283,27 @@ class ComponentPicker extends StatelessWidget {
         content.add(const Text('所选组件需要 Fabric API，安装时会自动补齐。'));
       }
     } else {
-      void select(bool engine,String? pack) {plan.engine=engine;plan.pack=pack;onChange();}
+      void select(bool engine,String? pack) {plan.selectShader(engine,pack);onChange();}
       final engine=plan.engineName;
       if(engines) {
         content.add(heading('${modLoaders[active]} · $game','可单独安装光影加载器'));
         content.add(grid([
-          tile('不添加光影','不添加光影','保留已安装的文件',()=>select(false,null),selected:!plan.engine),
+          tile('不添加光影','不添加光影','保留已安装的文件',()=>select(false,null),selected:!plan.engine && plan.optiFine==null),
           tile(engine,engine,plan.pack==null?'运行光影包，自动补齐依赖':'已选光影包 · ${plan.pack}',
             ()=>select(true,plan.pack),selected:plan.engine),
+          if(plan.supportsOptiFine)
+            tile('OptiFine','OptiFine',plan.optiFine?.name??'官网获取 · 导入本地 JAR',()=>importOptiFine(context),
+              selected:plan.optiFine!=null),
         ],compact));
-        if(plan.packs.isNotEmpty) {
+        if(plan.optiFine==null && plan.packs.isNotEmpty) {
           content.add(Align(alignment:Alignment.centerLeft,child:TextButton.icon(
             onPressed:disabled?null:()=>onTab(InstallTab.shaders),
             icon:const Icon(Icons.wb_twilight_rounded),label:const Text('选择光影包'))));
         }
+      } else if(plan.optiFine!=null) {
+        content.add(heading('光影包','OptiFine 安装完成后，在「管理光影」导入光影 ZIP。'));
+        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),
+          child:const Text('光影加载器 · OptiFine')));
       } else {
         content.add(heading('光影包','选包会一并安装 $engine 和所需依赖'));
         if(plan.packs.isEmpty) content.add(const Text('当前版本暂无可自动安装的光影包。'));

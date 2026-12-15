@@ -26,6 +26,15 @@ public class ModLibraryCheck {
             ModLibrary.handle(root.toFile(),"remove",Map.of("game",version,"name","quilt/Test.jar"));
             assert ModLibrary.handle(root.toFile(),"list",Map.of("game",version)).equals(List.of("fabric/Test.jar"));
         }
+        assert ModLibrary.entry("26.1.2","fabric")==1;
+        assert ModLibrary.entry("26.1.2","quilt")==-1;
+        assert ModLibrary.entry("1.12.2","legacyfabric")==1;
+        assert ModLibrary.entry("1.12.2","fabric")==-1;
+        for(String game:List.of("1.12.2","26.1.2")) {
+            String loader=game.equals("1.12.2")?"legacyfabric":"fabric";
+            assert ModLibrary.handle(root.toFile(),"import",Map.of("game",game,"loader",loader,"files",List.of(source.toString()))).equals(1);
+            assert ModLibrary.handle(root.toFile(),"list",Map.of("game",game)).equals(List.of(loader+"/Test.jar"));
+        }
         assert !ModLibrary.supportsGame("../1.21.1");
         assert !ModLibrary.supportsGame("1.21.12");
         for (String type : List.of("fabric","quilt","forge","neoforge")) {
@@ -93,6 +102,15 @@ public class ModLibraryCheck {
         assert ModLibrary.handle(root.toFile(),"removeShader",shader).equals(true);
         assert !Files.exists(pack);
         var forge=root.resolve("instances/1.20.1-forge");
+        var impostor=cache.resolve("OptiFine_1.20.1_HD_U_I6.jar");
+        try(var zip=new ZipOutputStream(Files.newOutputStream(impostor))) {
+            zip.putNextEntry(new ZipEntry("META-INF/mods.toml"));zip.closeEntry();
+        }
+        try {
+            ModLibrary.handle(root.toFile(),"import",Map.of("game","1.20.1","loader","forge",
+                "optifine",impostor.getFileName().toString(),"files",List.of(impostor.toString())));
+            throw new AssertionError();
+        } catch(java.io.IOException expected) {assert expected.getMessage().contains("OptiFine");}
         var opti=cache.resolve("OptiFine_test.jar");
         try(var zip=new ZipOutputStream(Files.newOutputStream(opti))) {
             zip.putNextEntry(new ZipEntry("optifine/OptiFineTransformationService.class")); zip.closeEntry();

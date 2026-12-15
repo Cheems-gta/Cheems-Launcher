@@ -25,6 +25,14 @@ final class ModLibrary {
         if (!supportsGame(game) || loader == null) return -1;
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
+        if (loader.equals("fabric") && (game.equals("26.1") || game.equals("26.1.1") || game.equals("26.1.2"))) return 1;
+        if (loader.equals("legacyfabric")) return switch (game) {
+            case "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9" -> 1;
+            case "1.8.8", "1.8.7", "1.8.6", "1.8.5", "1.8.4", "1.8.3" -> 1;
+            case "1.8.2", "1.8.1", "1.8", "1.7.10", "1.7.9", "1.7.8" -> 1;
+            case "1.7.7", "1.7.6", "1.7.5", "1.7.4", "1.7.3" -> 1;
+            default -> -1;
+        };
         if (!loader.isEmpty() && !game.matches("1[.](1[4-9]|20|21)([.][0-9]+)?")) return -1;
         if ("quilt".equals(loader) && game.startsWith("1.14") && !game.equals("1.14.4")) return -1;
         return switch (loader) {
@@ -213,7 +221,7 @@ final class ModLibrary {
             java.util.Set<String> loaders = new java.util.HashSet<>();
             File[] folders = base.listFiles(File::isDirectory);
             if (folders != null) for (File folder : folders) loaders.add(folder.getName());
-            for (String type : new String[]{"fabric","quilt","forge","neoforge"}) if (entry(game,type) > 0) loaders.add(type);
+            for (String type : new String[]{"fabric","legacyfabric","quilt","forge","neoforge"}) if (entry(game,type) > 0) loaders.add(type);
             for (String loader : loaders) {
                 File folder = modDirectory(root, game, segment(loader));
                 File[] jars = folder.listFiles(f -> f.isFile() && (f.getName().endsWith(".jar") || f.getName().endsWith(".jar.disabled")));
@@ -263,9 +271,21 @@ final class ModLibrary {
                         || source.length() > 268435456L || !source.getName().endsWith(".jar"))
                     throw new IOException("请选择有效的 Mod JAR");
                 try (ZipFile jar = new ZipFile(source)) {
+                    if (source.getName().equals(arguments.get("optifine")) &&
+                            (!loader.equals("forge") || !source.getName().startsWith("OptiFine_" + game + "_HD_U_") ||
+                             !ShaderPacks.optifine(jar))) throw new IOException("文件不是对应的 OptiFine 加载器");
+                    if (loader.equals("forge") && ShaderPacks.optifine(jar)) {
+                        File[] others=destination.listFiles(f -> f.isFile() && f.getName().endsWith(".jar")
+                                && !f.getName().equals(source.getName()));
+                        if (others != null) for (File other : others) {
+                            try (ZipFile installed=new ZipFile(other)) {
+                                if (ShaderPacks.optifine(installed)) throw new IOException("已有 OptiFine，请先停用旧版本");
+                            }
+                        }
+                    }
                     boolean valid;
                     switch (loader) {
-                        case "fabric": valid = jar.getEntry("fabric.mod.json") != null; break;
+                        case "fabric": case "legacyfabric": valid = jar.getEntry("fabric.mod.json") != null; break;
                         case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
                         case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar); break;
                         case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;

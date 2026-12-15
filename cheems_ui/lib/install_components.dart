@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:file_selector/file_selector.dart';
+import 'optifine.dart';
 
 import 'mod_center.dart' show saveShaderPack;
 import 'modrinth_client.dart';
@@ -39,6 +41,23 @@ class ComponentPlan {
   final Map<String,List<ModJson>> options;
   final List<ModJson> engineFiles;
   final selected = <String, ModJson>{};
+  XFile? optiFine;
+  bool get supportsOptiFine => loader=='forge' && optiFineFiles.containsKey(game);
+  void chooseOptiFine(XFile file) {
+    if(!supportsOptiFine || !optiFineFiles[game]!.containsKey(file.name)) {
+      throw FormatException('请选择官网提供的 $game 版 OptiFine JAR');
+    }
+    optiFine=file;
+    engine=false;
+    pack=null;
+  }
+
+  void selectShader(bool enabled,String? name) {
+    optiFine=null;
+    engine=enabled;
+    pack=name;
+  }
+
   bool engine = false;
   String? pack;
   ComponentPlan(this.game, this.loader, this.options, this.engineFiles);
@@ -47,7 +66,7 @@ class ComponentPlan {
       componentFile(i).toLowerCase().startsWith('oculus-')) ? 'Oculus' : 'Iris';
   Iterable<String> get mods => options.keys.where((k) => !packNames.contains(k));
   Iterable<String> get packs => packNames.where(options.containsKey);
-  bool get pending => selected.isNotEmpty || engine;
+  bool get pending => selected.isNotEmpty || engine || optiFine!=null;
   bool get needsApi => selected.containsKey('Architectury API') && options.containsKey(fabricApi);
   bool get bundledApi => engine && engineFiles.any((v) => v['project_id'] == 'P7dR8mSH');
 
@@ -91,6 +110,10 @@ class ComponentPlan {
     final args = {'game':game, 'loader':loader};
     final existing = await _channel.invokeListMethod<String>('list', {'game':game}) ?? [];
     final targets = jars;
+    final local = optiFine;
+    if(local!=null && (!supportsOptiFine || engine || pack!=null ||
+        !optiFineFiles[game]!.containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
+
     final current = existing.where((path) => path.startsWith('$loader/'))
         .map((path) => path.substring(loader.length + 1)).toList();
     for (final item in targets) {
@@ -117,7 +140,22 @@ class ComponentPlan {
       await saveShaderPack(root,game,loader,zip);
     }
     // Android checks each mod manifest and rolls back new JARs on a failed batch.
-    await _channel.invokeMethod<int>('import', {...args, 'files':paths});
+    Directory? stage;
+    try {
+      if(local!=null) {
+        final size=await local.length();
+        if(size<=0 || size>maxModFileSize) throw const FormatException('OptiFine 文件大小异常');
+        final cache=await (await client.cacheRoot()).create(recursive:true);
+        stage=await cache.createTemp('.optifine-');
+        final path='${stage.path}/${local.name}';
+        await local.saveTo(path);
+        paths.add(path);
+      }
+      await _channel.invokeMethod<int>('import', {...args, 'files':paths,
+        if(local!=null) 'optifine':local.name});
+    } finally {
+      try {await stage?.delete(recursive:true);} on FileSystemException { /* Cache cleanup may be retried. */ }
+    }
     if (zip != null) {
       await _channel.invokeMethod<bool>('selectShader', {...args, 'name':zip.uri.pathSegments.last});
     }

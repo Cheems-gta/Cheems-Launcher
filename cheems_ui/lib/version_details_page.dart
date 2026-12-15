@@ -185,6 +185,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         crossAxisAlignment:CrossAxisAlignment.start,children:[
           ListTile(contentPadding:EdgeInsets.zero,leading:ComponentIcon(choice),
             title:Text('Minecraft ${widget.version.id}'),subtitle:Text(current)),
+          if(value.optiFine!=null) Text(value.optiFine!.name),
           if(files.isNotEmpty) ...[
             const Divider(),
             const Text('组件与依赖',style:TextStyle(fontWeight:FontWeight.bold)),
@@ -211,7 +212,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     final theme=Theme.of(context);
     final screen=MediaQuery.sizeOf(context);
     final small=screen.height<430 || screen.width<850;
-    final count=(plan?.jars.length??0)+(plan?.pack==null?0:1);
+    final count=(plan?.jars.length??0)+(plan?.pack==null?0:1)+(plan?.optiFine==null?0:1);
     final game = widget.version.id;
     final gap = runtimeGap(game);
     final java = value?.javaMajor ?? 8;

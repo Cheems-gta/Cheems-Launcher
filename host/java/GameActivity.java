@@ -98,7 +98,7 @@ public final class GameActivity extends Activity {
     private void showLoader(FrameLayout layer, SurfaceView game, String layout, int loader) {
         long begin = android.os.SystemClock.elapsedRealtime();
         String id = new File(workingDirectory).getName();
-        String name = loader == 1 ? "Fabric" : loader == 2 ? "Quilt" :
+        String name = loader == 1 ? (id.endsWith("-legacyfabric") ? "Legacy Fabric" : "Fabric") : loader == 2 ? "Quilt" :
                 id.endsWith("-neoforge") ? "NeoForge" : "Forge";
         var label = new android.widget.TextView(this);
         loading = label;

@@ -8,6 +8,7 @@ import 'game_launch_plan.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog.dart';
+import 'loader_support.dart';
 
 // Keep the switch and remembered revision atomic in the same per-game preference.
 // A paused loader must never contribute a classpath or revision to a vanilla launch.
@@ -246,18 +247,25 @@ const hashed = <String,Library>{
 
 
 List<Library> loaderLibraries(String game, String loader) {
+  if (loader=='legacyfabric' && loadersFor(game).containsKey(loader)) {
+    return [...fabricLibraries,legacyMappings[game]!];
+  }
   if (!loadersFor(game).containsKey(loader) || !loaders.containsKey(loader)) {
     throw const LaunchPlanFailure('不支持此版本与加载器组合');
   }
+  if (unobfuscatedFabric.contains(game)) return newFabricLibraries;
   return [
     if (loader == 'quilt') ...[...quiltLibraries, hashed[game]!]
     else if(modernFabric(game)) ...currentFabricLibraries else ...fabricLibraries,
-    intermediary[game]!,
+    if (!unobfuscatedFabric.contains(game)) intermediary[game]!,
   ];
 }
 
 Future<List<Library>> versionLibraries(String game, String loader, String revision) async {
   if (revision.isEmpty) return loaderLibraries(game, loader);
+  if (loader=='legacyfabric' && loaderVersions(game,loader).contains(revision)) {
+    return [...(revision=='0.18.4'?currentFabricLibraries:fabricLibraries),legacyMappings[game]!];
+  }
   if (!loaders.containsKey(loader) || !loaderVersions(game, loader).contains(revision)) {
     throw const LaunchPlanFailure('未适配的加载器版本');
   }
@@ -270,7 +278,7 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
   return [
     for (final f in files) (f[0] as String, f[1] as int, f[2] as String),
     if (loader == 'quilt') hashed[game]!,
-    intermediary[game]!,
+    if (!unobfuscatedFabric.contains(game)) intermediary[game]!,
   ];
 }
 
@@ -289,7 +297,9 @@ Future<List<String>> prepareLoader(String game, String loader, Directory root,
       await file.parent.create(recursive:true);
       final stage = await file.parent.createTemp('.loader-');
       try {
-        final uri = path.startsWith('org/quiltmc/')
+        final uri = path.startsWith('net/legacyfabric/')
+            ? Uri.https('maven.legacyfabric.net','/$path')
+            : path.startsWith('org/quiltmc/')
             ? Uri.https('maven.quiltmc.org','/repository/release/$path')
             : Uri.https('maven.fabricmc.net','/$path');
         final request = http.Request('GET',uri)..followRedirects=false;

@@ -42,15 +42,18 @@ String modrinthFileName(String value, {String? extension}) {
 Uri modrinthApi(String path, [Map<String, String>? params]) =>
     Uri.https('api.modrinth.com', '/v2$path', params);
 
+String apiLoader(String id) => id=='legacyfabric' ? 'legacy-fabric' : id;
+String localLoader(String id) => id=='legacy-fabric' ? 'legacyfabric' : id;
+
 Uri modrinthVersions(String project, String game, String loader) =>
     modrinthApi('/project/${modrinthSegment(project)}/version', {
       if (game.isNotEmpty) 'game_versions': jsonEncode([game]),
-      if (loader.isNotEmpty) 'loaders': jsonEncode([loader]),
+      if (loader.isNotEmpty) 'loaders': jsonEncode([apiLoader(loader)]),
     });
 
 bool isCompatibleModVersion(ModJson version, String game, String loader) =>
     (version['game_versions'] as List).contains(game) &&
-    (loader.isEmpty || (version['loaders'] as List).contains(loader));
+    (loader.isEmpty || (version['loaders'] as List).contains(apiLoader(loader)));
 
 ModJson? primaryModFile(ModJson version, {String? extension}) {
   final jars = (version['files'] as List).cast<ModJson>().where(

@@ -194,7 +194,7 @@ class _ModCenterState extends State<ModCenter> {
       '1.7.10',
     }.toList();
     if (widget.localOnly) {
-      loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : 'fabric';
+      loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : loadersFor(game).keys.first;
       return;
     }
     loader = widget.initialLoader;
@@ -360,7 +360,7 @@ class _ModCenterState extends State<ModCenter> {
                 (section == CatalogSection.mods ||
                     isCompatibleModVersion(version, game, '')) &&
                 (section != CatalogSection.mods ||
-                    (version['loaders'] as List).any(modLoaders.containsKey)) &&
+                    (version['loaders'] as List).whereType<String>().map(localLoader).any(modLoaders.containsKey)) &&
                 primaryModFile(version, extension: section.extension) != null,
           )
           .toList();
@@ -488,7 +488,7 @@ class _ModCenterState extends State<ModCenter> {
     if (section != CatalogSection.mods) return;
     final available = (version['loaders'] as List)
         .whereType<String>()
-        .where(modLoaders.containsKey)
+        .map(localLoader).where(modLoaders.containsKey)
         .toList();
     final supported = (version['game_versions'] as List)
         .whereType<String>()
@@ -1044,7 +1044,7 @@ class _ModCenterState extends State<ModCenter> {
                                 subtitle: Text(
                                   [
                                     ...(version['loaders'] as List).map(
-                                      (name) => modLoaders[name] ?? name,
+                                      (name) => modLoaders[localLoader(name as String)] ?? name,
                                     ),
                                     if (section == CatalogSection.mods &&
                                         !isCompatibleModVersion(

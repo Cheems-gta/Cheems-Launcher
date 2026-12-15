@@ -34,10 +34,16 @@ void main() {
         expect(revisions.length, greaterThan(1));
         expect(revisions.toSet().length, revisions.length);
         for (final revision in revisions) {
-          if (loaders.containsKey(loader)) {
+          if (loaders.containsKey(loader) || loader=='legacyfabric') {
             final libs = await versionLibraries(game, loader, revision);
-            expect(libs.any((f) => f.$1.endsWith('/$loader-loader-$revision.jar')), isTrue);
-            expect(libs.last.$1, endsWith('/intermediary-$game.jar'));
+            final family=loader=='legacyfabric'?'fabric':loader;
+            expect(libs.any((f) => f.$1.endsWith('/$family-loader-$revision.jar')), isTrue);
+            if (java25Games.contains(game)) {
+              expect(libs.any((f)=>f.$1.contains('intermediary')),isFalse);
+            } else {
+              expect(libs.last.$1, endsWith('/intermediary-$game.jar'));
+              if (loader=='legacyfabric') expect(libs.last.$1,startsWith('net/legacyfabric/'));
+            }
           } else {
             final recipe = await forgeProfile(game, loader, revision:revision);
             expect(recipe['installer'], contains('$revision-installer.jar'));
@@ -158,6 +164,36 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
+  test('old and new game versions have pinned components and isolated instances', () async {
+    final c=await ComponentCatalog.read();
+    for(final id in ['1.16.5','1.17','1.17.1','1.18','1.18.1','1.18.2','26.1','26.1.1','26.1.2']) {
+      final plan=c.plan(id,'fabric');
+      expect(plan.engineFiles.length,3,reason:id);
+      expect(plan.packs,contains('BSL'));
+      expect(plan.mods,contains('Fabric API'));
+      plan.selectShader(true,null);
+      expect(plan.jars.length,3);
+    }
+    expect(c.plan('1.12.2','legacyfabric').mods,contains('Legacy Fabric API'));
+    expect(loadersFor('26.2'),isEmpty);
+    expect(loadersFor('1.7.2'),isEmpty);
+  });
+
+  testWidgets('OptiFine offers the publisher page and local import without fetching a JAR', (t) async {
+    await t.binding.setSurfaceSize(const Size(800,364));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await page.open(t,runtimeVersion);
+    await page.tap(t,'Forge');
+    await page.tap(t,'52.1.20 · 默认');
+    await page.tap(t,'光影加载器');
+    await page.tap(t,'OptiFine');
+    expect(find.text('OptiFine_1.21.1_HD_U_J1.jar'),findsOneWidget);
+    expect(find.text('Forge 52.0.16'),findsOneWidget);
+    await page.tap(t,'取消');
+    expect(find.text('选择 JAR'),findsNothing);
+    expect(t.takeException(),isNull);
+  });
+
   testWidgets('split loader choices keep engine, pack and mods separate', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -166,7 +202,10 @@ void main() {
     expect(find.text('Iris'),findsNothing);
     await page.tap(t,'光影加载器');
     expect(find.text('BSL'),findsNothing);
-    await page.tap(t,'Iris · Fabric');
+    expect(find.text('Iris'),findsOneWidget);
+    expect(find.text('OptiFine'),findsOneWidget);
+    await page.tap(t,'Iris');
+    await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
     await page.tap(t,'Iris');
     await page.tap(t,'选择光影包');

@@ -1,4 +1,5 @@
 import 'loader_revisions.dart';
+import 'loader_support.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -293,7 +294,11 @@ const forgeLoaders = <String,Map<String,String>>{
   '1.21.9': {'forge':'Forge 59.0.5', 'neoforge':'NeoForge 21.9.16-beta'},
 };
 bool modernFabric(String game) => const {'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'}.contains(game);
-Map<String,String> loadersFor(String game) => !standaloneVersions.contains(game) || java25Games.contains(game) || byVersionId[game]?.kind != 'release' ? {} :
+Map<String,String> loadersFor(String game) =>
+    !standaloneVersions.contains(game) || byVersionId[game]?.kind != 'release' ? {} :
+    unobfuscatedFabric.contains(game) ? {'fabric':'Fabric 0.20.1'} :
+    java25Games.contains(game) ? {} :
+    legacyMappings.containsKey(game) ? {'legacyfabric':'Legacy Fabric 0.16.14'} :
     compatibilityGames.contains(game) ? {
       if (olderFabric.contains(game)) 'fabric': loaders['fabric']!,
       if (olderQuilt.contains(game)) 'quilt': loaders['quilt']!,
@@ -355,6 +360,8 @@ Future<Catalog> fetchCatalog() async {
 List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
+  if (unobfuscatedFabric.contains(game)) return const ['0.20.1','0.20.0','0.19.5'];
+  if (loader=='legacyfabric') return const ['0.16.14','0.18.4'];
   return [
     base.split(' ').last,
     if (loader == 'fabric') ...[
@@ -372,5 +379,5 @@ List<String> loaderVersions(String game, String loader) {
 String loaderLabel(String game, String loader, String revision) {
   final base = loadersFor(game)[loader];
   if (base == null) return '原版';
-  return revision.isEmpty ? base : '${base.split(' ').first} $revision';
+  return revision.isEmpty ? base : '${base.substring(0, base.lastIndexOf(' '))} $revision';
 }

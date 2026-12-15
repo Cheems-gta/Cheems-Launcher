@@ -34,7 +34,7 @@ class _ShaderManagerState extends State<ShaderManager> {
 
   @override void initState(){
     super.initState();
-    loader=loadersFor(game).containsKey(widget.initial)?widget.initial:'fabric';
+    loader=loadersFor(game).containsKey(widget.initial)?widget.initial:loadersFor(game).keys.firstOrNull??'fabric';
     run(()async=>null);
   }
 

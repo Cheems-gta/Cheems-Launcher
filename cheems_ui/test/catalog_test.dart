@@ -99,7 +99,7 @@ void main() {
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
-    expect(recipes.length,65);
+    expect(recipes.length,80);
     for(final entry in recipes.entries){
       final parts=(entry.key as String).split('-');
       expect(loadersFor(parts.first),contains(parts.last));
@@ -118,8 +118,8 @@ void main() {
   test('all advertised mappings have verified library pins', () {
     expect(standaloneVersions.length,874);
     expect(cachedVersions.map((v)=>v.id).toSet().length,104);
-    expect(loadersFor('1.12.2'),isEmpty);
-    expect(loadersFor('1.13.2'),isEmpty);
+    expect(loadersFor('1.12.2').keys,['legacyfabric']);
+    expect(loadersFor('1.13.2').keys,['legacyfabric']);
     expect(loadersFor('1.14.3').keys,['fabric']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt']);
     expect(runtimeGap('1.0'),isNull);
@@ -129,8 +129,13 @@ void main() {
       expect(v.url,contains(v.sha1));
       for (final loader in loaders.keys.where(loadersFor(v.id).containsKey)) {
         final libs = loaderLibraries(v.id,loader);
-        expect(libs.length,loader == 'fabric' ? 8 : 11);
-        expect(libs.last.$1,endsWith('/intermediary-${v.id}.jar'));
+        if (java25Games.contains(v.id)) {
+          expect(libs.length,7);
+          expect(libs.last.$1,endsWith('/fabric-loader-0.20.1.jar'));
+        } else {
+          expect(libs.length,loader == 'fabric' ? 8 : 11);
+          expect(libs.last.$1,endsWith('/intermediary-${v.id}.jar'));
+        }
         for (final file in libs) {
           expect(file.$2,greaterThan(0));
           expect(file.$3,matches(RegExp(r'^[a-f0-9]{64}$')));
