@@ -8,7 +8,9 @@ import 'mod_loaders.dart';
 enum InstallTab {
   loaders('加载器', Icons.layers_outlined),
   mods('Mod', Icons.extension_outlined),
-  shaders('光影', Icons.wb_twilight_rounded);
+  shaders('光影', Icons.wb_twilight_rounded),
+  shaderLoaders('光影加载器', Icons.wb_twilight_rounded);
+  static const navigation = [loaders, mods, shaders];
   const InstallTab(this.label, this.icon);
   final String label;
   final IconData icon;
@@ -106,7 +108,7 @@ class ComponentPicker extends StatelessWidget {
   }
 
   Widget category(InstallTab item,bool small) {
-    final current=tab==item;
+    final current=tab==item || (tab==InstallTab.shaderLoaders && item==InstallTab.loaders);
     final color=current?_accent:_muted;
     return Semantics(selected:current,button:true,child:Material(
       color:current?const Color(0xffd5eddf):Colors.transparent,
@@ -149,9 +151,24 @@ class ComponentPicker extends StatelessWidget {
         Text(help,style:TextStyle(fontSize:compact?12:14,color:_muted)),
       ]));
     final content=<Widget>[];
+    final engines=tab==InstallTab.shaderLoaders;
+    if(tab==InstallTab.loaders || engines) {
+      content.add(Padding(
+        padding:EdgeInsets.only(bottom:compact?6:12),
+        child:Wrap(spacing:8,runSpacing:4,children:[
+          for(final kind in [InstallTab.loaders,InstallTab.shaderLoaders])
+            ChoiceChip(
+              avatar:Icon(kind==InstallTab.loaders?Icons.extension_outlined:kind.icon,size:18,color:_accent),
+              label:Text(kind==InstallTab.loaders?'Mod 加载器':kind.label),
+              showCheckmark:false,selected:tab==kind,
+              selectedColor:const Color(0xffd5eddf),
+              visualDensity:compact?VisualDensity.compact:VisualDensity.standard,
+              onSelected:disabled?null:(_)=>onTab(kind)),
+        ]),
+      ));
+    }
     if(tab==InstallTab.loaders) {
       const descriptions={'fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
-      content.add(heading('模组加载器','选一个加载器，点卡片选择版本'));
       content.add(grid([
         tile('vanilla','原版','不加载 Mod 和光影',()=>loader(context,''),selected:active.isEmpty),
         for(final id in ids)
@@ -163,13 +180,15 @@ class ComponentPicker extends StatelessWidget {
     } else if((showMods && plan.mods.isEmpty) || (!showMods && plan.engineFiles.isEmpty)) {
       final alternatives=[for(final id in ids)
         if(showMods?catalog.plan(game,id).mods.isNotEmpty:catalog.plan(game,id).engineFiles.isNotEmpty) id];
-      content.add(heading(showMods?'前置 Mod':'光影与图形组件',active.isEmpty
+      content.add(heading(showMods?'前置 Mod':engines?'选择兼容平台':'光影包',active.isEmpty
           ? '原版不加载${showMods?"模组":"光影"}，请先选择加载器。'
           : '${modLoaders[active]} $game 暂无可自动安装的${showMods?"前置 Mod":"光影引擎"}。'));
       if(alternatives.isNotEmpty) {
         content.add(grid([
           for(final id in alternatives)
-            tile(id,'选择 ${modLoaders[id]}',showMods?'查看可用的前置 Mod':'支持 ${catalog.plan(game,id).engineName} 和光影包',
+            tile(engines?catalog.plan(game,id).engineName:id,
+              engines?'${catalog.plan(game,id).engineName} · ${modLoaders[id]}':'选择 ${modLoaders[id]}',
+              showMods?'查看可用的前置 Mod':engines?'先选择 ${modLoaders[id]} 版本，再添加光影加载器':'支持 ${catalog.plan(game,id).engineName} 和光影包',
               ()=>loader(context,id)),
         ],compact));
       }
@@ -198,20 +217,33 @@ class ComponentPicker extends StatelessWidget {
     } else {
       void select(bool engine,String? pack) {plan.engine=engine;plan.pack=pack;onChange();}
       final engine=plan.engineName;
-      content.add(heading('光影与图形组件','选择光影包会一起安装 $engine 和所需依赖'));
-      content.add(grid([
-        tile('不添加光影','不添加光影','保留已有设置',()=>select(false,null),selected:!plan.engine),
-        tile(engine,engine,'只装光影引擎，不添加光影包',()=>select(true,null),
-          selected:plan.engine && plan.pack==null),
-      ],compact));
-      if(plan.packs.isNotEmpty) {
-        content.add(SizedBox(height:compact?9:18));
-        content.add(heading('光影包','选一个，安装后自动启用'));
+      if(engines) {
+        content.add(heading('${modLoaders[active]} · $game','可单独安装光影加载器'));
+        content.add(grid([
+          tile('不添加光影','不添加光影','保留已安装的文件',()=>select(false,null),selected:!plan.engine),
+          tile(engine,engine,plan.pack==null?'运行光影包，自动补齐依赖':'已选光影包 · ${plan.pack}',
+            ()=>select(true,plan.pack),selected:plan.engine),
+        ],compact));
+        if(plan.packs.isNotEmpty) {
+          content.add(Align(alignment:Alignment.centerLeft,child:TextButton.icon(
+            onPressed:disabled?null:()=>onTab(InstallTab.shaders),
+            icon:const Icon(Icons.wb_twilight_rounded),label:const Text('选择光影包'))));
+        }
+      } else {
+        content.add(heading('光影包','选包会一并安装 $engine 和所需依赖'));
+        if(plan.packs.isEmpty) content.add(const Text('当前版本暂无可自动安装的光影包。'));
         content.add(grid([
           for(final name in plan.packs)
             tile(name,name,name=='BSL'?'暖色光照与柔和阴影':'自然光照与天空效果',
-              ()=>select(true,name),selected:plan.pack==name),
+              ()=>select(true,name),selected:plan.pack==name,
+              remove:plan.pack==name?(){select(true,null);}:null),
         ],compact));
+        content.add(Wrap(spacing:8,children:[
+          TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),
+            child:Text('光影加载器 · $engine')),
+          if(plan.engine) TextButton(onPressed:disabled?null:()=>select(false,null),
+            child:const Text('不添加光影')),
+        ]));
       }
       if(plan.engine) {
         content.add(const Padding(padding:EdgeInsets.only(top:8),
@@ -221,12 +253,12 @@ class ComponentPicker extends StatelessWidget {
     final body=ListView(key:ValueKey(tab),
       padding:EdgeInsets.symmetric(vertical:compact?4:14,horizontal:compact?10:20),children:content);
     if(horizontal) return Column(children:[
-      Row(children:[for(final item in InstallTab.values) Expanded(child:category(item,true))]),
+      Row(children:[for(final item in InstallTab.navigation) Expanded(child:category(item,true))]),
       Expanded(child:body)]);
     return Row(children:[
       SizedBox(width:compact?110:156,child:ListView(
         padding:EdgeInsets.all(compact?6:12),children:[
-          for(final item in InstallTab.values) Padding(padding:const EdgeInsets.only(bottom:5),child:category(item,compact)),
+          for(final item in InstallTab.navigation) Padding(padding:const EdgeInsets.only(bottom:5),child:category(item,compact)),
         ])),
       const VerticalDivider(width:1,color:Color(0xffdce6e0)),
       Expanded(child:body),

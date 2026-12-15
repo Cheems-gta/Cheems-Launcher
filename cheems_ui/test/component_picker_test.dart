@@ -157,4 +157,29 @@ void main() {
     expect(result,'');
     expect(t.takeException(),isNull);
   });
+
+  testWidgets('split loader choices keep engine, pack and mods separate', (t) async {
+    await t.binding.setSurfaceSize(const Size(800,364));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
+    expect(find.text('Mod 加载器'),findsOneWidget);
+    expect(find.text('Iris'),findsNothing);
+    await page.tap(t,'光影加载器');
+    expect(find.text('BSL'),findsNothing);
+    await page.tap(t,'Iris · Fabric');
+    await page.tap(t,'0.16.14 · 默认');
+    await page.tap(t,'Iris');
+    await page.tap(t,'选择光影包');
+    expect(find.text('Iris'),findsNothing);
+    await page.tap(t,'BSL');
+    await page.tap(t,'光影加载器 · Iris');
+    expect(find.text('已选光影包 · BSL'),findsOneWidget);
+    await page.tap(t,'不添加光影');
+    await page.tap(t,'Mod 加载器');
+    expect(find.text('Fabric'),findsOneWidget);
+    await page.tap(t,'Mod');
+    expect(find.text('Fabric API'),findsOneWidget);
+    expect(find.text('BSL'),findsNothing);
+    expect(t.takeException(),isNull);
+  });
 }
