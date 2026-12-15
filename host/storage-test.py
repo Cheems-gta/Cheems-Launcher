@@ -15,6 +15,12 @@ try:
     wait_ui("已安装 (2)")
     time.sleep(1)
     capture("installed")
+    tap(252,211)
+    wait_ui("1.21.1 · 已安装")
+    capture("selected-home")
+    tap(44,169)
+    wait_ui("已安装 (2)")
+    time.sleep(1)
     # First row is always the preferred 1.21.1 in this fixture.
     tap(1180,211)
     wait_ui("卸载 1.21.1？")
@@ -44,6 +50,10 @@ try:
     capture("copied")
     assert adb("cat",root+"instances/1.21/saves/TestWorld/level.dat")=="fixture"
     assert not exists("instances/1.21/saves/TestWorld/session.lock")
+    tap(44,108)
+    xml=wait_ui("选择版本")
+    assert not any(s in xml for s in ("开启你的世界","本地 Mod","开始游戏","1.21.1"))
+    capture("after-removal")
     print("Verified cancel, scoped uninstall, archive and copy using synthetic files",flush=True)
 finally:
     capture("last")

@@ -59,6 +59,12 @@ try:
         xml += adb('cat','/sdcard/summary.xml')
     assert 'fabric-api-0.116.5' in xml and 'BSL_v' in xml and 'cloth-config' not in xml
     snapshot('summary-bottom')
+    adb('input','keyevent','BACK')
+    wait_ui('游戏下载 (')
+    assert click('主页')
+    xml=wait_ui('选择版本')
+    assert not any(s in xml for s in ('开启你的世界','本地 Mod','开始游戏','1.21.1'))
+    snapshot('after-browse')
     print('Verified separated categories on 1280x582', flush=True)
 finally:
     capture('last')
