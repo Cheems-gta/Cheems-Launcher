@@ -47,7 +47,7 @@ void main() {
         await page.tap(t,'加载器');
         await page.tap(t,'光影加载器');
         for (final engine in ['Iris','Oculus','OptiFine']) {
-          expect(find.widgetWithText(ComponentTile,engine),findsAtMostNWidgets(1));
+          expect(find.widgetWithText(ComponentTile,engine).evaluate().length,lessThanOrEqualTo(1));
         }
         if (plan.engineFiles.isNotEmpty) {
           expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);
