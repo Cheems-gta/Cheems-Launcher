@@ -1,0 +1,54 @@
+name: Cheems 38.2 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-38-2.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-38-2]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=71afbd7a20f63e6409ebfe6df5ae54145b822668
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49574318555" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16896389236/zip" > verified.zip
+          echo '204a09b6d72f65b9c28a307039b950f4b1e71eb77e183ccc18e438ff93c6d219  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.38.2-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.38.2.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/38.2.json
+          echo "1a2f982735a1265d66f39e824bd672507af5b83166b3cab6f7f16339f3fa6b32  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1403'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-38.2 -R "$GITHUB_REPOSITORY" --target 71afbd7a20f63e6409ebfe6df5ae54145b822668 --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.38.2 · Mod 与光影加载器分类、启动修复' \
+            --notes '在安装组件的「加载器」中切换「Mod 加载器」和「光影加载器」。前置 Mod 和光影包仍可分别选择。安装 Fabric、Quilt、Forge 或 NeoForge 时可不选任何 Mod。首次启动时显示正在进行的步骤和等待时间。若 60 秒后仍在等待画面，点提示可选择继续等待或停止并返回。
+
+          在「设置 → 管理与卸载 Mod」可卸载单个 Mod。已有安装可通过「设置 → 检查更新」升级，请勿卸载旧版。
+
+          测试范围为 Android 37 x86_64 模拟器，ARM64 手机黑屏问题仍待实机验证。[验证记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-38.md)' \
+            Cheems-Launcher-cheems.38.2.apk SHA256SUMS checked/cheems.38.2-source.tar.gz

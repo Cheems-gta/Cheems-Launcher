@@ -1,4 +1,56 @@
-# Cheems Launcher · cheems.38
+# Cheems Launcher · cheems.38.2
+
+[下载 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/Cheems-Launcher-cheems.38.2.apk) · [发布页和对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-38.2)
+
+### 安装组件
+
+1. 打开「版本 → 游戏下载」，选择游戏版本，进入「安装组件 → 加载器」。
+2. 「Mod 加载器」选原版、Fabric、Quilt、Forge 或 NeoForge。点卡片可选择对应版本。只装加载器可跳过前置 Mod 和光影。
+3. 「光影加载器」可单独添加 Iris 或 Oculus。按游戏版本和 Mod 加载器筛选，尚未选平台时先选兼容组合。1.21.1 NeoForge 支持 Iris，1.20.1 Forge 支持 Oculus。1.21.1 Forge 暂无自动安装的光影加载器。
+4. 左侧「Mod」选前置组件，「光影」选 BSL 等光影包。直接选光影包会自动添加所需的光影加载器和依赖。「不添加光影」只清除本次光影选择，已安装的文件保持原样。
+
+### 构建与验证范围
+
+[应用提交 71afbd7](https://github.com/Cheems-gta/Cheems-Launcher/tree/71afbd7a20f63e6409ebfe6df5ae54145b822668) 的 [构建和 85 项 Flutter 测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49574318555)通过。覆盖加载器分类、选择平台版本、单独选 Iris、添加 BSL、返回和取消光影。版本号 1403，308070875 字节。SHA-256 为 `1a2f982735a1265d66f39e824bd672507af5b83166b3cab6f7f16339f3fa6b32`。
+
+[签名证书](docs/cheems-38/382/signed.txt)与 cheems.38 一致。[DEX](docs/cheems-38/382/inventory.txt)及[嵌套运行包](docs/cheems-38/382/signed-check.txt)未发现检测范围内的旧 FCL 运行标记，保留 HMCL 的启动参数处理。对比 cheems.38.1 和 cheems.38.2 的签名包，classes.dex 和四套 Android 运行包递归解压后的各文件内容一致。Flutter 界面有变化。
+
+[Android 37 x86_64 模拟器回归](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49574639481)单独记录。ARM64 手机持续黑屏是否解决仍待验证。
+
+## 运行层对照 · cheems.38.1（内部测试）
+
+### 空 Mod 启动与等待画面
+
+在「版本 → 游戏下载」选择 1.21.1，选加载器及其版本。首次安装点「下载游戏」，已有游戏本体时点「安装加载器」，无需再选 Mod 或光影。下载后回到「已安装」选择版本，检查首页显示的加载器名称，再点「开始游戏」。想卸掉最后一个 Mod 时，在「设置 → 管理与卸载 Mod」确认文件所属的实例后单独卸载。不要点版本页的垃圾桶。
+
+[cheems.38 对照测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49570535862)在四个加载器上都观察到了启动时[黑底上只显示按键](docs/cheems-38/381/old-wait.png)，之后都到达主菜单。NeoForge 21.1.268 装与不装 Cloth Config 两组均可启动。卸载后返回主页的自动化步骤因弹窗动画期间点按过早而失败，已修改脚本等待设置页出现。未能复现用户手机上持续黑屏的情况。
+
+- 启动前确认实例有可用的 `mods` 目录，允许空目录，不创建占位文件。
+- 加载器启动时先从准备线程解绑 EGL 上下文，让游戏的渲染线程接管。出现 Java 入口异常时，在等待 JVM 线程退出前通知界面。
+- 等待时显示加载器、当前步骤和秒数。按系统返回键可查看状态，等待超过 60 秒也可以点提示。可继续等待或停止返回，不会自动关闭游戏。
+- 两次成功交换缓冲区后才显示按键。成功交换无法判断游戏画面是否全黑。若按键出现后仍无画面，仍需排查渲染和设备兼容性。可在「设置 → 图形设置 · 1.21.1 → 兼容模式」降低分辨率。
+
+### 构建检查
+
+[应用提交 3cb7779](https://github.com/Cheems-gta/Cheems-Launcher/tree/3cb77794be801054f9f9c51dbc240e702d21d309) 的 [Android 构建和 84 项 Flutter 测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49571340235)通过。版本号 1402，大小 308070875 字节。APK SHA-256 为 `0f83827890f70138066f49426987ccc5b94c22117ca6e0bd5cdfd70fbc8f65bd`。与上一版使用[同一签名证书](docs/cheems-38/381/signed.txt)。[DEX 清单](docs/cheems-38/381/inventory.txt)和[运行包检查](docs/cheems-38/381/signed-check.txt)未发现检查项中的旧 FCL 标记，保留 HMCL 参数解析与[上游声明](host/notices)。
+
+### 1.21.1 验证记录
+
+以下测试使用 Android API 37 x86_64 模拟器及同一构建的 CI 签名包。ARM64 实机、持续黑屏是否消失、微软登录、联机、十次冷启动和 30 分钟游玩均待验证。
+
+[启动测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49572228625)在 Fabric 0.19.5、Quilt 0.29.2、Forge 52.1.19、NeoForge 21.1.268 四组实例启动前后检查到 0 个外加 JAR。均能到达主菜单，按键可见并能正常退出。[等待时的提示](docs/cheems-38/381/wait.png)持续到开始提交画面。加载器内置组件仍可能被游戏计入 Mods 数量。
+
+NeoForge 对照组安装 Cloth Config 15.0.166 后启动成功。另一组通过设置[卸载最后一个 Mod](docs/cheems-38/381/last-removed.png)，仍使用同一加载器[进入主菜单](docs/cheems-38/381/after-removal.png)。原版单人对照也能创建和保存世界。默认 NeoForge 的预下载在运行器上收到 HTTP 304，该组未执行游戏测试。
+
+[独立的四组单人回归](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49572479533)均从游戏内创建世界，检查加入游戏的日志，触屏移动视角，暂停保存，确认维度保存完成、存在 level.dat 并正常退出。以下为进世界时的原始截图。
+
+| Fabric 0.19.5 | Quilt 0.29.2 | Forge 52.1.19 | NeoForge 21.1.268 |
+| --- | --- | --- | --- |
+| ![Fabric](docs/cheems-38/381/barefabric.png) | ![Quilt](docs/cheems-38/381/quilt.png) | ![Forge](docs/cheems-38/381/bareforge.png) | ![NeoForge](docs/cheems-38/381/neoforge.png) |
+
+[从空白实例重新下载](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49573815528)分别选择 NeoForge 21.1.172、Forge 52.1.20 并通过应用内的「下载游戏」按钮获取游戏和加载器。启动前后都没有外加 Mod，两组均到达主菜单并退出。此前[测试脚本](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49572612094)使用了仅已有游戏时才显示的「安装加载器」按钮，已修正。
+
+## Cheems Launcher · cheems.38
 
 [下载 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38/Cheems-Launcher-cheems.38.apk) · [发布页和对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-38) · [上一版记录](TEST-REPORT-37.md)
 
