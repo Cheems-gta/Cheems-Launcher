@@ -81,6 +81,15 @@ jobs:
           ram-size: 6144M
           disk-size: 12288M
           script: bash host/independent-test.sh
+      - name: Verify visible buttons in captured vanilla menus
+        if: always() && startsWith(matrix.mode, '1.')
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          failed=0
+          for game in ${MODE//_/ }; do
+            python3 host/check-title.py "$game" || failed=1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
