@@ -361,7 +361,7 @@ try:
             assert '等待游戏画面' not in xml
             print("Confirmed directory and controls after startup. JAR count",len(files.splitlines()),flush=True)
         print("Runtime loader log verified",ui["selection"],flush=True)
-        if mode in ("pickfabric","pickvanilla") or os.environ.get("LOADER_WORLDS")=="true":
+        if mode in ("pickfabric","pickvanilla","pickquilt","pickbareforge","pickbarefabric","pickneoforge","pickremove") or os.environ.get("LOADER_WORLDS")=="true":
             join(pid,1)
         else:
             ui["quit_game"](parent,1)

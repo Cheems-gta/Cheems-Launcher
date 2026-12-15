@@ -28,7 +28,7 @@ if [[ "$MODE" == upgrade ]]; then
   bash host/check-upgrade.sh
   exit 0
 fi
-adb install Cheems-Launcher-cheems.38.1.apk
+adb install Cheems-Launcher-cheems.38.2.apk
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"

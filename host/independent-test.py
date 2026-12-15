@@ -327,7 +327,8 @@ def download_game(before_login=False):
     assert click(version)
     wait_ui("客户端",60)
     if selection:
-        xml = wait_ui("模组加载器")
+        xml = wait_ui("Mod 加载器")
+        assert "光影加载器" in xml and "BSL" not in xml
         capture("loaders")
         if mode == "pickold": assert "NeoForge" not in xml
         assert click(selection.split()[0])
@@ -357,9 +358,16 @@ def download_game(before_login=False):
             assert click("0.116.5+1.21.1")
             wait_ui("安装清单 (")
         if mode == "pickshader":
-            assert click("光影")
-            xml = wait_ui("光影包")
-            assert "Cloth Config" not in xml
+            assert click("光影加载器")
+            xml=wait_ui("可单独安装光影加载器")
+            assert "BSL" not in xml and "Cloth Config" not in xml
+            capture("engines")
+            assert click("Iris")
+            wait_ui("安装清单 (")
+            capture("engine-only")
+            assert click("选择光影包")
+            xml = wait_ui("BSL")
+            assert "Fabric API" not in xml and "Cloth Config" not in xml
             assert click("BSL")
             wait_ui("安装清单 (")
             capture("shaders")
