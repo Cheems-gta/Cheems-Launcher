@@ -94,6 +94,14 @@ JRE 预加载 FreeType 后，[Beta b1.7.3](docs/cheems-37/build-1400/b1.7.3.png)
 
 使用两个已准备好客户端文件的原版实例。飞行模式下在 [1.21 新建并进入世界](docs/cheems-37/build-1400/cross/joined-1.png)，保存退出。在「已安装」中打开 1.21.1 的存档库，[确认复制](docs/cheems-37/build-1400/cross/confirm.png)。复制后两个 level.dat 的 SHA-256 一致。重启 Cheems，选 1.21.1，在[世界列表](docs/cheems-37/build-1400/cross/world-list.png)中选中副本，成功[进入并再次保存](docs/cheems-37/build-1400/cross/joined-2.png)。复核原 1.21 的 level.dat 摘要未变。只覆盖此次原版升级，未覆盖降级或更换 Mod。
 
+### 连续启动
+
+1.21.1 原版在同一台 API 37 x86_64 模拟器上离线连续启动 10 次。逐次核对[独立游戏进程与退出事件](docs/cheems-37/build-1400/repeat/events.txt)和 10 张主菜单截图。每轮正常退出回到 Cheems，后续轮次重启启动器并恢复已选版本。未发生异常退出。该项不含连续 30 分钟游戏。
+
+主菜单截图 [1](docs/cheems-37/build-1400/repeat/menu-1.png) · [2](docs/cheems-37/build-1400/repeat/menu-2.png) · [3](docs/cheems-37/build-1400/repeat/menu-3.png) · [4](docs/cheems-37/build-1400/repeat/menu-4.png) · [5](docs/cheems-37/build-1400/repeat/menu-5.png) · [6](docs/cheems-37/build-1400/repeat/menu-6.png) · [7](docs/cheems-37/build-1400/repeat/menu-7.png) · [8](docs/cheems-37/build-1400/repeat/menu-8.png) · [9](docs/cheems-37/build-1400/repeat/menu-9.png) · [10](docs/cheems-37/build-1400/repeat/menu-10.png)
+
+12 项 Android 用例首轮通过 11 项，小屏返回步骤修订后在同一构建单项复测通过。应用内更新另行测试。以上结果不能代替 ARM64 手机验收。
+
 ## 依赖和许可
 
 - Cheems 自有 Flutter 界面、Android Activity、Surface 和 GLFW 适配、游戏进程与 Binder 参数交接、触屏及虚拟按键、版本下载和校验、世界管理、更新与崩溃诊断。
@@ -103,4 +111,4 @@ JRE 预加载 FreeType 后，[Beta b1.7.3](docs/cheems-37/build-1400/b1.7.3.png)
 
 ## 仍待验证
 
-手机 ARM64 真机、此前反馈的 Android 37 堆指针 SIGABRT、真实微软账号登录、在线多人游戏、所有版本与 Mod 组合、跨版本降级或跨 Mod 的存档兼容性、连续启动 10 次和连续游玩 30 分钟均未完成验收。切换 Android 应用包名不会迁移私有数据。本次升级起点为内部签名版，后续正式包之间的升级需随发布复测。
+手机 ARM64 真机、此前反馈的 Android 37 堆指针 SIGABRT、真实微软账号登录、在线多人游戏、所有版本与 Mod 组合、跨版本降级或跨 Mod 的存档兼容性、ARM64 手机上连续启动 10 次和连续游玩 30 分钟均未完成验收。切换 Android 应用包名不会迁移私有数据。本次升级起点为内部签名版，后续正式包之间的升级需随发布复测。
