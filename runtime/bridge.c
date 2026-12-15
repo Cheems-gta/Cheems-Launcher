@@ -207,7 +207,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         snprintf(font_path,sizeof(font_path),"%s/jre/lib/libfreetype.so",root);
         if (dlopen(font_path, RTLD_NOW | RTLD_GLOBAL) == NULL) {
             __android_log_print(ANDROID_LOG_ERROR, "CheemsRenderer", "Legacy FreeType: %s", dlerror());
-            return -38;
+            return -39;
         }
     }
     // Android's linker does not search the adjacent JRE directory for libnio's dependency.
