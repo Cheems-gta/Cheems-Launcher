@@ -53,6 +53,8 @@ instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if 
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
+    "pickbarefabric":"Fabric 0.19.5", "pickbareforge":"Forge 52.1.19",
+    "pickmodneo":"NeoForge 21.1.268", "pickremove":"NeoForge 21.1.268",
     "pickpause": "Fabric 0.19.5", "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
     "pickneoforge": "NeoForge 21.1.268", "pickforge": "Forge 52.1.19",
     "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
@@ -150,13 +152,13 @@ def quit_game(parent, number):
                 if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
                     total+=1
         return total
-    quit_y = max([624] if mode in ("neo","pickneoforge") else [606,534], key=score)
+    quit_y = max([624] if mode in ("neo","pickneoforge","pickmodneo","pickremove") else [606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
     if score(quit_y) < 15 and mode.startswith('1.'):
         time.sleep(12)
         capture("delayed-menu")
         raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
-        quit_y = max([624] if mode in ("neo","pickneoforge") else [606,534],key=score)
+        quit_y = max([624] if mode in ("neo","pickneoforge","pickmodneo","pickremove") else [606,534],key=score)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -317,7 +319,7 @@ def download_game(before_login=False):
     wait_ui("游戏下载 (933)")
     if selection:
         assert click("游戏下载 (933)")
-    wait_ui("推荐")
+    wait_ui("26.4")
     capture("downloads")
     enter_text(version)
     assert click(version)
@@ -335,6 +337,13 @@ def download_game(before_login=False):
                 time.sleep(1)
                 assert click(selection.split()[1])
             wait_ui(selection)
+        if mode in ("pickmodneo","pickremove"):
+            assert click("Mod")
+            wait_ui("前置 Mod")
+            assert click("Cloth Config")
+            wait_ui("15.0.166+neoforge")
+            assert click("15.0.166+neoforge")
+            wait_ui("安装清单 (")
         if mode in ("pickfabric","pickpause"):
             assert click("Mod")
             xml = wait_ui("前置 Mod")
@@ -365,7 +374,7 @@ def download_game(before_login=False):
             assert click("15.0.166+forge")
             wait_ui("安装清单 (")
     capture("before-download")
-    buttons={"pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    buttons={"pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
@@ -389,6 +398,18 @@ def download_game(before_login=False):
             assert "cloth-config-15.0.166-forge.jar" in adb("ls",instance+"/mods")
         adb("input","keyevent","BACK")
         wait_ui("游戏下载 (")
+        if mode=="pickremove":
+            assert click("设置")
+            wait_ui("管理与卸载 Mod")
+            assert click("管理与卸载 Mod")
+            wait_ui("cloth-config")
+            capture("last-mod")
+            assert click("卸载")
+            wait_ui("仅删除这个 Mod")
+            assert click("卸载")
+            wait_ui("这个实例还没有安装 Mod")
+            capture("empty-list")
+            assert click("关闭")
         tap(44,108)
         xml=wait_ui("选择版本")
         assert not any(s in xml for s in ("开启你的世界","本地 Mod","开始游戏",version))
@@ -441,6 +462,11 @@ def download_game(before_login=False):
                 assert expected in xml
                 capture("switch-"+game)
                 print("Home switched",game,expected,flush=True)
+        if mode in ("pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+            files=adb("find",instance+"/mods","-name","*.jar")
+            if mode=="pickmodneo":assert "cloth-config" in files
+            else:assert not files
+            print("Before launch", selection, "jars",len(files.splitlines()),flush=True)
         print("Restored loader",version,selection,flush=True)
     if before_login:
         return

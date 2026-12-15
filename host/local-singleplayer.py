@@ -44,6 +44,12 @@ def start_local(first):
         time.sleep(2)
     print("Original game PID",pid,flush=True)
     assert pid and pid != parent
+    if mode in ("pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+        for n in range(12):
+            time.sleep(5)
+            capture("warmup-"+str(n))
+            assert ui["same_process"](pid)
+            if "Created:" in adb("tail","-120",log):break
     if mode.startswith(("b1.","a1.","1.0","1.8.","1.12.","15w")):
         for i in range(12):
             time.sleep(5)
