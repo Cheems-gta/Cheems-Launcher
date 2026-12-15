@@ -47,7 +47,7 @@ def click(label):
 pkg = "win.cheems.launcher.autonomous.stable"
 mode = os.environ["MODE"]
 version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
-if mode in ("forge","oculus"): version="1.20.1"
+if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 if mode in ("iris","clean"): instance+="-fabric"
@@ -58,6 +58,7 @@ selection = {
     "pickbarefabric":"Fabric 0.19.5", "pickbareforge":"Forge 52.1.19",
     "pickmodneo":"NeoForge 21.1.268", "pickremove":"NeoForge 21.1.268",
     "pickpause": "Fabric 0.19.5", "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
+    "pickoculus": "Forge 47.4.0",
     "pickneoforge": "NeoForge 21.1.268", "pickforge": "Forge 52.1.19",
     "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
 }.get(mode)
@@ -357,6 +358,18 @@ def download_game(before_login=False):
             capture("api-versions")
             assert click("0.116.5+1.21.1")
             wait_ui("安装清单 (")
+        if mode == "pickoculus":
+            assert click("光影加载器")
+            xml=wait_ui("可单独安装光影加载器")
+            assert "Oculus" in xml and "Iris" not in xml and "BSL" not in xml
+            assert click("Oculus")
+            wait_ui("安装清单 (")
+            capture("oculus-only")
+            assert click("安装清单")
+            wait_ui("oculus-mc1.20.1")
+            capture("oculus-summary")
+            adb("input","keyevent","BACK")
+            wait_ui("安装所选组件")
         if mode == "pickshader":
             assert click("光影加载器")
             xml=wait_ui("可单独安装光影加载器")
@@ -384,7 +397,7 @@ def download_game(before_login=False):
             assert click("15.0.166+forge")
             wait_ui("安装清单 (")
     capture("before-download")
-    buttons={"pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    buttons={"pickoculus":"安装所选组件","pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
@@ -404,6 +417,11 @@ def download_game(before_login=False):
             assert "BSL_v" in adb("ls",instance+"/shaderpacks")
             assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")
             assert "iris-fabric" in adb("ls",instance+"/mods")
+        if mode == "pickoculus":
+            jars=adb("ls",instance+"/mods")
+            assert "oculus-mc1.20.1" in jars and "embeddium" in jars
+            assert ".zip" not in adb("ls",instance+"/shaderpacks")
+            print("Verified standalone Oculus and Embeddium without a shader pack",flush=True)
         if mode == "pickforge":
             assert "cloth-config-15.0.166-forge.jar" in adb("ls",instance+"/mods")
         adb("input","keyevent","BACK")

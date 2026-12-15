@@ -212,7 +212,9 @@ def join(pid,n):
         time.sleep(2)
         controls_visible(True,playing=True)
         capture("resumed")
-    adb("input","swipe","205","525","205","444","1400")
+    # Random spawn points may be at a cliff. Inspect the camera without walking off.
+    if not mode.startswith("pick"):
+        adb("input","swipe","205","525","205","444","1400")
     time.sleep(2)
     adb("input","swipe","515","370","754","387","550")
     time.sleep(3)
