@@ -28,7 +28,7 @@ if [[ "$MODE" == upgrade ]]; then
   bash host/check-upgrade.sh
   exit 0
 fi
-adb install Cheems-Launcher-cheems.37.apk
+adb install Cheems-Launcher-cheems.37.1.apk
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -135,7 +135,7 @@ for test_case in ${MODE//_/ }; do
     timeout 15s adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
     timeout 18s adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
     timeout 18s adb logcat -d -b crash | grep -E "Fatal signal|Abort message|libjvm.so" | cut -c1-180 | tail -15 || true
-    if [[ "$test_case" == b1.7.3 || "$test_case" == 1.0 || "$test_case" == a1.2.6 ]]; then
+    if [[ "$test_case" == historicdownload || "$test_case" == b1.7.3 || "$test_case" == 1.0 || "$test_case" == a1.2.6 ]]; then
       adb shell "tail -200 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:|at (net.minecraft|org.lwjgl|java[.])' | head -35 || true
     fi
     echo "Failed Android check $test_case"
