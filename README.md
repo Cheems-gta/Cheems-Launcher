@@ -1,10 +1,12 @@
-# Cheems Launcher · cheems.38.2 安卓测试版
+# Cheems Launcher · cheems.39 安卓测试版
 
-[下载 cheems.38.2 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/Cheems-Launcher-cheems.38.2.apk) · [测试记录](TEST-REPORT-38.md)
+[下载 cheems.39 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39/Cheems-Launcher-cheems.39.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+
+[上一版 cheems.38.2 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/Cheems-Launcher-cheems.38.2.apk) · [上一版记录](TEST-REPORT-38.md)
 
 在「安装组件 → 加载器」分别选择「Mod 加载器」和「光影加载器」。「Mod」管理前置组件，「光影」选光影包。只装加载器可不添加任何 Mod。启动时显示当前步骤和等待时间，等待画面期间按系统返回键可查看状态。ARM64 手机上的持续黑屏仍待验证。
 
-cheems.37.1 和 cheems.38 可在「设置 → 检查更新」中升级。游戏列表按发布时间从新到旧显示，输入 `1.21.` 可查找同系列新版。在「设置 → 管理与卸载 Mod」可停用、启用或卸载单个 Mod。
+cheems.37.1 至 cheems.38.2 可在「设置 → 检查更新」中升级。游戏列表按发布时间从新到旧显示，输入 `1.21.` 可查找同系列新版。在「设置 → 管理与卸载 Mod」可停用、启用或卸载单个 Mod。
 
 [上一版 cheems.37.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk) · [测试记录](TEST-REPORT-37.md)
 
@@ -14,7 +16,7 @@ cheems.37.1 和 cheems.38 可在「设置 → 检查更新」中升级。游戏�
 
 本次固定了 933 份 Mojang 版本清单，包含 104 个正式版、768 个快照及预发布条目、26 个 Beta 和 35 个 Alpha。874 个条目接入实验启动路径，另 59 个只开放文件下载。界面、文件检查和游戏运行分别记录。请保留存档备份，避免用其他版本直接覆盖世界。
 
-在支持模组的版本中，在「加载器」点原版或加载器卡片选择版本。「Mod」只列前置组件，「光影」单独选择引擎和光影包。可在底部「安装清单」查看将要添加的文件，然后点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
+在支持模组的版本中，在「加载器」点原版或加载器卡片选择版本。「光影加载器」按名称合并可用平台。「Mod」只列前置组件，「光影」选择光影包。可在底部「安装清单」查看将要添加的文件，然后点「下载游戏」。已安装的版本也可从这里切换。游戏和加载器组件校验完成后保存选择，Forge 系列首次启动还需处理客户端文件。
 
 [上一版 cheems.34 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-34/Cheems-Launcher-cheems.34.apk) · [安装选项及实测报告](TEST-REPORT-34.md) · [预发布与源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-34)
 
@@ -35,9 +37,9 @@ cheems.37.1 和 cheems.38 可在「设置 → 检查更新」中升级。游戏�
 
 1. 请仅使用已获得许可的 Java 版游戏。在「版本 → 游戏下载」下载所需文件，点「开始游戏」后创建或选择本地昵称即可离线单人游玩。也可在首页先点「离线登录」。本地档案无须微软登录，不提供所有权证明或在线会话。多人入口由游戏管理，离线聊天保持关闭。正版服务器及 Realms 需要微软登录和相应账号权限。首次使用加载器请先联网准备。微软登录、已验证账号的离线身份、官方限时试玩分别保留。不同的本地昵称各有固定玩家 ID，重进世界请选原昵称、版本与加载器。
 2. 「版本」可切换已安装列表和游戏下载。下载中心只提供 Mod 和光影。首页底部保留版本和开始游戏。所有版本均在本机校验客户端、依赖和资源。下载列表推荐 1.21.1。1.21.6 到 1.21.11 放在列表末尾并标注图形兼容测试，部分驱动无法正确显示主菜单。使用 Java 21 运行原本要求 Java 17 的版本属于兼容性测试。
-3. 首页可切换原版、Fabric、Quilt 和适用版本的 Forge、NeoForge。加载器选择按版本保存，存档和模组目录各自隔离。打开「本地 Mod」，选加载器，首次联网准备后可以离线导入或卸载可信的 JAR。按安装器发布情况提供 22 个游戏版本的 86 份 Forge 配置和 18 个游戏版本的 70 份 NeoForge 配置，尚未全部完成进游戏测试。首次使用会下载依赖并在本机生成客户端，请预留时间和空间。实测范围以本版报告为准。测试安装包与 .24 至 .32.1 分开安装，不会自动迁移旧数据。
+3. 首页可切换原版、Fabric、Legacy Fabric、Quilt 和适用版本的 Forge、NeoForge。加载器选择按版本保存，存档和模组目录各自隔离。打开「本地 Mod」，选加载器，首次联网准备后可以离线导入或卸载可信的 JAR。按安装器发布情况提供 22 个游戏版本的 86 份 Forge 配置和 18 个游戏版本的 70 份 NeoForge 配置，尚未全部完成进游戏测试。首次使用会下载依赖并在本机生成客户端，请预留时间和空间。实测范围以本版报告为准。测试安装包与 .24 至 .32.1 分开安装，不会自动迁移旧数据。
 
-4. 下载中心的光影 ZIP 经长度和 SHA-512 校验后保存到所选加载器实例的 shaderpacks 文件夹。在「管理光影」可导入、选择、关闭、删除光影包。提供 65 组 Iris 或 Oculus 安装清单。使用 Forge 时也可通过「导入 JAR」手动导入适配该 Forge 版本的 OptiFine，避免与 Oculus、Embeddium、Rubidium 同开。未打包 OptiFine。原版不读取这些实例的 Mod 和光影。
+4. 下载中心的光影 ZIP 经长度和 SHA-512 校验后保存到所选加载器实例的 shaderpacks 文件夹。在「管理光影」可导入、选择、关闭、删除光影包。提供 80 组 Iris 或 Oculus 安装清单。使用 Forge 时也可通过「导入 JAR」手动导入适配该 Forge 版本的 OptiFine，避免与 Oculus、Embeddium、Rubidium 同开。未打包 OptiFine。原版不读取这些实例的 Mod 和光影。
 
 ## Cheems 经典按键
 

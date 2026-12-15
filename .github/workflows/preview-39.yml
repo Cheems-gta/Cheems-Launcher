@@ -1,0 +1,54 @@
+name: Cheems 39 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-39.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-39]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=ff216a264060856fe94e871b88d3c1692ff12e60
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49676333653" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16943093673/zip" > verified.zip
+          echo 'c995c0b5db6e4ce46687aac9d9b6c6b7fbd49215a135ef3f78534b6a08e0563e  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.json
+          echo "3259fd42997f91bf5ec40a5620bcb0bab6835272e368d308f4a98e5e2d3b3bad  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1404'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-39 -R "$GITHUB_REPOSITORY" --target ff216a264060856fe94e871b88d3c1692ff12e60 --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.39 · 加载器与版本兼容测试' \
+            --notes '在「版本 → 游戏下载 → 安装组件」中，光影加载器按名称合并。可选择 Iris 或 Oculus 自动安装，部分 Forge 版本支持从官网获取并导入 OptiFine 文件。安装清单会列出所需依赖。
+
+          新旧版加载器属于实验性适配。请先备份存档。手机实机和全部游戏版本的运行效果仍待验证。
+
+          [版本范围和测试截图](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-39.md)' \
+            Cheems-Launcher-cheems.39.apk SHA256SUMS checked/cheems.39-source.tar.gz
