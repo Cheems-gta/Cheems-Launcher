@@ -5,6 +5,7 @@
 #include <android/log.h>
 #include <dlfcn.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <limits.h>
 #include <errno.h>
 #include <sys/stat.h>
@@ -43,8 +44,21 @@ static bool bind_surface(void *handle, bool current) {
     return window->make_current(window->display, surface, surface, context) == EGL_TRUE;
 }
 
+// The render thread may belong to HotSpot and must not call Android JNI
+// through its own JNIEnv. Publish only successful EGL presentations.
+static atomic_int presented;
+JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_loaderFrames(
+        JNIEnv *env, jclass type) {
+    (void)env;
+    (void)type;
+    return atomic_load_explicit(&presented, memory_order_relaxed);
+}
+
 static bool swap_surface(void *handle) {
-    return cheems_window_swap(handle);
+    bool ok = cheems_window_swap(handle);
+    if (ok && atomic_load_explicit(&presented, memory_order_relaxed) < 2)
+        atomic_fetch_add_explicit(&presented, 1, memory_order_relaxed);
+    return ok;
 }
 
 static void set_interval(void *handle, int interval) {
@@ -289,6 +303,10 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         else (*env)->ExceptionClear(env);
         result = -16;
     }
+    // Non-daemon loader threads may outlive an exception in main(). Notify
+    // the host before waiting for them, keeping the EGL surface alive.
+    if (startup->loader > 0 && result == -16 && !entry_check)
+        record_stage(android, startup, 13);
     (*vm)->DestroyJavaVM(vm);
     return result;
 }
@@ -368,7 +386,14 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 startup.width = target.width;
                 startup.height = target.height;
                 attach(&target);
-                result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                atomic_store(&presented, 0);
+                // Window initialization briefly made the context current on this
+                // thread. A loader may create GLFW on another render thread.
+                if (startup.loader > 0 && !bind_surface(&window, false)) {
+                    result = -40;
+                } else {
+                    result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                }
                 attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);

@@ -203,6 +203,9 @@ public final class CheemsActivity extends FlutterActivity {
                     || !file.getPath().endsWith(".jar") || jar.contains(":")) throw new LaunchFailure("依赖库文件或路径无效");
         }
         Files.createDirectories(instance.toPath());
+        // A new loader-only instance must have the same directory layout as an
+        // instance which had its last Mod removed. Never create placeholder JARs.
+        if (entry > 0) ModLibrary.prepareInstanceMods(root, version, loader);
         String log = call.argument("logging");
         String option = "";
         if (log != null) {

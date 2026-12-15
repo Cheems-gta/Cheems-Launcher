@@ -28,6 +28,16 @@ public class ModLibraryCheck {
         }
         assert !ModLibrary.supportsGame("../1.21.1");
         assert !ModLibrary.supportsGame("1.21.12");
+        for (String type : List.of("fabric","quilt","forge","neoforge")) {
+            Path folder = ModLibrary.prepareInstanceMods(root.toFile(), "1.21.1", type).toPath();
+            assert folder.equals(root.resolve("instances/1.21.1-" + type + "/mods"));
+            try (var entries = Files.list(folder)) { assert entries.findAny().isEmpty(); }
+            Files.writeString(folder.resolve("keep.jar.disabled"), "disabled");
+            ModLibrary.prepareInstanceMods(root.toFile(), "1.21.1", type);
+            assert Files.readString(folder.resolve("keep.jar.disabled")).equals("disabled");
+            ModLibrary.handle(root.toFile(), "remove", Map.of("game","1.21.1","name",type+"/keep.jar.disabled"));
+            assert ModLibrary.prepareInstanceMods(root.toFile(), "1.21.1", type).isDirectory();
+        }
         var target = Map.<String,Object>of("game", "1.21.1");
         var files = Map.<String,Object>of("game", "1.21.1", "loader", "fabric", "files", List.of(source.toString()));
         assert ModLibrary.handle(root.toFile(), "import", files).equals(1);

@@ -298,6 +298,13 @@ final class ModLibrary {
         }
     }
 
+    static File prepareInstanceMods(File root, String game, String loader) throws IOException {
+        if (entry(game, loader) <= 0) throw new IOException("不支持的加载器实例");
+        File mods = modDirectory(root, game, loader);
+        Files.createDirectories(mods.toPath());
+        return mods;
+    }
+
     private static File modDirectory(File root, String game, String loader) throws IOException {
         String path = entry(game, loader) > 0
                 ? "instances/" + game + "-" + loader + "/mods" : "mod-library/" + game + "/" + loader;

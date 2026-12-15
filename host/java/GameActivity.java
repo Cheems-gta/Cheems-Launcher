@@ -17,7 +17,11 @@ public final class GameActivity extends Activity {
     private GameControls controls;
     private boolean started;
     private boolean completed;
-    private int stage;
+    private volatile int stage;
+    private volatile boolean bridgeLoaded;
+    private android.widget.TextView loading;
+    private android.app.AlertDialog stopDialog;
+    private static native int loaderFrames();
     private long startedAt;
     private String workingDirectory;
     private int heapMiB, javaMajor;
@@ -39,6 +43,7 @@ public final class GameActivity extends Activity {
                 }
             }
         }
+        if (value == 13) complete(-16);
     }
 
     static File runtimeFolder(File files) {
@@ -84,10 +89,65 @@ public final class GameActivity extends Activity {
             }
 
             @Override public void surfaceDestroyed(SurfaceHolder holder) {
-                if (controls != null && !completed) GameControls.send(6, 0, 0, 0);
+                if (bridgeLoaded && !completed) GameControls.send(6, 0, 0, 0);
             }
         });
         setContentView(layer);
+    }
+
+    private void showLoader(FrameLayout layer, SurfaceView game, String layout, int loader) {
+        long begin = android.os.SystemClock.elapsedRealtime();
+        String id = new File(workingDirectory).getName();
+        String name = loader == 1 ? "Fabric" : loader == 2 ? "Quilt" :
+                id.endsWith("-neoforge") ? "NeoForge" : "Forge";
+        var label = new android.widget.TextView(this);
+        loading = label;
+        label.setGravity(android.view.Gravity.CENTER);
+        label.setBackgroundColor(0xe6204039);
+        label.setTextColor(0xfff3fbf5);
+        label.setTextSize(16);
+        label.setPadding(32,22,32,22);
+        layer.addView(label, new FrameLayout.LayoutParams(-2,-2,android.view.Gravity.CENTER));
+        label.post(new Runnable() {
+            @Override public void run() {
+                if (isDestroyed() || isFinishing() || completed || loading != label) return;
+                // GLFW may swap a single blank buffer when creating a window.
+                if (bridgeLoaded && loaderFrames() >= 2) {
+                    hideLoader();
+                    controls = new GameControls(GameActivity.this, layer, game, layout, workingDirectory);
+                    return;
+                }
+                long seconds = (android.os.SystemClock.elapsedRealtime() - begin) / 1000;
+                String task = stage == 5 || stage == 6 ? "等待游戏画面" : GameExitReport.stage(stage);
+                String detail = seconds >= 60 ? "\n长时间无画面？点这里查看启动状态" :
+                        loader >= 3 ? "\n首次启动需要处理客户端文件" : "";
+                label.setText(name + " · " + task + " · " + seconds + " 秒" + detail);
+                if (seconds >= 60 && !label.hasOnClickListeners())
+                    label.setOnClickListener(v -> checkLoader());
+                label.postDelayed(this, 250);
+            }
+        });
+    }
+
+    private void hideLoader() {
+        if (stopDialog != null) { stopDialog.dismiss(); stopDialog = null; }
+        if (loading != null) {
+            if (loading.getParent() instanceof FrameLayout parent) parent.removeView(loading);
+            loading = null;
+        }
+    }
+
+    private void checkLoader() {
+        if (loading == null || completed || (stopDialog != null && stopDialog.isShowing())) return;
+        String hint = GameExitReport.logHint(new File(workingDirectory), startedAt);
+        stopDialog = new android.app.AlertDialog.Builder(this)
+            .setTitle("游戏尚未显示画面")
+            .setMessage(GameExitReport.stage(stage) + " · Java 堆上限 " + heapMiB + " MiB" + hint
+                + "\n可继续等待，或返回后在设置中切换图形兼容模式。")
+            .setNegativeButton("继续等待", null)
+            .setPositiveButton("停止并返回", (dialog, which) -> {
+                if (loading != null && (!bridgeLoaded || loaderFrames() < 2)) finishNormally();
+            }).show();
     }
 
     private void startGame(Surface surface, String workingDirectory, FrameLayout layer,
@@ -101,6 +161,7 @@ public final class GameActivity extends Activity {
         File directory = runtimeFolder(getFilesDir(), javaMajor);
         boolean modern = getIntent().getBooleanExtra("modernGraphics", false);
         int loader = getIntent().getIntExtra("loader", 0);
+        if (loader > 0) showLoader(layer, game, layout, loader);
         new Thread(() -> {
             int result;
             recordStage(1);
@@ -122,7 +183,8 @@ public final class GameActivity extends Activity {
             }
             try {
                 System.load(new File(directory, "libcheemsprobe.so").getAbsolutePath());
-                runOnUiThread(() -> {
+                bridgeLoaded = true;
+                if (loader <= 0) runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) controls = new GameControls(this, layer, game, layout, workingDirectory);
                 });
                 if (!surface.isValid()) {
@@ -144,12 +206,16 @@ public final class GameActivity extends Activity {
         String hint = outcome == 0 || workingDirectory == null ? "" :
                 GameExitReport.logHint(new File(workingDirectory), startedAt);
         runOnUiThread(() -> {
+            if (completed) return;
             completed = true;
+            hideLoader();
             if (isFinishing() || isDestroyed()) return;
             if (outcome == 0) {
                 finishNormally();
             } else {
                 String detail = switch (outcome) {
+                    case -40 -> "无法将图形窗口交给游戏渲染线程";
+                    case -16 -> "Java 客户端启动异常，请检查加载器与模组版本";
                     case -39 -> "旧版字体组件加载失败，请检查运行包";
                     case -11, -12, -13, -14, -22, -30 -> "Java " + javaMajor + " 运行环境初始化失败";
                     case -37 -> "Java 25 的 C++ 运行库无法加载";
@@ -176,6 +242,7 @@ public final class GameActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (loading != null && !completed) { checkLoader(); return; }
         if (controls != null && started && !completed) {
             GameControls.send(0, 256, 1, 0);
             GameControls.send(0, 256, 0, 0);
@@ -190,6 +257,7 @@ public final class GameActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        hideLoader();
         if (controls != null) controls.detach();
         super.onDestroy();
         // HotSpot runs once in this private process. Relaunches get a fresh process.
