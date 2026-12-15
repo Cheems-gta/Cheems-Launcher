@@ -232,6 +232,13 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     jint option_count = 0;
     while (options[option_count].optionString) option_count++;
     char libraries[PATH_MAX + 64];
+    char legacy_width[64], legacy_height[64];
+    if (startup->loader == -1) {
+        snprintf(legacy_width,sizeof(legacy_width),"-Dcheems.surface.width=%d",startup->width);
+        snprintf(legacy_height,sizeof(legacy_height),"-Dcheems.surface.height=%d",startup->height);
+        options[option_count++].optionString = legacy_width;
+        options[option_count++].optionString = legacy_height;
+    }
     if (startup->loader >= 3) {
         snprintf(libraries, sizeof(libraries), "-DlibraryDirectory=%s/../../libraries", working);
         options[option_count++].optionString = libraries;

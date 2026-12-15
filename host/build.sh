@@ -6,6 +6,8 @@ flutter create --platforms=android --org win.cheems --project-name standalone --
 cp -r cheems_ui/{lib,assets} "$project/"
 cp cheems_ui/pubspec.{yaml,lock} "$project/"
 main="$project/android/app/src/main"
+mkdir -p "$main/res/xml"
+cp host/update_paths.xml "$main/res/xml/"
 cp host/AndroidManifest.xml "$main/AndroidManifest.xml"
 mkdir -p "$main/java/win/cheems/independent" "$main/assets/runtime"
 cp host/java/*.java "$main/java/win/cheems/independent/"
@@ -21,8 +23,8 @@ import sys
 from pathlib import Path
 app = Path(sys.argv[1]) / "android/app/build.gradle.kts"
 s = app.read_text().replace("minSdk = flutter.minSdkVersion", "minSdk = 26").replace(
-    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.launcher.autonomous.v37"')
-assert 'applicationId = "win.cheems.launcher.autonomous.v37"' in s
+    'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.launcher.autonomous.stable"')
+assert 'applicationId = "win.cheems.launcher.autonomous.stable"' in s
 assert 'minSdk = 26' in s
 s += '\ndependencies { implementation("com.google.protobuf:protobuf-javalite:4.33.5") }\n'
 s += """
@@ -51,6 +53,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.7.0-cheems.37 --build-number 1397 \
+  --build-name 1.3.7.0-cheems.37 --build-number 1398 \
   --dart-define=BUILD_SHA="${GITHUB_SHA:-local}" --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"

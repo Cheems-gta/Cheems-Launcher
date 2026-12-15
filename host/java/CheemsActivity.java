@@ -66,6 +66,27 @@ public final class CheemsActivity extends FlutterActivity {
         var messenger = engine.getDartExecutor().getBinaryMessenger();
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
+                case "updateVersion":
+                    try { result.success(AppUpdate.version(AppUpdate.current(this))); }
+                    catch (Exception error) { result.error("version", "无法确认当前版本", null); }
+                    break;
+                case "installUpdate":
+                    worker.execute(() -> {
+                        try {
+                            File apk = AppUpdate.check(this,call.argument("code"), call.argument("sha256"));
+                            runOnUiThread(() -> {
+                                try {
+                                    if (isFinishing() || isDestroyed()) throw new IllegalStateException();
+                                    result.success(AppUpdate.open(this,apk));
+                                } catch (Exception error) {
+                                    result.error("installer","无法打开安卓安装程序，请检查系统安装权限。",null);
+                                }
+                            });
+                        } catch (Exception error) {
+                            result.error("integrity","安装包校验未通过，请重新检查更新。",null);
+                        }
+                    });
+                    break;
                 case "gameRunning": {
                     ActivityManager manager = getSystemService(ActivityManager.class);
                     var processes = manager == null ? null : manager.getRunningAppProcesses();

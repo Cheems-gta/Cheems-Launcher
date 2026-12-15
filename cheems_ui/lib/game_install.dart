@@ -80,6 +80,12 @@ class AndroidGamePlan {
     final files = <String,GameFile>{};
     final legacy = legacyWindowGames.contains(json['id']);
     if (legacy) {
+      // LWJGLX uses StringUtils for keyboard and mouse button names.
+      if (!libraries.any((l)=>l['name'].toString().startsWith('org.apache.commons:commons-lang3:'))) {
+        const path='libraries/org/apache/commons/commons-lang3/3.5/commons-lang3-3.5.jar';
+        files[path]=GameFile(path,Uri.parse('https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.5/commons-lang3-3.5.jar'),
+            '6c6c702c89bfff3cd9e80b04d668c5e190d588c6',479881);
+      }
       for (final binding in compatibilityLibraries.entries) {
         if (!binding.key.startsWith('org.lwjgl:')) continue;
         final path = 'libraries/${binding.value['path']}';

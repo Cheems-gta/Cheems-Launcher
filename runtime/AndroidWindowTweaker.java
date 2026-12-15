@@ -35,7 +35,12 @@ public final class AndroidWindowTweaker extends VanillaTweaker {
                 }
                 if (!frame) continue;
                 for (AbstractInsnNode insn : code.toArray()) {
-                    if (insn.getOpcode() == Opcodes.NEW && desktop(((TypeInsnNode)insn).desc)) {
+                    if (insn.getOpcode() == Opcodes.SIPUSH) {
+                        // The old clients otherwise draw only the lower left of the Surface.
+                        IntInsnNode value = (IntInsnNode)insn;
+                        if (value.operand == 854) value.operand = Integer.getInteger("cheems.surface.width",854);
+                        if (value.operand == 480) value.operand = Integer.getInteger("cheems.surface.height",480);
+                    } else if (insn.getOpcode() == Opcodes.NEW && desktop(((TypeInsnNode)insn).desc)) {
                         code.set(insn,new InsnNode(Opcodes.ACONST_NULL));
                     } else if (insn instanceof MethodInsnNode) {
                         MethodInsnNode call = (MethodInsnNode)insn;

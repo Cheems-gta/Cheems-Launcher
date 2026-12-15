@@ -1,0 +1,160 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'build_info.dart';
+
+const _feed = 'https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json';
+const _channel = MethodChannel('win.cheems/game');
+
+class AndroidUpdate {
+  final int code, size;
+  final String version, digest;
+  const AndroidUpdate._(this.code,this.version,this.size,this.digest);
+  Uri get url {
+    final number=version.substring('cheems.'.length);
+    return Uri.parse('https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-$number/Cheems-Launcher-$version.apk');
+  }
+  factory AndroidUpdate.parse(String raw) {
+    final data=jsonDecode(raw);
+    if (data is! Map || data['code'] is! int || data['size'] is! int ||
+        data['version'] is! String || data['sha256'] is! String ||
+        data['code']<1 || data['size']<1 || data['size']>1024*1024*1024 ||
+        !RegExp(r'^cheems[.][0-9]{1,6}([.][0-9]{1,4})?$').hasMatch(data['version']) ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(data['sha256'])) {
+      throw const FormatException('更新清单无效');
+    }
+    return AndroidUpdate._(data['code'],data['version'],data['size'],data['sha256']);
+  }
+  Future<bool> valid(File apk) async => await apk.exists() && await apk.length()==size &&
+      (await sha256.bind(apk.openRead()).first).toString()==digest;
+
+  Future<void> save(File apk,Stream<List<int>> stream,ValueChanged<double> progress) async {
+    final part=File('${apk.path}.part');
+    await part.parent.create(recursive:true);
+    try {
+      final out=await part.open(mode:FileMode.write);
+      try {
+        var received=0;
+        var last=-1;
+        await for (final chunk in stream.timeout(const Duration(seconds:45))) {
+          received+=chunk.length;
+          if (received>size) throw const FormatException('文件长度异常');
+          await out.writeFrom(chunk);
+          final percent=received*100~/size;
+          if (percent!=last) { last=percent; progress(received/size); }
+        }
+      } finally { await out.close(); }
+      if (!await valid(part)) throw const FormatException('安装包不完整或校验失败');
+      await part.rename(apk.path);
+    } finally { if (await part.exists()) await part.delete(); }
+  }
+}
+
+Future<HttpClientResponse> _get(HttpClient client, Uri uri) async {
+  for (int i=0;i<5;i++) {
+    if (uri.scheme!='https' || uri.port!=443 || uri.userInfo.isNotEmpty ||
+        !const {'raw.githubusercontent.com','github.com','release-assets.githubusercontent.com',
+          'objects.githubusercontent.com'}.contains(uri.host)) {
+      throw const FormatException('更新来源无效');
+    }
+    final req=await client.getUrl(uri).timeout(const Duration(seconds:25));
+    req.followRedirects=false;
+    req.headers.set('Cache-Control','no-cache');
+    final res=await req.close().timeout(const Duration(seconds:30));
+    if (res.statusCode==200) return res;
+    final location=res.headers.value(HttpHeaders.locationHeader);
+    if (!res.isRedirect || location==null) throw HttpException('HTTP ${res.statusCode}');
+    await res.drain<void>().timeout(const Duration(seconds:20));
+    uri=uri.resolve(location);
+  }
+  throw const FormatException('更新地址重定向过多');
+}
+
+class UpdatePage extends StatefulWidget {
+  const UpdatePage({super.key});
+  @override
+  State<UpdatePage> createState()=>_UpdatePageState();
+}
+
+class _UpdatePageState extends State<UpdatePage> {
+  final client=HttpClient();
+  bool busy=true;
+  AndroidUpdate? latest;
+  String status='正在检查更新…', action='重新检查';
+  double? progress;
+  @override
+  void initState(){super.initState();run();}
+  @override
+  void dispose(){client.close(force:true);super.dispose();}
+  Future<void> run() async {
+    setState((){busy=true;progress=null;});
+    try {
+      final next=latest;
+      final cache=File('${(await getTemporaryDirectory()).path}/cheems-updates/update.apk');
+      if (next==null) {
+        final code=await _channel.invokeMethod<int>('updateVersion');
+        if (code==null) throw const FormatException('无法确认版本');
+        final response=await _get(client,Uri.parse(_feed));
+        final bytes=<int>[];
+        await for (final chunk in response.timeout(const Duration(seconds:20))) {
+          if (bytes.length+chunk.length>8192) throw const FormatException('更新清单过大');
+          bytes.addAll(chunk);
+        }
+        final update=AndroidUpdate.parse(utf8.decode(bytes));
+        if (update.code<=code) {
+          status='当前已是最新版本';
+          if (await cache.exists()) await cache.delete();
+        } else {
+          latest=update;
+          status='发现 ${update.version} · ${(update.size/1048576).toStringAsFixed(1)} MiB';
+          action=await update.valid(cache)?'继续安装':'下载并更新';
+        }
+      } else {
+        if (await _channel.invokeMethod<bool>('gameRunning')!=false) {
+          status='请先退出游戏并保存世界，再更新启动器。';
+          return;
+        }
+        if (!await next.valid(cache)) {
+          if (!mounted) return;
+          setState((){status='正在下载 ${next.version}';progress=0;});
+          await next.save(cache,await _get(client,next.url),(value){
+            if(mounted) setState(()=>progress=value);
+          });
+        }
+        if (!mounted) return;
+        setState((){status='校验安装包和签名…';progress=null;});
+        final result=await _channel.invokeMethod<String>('installUpdate',{'code':next.code,'sha256':next.digest});
+        action='继续安装';
+        status=result=='permission'?'安卓需要确认安装权限。返回这里后点「继续安装」。':'请在安卓安装窗口确认更新。';
+      }
+    } on PlatformException catch(e) {
+      status=e.message??'无法更新';
+      if (e.code=='integrity') {latest=null; action='重新检查';}
+    } on FormatException catch(e) {
+      status=e.message;
+    } catch (_) {
+      status='更新连接中断或文件写入失败，请检查网络和剩余空间后重试。';
+    } finally {
+      if(mounted) setState((){busy=false;progress=null;});
+    }
+  }
+  @override
+  Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('启动器更新')),
+    body:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(
+      mainAxisSize:MainAxisSize.min,children:[
+        Text('Cheems Launcher · $launcherVersion',style:Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height:14),Text(status,textAlign:TextAlign.center),
+        if (busy) ...[const SizedBox(height:10),SizedBox(width:280,child:LinearProgressIndicator(value:progress)),
+          if (progress!=null) Text('${(progress!*100).floor()}%')],
+        const SizedBox(height:12),
+        const Text('只更新启动器，保留游戏、存档、Mod 和光影。',textAlign:TextAlign.center),
+        const SizedBox(height:16),
+        if (!busy) FilledButton.icon(onPressed:run,icon:const Icon(Icons.system_update),label:Text(action)),
+        if (progress!=null) TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消下载')),
+      ]))));
+}

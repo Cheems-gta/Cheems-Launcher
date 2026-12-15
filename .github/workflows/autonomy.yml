@@ -46,7 +46,7 @@ jobs:
         working-directory: cheems_ui
         run: |
           flutter pub get
-          flutter test --reporter expanded test/{version_storage,historical_assets,autonomy,download_center,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads,version_details,component_picker}_test.dart
+          flutter test --reporter expanded test/{app_update,version_storage,historical_assets,autonomy,download_center,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads,version_details,component_picker}_test.dart
       - name: Compile native bridges and standalone Android app
         env:
           CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
@@ -60,7 +60,7 @@ jobs:
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
-          grep -F "package: name='win.cheems.launcher.autonomous.v37'" output/badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable'" output/badging.txt
           grep -F "versionName='1.3.7.0-cheems.37'" output/badging.txt
           python3 host/check-icon.py "$apk" output/badging.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > output/merged-manifest.xml

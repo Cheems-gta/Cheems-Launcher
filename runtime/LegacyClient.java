@@ -8,6 +8,9 @@ import java.util.regex.Pattern;
 /** LaunchWrapper 1.5/1.6 expects its defining loader to expose getURLs(). */
 public final class LegacyClient {
     public static void main(String[] args) throws Exception {
+        // Pre-Log4j clients otherwise exit without any error detail. This
+        // historical path is given no Microsoft credentials by the host.
+        System.setErr(new java.io.PrintStream(new File("cheems-legacy.log"), "UTF-8"));
         String[] paths = System.getProperty("java.class.path").split(Pattern.quote(File.pathSeparator));
         URL[] urls = new URL[paths.length];
         for (int i = 0; i < paths.length; ++i) urls[i] = new File(paths[i]).toURI().toURL();

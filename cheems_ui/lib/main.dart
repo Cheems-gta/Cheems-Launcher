@@ -1,3 +1,4 @@
+import 'app_update.dart';
 import 'version_actions.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
@@ -481,6 +482,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Divider(),
     const Text('关于 Cheems Launcher', style: TextStyle(fontSize: 20)), const SizedBox(height: 8),
     ListTile(title: const Text('构建版本'), subtitle: Text('$launcherVersion · $shortBuildSha')),
+    ListTile(leading:const Icon(Icons.system_update),title:const Text('检查更新'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage()))),
     ListTile(title: const Text('当前屏幕方向'), subtitle: Text(MediaQuery.orientationOf(context) == Orientation.landscape ? '横屏' : '竖屏（系统未应用横屏请求）')),
     const ListTile(title: Text('游戏运行环境'), subtitle: Text('Cheems Android · Java 21 / 25 · 自动分配内存')),
     if (selected != null && standaloneVersions.contains(selected!.id)) GameStartSettings(key:ValueKey(selected!.id),version:selected!.id),
