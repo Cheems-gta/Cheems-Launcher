@@ -26,6 +26,8 @@ try:
             if "文件已校验，仅下载" in xml and "安装组件 · "+game in xml: break
             if "失败" in xml: raise RuntimeError("download failed "+game)
         else: raise RuntimeError("timeout "+game)
+        assert "重新校验" in xml and "开始游戏" not in xml
+        assert not adb("pidof",pkg+":game")
         capture("verified-"+game)
         adb('input','keyevent','BACK')
         wait_ui("游戏下载 (104)")
