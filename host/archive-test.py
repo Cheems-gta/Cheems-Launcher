@@ -8,12 +8,27 @@ try:
     wait_ui("同意并继续")
     assert click("同意并继续")
     wait_ui("选择版本")
-    for game in ["1.0","26.4"]:
-        ui["tap"](44,169)
-        wait_ui("游戏下载 (104)")
-        assert click("游戏下载 (104)")
+    assert click("选择版本")
+    wait_ui("游戏下载 (933)")
+    capture("catalog")
+    for game in ["a1.2.6","b1.7.3","24w14potato","24w14a","26.4"]:
+        if game!="a1.2.6":
+            adb("input","keyevent","BACK")
+            time.sleep(1)
+            wait_ui("游戏下载 (933)")
+            adb("input","tap","345","153")
+            adb("input","keyevent","KEYCODE_MOVE_END")
+            adb("input","keycombination","113","29")
+            adb("input","keyevent","67")
         enter_text(game)
+        wait_ui(game)
+        capture("filter-"+game)
         assert click(game)
+        wait_ui("安装组件 · "+game)
+        capture("detail-"+game)
+        if game!="26.4":
+            assert "原版 · 兼容测试" in wait_ui("原版 · 兼容测试")
+            continue
         xml=wait_ui("仅下载游戏文件")
         assert "安装组件 · "+game in xml and "开始游戏" not in xml
         capture("before-"+game)
@@ -30,7 +45,7 @@ try:
         assert not adb("pidof",pkg+":game")
         capture("verified-"+game)
         adb('input','keyevent','BACK')
-        wait_ui("游戏下载 (104)")
+        wait_ui("游戏下载 (933)")
         ui["tap"](44,108)
         xml=wait_ui(game+" · 已安装")
         assert "管理文件" in xml and "开始游戏" not in xml

@@ -44,9 +44,9 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v36"
+pkg = "win.cheems.launcher.autonomous.v37"
 mode = os.environ["MODE"]
-version = mode if mode[0].isdigit() else "1.21.1"
+version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
@@ -314,9 +314,9 @@ def download_game(before_login=False):
     else:
         local_login()
     tap(44,169)
-    wait_ui("游戏下载 (104)")
+    wait_ui("游戏下载 (933)")
     if selection:
-        assert click("游戏下载 (104)")
+        assert click("游戏下载 (933)")
     wait_ui("推荐")
     capture("downloads")
     enter_text(version)
@@ -514,7 +514,7 @@ def run(number):
             time.sleep(1)
         if label == "开始游戏" and mode in ("fabric","quilt"):
             prepare_mod_loader()
-        if mode[0].isdigit() and label == "开始游戏":
+        if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) and label == "开始游戏":
             time.sleep(2)
             tap(44,169)  # Versions tab
             wait_ui("已安装 (")

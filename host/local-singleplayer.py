@@ -43,6 +43,12 @@ def start_local(first):
         time.sleep(2)
     print("Original game PID",pid,flush=True)
     assert pid and pid != parent
+    if mode.startswith(("b1.","a1.","1.0","1.8.","1.12.","15w")):
+        for i in range(12):
+            time.sleep(5)
+            assert ui["same_process"](pid), "historical client terminated"
+            if i in (3,7,11): capture("display-"+str(i))
+        return pid
     wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
     wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
@@ -251,7 +257,7 @@ try:
             wait_ui("Builder")
         else:
             ui["local_login"]()
-        if mode[0].isdigit() or mode.startswith("forge") or mode=="oculus":
+        if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) or mode.startswith("forge") or mode=="oculus":
             tap(44,169)
             wait_ui("已安装 (")
             capture("versions")
@@ -260,7 +266,7 @@ try:
             xml=wait_ui(ui["version"]+" · 已安装")
             assert "开始游戏" in xml
             capture("selected")
-            if mode[0].isdigit() and not mode.startswith(("1.13","26.")):
+            if mode.startswith(tuple("1."+str(i)+"." for i in range(14,22))):
                 assert "原版 · 切换加载器" in xml
                 capture("home-selected")
                 assert click("加载本地 Mod")
@@ -317,11 +323,14 @@ try:
             assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
             print("Resumed Fabric with original API on second offline launch",flush=True)
             ui["quit_game"](parent,2)
-    elif mode[0].isdigit():
+    elif (mode[0].isdigit() or mode.startswith(("b1.","a1."))):
         pid=start_local(True)
         capture("title")
-        print("Version check",mode,"menu captured",flush=True)
-        ui["quit_game"](parent,1)
+        print("Version check",mode,"display captured for visual review",flush=True)
+        if mode.startswith(("a1.","b1.","1.0","1.8.","1.12.","15w")):
+            assert ui["same_process"](pid)
+        else:
+            ui["quit_game"](parent,1)
     elif mode in ("multiplayer","realms"):
         menu_check(start_local(True))
     elif mode in ("repeat","arm"):

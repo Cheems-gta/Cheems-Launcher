@@ -19,7 +19,7 @@ try:
     xml=press('同意并继续','选择版本')
     assert '开启你的世界' not in xml and '本地 Mod' not in xml and '1.21.1' not in xml
     snapshot('empty-home')
-    press('选择版本','游戏下载 (104)')
+    press('选择版本','游戏下载 (933)')
     press('1.21.1','模组加载器')
     snapshot('loaders')
     press('Forge','Forge 加载器版本')

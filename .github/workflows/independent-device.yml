@@ -11,17 +11,17 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49451622317'
+      BUILD_RUN: '49453707747'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: d1a607f5e171c1f91d343ec41d20393e56e0dbe6
+          ref: 72218e699863949b7f01e0b33e79209ce968c340
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
           if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
           if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
           if [[ "$MODE" == pickold ]]; then versions="1.19.2 1.21.1"; fi
-          if [[ "$MODE" == [12]*.* ]]; then versions=${MODE//_/ }; fi
+          if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* ]]; then versions=${MODE//_/ }; fi
           for version in $versions; do
             dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"
           done
@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.36 -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if gh run download "$BUILD_RUN" -n Cheems-Launcher-cheems.37 -D "$RUNNER_TEMP/download-$i"; then break; fi
             if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
             sleep 15
           done
@@ -93,6 +93,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems36-${{ matrix.mode }}
+          name: cheems37-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore
