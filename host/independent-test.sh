@@ -23,7 +23,7 @@ abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "Device ABI $abi"
 if [[ "$MODE" == arm ]]; then test "$abi" = arm64-v8a; fi
 adb install Cheems-Launcher-cheems.37.apk
-pkg=win.cheems.launcher.autonomous.v37
+pkg=win.cheems.launcher.autonomous.stable
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -86,6 +86,18 @@ if [[ "$MODE" == fabric || "$MODE" == import ]]; then
   adb push "$jar" /sdcard/Download/fabric-api.jar
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/fabric-api.jar
 fi
+if [[ "$MODE" == storage ]]; then
+  (
+    cd "$RUNNER_TEMP/data"
+    for id in 1.21.1 1.21; do
+      mkdir -p "versions/$id" "instances/$id/shaderpacks"
+      touch "versions/$id/$id.jar" "versions/$id/$id.json" "instances/$id/shaderpacks/other.zip"
+    done
+    mkdir -p instances/1.21.1-fabric/{mods,saves/TestWorld}
+    touch instances/1.21.1-fabric/mods/test.jar instances/1.21.1-fabric/saves/TestWorld/session.lock
+    echo fixture > instances/1.21.1-fabric/saves/TestWorld/level.dat
+  )
+fi
 tar cf - -C "$RUNNER_TEMP/data" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
 if [[ "$MODE" == local || "$MODE" == world || "$MODE" == import ]]; then
   adb shell cmd connectivity airplane-mode enable
@@ -101,6 +113,7 @@ for test_case in ${MODE//_/ }; do
   test_script=host/independent-test.py
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
+  if [[ "$MODE" == storage ]]; then test_script=host/storage-test.py; fi
   if [[ "$MODE" == archive ]]; then test_script=host/archive-test.py; fi
   if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
@@ -117,6 +130,9 @@ for test_case in ${MODE//_/ }; do
     timeout 15s adb shell "tail -160 $base/files/instances/*/logs/latest.log" | grep -Ei 'error|exception|caused by|fail|projecte|OpenGL' | cut -c1-220 | tail -35 || true
     timeout 18s adb exec-out screencap -p > "evidence/$test_case/after-failure.png" || true
     timeout 18s adb logcat -d -b crash | grep -E "Fatal signal|Abort message|libjvm.so" | cut -c1-180 | tail -15 || true
+    if [[ "$test_case" == b1.7.3 || "$test_case" == 1.0 || "$test_case" == a1.2.6 ]]; then
+      adb shell "tail -200 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:|at (net.minecraft|org.lwjgl|java[.])' | head -35 || true
+    fi
     echo "Failed Android check $test_case"
     failed=1
   fi

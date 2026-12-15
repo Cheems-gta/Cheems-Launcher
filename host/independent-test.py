@@ -44,7 +44,7 @@ def click(label):
         return True
     return False
 
-pkg = "win.cheems.launcher.autonomous.v37"
+pkg = "win.cheems.launcher.autonomous.stable"
 mode = os.environ["MODE"]
 version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
 if mode in ("forge","oculus"): version="1.20.1"

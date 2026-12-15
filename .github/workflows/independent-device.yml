@@ -11,17 +11,17 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[legacy-window]') && '["b1.7.3","a1.2.6","1.0","historicdownload"]' || contains(github.event.head_commit.message, '[old-download]') && '["historicdownload"]' || contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[management]') && '["storage","a1.2.6","b1.7.3","1.0","pickvanilla"]' || contains(github.event.head_commit.message, '[legacy-window]') && '["b1.7.3","a1.2.6","1.0","historicdownload"]' || contains(github.event.head_commit.message, '[old-download]') && '["historicdownload"]' || contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
     env:
       MODE: ${{ matrix.mode }}
-      BUILD_RUN: '49455691991'
+      BUILD_RUN: '49506838159'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: b6bf00b6126a96444ff423b094481d2867bf311d
+          ref: 4655b6a61e1c2f3811a6cf6e2051aa9cc1852a6a
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
       - name: Stage verified game files for offline cases only
         working-directory: app/cheems_ui
         run: |
-          if [[ "$MODE" == historicdownload || "$MODE" == archive || "$MODE" == layout || "$MODE" == download || "$MODE" == fresh || "$MODE" == pickfabric ]]; then exit 0; fi
+          if [[ "$MODE" == storage || "$MODE" == historicdownload || "$MODE" == archive || "$MODE" == layout || "$MODE" == download || "$MODE" == fresh || "$MODE" == pickfabric ]]; then exit 0; fi
           flutter pub get
           versions=1.21.1
           if [[ "$MODE" == forge || "$MODE" == oculus ]]; then versions=1.20.1; fi
