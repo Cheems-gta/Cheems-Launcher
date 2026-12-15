@@ -80,7 +80,7 @@ def start_local(first):
     if mode=="forge21":
         assert "forge" in adb("cat",log).lower()
         capture("loader-title")
-    if mode in ("iris","oculus"):
+    if mode in ("iris","oculus","pickrender","pickrenderforge"):
         for line in adb("cat",log).splitlines():
             if any(t in line.lower() for t in ["iris","shaderpack","cheemstest","sodium"]):print(line[:155],flush=True)
         assert "CheemsTest.zip" in adb("cat",log)
@@ -174,7 +174,7 @@ def join(pid,n):
     wait_for(pid,"Builder joined the game",240)
     time.sleep(16)
     capture(f"joined-{n}")
-    if mode in ("iris","oculus"):
+    if mode in ("iris","oculus","pickrender","pickrenderforge"):
         proof=adb("cat",log)
         assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
         raw=subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
@@ -231,7 +231,7 @@ def join(pid,n):
     # Forge inserts an extra Mods row at the old Save location.
     rows=buttons([361,378,396,413,430,850,870,890,903,925])
     print("Pause rows",rows,flush=True)
-    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") or mode in ("pickbareforge","oculus") else 523))
+    save=str(max((row for row in rows if 510<=row<=610), default=595 if mode.startswith("forge") or mode in ("pickbareforge","oculus","pickrenderforge") else 523))
     for attempt in range(3):
         adb("input","swipe","629",save,"629",save,"380")
         time.sleep(4)
@@ -354,7 +354,7 @@ try:
             assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
         else:
             assert ui["selection"].split()[-2].lower() in proof
-            if mode in ("pickoldiris","pickiris18","picknewiris"):
+            if mode.startswith("pickiris") or mode in ("pickoldiris","picknewiris"):
                 assert "iris" in proof and "sodium" in proof
             if mode.startswith("picklegacy") or mode.startswith("picknew"):
                 assert "fabric loader" in proof
@@ -371,7 +371,7 @@ try:
             assert '等待游戏画面' not in xml
             print("Confirmed directory and controls after startup. JAR count",len(files.splitlines()),flush=True)
         print("Runtime loader log verified",ui["selection"],flush=True)
-        if mode in ("pickfabric","pickvanilla","pickquilt","pickbareforge","pickbarefabric","pickneoforge","pickremove") or os.environ.get("LOADER_WORLDS")=="true":
+        if mode in ("pickrender","pickrenderforge","pickfabric","pickvanilla","pickquilt","pickbareforge","pickbarefabric","pickneoforge","pickremove") or os.environ.get("LOADER_WORLDS")=="true":
             join(pid,1)
         else:
             ui["quit_game"](parent,1)

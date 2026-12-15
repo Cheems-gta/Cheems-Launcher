@@ -33,6 +33,14 @@ base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
+if [[ "$MODE" == pickiris170 ]]; then version=1.17; fi
+if [[ "$MODE" == pickiris171 ]]; then version=1.17.1; fi
+if [[ "$MODE" == pickiris180 ]]; then version=1.18; fi
+if [[ "$MODE" == pickiris181 ]]; then version=1.18.1; fi
+if [[ "$MODE" == pickiris260 ]]; then version=26.1; fi
+if [[ "$MODE" == pickiris261 ]]; then version=26.1.1; fi
+if [[ "$MODE" == pickrender ]]; then version=1.21.1; fi
+if [[ "$MODE" == pickrenderforge ]]; then version=1.20.1; fi
 if [[ "$MODE" == picklegacy8 ]]; then version=1.8.9; fi
 if [[ "$MODE" == picklegacy12 ]]; then version=1.12.2; fi
 if [[ "$MODE" == picklegacy13 ]]; then version=1.13.2; fi
@@ -53,6 +61,8 @@ for release in ${version//_/ }; do
 done
 if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
+  if [[ "$MODE" == pickiris* || "$MODE" == pickrender ]]; then loader=fabric; fi
+  if [[ "$MODE" == pickrenderforge ]]; then loader=forge; fi
   if [[ "$MODE" == picklegacy8 ]]; then loader=legacyfabric; fi
   if [[ "$MODE" == picklegacy12 ]]; then loader=legacyfabric; fi
   if [[ "$MODE" == picklegacy13 ]]; then loader=legacyfabric; fi
@@ -68,6 +78,13 @@ if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   if [[ "$MODE" == pickdefaultneo || "$MODE" == pickremove || "$MODE" == pickmodneo ]]; then loader=neoforge; fi
   dest="$RUNNER_TEMP/data/instances/$version-$loader"
   mkdir -p "$dest"
+  if [[ "$MODE" == pickrender* ]]; then
+    engine=iris
+    if [[ "$loader" == forge ]]; then engine=oculus; fi
+    mkdir -p "$dest/config" "$dest/shaderpacks"
+    python3 host/test-shader.py "$dest/shaderpacks/CheemsTest.zip"
+    printf 'enableShaders=true\nshaderPack=CheemsTest.zip\n' > "$dest/config/$engine.properties"
+  fi
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
 fi
 if [[ "$MODE" == forge || "$MODE" == forge19 || "$MODE" == neo ]]; then

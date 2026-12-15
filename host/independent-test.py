@@ -57,10 +57,27 @@ if mode=="pickiris18": version="1.18.2"
 if mode=="picknew": version="26.1.2"
 if mode=="picknewiris": version="26.1.2"
 if mode=="pickopti": version="1.21.1"
+if mode=="pickiris170": version="1.17"
+if mode=="pickiris171": version="1.17.1"
+if mode=="pickiris180": version="1.18"
+if mode=="pickiris181": version="1.18.1"
+if mode=="pickiris260": version="26.1"
+if mode=="pickiris261": version="26.1.1"
+if mode=="pickrender": version="1.21.1"
+if mode=="pickrenderforge": version="1.20.1"
 instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if mode in ("quilt","fabric") else "")
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
+    "pickiris170":"Fabric 0.16.14",
+    "pickiris171":"Fabric 0.16.14",
+    "pickiris180":"Fabric 0.16.14",
+    "pickiris181":"Fabric 0.16.14",
+    "pickiris260":"Fabric 0.20.1",
+    "pickiris261":"Fabric 0.20.1",
+    "pickrender":"Fabric 0.16.14",
+    "pickrenderforge":"Forge 47.4.0",
+
     "picklegacy8":"Legacy Fabric 0.16.14",
     "picklegacy12":"Legacy Fabric 0.16.14",
     "picklegacy13":"Legacy Fabric 0.16.14",
@@ -382,7 +399,7 @@ def download_game(before_login=False):
             capture("api-versions")
             assert click("0.116.5+1.21.1")
             wait_ui("安装清单 (")
-        if mode in ("pickoldiris","pickiris18","picknewiris"):
+        if mode.startswith("pickiris") or mode in ("pickoldiris","pickrender","picknewiris"):
             assert click("光影加载器")
             wait_ui("可单独安装光影加载器")
             assert click("Iris")
@@ -401,7 +418,7 @@ def download_game(before_login=False):
             capture("publisher")
             assert click("取消")
             wait_ui("导入本地 JAR")
-        if mode == "pickoculus":
+        if mode in ("pickoculus","pickrenderforge"):
             assert click("光影加载器")
             xml=wait_ui("可单独安装光影加载器")
             assert "Oculus" in xml and "Iris" not in xml and "BSL" not in xml
@@ -441,6 +458,7 @@ def download_game(before_login=False):
             wait_ui("安装清单 (")
     capture("before-download")
     buttons={"pickoldiris":"安装所选组件","pickiris18":"安装所选组件","picknewiris":"安装所选组件","pickoculus":"安装所选组件","pickdefaultneo":"下载游戏","pickdefaultforge":"下载游戏","pickmodneo":"安装所选组件","pickremove":"安装所选组件","pickpause":"安装所选组件","pickfabric":"下载游戏","pickvanilla":"重新校验","pickshader":"安装所选组件","pickforge":"安装所选组件"}
+    if mode.startswith(("pickiris","pickrender")): buttons[mode]="安装所选组件"
     assert click(buttons.get(mode,"安装加载器" if selection else "下载游戏"))
     for i in range(240):
         time.sleep(3)
@@ -456,7 +474,7 @@ def download_game(before_login=False):
     else:
         raise RuntimeError("Download timeout")
     if selection:
-        if mode in ("pickoldiris","pickiris18","picknewiris"):
+        if mode.startswith("pickiris") or mode in ("pickoldiris","pickrender","picknewiris"):
             jars=adb("ls",instance+"/mods")
             assert "iris-" in jars and "sodium-" in jars
             print("Verified installed Iris files",jars,flush=True)
@@ -464,11 +482,12 @@ def download_game(before_login=False):
             assert "BSL_v" in adb("ls",instance+"/shaderpacks")
             assert "enableShaders=true" in adb("cat",instance+"/config/iris.properties")
             assert "iris-fabric" in adb("ls",instance+"/mods")
-        if mode == "pickoculus":
+        if mode in ("pickoculus","pickrenderforge"):
             jars=adb("ls",instance+"/mods")
             assert "oculus-mc1.20.1" in jars and "embeddium" in jars
-            assert ".zip" not in adb("ls",instance+"/shaderpacks")
-            print("Verified standalone Oculus and Embeddium without a shader pack",flush=True)
+            if mode=="pickoculus":
+                assert ".zip" not in adb("ls",instance+"/shaderpacks")
+                print("Verified standalone Oculus and Embeddium without a shader pack",flush=True)
         if mode == "pickforge":
             assert "cloth-config-15.0.166-forge.jar" in adb("ls",instance+"/mods")
         adb("input","keyevent","BACK")
