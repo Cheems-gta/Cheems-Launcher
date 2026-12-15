@@ -21,6 +21,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
     bundle.writestr('licenses/sources.txt', (
         'Java 25 runtime: https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/tag/download_jre25\n'
         'OpenJDK for Android: https://github.com/AngelAuraMC/angelauramc-openjdk-build\n'
+        'GL4ES (MIT): https://github.com/PojavLauncherTeam/gl4es\n'
+        'GL4ES binaries: https://github.com/PojavLauncherTeam/PojavLauncher/tree/b12ad048157b3aa255d078c235dd4571e1900309/app_pojavlauncher/src/main/jniLibs\n'
         'MobileGlues: https://github.com/MobileGL-Dev/MobileGlues\n'
         'MobileGlues 2.0.1 (LGPL 2.1): https://github.com/MobileGL-Dev/MobileGlues/tree/99c5dbf69077621124bcd8ba97204aa295f7c955\n'
         'Official binary: https://github.com/MobileGL-Dev/MobileGlues-release/releases/tag/V2.0.1.1\n'

@@ -40,7 +40,7 @@ public final class GameExitReport {
             case 1 -> "载入 Android 窗口库";
             case 2 -> "初始化 MobileGlues 图形窗口";
             case 3 -> "使用低分辨率重新初始化图形窗口";
-            case 4 -> "启动 Java 21";
+            case 4 -> "启动 Java 虚拟机";
             case 5 -> "运行 Minecraft 客户端";
             case 6 -> "运行 Minecraft 客户端（低分辨率）";
             case 8 -> "准备游戏窗口";
@@ -48,7 +48,7 @@ public final class GameExitReport {
             case 10 -> "进入 JLI 启动流程";
             case 12 -> "初始化 Vulkan 和 Mesa Zink 图形窗口";
             case 11 -> "运行 Minecraft 客户端";
-            case 7 -> "启动 Java 21（低分辨率）";
+            case 7 -> "启动 Java 虚拟机（低分辨率）";
             default -> "未记录到启动阶段";
         };
     }

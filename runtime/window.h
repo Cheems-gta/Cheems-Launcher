@@ -7,6 +7,7 @@
 
 typedef struct {
     void *renderer;
+    void *fixed_gl;
     EGLDisplay display;
     EGLContext context;
     EGLSurface surface;

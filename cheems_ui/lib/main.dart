@@ -387,7 +387,7 @@ class _LauncherHomeState extends State<LauncherHome> {
                 Flexible(child:TextButton.icon(onPressed:busy ? null : () => openLocalMods(current),
                   icon:const Icon(Icons.folder_open_outlined,size:18),label:const Text('本地 Mod'))),
                 const SizedBox(width:6),
-                Semantics(label:'加载本地 Mod',child:Switch(
+                Semantics(container:true,label:'加载本地 Mod',child:Switch(
                   value:loader.isNotEmpty,
                   onChanged:busy ? null : (enable) {
                     if (enable && preferred.isEmpty) {

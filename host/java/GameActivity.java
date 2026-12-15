@@ -20,7 +20,7 @@ public final class GameActivity extends Activity {
     private int stage;
     private long startedAt;
     private String workingDirectory;
-    private int heapMiB;
+    private int heapMiB, javaMajor;
     private boolean compatibilityGraphics;
 
     @Keep
@@ -56,7 +56,7 @@ public final class GameActivity extends Activity {
 
     private native int launchClient(String directory, Surface surface, String classpath,
                                             String[] arguments, String logOption, String workingDirectory,
-                                            int heapMiB, boolean compatibilityGraphics, int loader, boolean modern, boolean mesa);
+                                            int heapMiB, boolean compatibilityGraphics, int loader, boolean modern, boolean mesa, boolean fixedFunction);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -97,12 +97,22 @@ public final class GameActivity extends Activity {
         startedAt = getIntent().getLongExtra("gameAttempt", 0);
         GameHandoff.Plan plan = pending;
         pending = null;
-        File directory = runtimeFolder(getFilesDir(), getIntent().getIntExtra("javaMajor",21));
+        javaMajor = getIntent().getIntExtra("javaMajor",21);
+        File directory = runtimeFolder(getFilesDir(), javaMajor);
         boolean modern = getIntent().getBooleanExtra("modernGraphics", false);
         int loader = getIntent().getIntExtra("loader", 0);
         new Thread(() -> {
             int result;
             recordStage(1);
+            if (javaMajor == 25) {
+                try {
+                    System.load(new File(directory, "graphics/libc++_shared.so").getAbsolutePath());
+                } catch (LinkageError failure) {
+                    java.util.Arrays.fill(plan.gameArguments, null);
+                    complete(-37);
+                    return;
+                }
+            }
             try {
                 System.load(new File(directory, "graphics/libglfw.so").getAbsolutePath());
             } catch (LinkageError failure) {
@@ -120,7 +130,7 @@ public final class GameActivity extends Activity {
                     return;
                 }
                 result = launchClient(directory.getAbsolutePath(), surface, plan.classpath,
-                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics, loader, modern, getIntent().getBooleanExtra("mesa", false));
+                        plan.gameArguments, plan.logOption, workingDirectory, heapMiB, compatibilityGraphics, loader, modern, getIntent().getBooleanExtra("mesa", false), getIntent().getBooleanExtra("fixedFunction", false));
             } catch (LinkageError failure) {
                 result = -30;
             } finally {
@@ -140,7 +150,9 @@ public final class GameActivity extends Activity {
                 finishNormally();
             } else {
                 String detail = switch (outcome) {
-                    case -11, -12, -13, -14, -22, -30 -> "Java 21 运行环境初始化失败";
+                    case -11, -12, -13, -14, -22, -30 -> "Java " + javaMajor + " 运行环境初始化失败";
+                    case -37 -> "Java 25 的 C++ 运行库无法加载";
+                    case -38 -> "旧版 OpenGL 兼容库无法加载";
                     case -17, -23 -> "游戏图形窗口初始化失败";
                     case -35 -> "无法打开游戏目录";
                     case -36 -> "设备无法加载 GLFW 窗口组件";

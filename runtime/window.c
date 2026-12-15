@@ -10,7 +10,7 @@ bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, cons
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, mesa ? EGL_OPENGL_BIT : EGL_OPENGL_ES2_BIT,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE
     };
-    const EGLint es_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
+    const EGLint es_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, strcmp(renderer,"libEGL.so")==0 ? 2 : 3, EGL_NONE};
     const EGLint desktop_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, 0x30FB /* minor */, 3,
                                         0x30FD /* profile mask */, 1 /* core */, EGL_NONE};
     const EGLint *context_attributes = mesa ? desktop_attributes : es_attributes;
@@ -79,6 +79,7 @@ void cheems_window_close(CheemsWindow *window) {
         window->terminate(window->display);
         window->release_thread();
     }
+    if (window->fixed_gl != NULL) dlclose(window->fixed_gl);
     if (window->renderer != NULL) dlclose(window->renderer);
 }
 

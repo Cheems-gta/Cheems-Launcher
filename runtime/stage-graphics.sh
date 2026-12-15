@@ -11,6 +11,13 @@ fetch() {
   curl -fLsS --retry 2 --max-time 90 "$base/$1" -o "$staging/$2"
   printf '%s  %s\n' "$3" "$staging/$2" | sha256sum -c
 }
+# GL4ES 1.1.4 (MIT). Only the standalone fixed-function library enters the runtime.
+case "$abi" in
+  arm64-v8a) gl4sha=3dbcc87baae1436f2affb923eda053d7e256f0aa032654452e2b2092566f6b24 ;;
+  x86_64) gl4sha=eba6fa929bfde45afa60ea92788493ffa5f0ebe635b482452447d0631bd5811f ;;
+esac
+curl -fsSL --retry 3 --max-time 90 "https://raw.githubusercontent.com/PojavLauncherTeam/PojavLauncher/b12ad048157b3aa255d078c235dd4571e1900309/app_pojavlauncher/src/main/jniLibs/$abi/libgl4es_114.so" -o "$staging/graphics/libgl4es.so"
+echo "$gl4sha  $staging/graphics/libgl4es.so" | sha256sum -c -
 # Mesa Vulkan translation only. No launcher classes, renderer plug-in or GLX shim.
 fetch app_pojavlauncher/libs/kopper-zink-release.aar mesa.aar 274963d49c63592667244f55ec0ccb3d97f3d26f87fe7205729db8acc84dc5ea
 for component in libEGL_mesa.so libglapi.so libzink_dri.so; do

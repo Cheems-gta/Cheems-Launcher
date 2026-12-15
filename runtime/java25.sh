@@ -3,13 +3,16 @@
 set -euo pipefail
 dir="$1"
 abi="$2"
+ndk="$3"
 case "$abi" in
-  arm64-v8a) arch=arm64; sha=d3eb7afe2240c26728a1bb440502c5f18ac3883e932d202dd7f0c9bcbbce4c37 ;;
-  x86_64) arch=x86_64; sha=7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d ;;
+  arm64-v8a) triple=aarch64-linux-android; arch=arm64; sha=d3eb7afe2240c26728a1bb440502c5f18ac3883e932d202dd7f0c9bcbbce4c37 ;;
+  x86_64) triple=x86_64-linux-android; arch=x86_64; sha=7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d ;;
   *) exit 2 ;;
 esac
 curl -fsSL --retry 3 --max-time 180 "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre25/jre25-android-$arch.tar.xz" -o "$dir/java25.tar.xz"
 echo "$sha  $dir/java25.tar.xz" | sha256sum -c -
+# HotSpot 25 links against the Android NDK C++ runtime, unlike 21.
+cp "$ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$triple/libc++_shared.so" "$dir/graphics/"
 mv "$dir/jre" "$dir/jre21"
 mkdir "$dir/jre"
 tar -xJf "$dir/java25.tar.xz" -C "$dir/jre"

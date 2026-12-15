@@ -190,6 +190,7 @@ public final class CheemsActivity extends FlutterActivity {
         boolean preferMesa = version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
         extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
                 getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
+        extras.putBoolean("fixedFunction", version.matches("1[.]1[3-6]([.][0-9]+)?"));
         extras.putInt("javaMajor", major);
         extras.putBoolean("modernGraphics", major == 25 || version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));
