@@ -44,7 +44,7 @@ def start_local(first):
         time.sleep(2)
     print("Original game PID",pid,flush=True)
     assert pid and pid != parent
-    if mode in ("pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+    if mode in ("pickdefaultneo","pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
         for n in range(12):
             time.sleep(5)
             capture("warmup-"+str(n))
@@ -352,6 +352,14 @@ try:
             assert "fabric loader 0.19.5" in proof and "fabric-api 0.116.5+1.21.1" in proof
         if mode == "pickshader":
             assert "bsl_v" in proof
+        if mode in ("pickdefaultneo","pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+            assert adb("test","-d",instance+"/mods","&&","echo","ready")=="ready"
+            files=adb("find",instance+"/mods","-name","*.jar")
+            if mode=="pickmodneo":assert "cloth-config" in files
+            else:assert not files
+            xml=wait_ui("按键",20)
+            assert '等待游戏画面' not in xml
+            print("Confirmed directory and controls after startup. JAR count",len(files.splitlines()),flush=True)
         print("Runtime loader log verified",ui["selection"],flush=True)
         if mode in ("pickfabric","pickvanilla"):
             join(pid,1)

@@ -53,6 +53,7 @@ instance = "/data/user/0/" + pkg + "/files/instances/" + version + ("-"+mode if 
 if mode in ("iris","clean"): instance+="-fabric"
 if mode in ("neo","forge","forge19","forge21","oculus"): instance += "-neoforge" if mode=="neo" else "-forge"
 selection = {
+    "pickdefaultneo":"NeoForge 21.1.172",
     "pickbarefabric":"Fabric 0.19.5", "pickbareforge":"Forge 52.1.19",
     "pickmodneo":"NeoForge 21.1.268", "pickremove":"NeoForge 21.1.268",
     "pickpause": "Fabric 0.19.5", "pickfabric": "Fabric 0.19.5", "pickquilt": "Quilt 0.29.2",
@@ -152,13 +153,13 @@ def quit_game(parent, number):
                 if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
                     total+=1
         return total
-    quit_y = max([624] if mode in ("neo","pickneoforge","pickmodneo","pickremove") else [606,534], key=score)
+    quit_y = max([624] if mode in ("neo","pickdefaultneo","pickneoforge","pickmodneo","pickremove") else [606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
     if score(quit_y) < 15 and mode.startswith('1.'):
         time.sleep(12)
         capture("delayed-menu")
         raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
-        quit_y = max([624] if mode in ("neo","pickneoforge","pickmodneo","pickremove") else [606,534],key=score)
+        quit_y = max([624] if mode in ("neo","pickdefaultneo","pickneoforge","pickmodneo","pickremove") else [606,534],key=score)
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)
@@ -410,7 +411,10 @@ def download_game(before_login=False):
             wait_ui("这个实例还没有安装 Mod")
             capture("empty-list")
             assert click("关闭")
-        tap(44,108)
+            wait_ui("管理与卸载 Mod")
+            assert click("主页")
+        else:
+            tap(44,108)
         xml=wait_ui("选择版本")
         assert not any(s in xml for s in ("开启你的世界","本地 Mod","开始游戏",version))
         capture("downloaded-unselected")
@@ -462,7 +466,7 @@ def download_game(before_login=False):
                 assert expected in xml
                 capture("switch-"+game)
                 print("Home switched",game,expected,flush=True)
-        if mode in ("pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
+        if mode in ("pickdefaultneo","pickneoforge","pickquilt","pickbareforge","pickbarefabric","pickmodneo","pickremove"):
             files=adb("find",instance+"/mods","-name","*.jar")
             if mode=="pickmodneo":assert "cloth-config" in files
             else:assert not files

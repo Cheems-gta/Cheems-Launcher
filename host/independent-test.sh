@@ -28,7 +28,7 @@ if [[ "$MODE" == upgrade ]]; then
   bash host/check-upgrade.sh
   exit 0
 fi
-adb install Cheems-Launcher-cheems.38.apk
+adb install Cheems-Launcher-cheems.38.1.apk
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -48,7 +48,7 @@ if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   if [[ "$MODE" == pickshader || "$MODE" == pickpause ]]; then loader=fabric; fi
   if [[ "$MODE" == pickold || "$MODE" == pickbareforge ]]; then loader=forge; fi
   if [[ "$MODE" == pickbarefabric ]]; then loader=fabric; fi
-  if [[ "$MODE" == pickremove || "$MODE" == pickmodneo ]]; then loader=neoforge; fi
+  if [[ "$MODE" == pickdefaultneo || "$MODE" == pickremove || "$MODE" == pickmodneo ]]; then loader=neoforge; fi
   dest="$RUNNER_TEMP/data/instances/$version-$loader"
   mkdir -p "$dest"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
