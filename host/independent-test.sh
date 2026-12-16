@@ -33,6 +33,7 @@ if [[ "$MODE" == upgrade ]]; then
   exit 0
 fi
 adb install Cheems-Launcher-cheems.*.apk
+if [[ "$MODE" == sprint ]]; then bash host/prepare-touch-probe.sh; fi
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
@@ -64,6 +65,9 @@ for release in ${version//_/ }; do
   if [[ "$MODE" == fresh ]]; then continue; fi
   printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
 done
+if [[ "$MODE" == sprint ]]; then
+  printf "autoJump:false\ntoggleSprint:true\n" >> "$RUNNER_TEMP/data/instances/1.21.1/options.txt"
+fi
 if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
   if [[ "$MODE" == pickiris* || "$MODE" == pickrender ]]; then loader=fabric; fi
@@ -166,8 +170,9 @@ for test_case in ${MODE//_/ }; do
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
   if [[ "$MODE" == storage ]]; then test_script=host/storage-test.py; fi
   if [[ "$MODE" == archive ]]; then test_script=host/archive-test.py; fi
-  if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|cross|keyboard|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
+  if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* || "$MODE" == pick* || "$MODE" =~ ^(clean|iris|oculus|forge21|forge|forge19|neo|quilt|fresh|download|local|fabric|multiplayer|realms|repeat|cross|keyboard|sprint|arm)$ ]]; then test_script=host/local-singleplayer.py; fi
   wait_limit=675
+  if [[ "$MODE" == sprint ]]; then wait_limit=1480; fi
   if [[ "$MODE" == cross || "$MODE" == repeat ]]; then wait_limit=1900; fi
   if [[ "$MODE" == pick* || "$MODE" == archive ]]; then wait_limit=1420; fi
   if [[ "$test_case" == 1.21.11 ]]; then wait_limit=220; fi

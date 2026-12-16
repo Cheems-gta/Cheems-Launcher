@@ -211,13 +211,17 @@ def join(pid,n):
         tap(998,634)
         time.sleep(3)
         capture("inventory")
+        controls_visible(True)
+        tap(1171,59)
         controls_visible(False)
         tap(102,65)
         time.sleep(2)
         controls_visible(True,playing=True)
         capture("resumed")
     # Random spawn points may be at a cliff. Inspect the camera without walking off.
-    if not mode.startswith("pick"):
+    if mode=="sprint" and n==2:
+        track["exercise"](pid,ui)
+    elif mode!="sprint" and not mode.startswith("pick"):
         adb("input","swipe","205","525","205","444","1400")
     time.sleep(2)
     adb("input","swipe","515","370","754","387","550")
@@ -302,7 +306,7 @@ try:
             ui["quit_game"].__globals__["log"]=log
     offline()
     assert not adb("find",instance+"/saves","-name","level.dat")
-    if mode in ("cross","repeat"):
+    if mode in ("cross","repeat","keyboard","sprint"):
         def select_release(release, y):
             global instance, log
             tap(44,169)
@@ -419,6 +423,11 @@ try:
         assert "iris-fabric" in adb("ls",modded+"/mods")
         assert not adb("find",instance+"/mods","-name","*.jar")
         print("Shader check vanilla save isolated; enabled shader and mod files retained in Fabric",flush=True)
+    if mode=="sprint":
+        track=runpy.run_path(str(Path(__file__).with_name('touch-track.py')))
+        track["prepare"](path,ui)
+        assert path==join(start_local(False),2)
+        track["stats"](path,ui)
     if mode=="local":
         assert path==join(start_local(False),2)
         print("Reopened and resaved the same ordinary world after restart",flush=True)
