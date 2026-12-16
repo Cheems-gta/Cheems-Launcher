@@ -292,7 +292,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
           if(done) Padding(padding:EdgeInsets.symmetric(vertical:3),
             child:Text(gap == null ? '游戏文件已就绪，可以开始游戏。' : '文件已校验，仅下载。',style:const TextStyle(color:Color(0xff185d49)))),
           if(graphicsPreview.contains(widget.version.id) && !downloading)
-            const Text('图形兼容测试 · 部分设备可能黑屏，建议先选择 1.21.1。',style:TextStyle(color:Color(0xff924818))),
+            const Text('部分设备的主菜单可能出现黑块或画面倒置，遇到时可换用 1.21.1。',style:TextStyle(color:Color(0xff924818))),
         ])),
         const Divider(height:1,color:Color(0xffdce6e0)),
         Padding(padding:EdgeInsets.symmetric(horizontal:small?10:20,vertical:small?3:10),

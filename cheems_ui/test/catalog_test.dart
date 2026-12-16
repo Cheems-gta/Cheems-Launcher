@@ -173,14 +173,36 @@ void main() {
     ))));
     expect(find.text('游戏下载 (104)'),findsOneWidget);
     expect(find.widgetWithText(ListTile,'26.4'),findsOneWidget);
-    await t.enterText(find.byType(TextField),'1.21.8');
-    await t.pumpAndSettle();
-    expect(find.textContaining('部分设备主菜单异常'),findsOneWidget);
+    expect(find.textContaining('仅下载'), findsWidgets);
     await t.enterText(find.byType(TextField),'1.20.1');
     await t.pumpAndSettle();
     expect(find.widgetWithText(ListTile,'1.20.1'),findsOneWidget);
     expect(find.byTooltip('下载版本'),findsOneWidget);
     expect(t.takeException(),isNull);
+  });
+  testWidgets('1.21.6 through 1.21.11 use normal release and installed rows', (t) async {
+    final ids = {for (var patch = 6; patch <= 11; patch++) '1.21.$patch'};
+    for (final local in [false, true]) {
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: VersionList(
+        key: ValueKey(local), versions: cachedVersions,
+        installed: local ? ids : const <String>{}, onlyLocal: local,
+        onDetails: (_) {}, onPick: (_) {}, onToggle: (_) {},
+      ))));
+      for (final id in ids) {
+        await t.enterText(find.byType(TextField), id);
+        await t.pumpAndSettle();
+        final row = find.widgetWithText(ListTile, id);
+        expect(row, findsOneWidget);
+        final tile = t.widget<ListTile>(row);
+        expect((tile.leading as Icon).icon,
+            local ? Icons.check_circle_outline : Icons.inventory_2_outlined);
+        expect((tile.subtitle as Text).data,
+            '${local ? "已安装" : "正式版"} · 原版 / Fabric / Quilt / Forge / NeoForge',
+            reason: id);
+        expect(find.byTooltip(local ? '管理版本' : '下载版本'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
+    }
   });
   test('parses official-shaped catalog and filters versions', () {
     final catalog = Catalog.parse('{"latest":{"release":"1.21","snapshot":"24w01a"},"versions":[{"id":"1.21","type":"release","releaseTime":"2024-01-01"},{"id":"24w01a","type":"snapshot","releaseTime":"2024-01-02"}]}');

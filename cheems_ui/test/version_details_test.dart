@@ -43,6 +43,10 @@ void main() {
     for (final game in cachedVersions) {
       await open(t, game);
       expect(find.text('下载游戏'), findsOneWidget);
+      expect(find.textContaining('图形兼容测试'), findsNothing);
+      expect(find.textContaining('主菜单可能出现黑块'),
+          graphicsPreview.contains(game.id) ? findsOneWidget : findsNothing,
+          reason: game.id);
       final available = loadersFor(game.id);
       if (available.isEmpty) {
         expect(find.text(runtimeGap(game.id)==null ? '原版 · 兼容测试' : '仅下载游戏文件'), findsOneWidget);

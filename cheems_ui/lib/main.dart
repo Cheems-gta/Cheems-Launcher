@@ -581,16 +581,14 @@ class _VersionListState extends State<VersionList> {
         : ListView.builder(key:ValueKey((group,widget.onlyLocal,query)),itemCount:list.length,itemBuilder:(context,i) {
           final v=list[i];
           final local=widget.installed.contains(v.id);
-          final preview = graphicsPreview.contains(v.id);
           final gap = runtimeGap(v.id);
           final label = [
-            if (preview) '图形兼容测试 · 部分设备主菜单异常',
             if (aprilGames.containsKey(v.id)) aprilGames[v.id]!,
             if (v.id == runtimeVersion.id) '推荐',
             if (gap==null && (v.kind=='snapshot' || compatibilityGames.contains(v.id) || java25Games.contains(v.id))) '兼容测试',
             if (gap != null) '仅下载 · $gap' else ['原版', for (final id in loadersFor(v.id).keys) modLoaders[id]!].join(' / '),
           ].join(' · ');
-          return ListTile(selected:v.id==widget.selectedId,selectedTileColor:const Color(0x28408465),dense:true,leading:Icon(preview ? Icons.warning_amber_rounded :
+          return ListTile(selected:v.id==widget.selectedId,selectedTileColor:const Color(0x28408465),dense:true,leading:Icon(
               local ? Icons.check_circle_outline : Icons.inventory_2_outlined),
             title:Text(v.id),subtitle:Text('${local ? "已安装" : groupOf(v).label} · $label'),
             trailing:Row(mainAxisSize:MainAxisSize.min,children:[
