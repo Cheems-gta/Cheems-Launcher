@@ -40,6 +40,8 @@ adb shell mkdir -p "$base/files"
 version=1.21.1
 if [[ "$MODE" == pickforge12 || "$MODE" == picklite12 ]]; then version=1.12.2; fi
 if [[ "$MODE" == picklite8 ]]; then version=1.8.9; fi
+if [[ "$MODE" == picklite10 ]]; then version=1.10.2; fi
+if [[ "$MODE" == picklite11 ]]; then version=1.11.2; fi
 if [[ "$MODE" == pickiris170 ]]; then version=1.17; fi
 if [[ "$MODE" == pickiris171 ]]; then version=1.17.1; fi
 if [[ "$MODE" == pickiris180 ]]; then version=1.18; fi

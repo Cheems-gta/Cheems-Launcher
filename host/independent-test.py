@@ -51,6 +51,8 @@ if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
 if mode in ("pickforge12","picklite12"): version="1.12.2"
 if mode=="picklite8": version="1.8.9"
+if mode=="picklite10": version="1.10.2"
+if mode=="picklite11": version="1.11.2"
 if mode=="picklegacy7": version="1.7.10"
 if mode=="picklegacy8": version="1.8.9"
 if mode=="picklegacy12": version="1.12.2"
@@ -84,6 +86,8 @@ selection = {
     "pickforge12":"Forge 14.23.5.2860",
     "picklite12":"LiteLoader 1.12.2-SNAPSHOT",
     "picklite8":"LiteLoader 1.8.9-SNAPSHOT",
+    "picklite10":"LiteLoader 1.10.2-SNAPSHOT",
+    "picklite11":"LiteLoader 1.11.2-SNAPSHOT",
     "picklegacy7":"Legacy Fabric 0.16.14",
     "picklegacy8":"Legacy Fabric 0.16.14",
     "picklegacy12":"Legacy Fabric 0.16.14",
@@ -131,6 +135,11 @@ def same_process(pid):
 def wait_for(pid, text, seconds=180):
     for _ in range(seconds // 3):
         assert same_process(pid), "Original game PID no longer active"
+        if mode.startswith(("picklite","pickforge12")) and _ in (3,9,16,30,50):
+            capture("legacy-"+str(_))
+            adb("uiautomator","dump","/sdcard/legacy.xml")
+            if "启动中断" in adb("cat","/sdcard/legacy.xml"):
+                raise RuntimeError("Legacy game startup failed")
         if text in adb("tail", "-1500", log):
             print("Observed", text, flush=True)
             return
