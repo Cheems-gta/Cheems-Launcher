@@ -14,6 +14,10 @@
 #include <jni.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/system_properties.h>
+// Lab APK only. Never reads options or file paths from the game.
+static char lab[PROP_VALUE_MAX];
+static int variant(const char *name) { return strcmp(lab, name) == 0; }
 
 typedef jint (*CreateVm)(JavaVM **, void **, void *);
 
@@ -93,6 +97,11 @@ void (*glXGetProcAddressARB(const char *name))(void) {
 static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *root) {
     char directory[1024], path[1200];
     snprintf(directory, sizeof(directory), "%s/graphics", root);
+    if (variant("zink") || variant("compat")) {
+        setenv("MESA_GL_VERSION_OVERRIDE",variant("zink") ? "3.3" : "3.3COMPAT",1);
+        setenv("MESA_GLSL_VERSION_OVERRIDE","330",1);
+    }
+    setenv("EGL_LOG_LEVEL","debug",1);
     setenv("EGL_PLATFORM","android",1);
     setenv("LIBGL_DRIVERS_PATH",directory,1);
     setenv("MESA_LOADER_DRIVER_OVERRIDE","zink",1);
@@ -271,7 +280,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     }
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
-    if (startup->modern && !startup->mesa) {
+    if (startup->modern && !startup->mesa && !variant("full") && !variant("dsa")) {
         options[option_count++].optionString =
             "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access";
     }
@@ -319,10 +328,24 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
     if (native_window != NULL) {
         CheemsWindow window = {0};
         char renderer[1024], cache[1024];
+        __system_property_get("debug.cheems.lab",lab);
+        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","lab renderer %s",lab);
+        startup.mesa = variant("zink") || variant("compat") || variant("native");
+        startup.modern = !variant("previous");
         snprintf(renderer, sizeof(renderer), "%s/graphics/%s", root, startup.modern ? "libmg201.so" : "libmobileglues.so");
         snprintf(cache, sizeof(cache), "%s/%s", root, startup.modern ? "mg201" : "mobileglues");
         if (startup.modern) mkdir(cache, 0700);
         setenv("MG_DIR_PATH", cache, 1);
+        if (variant("unroll") || variant("dsa") || variant("gl33")) {
+            char config[1100];
+            snprintf(config,sizeof(config),"%s/config.json",cache);
+            FILE *file = fopen(config, "w");
+            if (file) {
+                fprintf(file, "{\"customGLVersion\":%d,\"multidrawOrder\":\"unroll,basevertex,native\",\"enableExtDirectStateAccess\":%d,\"enableANGLE\":0,\"enableNoError\":0}",
+                    variant("gl33") ? 33 : 40, variant("dsa"));
+                fclose(file);
+            }
+        }
         int view_width = ANativeWindow_getWidth(native_window);
         int view_height = ANativeWindow_getHeight(native_window);
         int target_width = view_width;
