@@ -27,7 +27,7 @@ fetch https://libraries.minecraft.net/net/minecraft/launchwrapper/1.5/launchwrap
 fetch https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar libs/asm-all.jar 165b583b0b548405dd97019666f94a86ee1d1e3af227ae4dc82c6e27d6885bb1
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java runtime/InvalidActivityException.java runtime/ForgeRegistryTweaker.java
-java -m jdk.compiler/com.sun.tools.javac.Main -d "$dir/classes" runtime/LegacyClient.java
+java -m jdk.compiler/com.sun.tools.javac.Main -classpath "$dir/libs/asm-all.jar" -d "$dir/classes" runtime/LegacyClient.java runtime/LiteLogging.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java
 # Scoped to Java 21 instances running the Java 8 Forge patch reader.

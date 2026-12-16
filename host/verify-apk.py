@@ -68,7 +68,7 @@ with ZipFile(argv[1]) as apk:
                     assert b'libfreetype.so' in runtime.read('jre/lib/libfontmanager.so')
                     assert runtime.read('jre/lib/libfreetype.so')[:4] == b'\x7fELF'
                     with ZipFile(BytesIO(runtime.read('lwjglx.jar'))) as shim:
-                        for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'javax/activity/InvalidActivityException.class', 'win/cheems/bootstrap/ForgeRegistryTweaker.class', 'win/cheems/bootstrap/AndroidWindowTweaker.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
+                        for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'win/cheems/bootstrap/LiteLogging.class', 'javax/activity/InvalidActivityException.class', 'win/cheems/bootstrap/ForgeRegistryTweaker.class', 'win/cheems/bootstrap/AndroidWindowTweaker.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
                             assert member in shim.namelist()
                         for entry in shim.namelist():
                             check(entry, shim.read(entry))
