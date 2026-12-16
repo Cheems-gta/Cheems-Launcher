@@ -57,7 +57,7 @@ def start_local(first):
             if i in (3,7,11): capture("display-"+str(i))
         return pid
     wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
-    if mode.startswith("picklegacy"):
+    if mode.startswith(("picklegacy","picklite","pickforge12")):
         time.sleep(32)
         assert ui["same_process"](pid)
         return pid
@@ -358,6 +358,9 @@ try:
             assert not any(item in proof for item in ("fabric loader","quilt loader","neoforge","minecraftforge"))
         else:
             assert ui["selection"].split()[-2].lower() in proof
+            if mode.startswith(("pickforge12","picklite")):
+                assert 'unable to launch' not in proof
+                assert 'created:' in proof or 'sound engine started' in proof
             if mode.startswith("pickiris") or mode in ("pickoldiris","picknewiris"):
                 assert "iris" in proof and "sodium" in proof
             if mode.startswith("picklegacy") or mode.startswith("picknew"):

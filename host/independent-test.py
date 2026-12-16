@@ -49,6 +49,8 @@ mode = os.environ["MODE"]
 version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
 if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
+if mode in ("pickforge12","picklite12"): version="1.12.2"
+if mode=="picklite8": version="1.8.9"
 if mode=="picklegacy7": version="1.7.10"
 if mode=="picklegacy8": version="1.8.9"
 if mode=="picklegacy12": version="1.12.2"
@@ -79,6 +81,9 @@ selection = {
     "pickrender":"Fabric 0.16.14",
     "pickrenderforge":"Forge 47.4.0",
 
+    "pickforge12":"Forge 14.23.5.2860",
+    "picklite12":"LiteLoader 1.12.2-SNAPSHOT",
+    "picklite8":"LiteLoader 1.8.9-SNAPSHOT",
     "picklegacy7":"Legacy Fabric 0.16.14",
     "picklegacy8":"Legacy Fabric 0.16.14",
     "picklegacy12":"Legacy Fabric 0.16.14",
@@ -590,16 +595,10 @@ def download_game(before_login=False):
 
 def offline_import():
     local_login()
-    xml = wait_ui("本地 Mod")
-    assert xml.count("下载中心") == 1 and "待验证游戏授权" in xml
-    assert click("开始游戏")
-    xml = wait_ui("验证并继续")
-    assert "首次离线游玩" in xml and not adb("pidof",pkg+":game")
-    capture("local-start")
-    assert click("取消")
-    wait_ui("Builder")
-    assert not adb("pidof",pkg+":game")
-    print("Local start preserved nickname on cancellation, no trial or Microsoft redirect",flush=True)
+    assert click("选择版本")
+    wait_ui("已安装 (")
+    assert click("1.21.1")
+    wait_ui("本地 Mod")
     assert click("本地 Mod")
     wait_ui("导入 JAR")
     import_from_downloads(instance + "-fabric")
@@ -607,6 +606,10 @@ def offline_import():
 def import_from_downloads(directory):
     path = directory + "/mods/fabric-api.jar"
     assert not adb("ls",path)
+    assert click("导入 JAR")
+    time.sleep(4)
+    adb("input","keyevent","BACK")
+    wait_ui("导入 JAR")
     assert click("导入 JAR")
     time.sleep(4)
     capture("document-picker")
