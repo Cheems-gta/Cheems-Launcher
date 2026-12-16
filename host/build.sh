@@ -53,6 +53,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.9.1-cheems.39.1 --build-number 1405 \
+  --build-name 1.3.9.2-cheems.39.2 --build-number 1406 \
   --dart-define=BUILD_SHA="${GITHUB_SHA:-local}" --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"

@@ -234,7 +234,7 @@ class _LauncherHomeState extends State<LauncherHome> {
       appBar:AppBar(toolbarHeight:toolbarHeight,
         flexibleSpace: ColoredBox(color: Colors.white.withValues(alpha:.42)),
         title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:Text(standaloneAppName,style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))))]),
-        actions:[IconButton(onPressed:()=>navigateTo(3),tooltip:'更换背景',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
+        actions:[HomeUpdate(visible:page==0),IconButton(onPressed:()=>navigateTo(3),tooltip:'更换背景',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
       body: Stack(fit: StackFit.expand, children: [
         RepaintBoundary(child: LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath)),
         SafeArea(child:wide?Row(children:[

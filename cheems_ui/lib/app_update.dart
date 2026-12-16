@@ -74,8 +74,129 @@ Future<HttpClientResponse> _get(HttpClient client, Uri uri) async {
   throw const FormatException('更新地址重定向过多');
 }
 
+/// Only the small release manifest is fetched in the background. The APK
+/// is fetched after the user confirms, using the existing verified installer.
+Future<AndroidUpdate?> availableUpdate(HttpClient client) async {
+  final code = await _channel.invokeMethod<int>('updateVersion');
+  if (code == null) throw const FormatException('无法确认版本');
+  final response = await _get(client, Uri.parse(_feed));
+  final bytes = <int>[];
+  await for (final chunk in response.timeout(const Duration(seconds: 20))) {
+    if (bytes.length + chunk.length > 8192) throw const FormatException('更新清单过大');
+    bytes.addAll(chunk);
+  }
+  final update = AndroidUpdate.parse(utf8.decode(bytes));
+  return update.code > code ? update : null;
+}
+
+class HomeUpdate extends StatefulWidget {
+  final bool visible;
+  final Future<AndroidUpdate?> Function(HttpClient) check;
+  const HomeUpdate({super.key, required this.visible, this.check = availableUpdate});
+
+  @override
+  State<HomeUpdate> createState() => _HomeUpdateState();
+}
+
+class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
+  AndroidUpdate? next;
+  DateTime? lastCheck;
+  HttpClient? request;
+  bool showing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    check();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) check();
+  }
+
+  @override
+  void didUpdateWidget(HomeUpdate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.visible && widget.visible) check();
+  }
+
+  Future<void> check() async {
+    if (!widget.visible || showing || request != null) return;
+    final now = DateTime.now();
+    if (lastCheck != null && now.difference(lastCheck!) < const Duration(minutes: 15)) return;
+    lastCheck = now;
+    final client = HttpClient();
+    request = client;
+    try {
+      final update = await widget.check(client).timeout(const Duration(seconds: 10));
+      if (mounted) setState(() => next = update);
+    } catch (_) {
+      // No network is required to open the launcher or play offline.
+    } finally {
+      client.close(force: true);
+      request = null;
+    }
+  }
+
+  Future<void> open() async {
+    if (showing) return;
+    showing = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => UpdatePage(dialog: true, check: widget.check),
+      );
+    } finally {
+      showing = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    request?.close(force: true);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.visible) return const SizedBox.shrink();
+    final update = next;
+    if (update == null) {
+      if (MediaQuery.sizeOf(context).width < 480) {
+        return IconButton(tooltip: '检查启动器更新', onPressed: open,
+            icon: const Icon(Icons.system_update_rounded));
+      }
+      return TextButton.icon(
+        onPressed: open,
+        icon: const Icon(Icons.system_update_rounded, size: 18),
+        label: const Text('检查更新'),
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+      );
+    }
+    final number = update.version.substring('cheems.'.length);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: FilledButton.icon(
+        onPressed: open,
+        icon: const Icon(Icons.system_update_rounded, size: 18),
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text('更新 $number')),
+        style: FilledButton.styleFrom(
+          maximumSize: const Size(146, 44), minimumSize: const Size(72, 32),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+        ),
+      ),
+    );
+  }
+}
+
 class UpdatePage extends StatefulWidget {
-  const UpdatePage({super.key});
+  final bool dialog;
+  final Future<AndroidUpdate?> Function(HttpClient) check;
+  const UpdatePage({super.key, this.dialog = false, this.check = availableUpdate});
   @override
   State<UpdatePage> createState()=>_UpdatePageState();
 }
@@ -104,16 +225,8 @@ class _UpdatePageState extends State<UpdatePage> {
       final cache=File(path);
       if (!mounted) return;
       if (next==null) {
-        final code=await _channel.invokeMethod<int>('updateVersion');
-        if (code==null) throw const FormatException('无法确认版本');
-        final response=await _get(client,Uri.parse(_feed));
-        final bytes=<int>[];
-        await for (final chunk in response.timeout(const Duration(seconds:20))) {
-          if (bytes.length+chunk.length>8192) throw const FormatException('更新清单过大');
-          bytes.addAll(chunk);
-        }
-        final update=AndroidUpdate.parse(utf8.decode(bytes));
-        if (update.code<=code) {
+        final update = await widget.check(client);
+        if (update == null) {
           status='当前已是最新版本';
           if (await cache.exists()) await cache.delete();
         } else {
@@ -154,9 +267,8 @@ class _UpdatePageState extends State<UpdatePage> {
     }
   }
   @override
-  Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('启动器更新')),
-    body:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(
+  Widget build(BuildContext context) {
+    final body = SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(
       mainAxisSize:MainAxisSize.min,children:[
         Text('Cheems Launcher · $launcherVersion',style:Theme.of(context).textTheme.titleLarge),
         const SizedBox(height:14),Text(status,textAlign:TextAlign.center),
@@ -167,5 +279,24 @@ class _UpdatePageState extends State<UpdatePage> {
         const SizedBox(height:16),
         if (!busy) FilledButton.icon(onPressed:run,icon:const Icon(Icons.system_update),label:Text(action)),
         if (progress!=null) TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消下载')),
-      ]))));
+      ]));
+    if (widget.dialog) {
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 450),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(padding: const EdgeInsets.only(left: 20, right: 6, top: 4),
+              child: Row(children: [
+                Expanded(child: Text('启动器更新', style: Theme.of(context).textTheme.titleMedium)),
+                IconButton(tooltip: '关闭', onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close)),
+              ])),
+            const Divider(height: 1),
+            Flexible(child: body),
+          ])),
+      );
+    }
+    return Scaffold(appBar: AppBar(title: const Text('启动器更新')),
+        body: Center(child: body));
+  }
 }
