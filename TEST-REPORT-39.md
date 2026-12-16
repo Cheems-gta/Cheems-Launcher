@@ -60,3 +60,22 @@
 [签名包对应源码 94e48ba](https://github.com/Cheems-gta/Cheems-Launcher/tree/94e48ba8fe8737d47aa0f1dff672aa799be72297) 的 [构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49679830339)通过 87 项 Flutter 测试和 Java 检查。再次核验 80 组光影配置、104 个完整 JAR 及其中嵌入的 Sodium，未发现清单重复添加已内置的 Sodium。四份 Android 原生运行包均导出了 7 个待检输入法接口。[签名](docs/cheems-39/391/signed.txt)与 38.2 一致。检查[DEX 类](docs/cheems-39/391/inventory.txt)和[运行包](docs/cheems-39/391/signed-check.txt)未命中已知 FCL 标记，保留 HMCL 及上游许可。静态检查范围限于指定的标记和包结构。
 
 版本号 1405。APK 大小 308083163 字节，SHA-256 为 `2d9de6626815fe51404d19e7417f445dcab4a3c3a9d9904fc70e365c34b95234`。
+
+### 39.1 复测和覆盖更新
+
+[版本界面测试 21424de](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49679975323) 覆盖 933 个目录条目。新增加载器尚未选择时的光影选项检查，同名引擎仅出现一次。[1.21.1 页面](docs/cheems-39/391/grouped.png)中的 Iris 和 OptiFine 分别用于自动安装和手动导入。
+
+[Android 37 x86_64 测试 d0bb3d2](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49679875590) 的 21 个任务中，20 个脚本成功，1 个下载失败。检查这 20 个任务的实际画面后，只有 17 个主菜单可见。另用[公开 APK 复测 5d0e3f8](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49681610021)，并用[新的按钮检测 5fdf86e](https://github.com/Cheems-gta/Cheems-Launcher/commit/5fdf86e32a791fec07e4da1dc579970691198ad2)复核主菜单截图。能点击不可见的退出按钮不算画面正常。
+
+| 组合 | 核查结果 |
+| --- | --- |
+| Legacy Fabric 0.16.14 | [1.7.10](docs/cheems-39/391/picklegacy7.png)、[1.8.9](docs/cheems-39/391/picklegacy8.png)、[1.12.2](docs/cheems-39/391/picklegacy12.png)、[1.13.2](docs/cheems-39/391/picklegacy13.png) 启动记录包含加载器且可见主菜单 |
+| Fabric + Iris | 1.16.5、[1.17](docs/cheems-39/391/pickiris170.png)、1.17.1、1.18、1.18.1、1.18.2 可见主菜单。1.17 未外加 Sodium |
+| 1.21.1 空 Mod 目录 | [NeoForge 21.1.268](docs/cheems-39/391/pickneoforge.png) 和 [Quilt 0.29.2](docs/cheems-39/391/pickquilt.png) 创建并保存世界 |
+| 1.21.1 Forge 52.1.20、1.21.1 Fabric + Iris + BSL、1.20.1 Forge + Oculus | 主菜单可见。检查了 OptiFine 导入提示与取消，未加载实际 OptiFine |
+| 自制光影包 | [1.21.1 Iris](docs/cheems-39/391/pickrender.png)、[1.20.1 Oculus](docs/cheems-39/391/pickrenderforge.png) 能进世界、输出预期双色标记并保存，地形未正常显示，画面验收失败 |
+| 新版 Fabric + Iris | [26.1](docs/cheems-39/391/pickiris260.png)、[26.1.1](docs/cheems-39/391/pickiris261.png)、[26.1.2](docs/cheems-39/391/picknewiris.png) 不再因缺失回调退出，但背景倒置，菜单被黑块遮挡。仅安装 Fabric 的 26.1.2 首次下载失败，[公开包重试](docs/cheems-39/391/picknew.png)下载成功，仍有相同图形问题 |
+
+[发布 ab27590](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49680973439) 后匿名下载 APK 得到 HTTP 200，安装包及源码压缩包均与构建端逐字节一致。更新清单提交为 3831d48。[覆盖升级验证](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49682083620)从 [38.2 检查更新](docs/cheems-39/391/available.png)，通过 Android 安装器覆盖至 [39.1](docs/cheems-39/391/current.png)，应用报告已是最新版本。测试使用干净模拟器，未验证含大量真实存档的迁移。
+
+上述结果不涵盖 ARM64 手机、微软账号登录、联机、全部世界重载、连续十次启动或半小时稳定性。
