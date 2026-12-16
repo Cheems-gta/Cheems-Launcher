@@ -1,6 +1,8 @@
-# Cheems Launcher · cheems.39.1 安卓测试版
+# Cheems Launcher · cheems.39.2 安卓测试版
 
-[下载 cheems.39.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.1/Cheems-Launcher-cheems.39.1.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+[下载 cheems.39.2 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.2/Cheems-Launcher-cheems.39.2.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+
+**应用内更新**　39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。从 39.2 开始，首页右上角可以检查更新。发现新版会显示版本号，点开后确认下载。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 

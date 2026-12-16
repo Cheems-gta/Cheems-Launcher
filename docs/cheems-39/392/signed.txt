@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Cheems Launcher
+Signer #1 certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab
+Signer #1 certificate SHA-1 digest: e0ed80a7a093a897f1a128f78b1c3eef541f5cd5
+Signer #1 certificate MD5 digest: 8d9d3d41d9bc32b77a2cca384ab4bed2
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 4096
+Signer #1 public key SHA-256 digest: c8fcfde3794391072281280a08f59348ecbb3965bf908bdd8b15f69cb199535b
+Signer #1 public key SHA-1 digest: c49555f409bccdd9a9346eeb2b55ebec2c5db947
+Signer #1 public key MD5 digest: 386d06d01f965ff4d634ad3058e00713

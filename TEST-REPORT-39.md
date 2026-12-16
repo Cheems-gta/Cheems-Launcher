@@ -1,6 +1,8 @@
-# Cheems Launcher · cheems.39.1
+# Cheems Launcher · cheems.39.2
 
-[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.1/Cheems-Launcher-cheems.39.1.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.1) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.2/Cheems-Launcher-cheems.39.2.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.2) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+
+**应用内更新**　39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。从 39.2 开始，首页右上角可以检查更新。发现新版会显示版本号，点开后确认下载。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
@@ -79,3 +81,21 @@
 [发布 ab27590](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49680973439) 后匿名下载 APK 得到 HTTP 200，安装包及源码压缩包均与构建端逐字节一致。更新清单提交为 3831d48。[覆盖升级验证](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49682083620)从 [38.2 检查更新](docs/cheems-39/391/available.png)，通过 Android 安装器覆盖至 [39.1](docs/cheems-39/391/current.png)，应用报告已是最新版本。测试使用干净模拟器，未验证含大量真实存档的迁移。
 
 上述结果不涵盖 ARM64 手机、微软账号登录、联机、全部世界重载、连续十次启动或半小时稳定性。
+
+### 隔离图形对照
+
+[实验源码 74d2108](https://github.com/Cheems-gta/Cheems-Launcher/tree/74d2108df90ecb8f25b087d67a471aa1d906b9e9) 仅用于模拟器。[构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49721083528)成功，[16 组实验](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49721158682)使用[脚本 3b869ea](https://github.com/Cheems-gta/Cheems-Launcher/tree/3b869ea21d725df66fbc6cb593bfd9308f6c60ff)。八种配置分别测试 26.1.2 Fabric + Iris 主菜单与 1.21.1 Fabric + Iris 自制光影包。
+
+| 图形配置 | 26.1.2 菜单 | 1.21.1 世界 |
+| --- | --- | --- |
+| MobileGlues 旧库、2.0.1.1 取消扩展过滤、展开多次绘制、GL 3.3 配置、原始 Zink 回退 | 均无有效按钮 | 五组均有预期双色标记，但未看见正常地形 |
+| 开启直接状态访问 | 按钮不可见 | 光影渲染管线创建失败 |
+| Zink 强制 3.3 核心与兼容模式 | 均无有效按钮 | 日志显示 EGL 初始化成功，截图仅有纯色或黑屏 |
+
+本轮没有通过画面验收的候选，未把这些配置、驱动选择开关或实验包加入应用更新。
+
+## cheems.39.2 首页更新
+
+[源码 2119c87](https://github.com/Cheems-gta/Cheems-Launcher/tree/2119c87dbe27038851b5aea033ab95724df89a98) 的 [构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49722535061)通过 89 项 Flutter 测试与 Java 检查。已同意协议后，进入首页会异步检查 GitHub 的小型更新清单，回到前台检查间隔至少 15 分钟。首页手动检查不受间隔限制。没有网络时不弹错误提示，不下载 APK。选择「下载并更新」后仍由安卓确认安装。设置页入口保留。
+
+本次未改动游戏运行层。版本号 1406，[签名证书](docs/cheems-39/392/signed.txt)与 39.1 一致，[DEX 类](docs/cheems-39/392/inventory.txt)和[运行包](docs/cheems-39/392/signed-check.txt)审计通过。安装包大小 308083163 字节，SHA-256 为 `2e96f266246c0e002176df4df8e566ee7cc5e2abfb62523dce22b934ccf37d36`。
