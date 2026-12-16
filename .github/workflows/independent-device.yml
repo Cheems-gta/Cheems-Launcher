@@ -16,14 +16,14 @@ jobs:
     env:
       MODE: ${{ matrix.mode }}
       LOADER_WORLDS: ${{ contains(github.event.head_commit.message, '[loader-worlds]') }}
-      BUILD_RUN: '49679554011'
+      BUILD_RUN: '49679830339'
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 1d9c7c2aa31be8d822c7eddafc529564faf78f57
+          ref: 94e48ba8fe8737d47aa0f1dff672aa799be72297
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
