@@ -21,3 +21,7 @@ for path in sys.argv[1:]:
     provider = next(n for n in app.findall("provider") if n.get(android+"authorities","").endswith(".updates"))
     assert provider.get(android+"exported") == "false"
     assert provider.get(android+"grantUriPermissions") == "true"
+    mods = next(n for n in app.findall("provider") if n.get(android+"authorities","").endswith(".mods"))
+    assert mods.get(android+"permission") == "android.permission.MANAGE_DOCUMENTS"
+    assert mods.get(android+"grantUriPermissions") == "true"
+    assert "android.permission.MANAGE_EXTERNAL_STORAGE" not in permissions

@@ -163,6 +163,7 @@ class ModrinthClient {
     ModJson file,
     void Function(double) report, {
     String? extension,
+    bool world = false,
   }) async {
     final id = modrinthSegment(version['project_id'] as String);
     final versionId = modrinthSegment(version['id'] as String);
@@ -174,7 +175,7 @@ class ModrinthClient {
     final size = file['size'] as int;
     final hash = (file['hashes'] as Map)['sha512'] as String;
     if (uri.scheme != 'https' ||
-        uri.host != 'cdn.modrinth.com' ||
+        uri.host != (world ? 'mediafilez.forgecdn.net' : 'cdn.modrinth.com') ||
         uri.userInfo.isNotEmpty ||
         uri.port != 443 ||
         size <= 0 ||

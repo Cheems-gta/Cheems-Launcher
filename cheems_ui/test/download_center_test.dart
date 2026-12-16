@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/content_install.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -10,6 +11,32 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  test('MRPACK must match the exact game and supported revision', () {
+    final deps={'minecraft':'1.21.1','fabric-loader':'0.16.14'};
+    final index={'game':'minecraft','formatVersion':1,'files':[],'dependencies':deps};
+    expect(packLoader(index,'1.21.1'),(loader:'fabric',revision:'0.16.14'));
+    expect(()=>packLoader(index,'1.21.2'),throwsFormatException);
+    deps['fabric-loader']='invalid';
+    expect(()=>packLoader(index,'1.21.1'),throwsFormatException);
+    expect(packPath('mods/library.jar'),'mods/library.jar');
+    for(final file in ['mods/../unsafe.jar','config//x','saves/level.dat','mods/not-a-mod.zip','/config/key']) {
+      expect(()=>packPath(file),throwsFormatException);
+    }
+  });
+
+  test('worlds keep both copies in the selected instance', () async {
+    final root=await Directory.systemTemp.createTemp('maps-');
+    addTearDown(()=>root.delete(recursive:true));
+    for(final suffix in ['',' (2)']) {
+      final stage=await root.createTemp();
+      await File('${stage.path}/level.dat').writeAsString('save$suffix');
+      expect(await placeWorld(root,stage,'1.21.1','fabric','Map'),'Map$suffix');
+    }
+    final saves='${root.path}/instances/1.21.1-fabric/saves';
+    expect(await File('$saves/Map/level.dat').readAsString(),'save');
+    expect(await File('$saves/Map (2)/level.dat').readAsString(),'save (2)');
+    expect(await Directory('${root.path}/instances/1.21.1').exists(),isFalse);
+  });
   testWidgets('manage a disabled Mod and confirm just one removal', (t) async {
     const channel = MethodChannel('win.cheems/mod-library');
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -118,9 +145,16 @@ void main() {
       await tester.tap(find.text('光影'));
       await tester.pumpAndSettle();
       expect(find.text('Shader 0'), findsOneWidget);
-      expect(find.text('整合包'), findsNothing);
+      expect(find.text('整合包'), findsOneWidget);
+      expect(find.text('世界'), findsOneWidget);
       expect(find.text('游戏下载'), findsNothing);
-      expect(CatalogSection.values, [CatalogSection.mods, CatalogSection.shaders]);
+      expect(CatalogSection.values, [CatalogSection.mods, CatalogSection.shaders, CatalogSection.packs, CatalogSection.worlds]);
+      await tester.tap(find.text('世界'));
+      await tester.pumpAndSettle();
+      expect(find.text('Voidblock - Skyblock'),findsOneWidget);
+      await tester.tap(find.text('整合包'));
+      await tester.pumpAndSettle();
+      expect(requests.last.queryParameters['facets'],contains('project_type:modpack'));
       await tester.tap(find.text('Mod'));
       await tester.pumpAndSettle();
       expect(find.text('Mod 0'), findsOneWidget);

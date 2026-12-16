@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'document_import.dart';
+import 'content_install.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -42,7 +43,9 @@ const _aliases = {
 
 enum CatalogSection {
   mods('mod', 'Mod', Icons.extension_outlined, null),
-  shaders('shader', '光影', Icons.wb_twilight_outlined, '.zip');
+  shaders('shader', '光影', Icons.wb_twilight_outlined, '.zip'),
+  packs('modpack','整合包',Icons.inventory_2_outlined,'.mrpack'),
+  worlds('world','世界',Icons.public,'.zip');
 
   const CatalogSection(this.type, this.label, this.icon, this.extension);
   final String type;
@@ -272,6 +275,23 @@ class _ModCenterState extends State<ModCenter> {
       listPosition = 0;
     }
     try {
+      if (section==CatalogSection.worlds) {
+        final maps=(jsonDecode(await rootBundle.loadString('assets/forge/maps.json')) as List).cast<List>();
+        if (!mounted) return;
+        setState(() {
+          hits=[
+            for (final m in maps)
+              if ((m[2] as List).contains(game) &&
+                  '${m[0]} 空岛 地图'.toLowerCase().contains(activeQuery.toLowerCase()))
+                {'project_id':'map-${m[1].split('/').last}', 'title':m[0],
+                 'description':'$game · ${(m[4]/1048576).toStringAsFixed(1)} MiB · 下载地图',
+                 'page':m[1], 'id':m[1].split('/').last, 'files':[
+                    {'filename': '${m[0]}.zip', 'url':m[3], 'size':m[4], 'hashes':{'sha512':m[5]}}]},
+          ];
+          if (hits.isEmpty) message='暂无匹配地图，可导入 Java 版世界 ZIP。';
+        });
+        return;
+      }
       if (!more)
         remoteQuery =
             (section == CatalogSection.mods ? _aliases[activeQuery] : null) ??
@@ -289,7 +309,7 @@ class _ModCenterState extends State<ModCenter> {
                   if (!searchingMods &&
                       loader.isNotEmpty &&
                       section != CatalogSection.shaders)
-                    ['categories:$loader'],
+                    ['categories:${apiLoader(loader)}'],
                 ]),
               }),
             )
@@ -334,6 +354,10 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> openProject(ModJson item) async {
     if (busy || installing) return;
+    if (section==CatalogSection.worlds) {
+      await content(item);
+      return;
+    }
     listPosition = scroll.hasClients ? scroll.offset : 0;
     setState(() {
       busy = !directoryEntry(item);
@@ -699,6 +723,48 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
+  Future<void> content([ModJson? version]) async {
+    if (busy || installing) return;
+    final world=section==CatalogSection.worlds;
+    final kind=world?'世界地图':'整合包';
+    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+      title:Text('${version==null?"导入":"下载"}$kind · $game'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
+        crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(world?'将地图放入 $game 当前实例的单人存档目录，同名世界会自动改名。请确认地图版本匹配。':
+            '只安装可信的 Modrinth 整合包。将下载必需的客户端文件，并启用指定加载器。已有文件不会被覆盖。建议使用未装其他 Mod 的实例。'),
+          if(world && version!=null) TextButton(onPressed:()=>launchUrl(Uri.parse(version['page'] as String)),
+            child:Text('${version["title"]} · CurseForge')),
+        ])),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(version==null?'选择文件':'下载并安装'))]));
+    if(ok!=true || !mounted || installing) return;
+    void status(String text) {if(mounted)setState((){message=text;progress=null;});}
+    setState((){installing=true;message='准备$kind';progress=null;});
+    Directory? staging;
+    try {
+      File? source;
+      if (version==null) {
+        source=await pickDocument();
+        if(source==null){status('已取消');return;}
+        staging=source.parent;
+        modrinthFileName(source.uri.pathSegments.last,extension:section.extension);
+      } else {
+        final file=primaryModFile(version,extension:section.extension)!;
+        source=await client.download(version,file,(v){if(mounted)setState(()=>progress=v);},
+          extension:section.extension,world:world);
+      }
+      if (!mounted) return;
+      final result=await installArchive(source,game,world,client,status);
+      status(result);
+    } catch(e) {
+      status('${kind}安装失败 · ${_errorText(e)}');
+    } finally {
+      try {await staging?.delete(recursive:true);} on FileSystemException { /* isolated staging */ }
+      if(mounted)setState((){installing=false;progress=null;});
+    }
+  }
+
   Future<void> filters() async {
     var nextGame = game;
     var nextLoader = loader;
@@ -728,7 +794,7 @@ class _ModCenterState extends State<ModCenter> {
                     if (version != null) refresh(() => nextGame = version);
                   },
                 ),
-                if (section != CatalogSection.shaders)
+                if (section != CatalogSection.shaders && section != CatalogSection.worlds)
                   DropdownButtonFormField<String>(
                     initialValue: nextLoader,
                     decoration: const InputDecoration(labelText: '加载器'),
@@ -816,6 +882,7 @@ class _ModCenterState extends State<ModCenter> {
                   loader = entry.key; message = ''; progress = null;
                 })),
           ]),
+          const Text('用 MT 管理器编辑前请退出游戏。在系统文件选择器侧栏找到 Cheems Launcher → 对应版本和加载器，可直接管理 Mod。'),
           if(loader=='forge') const Text('可导入兼容的 OptiFine JAR。请核对 Minecraft 和 Forge 的版本。'),
           const SizedBox(height: 8),
           Text('无需登录。首次联网准备加载器后即可离线管理 $game 模组。仅导入可信且适配当前加载器的 JAR，并补齐依赖。'),
@@ -871,6 +938,9 @@ class _ModCenterState extends State<ModCenter> {
               ? null
               : BackButton(onPressed: disabled ? null : closeProject),
           actions: [
+            if (section==CatalogSection.packs || section==CatalogSection.worlds)
+              TextButton.icon(onPressed:disabled || busy ? null : ()=>content(),
+                icon:const Icon(Icons.file_open_outlined),label:Text(section==CatalogSection.packs?'导入 MRPACK':'导入地图 ZIP')),
             if (section == CatalogSection.shaders)
               TextButton.icon(onPressed:disabled ? null : manageShaders,
                 icon:const Icon(Icons.wb_sunny_outlined),label:const Text('管理光影')),
@@ -1049,8 +1119,8 @@ class _ModCenterState extends State<ModCenter> {
                                   onPressed: disabled ? null : () =>
                                       section == CatalogSection.mods
                                           ? installVersion(version)
-                                          : installShader(version),
-                                  child: Text(section == CatalogSection.mods ? '安装' : '下载光影'),
+                                          : section==CatalogSection.packs ? content(version) : installShader(version),
+                                  child: Text(section == CatalogSection.mods ? '安装' : section==CatalogSection.packs ? '安装整合包' : '下载光影'),
                                 ),
                               ),
                             ),
@@ -1082,6 +1152,7 @@ class _ModCenterState extends State<ModCenter> {
           ? null
           : (value) {
               if (value.single == section) return;
+              query.clear();
               setState(() => section = value.single);
               search();
             },
@@ -1121,7 +1192,7 @@ class _ModCenterState extends State<ModCenter> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: LayoutBuilder(
-        builder: (_, box) => box.maxWidth >= 560
+        builder: (_, box) => box.maxWidth >= 940
             ? Row(
                 children: [
                   Expanded(child: category),

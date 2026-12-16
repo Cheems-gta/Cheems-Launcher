@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'version_storage.dart' show instanceName;
 import 'version_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -112,6 +114,8 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     if (loader.isNotEmpty) {
       void stage(String label) => report(InstallProgress(label, 0, 0, 0, 0));
       await prepareLoader(value.id, loader, root, client, stage, revision:revision);
+      // Expose an empty Mods directory to SAF even before the first launch.
+      await Directory('${root.path}/instances/${instanceName(value.id,loader)}/mods').create(recursive:true);
       await plan!.install(root, ModrinthClient(client:client), stage);
     }
   }

@@ -37,8 +37,8 @@ jobs:
             if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar" -o "$jar"; then break; fi
           done
           echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
-          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,TouchOptions,Hotbar,ShaderPacks,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace}.java host/test/*.java
-          for check in LaunchArguments RuntimeStore TouchOptions Hotbar ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace; do
+          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,DocumentArchive,TouchOptions,Hotbar,ShaderPacks,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace}.java host/test/*.java
+          for check in LaunchArguments RuntimeStore DocumentArchive TouchOptions Hotbar ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace; do
             java -ea -cp "$out:$jar" "win.cheems.independent.${check}Check"
             echo "$check passed"
           done

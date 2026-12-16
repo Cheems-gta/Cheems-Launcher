@@ -215,6 +215,10 @@ final class ModLibrary {
 
     static Object handle(File root, String method, Map<String, Object> arguments) throws Exception {
         String game = segment((String) arguments.get("game"));
+        if (method.equals("unpack")) {
+            if (!supportsGame(game)) throw new IOException("此版本尚未支持启动");
+            return DocumentArchive.unpack(root,(String)arguments.get("path"),Boolean.TRUE.equals(arguments.get("world"))).getPath();
+        }
         File base = new File(root, "mod-library/" + game);
         if (method.equals("shaders") || method.equals("selectShader") || method.equals("removeShader")) {
             String loader = segment((String) arguments.get("loader"));
