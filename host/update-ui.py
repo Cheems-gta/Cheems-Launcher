@@ -1,4 +1,4 @@
-"""End-to-end update from public build 1405 via the public feed on a clean emulator only."""
+"""End-to-end update from public build 1406 via the public feed on a clean emulator only."""
 from pathlib import Path
 import re,runpy,time,xml.etree.ElementTree as ET
 ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
@@ -10,16 +10,12 @@ def xml():
     return adb('cat','/sdcard/progress.xml')
 def open_updates():
     wait_ui("选择版本")
-    assert click("设置")
-    time.sleep(2)
-    for _ in range(4):
-        if click("检查更新"):break
-        adb('input','swipe','890','612','890','166','450')
-        time.sleep(1)
-    else:raise AssertionError('missing update check action')
+    wait_ui("更新 39.3", 70)
+    capture("home-available")
+    assert click("更新 39.3")
     wait_ui("启动器更新")
 def version():
-    return 'versionCode=1406 ' in adb('dumpsys','package',pkg)
+    return 'versionCode=1407 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
     assert click("同意并继续")
