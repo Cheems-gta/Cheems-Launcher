@@ -1,4 +1,4 @@
-"""End-to-end update from public build 1403 via the public feed on a clean emulator only."""
+"""End-to-end update from public build 1405 via the public feed on a clean emulator only."""
 from pathlib import Path
 import re,runpy,time,xml.etree.ElementTree as ET
 ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
@@ -19,7 +19,7 @@ def open_updates():
     else:raise AssertionError('missing update check action')
     wait_ui("启动器更新")
 def version():
-    return 'versionCode=1405 ' in adb('dumpsys','package',pkg)
+    return 'versionCode=1406 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
     assert click("同意并继续")
@@ -62,9 +62,17 @@ try:
     assert version(),'system did not complete update'
     adb("am","force-stop",pkg)
     adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
-    open_updates()
-    wait_ui('当前已是最新版本')
+    wait_ui("选择版本")
+    wait_ui("检查更新",30)
+    capture("home-entry")
+    assert click("检查更新")
+    wait_ui("启动器更新")
+    wait_ui('当前已是最新版本',60)
     capture('current')
+    assert click("关闭")
+    wait_ui("选择版本")
+    assert "启动器更新" not in xml()
+    print("Verified update dialog opened and closed directly on home",flush=True)
     print('Confirmed installation through the Cheems update page and Android installer',flush=True)
 finally:
     capture("last")
