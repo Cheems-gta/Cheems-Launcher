@@ -177,27 +177,34 @@ def play(pid, number):
     capture(f"saved-{number}")
     assert adb("ls", instance + "/saves/Demo_World/level.dat") == instance + "/saves/Demo_World/level.dat"
 
+def menu_button_score(raw, y):
+    # 1280x720 emulator, RGBA. The panorama can remain interactive even
+    # when a solid black rectangle completely covers the menu buttons.
+    offset = len(raw) - 1280*720*4
+    assert 0 <= offset <= 64, "Unexpected screenshot format"
+    total = 0
+    for x in (358,377,395,411,555,600,665,682,698,876,905,920):
+        for row in range(y-16, y+17, 4):
+            i = offset + (row*1280+x)*4
+            rgb = raw[i:i+3]
+            if 70 < min(rgb) < 160 and max(rgb) - min(rgb) < 10:
+                total += 1
+    return total
+
 def quit_game(parent, number):
     # Quit sits on different rows depending on the release. Sample the
     # grey button faces on both sides, away from text and controls.
     raw = subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
-    offset = len(raw)-1280*720*4
-    def score(y):
-        total=0
-        for x in [358,377,395,411,555,600,665,682,698,876,905,920]:
-            for row in range(y-16,y+17,4):
-                i=offset+(row*1280+x)*4
-                rgb=raw[i:i+3]
-                if 70 < min(rgb) < 160 and max(rgb)-min(rgb)<10:
-                    total+=1
-        return total
+    score = lambda y: menu_button_score(raw, y)
     quit_y = max([624] if mode in ("neo","pickdefaultneo","pickneoforge","pickmodneo","pickremove") else [606,534], key=score)
     print("Quit row", quit_y, score(quit_y), flush=True)
-    if score(quit_y) < 15 and mode.startswith('1.'):
+    if score(quit_y) < 15 and mode.startswith(('1.', '26.', 'pick')):
         time.sleep(12)
         capture("delayed-menu")
         raw = subprocess.check_output(["adb", "exec-out", "screencap"],timeout=20)
         quit_y = max([624] if mode in ("neo","pickdefaultneo","pickneoforge","pickmodneo","pickremove") else [606,534],key=score)
+    if mode.startswith(('1.', '26.', 'pick')):
+        assert score(quit_y) >= 15, "Menu buttons missing after waiting for rendering"
     tap(814, quit_y)  # 1.21.4 uses a higher Quit Game row.
     for _ in range(30):
         time.sleep(2)

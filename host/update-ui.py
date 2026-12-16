@@ -1,4 +1,4 @@
-"""End-to-end update from public build 1401 via the public feed on a clean emulator only."""
+"""End-to-end update from public build 1403 via the public feed on a clean emulator only."""
 from pathlib import Path
 import re,runpy,time,xml.etree.ElementTree as ET
 ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
@@ -19,7 +19,7 @@ def open_updates():
     else:raise AssertionError('missing update check action')
     wait_ui("启动器更新")
 def version():
-    return 'versionCode=1403 ' in adb('dumpsys','package',pkg)
+    return 'versionCode=1405 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
     assert click("同意并继续")
