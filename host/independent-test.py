@@ -333,9 +333,13 @@ def local_login():
 
 def shader_download():
     local_login()
+    assert click("选择版本")
+    wait_ui("已安装 (")
+    assert click("1.21.1")
+    wait_ui("本地 Mod")
     assert click("下载中心")
     xml = wait_ui("管理 Mod")
-    assert "整合包" not in xml and "游戏下载" not in xml
+    assert "整合包" in xml and "世界" in xml and "游戏下载" not in xml
     wait_ui("钠",60)
     capture("catalog")
     assert click("光影")

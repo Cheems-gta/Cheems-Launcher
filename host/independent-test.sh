@@ -199,6 +199,9 @@ for test_case in ${MODE//_/ }; do
       timeout 15s adb shell "head -60 $base/files/instances/*/crash-reports/crash*.txt" | grep -Ei 'description:|Error|Exception|caused by|^\s+at ' | cut -c1-220 | head -42 || true
       timeout 15s adb shell "tail -150 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:' | cut -c1-210 | tail -12 || true
     fi
+    if [[ "$test_case" == tree || "$test_case" == content || "$test_case" == import ]]; then
+      timeout 15s adb logcat -d -s AndroidRuntime:E flutter:E DocumentsProvider:E | tail -40 | cut -c1-230 || true
+    fi
     echo "Failed Android check $test_case"
     failed=1
   fi

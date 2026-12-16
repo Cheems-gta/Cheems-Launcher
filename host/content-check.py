@@ -22,7 +22,7 @@ def tree():
     capture('folder')
     if not click('Use this folder'): press('USE THIS FOLDER')
     time.sleep(2)
-    if not click('Allow'): press('ALLOW')
+    press('ALLOW')
     wait('SAF passed',25)
     capture('external-write')
     print('Other Android app wrote, renamed, read and deleted a jar via the user-selected tree',flush=True)
