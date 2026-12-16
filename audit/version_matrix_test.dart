@@ -25,6 +25,25 @@ void main() {
         await page.open(t,game);
         expect(find.text('下载游戏'),findsOneWidget);
         expect(find.text('开始游戏'),runtimeGap(id)==null ? findsOneWidget : findsNothing);
+      } else {
+        // First visit, before selecting any platform, used to show one
+        // copy of Iris per eligible loader. Verify the complete union.
+        await page.open(t,game);
+        final picker = t.widget<ComponentPicker>(find.byType(ComponentPicker));
+        expect(picker.plan.loader, isEmpty);
+        final expected = <String>{};
+        for (final idLoader in loaders.keys) {
+          final plan = picker.catalog.plan(id, idLoader);
+          if (plan.engineFiles.isNotEmpty) expected.add(plan.engineName);
+          if (plan.supportsOptiFine) expected.add('OptiFine');
+        }
+        await page.tap(t,'光影加载器');
+        for (final engine in ['Iris', 'Oculus', 'OptiFine']) {
+          expect(find.widgetWithText(ComponentTile, engine),
+              expected.contains(engine) ? findsOneWidget : findsNothing, reason: id);
+        }
+        expect(find.text('BSL'), findsNothing);
+        expect(t.takeException(), isNull);
       }
       for (final loader in loaders.keys) {
         final build = loaderVersions(id, loader).last;
