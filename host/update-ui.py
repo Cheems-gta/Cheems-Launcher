@@ -1,6 +1,6 @@
 """End-to-end update from public build 1406 via the public feed on a clean emulator only."""
 from pathlib import Path
-import re,runpy,time,xml.etree.ElementTree as ET
+import os,re,runpy,time,xml.etree.ElementTree as ET
 ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
 adb, tap, click, capture, wait_ui = [ui[k] for k in ('adb','tap','click','capture','wait_ui')]
 pkg=ui['pkg']
@@ -10,14 +10,32 @@ def xml():
     return adb('cat','/sdcard/progress.xml')
 def open_updates():
     wait_ui("选择版本")
-    wait_ui("更新 39.3", 70)
-    capture("home-available")
-    assert click("更新 39.3")
+    if os.getenv('OFFLINE_START') == '1':
+        # Keep the launcher open while reconnecting, so the manual check
+        # runs without restarting the app or relying on a second auto check.
+        time.sleep(12)
+        wait_ui("检查更新")
+        capture("home-offline")
+        adb("cmd","connectivity","airplane-mode","disable")
+        for _ in range(40):
+            if 'VALIDATED' in adb("dumpsys","connectivity"):
+                break
+            time.sleep(1)
+        time.sleep(4)
+        assert click("检查更新")
+    else:
+        wait_ui("更新 39.3", 70)
+        capture("home-available")
+        assert click("更新 39.3")
     wait_ui("启动器更新")
 def version():
     return 'versionCode=1407 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
+    if os.getenv('OFFLINE_START') == '1':
+        adb("cmd","connectivity","airplane-mode","enable")
+        time.sleep(4)
+        assert adb("cmd","connectivity","airplane-mode") == "enabled"
     assert click("同意并继续")
     open_updates()
     wait_ui("下载并更新",70)

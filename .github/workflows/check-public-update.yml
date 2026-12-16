@@ -35,7 +35,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disk-size: 12288M
-          script: bash host/update-ui.sh
+          script: OFFLINE_START=${{ contains(github.event.head_commit.message, '[offline-start]') && '1' || '0' }} bash host/update-ui.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
