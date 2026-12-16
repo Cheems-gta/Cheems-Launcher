@@ -131,7 +131,7 @@ if [[ "$MODE" == quilt ]]; then
   mkdir -p "$RUNNER_TEMP/data/instances/1.21.1-quilt"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$RUNNER_TEMP/data/instances/1.21.1-quilt/"
 fi
-if [[ "$MODE" == fabric || "$MODE" == import ]]; then
+if [[ "$MODE" == fabric || "$MODE" == tree || "$MODE" == import ]]; then
   dest="$RUNNER_TEMP/data/instances/1.21.1-fabric"
   mkdir -p "$dest/mods"
   cp "$RUNNER_TEMP/data/instances/$version/options.txt" "$dest/"
@@ -169,6 +169,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
+  if [[ "$MODE" == tree || "$MODE" == content ]]; then test_script=host/content-check.py; fi
   if [[ "$MODE" == row* || "$MODE" == modsettings || "$MODE" == newcatalog ]]; then test_script=host/catalog-settings.py; fi
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
