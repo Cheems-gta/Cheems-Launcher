@@ -173,11 +173,19 @@ void main() {
     final c=await ComponentCatalog.read();
     for(final id in ['1.16.5','1.17','1.17.1','1.18','1.18.1','1.18.2','26.1','26.1.1','26.1.2']) {
       final plan=c.plan(id,'fabric');
-      expect(plan.engineFiles.length,3,reason:id);
+      final bundled = id == '1.17';
+      expect(plan.engineFiles.length, bundled ? 2 : 3, reason: id);
+      if (bundled) {
+        for (final loader in ['fabric', 'quilt']) {
+          expect(c.plan(id, loader).engineFiles.map(componentFile), unorderedEquals([
+            'fabric-api-0.36.0+1.17.jar', 'iris-mc1.17-1.1.1.jar',
+          ]));
+        }
+      }
       expect(plan.packs,contains('BSL'));
       expect(plan.mods,contains('Fabric API'));
       plan.selectShader(true,null);
-      expect(plan.jars.length,3);
+      expect(plan.jars.length, bundled ? 2 : 3, reason: id);
     }
     expect(c.plan('1.12.2','legacyfabric').mods,contains('Legacy Fabric API'));
     expect(loadersFor('26.2'),isEmpty);
