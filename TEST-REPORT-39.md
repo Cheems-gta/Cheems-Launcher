@@ -2,6 +2,8 @@
 
 [GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.1/Cheems-Launcher-cheems.39.1.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.1) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
+**画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
+
 ## 安装入口
 
 在「版本 → 游戏下载」选择一个版本，打开「安装组件 → 加载器」。选「Mod 加载器」可以挑平台和版本。只想装加载器时可跳过前置 Mod 和光影，安装后在「已安装」选择版本。
