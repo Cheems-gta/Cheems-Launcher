@@ -26,7 +26,7 @@ fetch https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2
 fetch https://libraries.minecraft.net/net/minecraft/launchwrapper/1.5/launchwrapper-1.5.jar libs/launchwrapper.jar c9fa09f5815f1d8ce5b7d59a53168b9a1b0ab9663e43b2440311391df7a78d52
 fetch https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar libs/asm-all.jar 165b583b0b548405dd97019666f94a86ee1d1e3af227ae4dc82c6e27d6885bb1
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
-java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java
+java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java runtime/InvalidActivityException.java runtime/ForgeRegistryTweaker.java
 java -m jdk.compiler/com.sun.tools.javac.Main -d "$dir/classes" runtime/LegacyClient.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java

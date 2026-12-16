@@ -854,9 +854,11 @@ class _ModCenterState extends State<ModCenter> {
       final prefs = await SharedPreferences.getInstance();
       final saved = loaderChoice(prefs, game);
       final revision = saved.loader == loader ? saved.revision : '';
-      await prepareLoader(game, loader, await getApplicationSupportDirectory(), downloader,
+      final root = await getApplicationSupportDirectory();
+      await prepareLoader(game, loader, root, downloader,
         (label) { if (mounted) setState(() => message = label); }, revision: revision);
       if (!mounted) return;
+      await Directory('${root.path}/instances/$game-$loader/mods').create(recursive:true);
       if (!await saveLoader(prefs, game, loader)) throw const LaunchPlanFailure('无法保存加载器选择');
       if (mounted) setState(() => message = '已启用 $name。请确认已下载 $game 游戏文件，回首页即可启动。');
     } on LaunchPlanFailure catch (e) {
@@ -882,7 +884,7 @@ class _ModCenterState extends State<ModCenter> {
                   loader = entry.key; message = ''; progress = null;
                 })),
           ]),
-          const Text('用 MT 管理器编辑前请退出游戏。在系统文件选择器侧栏找到 Cheems Launcher → 对应版本和加载器，可直接管理 Mod。'),
+          Text('退出游戏后，在 MT 管理器添加系统目录，选择 Cheems Launcher → $game-$loader。找不到目录时，先点下方「准备并启用」。'),
           if(loader=='forge') const Text('可导入兼容的 OptiFine JAR。请核对 Minecraft 和 Forge 的版本。'),
           const SizedBox(height: 8),
           Text('无需登录。首次联网准备加载器后即可离线管理 $game 模组。仅导入可信且适配当前加载器的 JAR，并补齐依赖。'),
@@ -893,7 +895,7 @@ class _ModCenterState extends State<ModCenter> {
             FilledButton.icon(onPressed: installing ? null : enableLoader,
               icon: const Icon(Icons.extension), label: Text('准备并启用 ${modLoaders[loader]}')),
           OutlinedButton.icon(onPressed: installing ? null : importLocal,
-            icon: const Icon(Icons.file_open_outlined), label: const Text('导入 JAR')),
+            icon: const Icon(Icons.file_open_outlined), label: Text(loader=='liteloader'?'导入 LITEMOD / JAR':'导入 JAR')),
           OutlinedButton.icon(onPressed: installing ? null : manageMods,
             icon: const Icon(Icons.inventory_2_outlined), label: const Text('管理 Mod')),
           OutlinedButton.icon(onPressed: installing ? null : manageShaders,
