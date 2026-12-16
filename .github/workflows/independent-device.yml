@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   launch:
-    if: "!contains(github.event.head_commit.message, '[public-update]')"
+    if: "!contains(github.event.head_commit.message, '[renderer-lab]') && !contains(github.event.head_commit.message, '[public-update]')"
     strategy:
       fail-fast: false
       max-parallel: 20

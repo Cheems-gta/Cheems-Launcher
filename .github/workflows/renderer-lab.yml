@@ -1,0 +1,73 @@
+name: Cheems renderer comparison
+on:
+  push:
+    branches: [autonomy-device]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  launch:
+    if: contains(github.event.head_commit.message, '[renderer-lab]')
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        mode: [picknewiris, pickrender]
+        driver: [unroll, gl33, dsa, full, previous, native, zink, compat]
+    env:
+      DRIVER: ${{ matrix.driver }}
+      MODE: ${{ matrix.mode }}
+      BUILD_RUN: '49721083528'
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 74d2108df90ecb8f25b087d67a471aa1d906b9e9
+          path: app
+          sparse-checkout: cheems_ui
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          architecture: ${{ matrix.mode == 'arm' && 'arm64' || 'x64' }}
+          cache: true
+      - name: Stage verified game files for offline cases only
+        working-directory: app/cheems_ui
+        run: |
+          flutter pub get
+          version=1.21.1
+          if [[ "$MODE" == picknewiris ]]; then version=26.1.2; fi
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 3
+          done
+      - name: Verify signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..65}; do
+            if gh run download "$BUILD_RUN" -n cheems-render-test-only -D "$RUNNER_TEMP/download-$i"; then break; fi
+            if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
+            sleep 15
+          done
+          cp "$RUNNER_TEMP/download-$i/"{*.apk,SHA256SUMS} .
+          sha256sum -c SHA256SUMS
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.driver }}-${{ matrix.mode }}
+          path: evidence/
+          if-no-files-found: ignore

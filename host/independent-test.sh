@@ -12,6 +12,10 @@ for i in {1..6}; do
   if [[ "$(adb shell id -u | tr -d '\r')" == 0 ]]; then break; fi
 done
 test "$(adb shell id -u | tr -d '\r')" = 0
+if [[ -n "${DRIVER:-}" ]]; then
+  adb shell setprop debug.cheems.lab "$DRIVER"
+  test "$(adb shell getprop debug.cheems.lab | tr -d '\r')" = "$DRIVER"
+fi
 adb shell wm size 1280x720
 adb shell wm density 160
 if [[ "$MODE" == layout ]]; then
@@ -189,6 +193,11 @@ for test_case in ${MODE//_/ }; do
     failed=1
   fi
   timeout 18s adb logcat -d -s CheemsRenderer:I | tail -14 || true
+  if [[ -n "${DRIVER:-}" ]]; then
+    timeout 10s adb shell "cat $base/files/cheems-runtime-*/mg201/latest.log" | grep -iE "error|gl_version|vendor|gl_renderer|multidraw|unsupported|config\." | cut -c1-220 | tail -30 || true
+    timeout 10s adb logcat -d | grep -iE "zink:|mesa:|libegl.*warn|EGL_BAD_MATCH|gles.*(error|invalid)" | cut -c1-220 | tail -24 || true
+    mv "evidence/$test_case" "evidence/$DRIVER-$test_case"
+  fi
   export RESUME_CHEEMS=1
 done
 exit "$failed"
