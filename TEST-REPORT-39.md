@@ -109,3 +109,14 @@
 [源码 219df94](https://github.com/Cheems-gta/Cheems-Launcher/tree/219df94fd2f4d9988cbc92c8bcc382c7267ccc97) 调整 1.21.6、1.21.7、1.21.8、1.21.9、1.21.10 和 1.21.11 的版本行。「游戏下载」显示正式版和加载器，「已安装」显示勾选图标和安装状态。安装详情仍提示部分设备主菜单可能出现黑块或倒置。没有变更渲染库、游戏启动参数或版本支持范围。
 
 [构建 49726394227](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49726394227) 通过 90 项 Flutter 测试及 Java 检查。逐项检查了六个版本的下载与已安装状态、图标、文案和操作按钮，另检查安装页的提示范围。版本号 1407。[签名](docs/cheems-39/393/signed.txt)与 39.2 相同。已检查 [DEX 类](docs/cheems-39/393/inventory.txt)和[运行包](docs/cheems-39/393/signed-check.txt)。APK 大小 308083163 字节，SHA-256 为 `02e9e582d5ec6d0b99583ff17b42607176b9f673b567f41c51e049355e1bb2b8`。
+
+[Android 37 模拟器检查 70d6d13](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49726499376) 通过 7 组。逐一搜索 [1.21.6](docs/cheems-39/393/1.21.6.png)、[1.21.7](docs/cheems-39/393/1.21.7.png)、[1.21.8](docs/cheems-39/393/1.21.8.png)、[1.21.9](docs/cheems-39/393/1.21.9.png)、[1.21.10](docs/cheems-39/393/1.21.10.png) 和 [1.21.11](docs/cheems-39/393/1.21.11.png)，检查列表和[安装页提示](docs/cheems-39/393/install-details.png)。另按 `1.21.` [搜索正式版](docs/cheems-39/393/later-releases.png)，确认新版本在前，[1.21.11 原版下载并校验完成](docs/cheems-39/393/verified.png)。这次没有启动游戏，不能据此判断主菜单和世界渲染是否正常。
+
+[发布 d727b22](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49727448269) 后，公开下载 APK 返回 HTTP 200，SHA-256 与签名构建一致。源码归档对应 219df94。[应用更新清单 656c57f](https://github.com/Cheems-gta/Cheems-Launcher/commit/656c57fca0786654d06bb7d8178168f088f0d158) 已上线，公开读取与提交内容相符。
+
+**39.2 → 39.3 首页覆盖更新**　使用公开的 39.2 安装包和线上清单，在两台全新 Android 37 x86_64 模拟器上分别验证。
+
+- [首次检查](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49727890081/attempts/1)在 70 秒内未看到新版按钮，[首页仍显示「检查更新」](docs/cheems-39/393/home-first-check.png)。原因未确认。[相同提交 d2df7b9 重测](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49727890081/attempts/2)通过，从[更新 39.3](docs/cheems-39/393/home-available.png)打开[下载并更新](docs/cheems-39/393/available.png)，由系统安装器完成更新，重启后[确认已是最新版本](docs/cheems-39/393/current.png)。
+- [手动检查 579c559](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49728579964)通过。在飞行模式进入[首页](docs/cheems-39/393/home-offline.png)，恢复网络后直接点「检查更新」，确认[出现 39.3](docs/cheems-39/393/manual-available.png)并完成安装。
+
+两次成功安装均检查了版本号从 1406 升到 1407，应用 UID 未变，存档、Mod、光影及设置目录下的四个测试文件内容仍在。尚未验证 ARM64 实机、真实存档读写及游戏内画面。
