@@ -1,0 +1,55 @@
+name: Cheems 39.4 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-39-4.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-39-4]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=4d89732f532795fff3cd5ac1953f71b233069204
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49740066984" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16972251966/zip" > verified.zip
+          echo '680a2a4117de63140d73a060babdab7df33c70eaf66f23d401e191b7f57b11cd  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39.4-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.4.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.4.json
+          echo "87ece5ae41f6cade549874bb85c773e1d3da5a3995e10bad9728c69e3fa92955  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1408'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-39.4 -R "$GITHUB_REPOSITORY" --target 4d89732f532795fff3cd5ac1953f71b233069204 --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.39.4 · 经典按键与自动跳跃' \
+            --notes '从首页右上角检查更新。请保留旧版并按系统提示覆盖安装。
+
+          恢复 Cheems 经典按键，打开背包后仍可操作，点右上山形图标收起或展开。扩展布局补回键盘，自定义布局可在按键编辑器单独补回键盘。
+          使用预设疾跑键的受支持实例首次启动时启用游戏自带的自动跳跃，疾跑设置为按住。自动跳跃也适用于普通前进。之后可在游戏内调整，启动器不会反复覆盖。ARM64 手机实测待验证。
+
+          [测试记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-39.md)' \
+            Cheems-Launcher-cheems.39.4.apk SHA256SUMS checked/cheems.39.4-source.tar.gz

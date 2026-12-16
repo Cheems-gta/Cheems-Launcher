@@ -1,8 +1,8 @@
-# Cheems Launcher · cheems.39.3 安卓测试版
+# Cheems Launcher · cheems.39.4 安卓测试版
 
-[下载 cheems.39.3 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.3/Cheems-Launcher-cheems.39.3.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+[下载 cheems.39.4 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.4/Cheems-Launcher-cheems.39.4.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
 
-**应用内更新**　39.2 可在首页右上角点「更新 39.3」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
+**应用内更新**　39.2 和 39.3 可在首页右上角点「更新 39.4」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
@@ -47,9 +47,9 @@ cheems.37.1 至 cheems.39.1 可在「设置 → 检查更新」中升级。游�
 
 ## Cheems 经典按键
 
-游戏菜单、背包和选世界时仅保留 Esc、键盘及右上角的「按键」开关。点「按键」可临时展开其余控件，点「收起」让出屏幕。游戏重新捕获鼠标时自动恢复完整布局。自定义布局沿用原有绑定，未绑定的 Esc 或键盘不会额外添加。
+从游戏中点「背包」后保留经典动作键。主菜单和选世界时默认收起动作键，点右上山形图标可以展开或收起。自定义布局沿用原有绑定，缺少键盘时可到「设置 → 虚拟按键编辑器 → 补回键盘」，调整位置后保存。
 
-默认位置沿用 [Cheems 独立触控原型](https://github.com/Cheems-gta/Cheems-Launcher/blob/6d250be4baa6ad06d4914009dfdfa6f368bb042d/app/src/main/java/win/cheems/independent/TouchActivity.java)。直接点按或横滑物品栏选格。左下移动，右侧按住疾跑，松开释放 Ctrl。先点游戏文本框，再点左上「键盘」，确认写入时经 GLFW 传入文字。不会自动按回车。自定义布局优先，设置中的按键编辑器可恢复经典布局或切到扩展布局，保存后下次启动生效。两种预设由 Cheems 提供，均无需外部启动器或按键文件。
+默认位置沿用 [Cheems 独立触控原型](https://github.com/Cheems-gta/Cheems-Launcher/blob/6d250be4baa6ad06d4914009dfdfa6f368bb042d/app/src/main/java/win/cheems/independent/TouchActivity.java)。直接点按或横滑物品栏选格。推左下摇杆前进，右侧按住疾跑，松开释放 Ctrl。使用预设疾跑键的受支持实例会一次性开启游戏内自动跳跃并将疾跑设为按住。自动跳跃也适用于普通前进，之后可在游戏内关闭。先点游戏文本框，再点左上「键盘」，确认写入时经 GLFW 传入文字。不会自动按回车。自定义布局优先，设置中的按键编辑器可恢复经典布局或切到扩展布局，保存后下次启动生效。两种预设由 Cheems 提供，均无需外部启动器或按键文件。
 
 ## ARM64 堆指针兼容
 

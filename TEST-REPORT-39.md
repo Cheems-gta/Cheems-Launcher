@@ -1,8 +1,8 @@
-# Cheems Launcher · cheems.39.3
+# Cheems Launcher · cheems.39.4
 
-[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.3/Cheems-Launcher-cheems.39.3.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.3) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.4/Cheems-Launcher-cheems.39.4.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.4) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.2 可在首页右上角点「更新 39.3」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
+**应用内更新**　39.2 和 39.3 可在首页右上角点「更新 39.4」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
@@ -120,3 +120,15 @@
 - [手动检查 579c559](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49728579964)通过。在飞行模式进入[首页](docs/cheems-39/393/home-offline.png)，恢复网络后直接点「检查更新」，确认[出现 39.3](docs/cheems-39/393/manual-available.png)并完成安装。
 
 两次成功安装均检查了版本号从 1406 升到 1407，应用 UID 未变，存档、Mod、光影及设置目录下的四个测试文件内容仍在。尚未验证 ARM64 实机、真实存档读写及游戏内画面。
+
+## cheems.39.4 经典虚拟按键与自动跳跃
+
+[源码 4d89732](https://github.com/Cheems-gta/Cheems-Launcher/tree/4d89732f532795fff3cd5ac1953f71b233069204) 恢复 Cheems 经典布局的八个按键，保留摇杆与直接点选、横滑物品栏。点「背包」后仍显示动作键，点山形图标可收起。扩展布局保留「聊天」，补回「键盘」。自定义布局可在编辑器单独补回键盘。按键布局变更不改变账号的聊天权限。
+
+推摇杆前进，按住疾跑键发送 Ctrl，松开释放。使用预设疾跑键时，支持的实例首次在 39.4 启动会将游戏选项设为 `autoJump:true` 和 `toggleSprint:false`。游戏根据前方落差、头顶空间和玩家状态判断能否跳上去，普通前进时也可以触发。之后可在游戏内调整这两个选项。未修改角色移动速度或反复发送空格键。
+
+[构建 49740066984](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49740066984) 通过 91 项 Flutter 测试和 Java 检查。TouchOptionsCheck 覆盖新实例、已关闭自动跳跃的旧实例、不同换行、保留其他键位、重复启动不覆盖后续设置、旧版和符号链接。Android 版本号 1408，[签名证书](docs/cheems-39/394/signed.txt)与 39.3 一致。已检查 [DEX 类](docs/cheems-39/394/inventory.txt)和[运行包](docs/cheems-39/394/signed-check.txt)，未发现既有 FCL 运行标记。APK 大小 308083163 字节，SHA-256 为 `87ece5ae41f6cade549874bb85c773e1d3da5a3995e10bad9728c69e3fa92955`。
+
+[Android 37 x86_64 模拟器 2ef99f1](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49740350548) 两组通过。1.21.1 原版创建的存档名为 [New WorldCheems](docs/cheems-39/394/ime-confirmed.png)，物品栏点选和横滑依次选中 5、9、1 格。[背包](docs/cheems-39/394/inventory.png)中保留按键，山形图标可收起，关闭背包后[恢复游戏](docs/cheems-39/394/resumed.png)。
+
+在一次性测试世界中放置一格高的[测试台阶](docs/cheems-39/394/before-step.png)，重新进世界后双指推摇杆和[按住疾跑](docs/cheems-39/394/running.png)，未按跳跃。角色[落在高一格的平台](docs/cheems-39/394/after-step.png)，游戏统计疾跑 2349 厘米、跳跃 1 次。测试用数据包和双指探针不随应用发布。ARM64 手机、不同地形及其他版本的操作仍待验证。
