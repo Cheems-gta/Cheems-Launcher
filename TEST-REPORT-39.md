@@ -1,8 +1,8 @@
-# Cheems Launcher · cheems.39.2
+# Cheems Launcher · cheems.39.3
 
-[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.2/Cheems-Launcher-cheems.39.2.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.2) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.3/Cheems-Launcher-cheems.39.3.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.3) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。从 39.2 开始，首页右上角可以检查更新。发现新版会显示版本号，点开后确认下载。
+**应用内更新**　39.2 可在首页右上角点「更新 39.3」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
@@ -103,3 +103,9 @@
 [发布 9c29321](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49723741251) 后匿名下载安装包返回 HTTP 200。逐字节对比签名 APK 和对应源码压缩包均一致，随后在 [6face74](https://github.com/Cheems-gta/Cheems-Launcher/commit/6face74fc89637969401009ca67c2fa3e84c4360) 更新应用清单。GitHub 节点可能缓存清单约 5 分钟。
 
 [端到端覆盖更新 d9dd31e](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49723772212) 在 Android 37 x86_64 模拟器通过。先装 GitHub 公开的 39.1，从[设置检查更新](docs/cheems-39/392/available.png)，下载后经安卓安装器覆盖至 39.2。通过[首页右上角](docs/cheems-39/392/home-entry.png)打开[应用内弹窗](docs/cheems-39/392/current.png)，确认已是最新并返回首页。应用 UID、测试存档、Mod、光影及设置文件均保留。出现新版本时的首页按钮用模拟清单做了 Flutter 测试。39.2 升至后续版本的完整安装流程、真实手机和真实存档迁移仍待验证。
+
+## cheems.39.3 版本列表
+
+[源码 219df94](https://github.com/Cheems-gta/Cheems-Launcher/tree/219df94fd2f4d9988cbc92c8bcc382c7267ccc97) 调整 1.21.6、1.21.7、1.21.8、1.21.9、1.21.10 和 1.21.11 的版本行。「游戏下载」显示正式版和加载器，「已安装」显示勾选图标和安装状态。安装详情仍提示部分设备主菜单可能出现黑块或倒置。没有变更渲染库、游戏启动参数或版本支持范围。
+
+[构建 49726394227](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49726394227) 通过 90 项 Flutter 测试及 Java 检查。逐项检查了六个版本的下载与已安装状态、图标、文案和操作按钮，另检查安装页的提示范围。版本号 1407。[签名](docs/cheems-39/393/signed.txt)与 39.2 相同。已检查 [DEX 类](docs/cheems-39/393/inventory.txt)和[运行包](docs/cheems-39/393/signed-check.txt)。APK 大小 308083163 字节，SHA-256 为 `02e9e582d5ec6d0b99583ff17b42607176b9f673b567f41c51e049355e1bb2b8`。
