@@ -46,14 +46,27 @@ def versions():
     press('选择版本')
     wait_ui('26.4')
     capture('newest')
+    if ui['mode'].startswith("row"):
+        game = "1.21." + ui['mode'][3:]
+        enter_text(game)
+        xml = wait_ui(game)
+        assert '图形兼容测试' not in xml and '部分设备主菜单异常' not in xml
+        assert '正式版 · 原版 / Fabric / Quilt / Forge / NeoForge' in xml
+        capture("release-row")
+        press(game)
+        xml = wait_ui('主菜单可能出现黑块', 60)
+        assert '图形兼容测试' not in xml and '下载游戏' in xml
+        capture("install-details")
+        print("Verified release label and separate display note", game, flush=True)
+        return
     enter_text('1.21.')
     xml=wait_ui('1.21.11')
     assert '1.21.10' in xml and xml.index('1.21.11') < xml.index('1.21.10')
-    assert '部分设备主菜单异常' in xml
+    assert '部分设备主菜单异常' not in xml and '图形兼容测试' not in xml
     capture('later-releases')
     press('1.21.11')
     wait_ui('客户端',90)
-    xml=wait_ui('模组加载器')
+    xml=wait_ui('Mod 加载器')
     assert all(s in xml for s in ('加载器','Mod','光影'))
     capture('details')
     press('下载游戏')

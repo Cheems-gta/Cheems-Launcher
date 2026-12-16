@@ -161,7 +161,7 @@ for test_case in ${MODE//_/ }; do
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
   test_script=host/independent-test.py
-  if [[ "$MODE" == modsettings || "$MODE" == newcatalog ]]; then test_script=host/catalog-settings.py; fi
+  if [[ "$MODE" == row* || "$MODE" == modsettings || "$MODE" == newcatalog ]]; then test_script=host/catalog-settings.py; fi
   if [[ "$MODE" == layout ]]; then test_script=host/install-layout.py; fi
   if [[ "$MODE" == historicdownload ]]; then test_script=host/old-download.py; fi
   if [[ "$MODE" == storage ]]; then test_script=host/storage-test.py; fi
