@@ -244,7 +244,7 @@ final class ModLibrary {
                 File target = new File(folder,next);
                 if (Files.exists(target.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) throw new IOException("已存在同名 Mod");
                 Files.move(jar.toPath(),target.toPath());
-                if (disabled && parts[0].equals("forge")) {
+                if (disabled && (parts[0].equals("forge") || game.equals("1.17"))) {
                     try { ShaderPacks.checkProviders(folder.getParentFile()); }
                     catch (IOException e) {
                         Files.move(target.toPath(),jar.toPath());
@@ -310,7 +310,7 @@ final class ModLibrary {
                     Files.deleteIfExists(temp.toPath());
                 }
             }
-            if (loader.equals("forge")) ShaderPacks.checkProviders(destination.getParentFile());
+            if (loader.equals("forge") || game.equals("1.17")) ShaderPacks.checkProviders(destination.getParentFile());
             return added.size();
         } catch (Exception failure) {
             for (File file : added) Files.deleteIfExists(file.toPath());

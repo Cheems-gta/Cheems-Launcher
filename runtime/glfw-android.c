@@ -230,3 +230,66 @@ void cheemsGlfwPollInput(void) {
         }
     }
 }
+
+// LWJGL 3.4.1 looks up these optional symbols even for a commit-only IME.
+// Android keeps composition and candidate selection inside the soft keyboard.
+// Only committed code points go through _glfwInputChar above.
+typedef void (*PreeditCallback)(GLFWwindow*, int, unsigned int*, int, int*, int, int);
+typedef void (*IMEStatusCallback)(GLFWwindow*);
+typedef void (*CandidateCallback)(GLFWwindow*, int, int, int, int);
+
+GLFWAPI PreeditCallback glfwSetPreeditCallback(GLFWwindow *handle, PreeditCallback cb) {
+    _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
+    _GLFWwindow *window = (_GLFWwindow*)handle;
+    PreeditCallback old = window->cheemsPreedit;
+    window->cheemsPreedit = cb;
+    return old;
+}
+
+GLFWAPI IMEStatusCallback glfwSetIMEStatusCallback(GLFWwindow *handle, IMEStatusCallback cb) {
+    _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
+    _GLFWwindow *window = (_GLFWwindow*)handle;
+    IMEStatusCallback old = window->cheemsIMEStatus;
+    window->cheemsIMEStatus = cb;
+    return old;
+}
+
+GLFWAPI CandidateCallback glfwSetPreeditCandidateCallback(GLFWwindow *handle, CandidateCallback cb) {
+    _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
+    _GLFWwindow *window = (_GLFWwindow*)handle;
+    CandidateCallback old = window->cheemsCandidates;
+    window->cheemsCandidates = cb;
+    return old;
+}
+
+GLFWAPI void glfwSetPreeditCursorRectangle(GLFWwindow *handle, int x, int y, int w, int h) {
+    _GLFW_REQUIRE_INIT();
+    int *rect = ((_GLFWwindow*)handle)->cheemsRect;
+    rect[0] = x;
+    rect[1] = y;
+    rect[2] = w;
+    rect[3] = h;
+}
+
+GLFWAPI void glfwGetPreeditCursorRectangle(GLFWwindow *handle, int *x, int *y, int *w, int *h) {
+    _GLFW_REQUIRE_INIT();
+    const int *rect = ((_GLFWwindow*)handle)->cheemsRect;
+    if (x) *x = rect[0];
+    if (y) *y = rect[1];
+    if (w) *w = rect[2];
+    if (h) *h = rect[3];
+}
+
+GLFWAPI void glfwResetPreeditText(GLFWwindow *handle) {
+    _GLFW_REQUIRE_INIT();
+    // No in-progress composition is delivered to GLFW by the Android keyboard.
+    (void)handle;
+}
+
+GLFWAPI const unsigned int *glfwGetPreeditCandidate(GLFWwindow *handle, int index, int *count) {
+    _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
+    (void)handle;
+    (void)index;
+    if (count) *count = 0;
+    return NULL;
+}

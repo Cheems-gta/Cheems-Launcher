@@ -282,6 +282,18 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
   ];
 }
 
+// Requests deliberately reject redirects. The old maven.legacyfabric.net
+// address redirects to this repository, including the /legacyfabric prefix.
+Uri loaderLibraryUri(String path) {
+  if (path.startsWith('net/legacyfabric/')) {
+    return Uri.https('repo.legacyfabric.net', '/legacyfabric/$path');
+  }
+  if (path.startsWith('org/quiltmc/')) {
+    return Uri.https('maven.quiltmc.org', '/repository/release/$path');
+  }
+  return Uri.https('maven.fabricmc.net', '/$path');
+}
+
 Future<List<String>> prepareLoader(String game, String loader, Directory root,
     http.Client client, void Function(String) progress, {String revision = ''}) async {
   if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress,revision:revision);
@@ -297,11 +309,7 @@ Future<List<String>> prepareLoader(String game, String loader, Directory root,
       await file.parent.create(recursive:true);
       final stage = await file.parent.createTemp('.loader-');
       try {
-        final uri = path.startsWith('net/legacyfabric/')
-            ? Uri.https('maven.legacyfabric.net','/$path')
-            : path.startsWith('org/quiltmc/')
-            ? Uri.https('maven.quiltmc.org','/repository/release/$path')
-            : Uri.https('maven.fabricmc.net','/$path');
+        final uri = loaderLibraryUri(path);
         final request = http.Request('GET',uri)..followRedirects=false;
         final response = await client.send(request).timeout(const Duration(seconds:30));
         final part = File('${stage.path}/library');

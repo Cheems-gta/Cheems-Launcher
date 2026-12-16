@@ -38,7 +38,13 @@ for key, mods in recipes.items():
     assert len(set(m['project_id'] for m in mods)) == len(mods)
     names = [m['file']['filename'].lower() for m in mods]
     assert any(n.startswith(('iris-', 'oculus-')) for n in names)
-    assert any(n.startswith(('sodium-', 'embeddium-', 'rubidium-')) for n in names)
+    # Iris 1.1.1 ships its own Sodium fork. A newer standalone JAR overrides
+    # the nested mod and fails Iris's compatibility check during startup.
+    bundled = 'iris-mc1.17-1.1.1.jar' in names
+    if bundled:
+        assert not any(n.startswith('sodium-') for n in names)
+    else:
+        assert any(n.startswith(('sodium-', 'embeddium-', 'rubidium-')) for n in names)
     for m in mods:
         f = m['file']
         name = f['filename']
@@ -50,6 +56,11 @@ for key, mods in recipes.items():
             assert hashlib.sha512(path.read_bytes()).hexdigest() == f['hashes']['sha512']
             with zipfile.ZipFile(path) as jar:
                 assert jar.testzip() is None
+                if name.startswith('iris-') and loader in ('fabric', 'quilt'):
+                    nested = json.loads(jar.read('fabric.mod.json')).get('jars', [])
+                    forks = [i['file'] for i in nested if '/sodium-fabric-' in i['file']]
+                    assert bool(forks) == bundled
+                    assert all(f in jar.namelist() for f in forks)
 # Iris 1.8.8 declares sodium 0.6.x. Later releases also target 1.21.1.
 for loader in ('fabric', 'quilt', 'neoforge'):
     names = [m['file']['filename'].lower() for m in recipes['1.21.1-' + loader]]

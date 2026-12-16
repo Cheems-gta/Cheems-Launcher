@@ -206,6 +206,7 @@ public final class CheemsActivity extends FlutterActivity {
         // A new loader-only instance must have the same directory layout as an
         // instance which had its last Mod removed. Never create placeholder JARs.
         if (entry > 0) ModLibrary.prepareInstanceMods(root, version, loader);
+        if (ShaderPacks.hasBundledConflict(instance)) throw new LaunchFailure(ShaderPacks.BUNDLED_CONFLICT);
         String log = call.argument("logging");
         String option = "";
         if (log != null) {

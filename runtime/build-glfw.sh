@@ -26,7 +26,39 @@ for name in ("_glfwSetWindowSizeNull", "_glfwSetWindowMonitorNull"):
 text = text.replace("GLFWbool cheemsGlfwContext(_GLFWwindow*, const _GLFWctxconfig*);",
                     "GLFWbool cheemsGlfwContext(_GLFWwindow*, const _GLFWctxconfig*);\n"
                     "GLFWbool cheemsGlfwHasSurface(_GLFWwindow*);")
+# LWJGL 3.4.1 clients request soft fullscreen and IME hooks. Android
+# owns fullscreen and candidates. Keep callback lifetimes tied to GLFWwindow.
+def patch_one(file, old, new):
+    data = file.read_text()
+    if data.count(old) != 1:
+        raise RuntimeError(f"Unexpected GLFW source in {file}")
+    file.write_text(data.replace(old, new))
+
 window.write_text(text)
+window = source / "window.c"
+text = window.read_text()
+hint = '        case GLFW_RESIZABLE:'
+assert text.count(hint) == 3
+window.write_text(text.replace(hint, '        case 0x20010: return; // GLFW_SOFT_FULLSCREEN\n' + hint, 1))
+patch_one(source / 'init.c', '        case GLFW_JOYSTICK_HAT_BUTTONS:',
+          '        case 0x50004: return; // GLFW_MANAGE_PREEDIT_CANDIDATE\n        case GLFW_JOYSTICK_HAT_BUTTONS:')
+patch_one(source / 'internal.h', '    int                 cursorMode;', """
+    int                 cursorMode;
+    int                 cheemsIME, cheemsRect[4];
+    void (*cheemsPreedit)(GLFWwindow*, int, unsigned int*, int, int*, int, int);
+    void (*cheemsIMEStatus)(GLFWwindow*);
+    void (*cheemsCandidates)(GLFWwindow*, int, int, int, int);""")
+patch_one(source / 'input.c', '        case GLFW_CURSOR:\n            return window->cursorMode;',
+          '        case 0x33007: return window->cheemsIME; // GLFW_IME\n        case GLFW_CURSOR:\n            return window->cursorMode;')
+patch_one(source / 'input.c', '        case GLFW_CURSOR:\n        {', """
+        case 0x33007:
+            if (window->cheemsIME != !!value) {
+                window->cheemsIME = !!value;
+                if (window->cheemsIMEStatus) window->cheemsIMEStatus(handle);
+            }
+            return;
+        case GLFW_CURSOR:
+        {""")
 PY
 cp runtime/glfw-android.c runtime/glfw-surface.h "$staging/glfw-3.4/src/"
 printf '\ntarget_sources(glfw PRIVATE glfw-android.c)\ntarget_link_libraries(glfw PRIVATE dl log)\n' >> "$staging/glfw-3.4/src/CMakeLists.txt"

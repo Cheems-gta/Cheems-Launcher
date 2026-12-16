@@ -26,6 +26,26 @@ public class ModLibraryCheck {
             ModLibrary.handle(root.toFile(),"remove",Map.of("game",version,"name","quilt/Test.jar"));
             assert ModLibrary.handle(root.toFile(),"list",Map.of("game",version)).equals(List.of("fabric/Test.jar"));
         }
+        for (String loader : List.of("fabric", "quilt")) {
+            Path mods = ModLibrary.prepareInstanceMods(root.toFile(), "1.17", loader).toPath();
+            Files.copy(source, mods.resolve("iris-mc1.17-1.1.1.jar"));
+            Path extra = mods.resolve("extra.jar.disabled");
+            try (var zip = new ZipOutputStream(Files.newOutputStream(extra))) {
+                zip.putNextEntry(new ZipEntry("fabric.mod.json"));
+                zip.write("{\"id\":\"sodium\"}".getBytes());
+                zip.closeEntry();
+            }
+            assert !ShaderPacks.hasBundledConflict(mods.getParent().toFile());
+            try {
+                ModLibrary.handle(root.toFile(),"toggle",Map.of("game","1.17","name",loader+"/extra.jar.disabled"));
+                throw new AssertionError("Duplicate Sodium permitted");
+            } catch (java.io.IOException conflict) {
+                assert conflict.getMessage().equals(ShaderPacks.BUNDLED_CONFLICT);
+            }
+            assert Files.isRegularFile(extra) && !Files.exists(mods.resolve("extra.jar"));
+            Files.move(extra, mods.resolve("extra.jar"));
+            assert ShaderPacks.hasBundledConflict(mods.getParent().toFile());
+        }
         assert ModLibrary.entry("26.1.2","fabric")==1;
         assert ModLibrary.entry("26.1.2","quilt")==-1;
         assert ModLibrary.entry("1.12.2","legacyfabric")==1;

@@ -42,7 +42,12 @@ void main() {
               expect(libs.any((f)=>f.$1.contains('intermediary')),isFalse);
             } else {
               expect(libs.last.$1, endsWith('/intermediary-$game.jar'));
-              if (loader=='legacyfabric') expect(libs.last.$1,startsWith('net/legacyfabric/'));
+              if (loader == 'legacyfabric') {
+                final uri = loaderLibraryUri(libs.last.$1);
+                expect(uri.toString(), 'https://repo.legacyfabric.net/legacyfabric/'
+                    'net/legacyfabric/intermediary/$game/intermediary-$game.jar');
+                expect(loaderLibraryUri(libs.first.$1).host, 'maven.fabricmc.net');
+              }
             }
           } else {
             final recipe = await forgeProfile(game, loader, revision:revision);

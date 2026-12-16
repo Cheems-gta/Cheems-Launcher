@@ -38,7 +38,17 @@ final class ShaderPacks {
             jar.getEntry("META-INF/services/cpw.mods.modlauncher.api.ITransformationService") != null;
     }
 
+    // The 1.17 Iris release already loads its own Sodium fork. Do not
+    // silently delete or rename a user's existing standalone Sodium.
+    static boolean hasBundledConflict(File instance) throws IOException {
+        if (!instance.getName().equals("1.17-fabric") && !instance.getName().equals("1.17-quilt")) return false;
+        return child(child(instance, "mods"), "iris-mc1.17-1.1.1.jar").isFile() && provider(instance, "sodium");
+    }
+
+    static final String BUNDLED_CONFLICT = "1.17 的 Iris 已内置 Sodium，请在管理 Mod 中停用单独安装的 Sodium。";
+
     static void checkProviders(File instance) throws IOException {
+        if (hasBundledConflict(instance)) throw new IOException(BUNDLED_CONFLICT);
         if (provider(instance,"optifine") && (provider(instance,"oculus") ||
                 provider(instance,"embeddium") || provider(instance,"rubidium")))
             throw new IOException("OptiFine 与 Oculus、Embeddium 或 Rubidium 冲突，请先停用另一套。");
