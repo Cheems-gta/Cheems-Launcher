@@ -49,6 +49,7 @@ mode = os.environ["MODE"]
 version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.21.1"
 if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
+if mode=="picklegacy7": version="1.7.10"
 if mode=="picklegacy8": version="1.8.9"
 if mode=="picklegacy12": version="1.12.2"
 if mode=="picklegacy13": version="1.13.2"
@@ -78,6 +79,7 @@ selection = {
     "pickrender":"Fabric 0.16.14",
     "pickrenderforge":"Forge 47.4.0",
 
+    "picklegacy7":"Legacy Fabric 0.16.14",
     "picklegacy8":"Legacy Fabric 0.16.14",
     "picklegacy12":"Legacy Fabric 0.16.14",
     "picklegacy13":"Legacy Fabric 0.16.14",
@@ -406,7 +408,7 @@ def download_game(before_login=False):
             wait_ui("安装清单 (")
             capture("iris-only")
             assert click("安装清单")
-            wait_ui("sodium-")
+            wait_ui("iris-mc1.17-1.1.1.jar" if version == "1.17" else "sodium-")
             capture("files")
             adb("input","keyevent","BACK")
             wait_ui("安装所选组件")
@@ -476,7 +478,11 @@ def download_game(before_login=False):
     if selection:
         if mode.startswith("pickiris") or mode in ("pickoldiris","pickrender","picknewiris"):
             jars=adb("ls",instance+"/mods")
-            assert "iris-" in jars and "sodium-" in jars
+            assert "iris-" in jars
+            if version == "1.17":
+                assert "iris-mc1.17-1.1.1.jar" in jars and "sodium-" not in jars
+            else:
+                assert "sodium-" in jars
             print("Verified installed Iris files",jars,flush=True)
         if mode == "pickshader":
             assert "BSL_v" in adb("ls",instance+"/shaderpacks")

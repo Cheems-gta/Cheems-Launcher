@@ -41,6 +41,7 @@ if [[ "$MODE" == pickiris260 ]]; then version=26.1; fi
 if [[ "$MODE" == pickiris261 ]]; then version=26.1.1; fi
 if [[ "$MODE" == pickrender ]]; then version=1.21.1; fi
 if [[ "$MODE" == pickrenderforge ]]; then version=1.20.1; fi
+if [[ "$MODE" == picklegacy7 ]]; then version=1.7.10; fi
 if [[ "$MODE" == picklegacy8 ]]; then version=1.8.9; fi
 if [[ "$MODE" == picklegacy12 ]]; then version=1.12.2; fi
 if [[ "$MODE" == picklegacy13 ]]; then version=1.13.2; fi
@@ -63,6 +64,7 @@ if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   loader=${MODE#pick}
   if [[ "$MODE" == pickiris* || "$MODE" == pickrender ]]; then loader=fabric; fi
   if [[ "$MODE" == pickrenderforge ]]; then loader=forge; fi
+  if [[ "$MODE" == picklegacy7 ]]; then loader=legacyfabric; fi
   if [[ "$MODE" == picklegacy8 ]]; then loader=legacyfabric; fi
   if [[ "$MODE" == picklegacy12 ]]; then loader=legacyfabric; fi
   if [[ "$MODE" == picklegacy13 ]]; then loader=legacyfabric; fi
