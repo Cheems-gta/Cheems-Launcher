@@ -6,11 +6,11 @@
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
-[上一版 cheems.38.2 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/Cheems-Launcher-cheems.38.2.apk) · [上一版记录](TEST-REPORT-38.md)
+[历史版 cheems.38.2 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/Cheems-Launcher-cheems.38.2.apk) · [38.2 测试记录](TEST-REPORT-38.md)
 
 在「安装组件 → 加载器」分别选择「Mod 加载器」和「光影加载器」。「Mod」管理前置组件，「光影」选光影包。只装加载器可不添加任何 Mod。启动时显示当前步骤和等待时间，等待画面期间按系统返回键可查看状态。ARM64 手机上的持续黑屏仍待验证。
 
-cheems.37.1 至 cheems.39 可在「设置 → 检查更新」中升级。游戏列表按发布时间从新到旧显示，输入 `1.21.` 可查找同系列新版。在「设置 → 管理与卸载 Mod」可停用、启用或卸载单个 Mod。
+cheems.37.1 至 cheems.39.1 可在「设置 → 检查更新」中升级。游戏列表按发布时间从新到旧显示，输入 `1.21.` 可查找同系列新版。在「设置 → 管理与卸载 Mod」可停用、启用或卸载单个 Mod。
 
 [上一版 cheems.37.1 APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-37.1/Cheems-Launcher-cheems.37.1.apk) · [测试记录](TEST-REPORT-37.md)
 

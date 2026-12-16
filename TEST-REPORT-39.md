@@ -99,3 +99,7 @@
 [源码 2119c87](https://github.com/Cheems-gta/Cheems-Launcher/tree/2119c87dbe27038851b5aea033ab95724df89a98) 的 [构建](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49722535061)通过 89 项 Flutter 测试与 Java 检查。已同意协议后，进入首页会异步检查 GitHub 的小型更新清单，回到前台检查间隔至少 15 分钟。首页手动检查不受间隔限制。没有网络时不弹错误提示，不下载 APK。选择「下载并更新」后仍由安卓确认安装。设置页入口保留。
 
 本次未改动游戏运行层。版本号 1406，[签名证书](docs/cheems-39/392/signed.txt)与 39.1 一致，[DEX 类](docs/cheems-39/392/inventory.txt)和[运行包](docs/cheems-39/392/signed-check.txt)审计通过。安装包大小 308083163 字节，SHA-256 为 `2e96f266246c0e002176df4df8e566ee7cc5e2abfb62523dce22b934ccf37d36`。
+
+[发布 9c29321](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49723741251) 后匿名下载安装包返回 HTTP 200。逐字节对比签名 APK 和对应源码压缩包均一致，随后在 [6face74](https://github.com/Cheems-gta/Cheems-Launcher/commit/6face74fc89637969401009ca67c2fa3e84c4360) 更新应用清单。GitHub 节点可能缓存清单约 5 分钟。
+
+[端到端覆盖更新 d9dd31e](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49723772212) 在 Android 37 x86_64 模拟器通过。先装 GitHub 公开的 39.1，从[设置检查更新](docs/cheems-39/392/available.png)，下载后经安卓安装器覆盖至 39.2。通过[首页右上角](docs/cheems-39/392/home-entry.png)打开[应用内弹窗](docs/cheems-39/392/current.png)，确认已是最新并返回首页。应用 UID、测试存档、Mod、光影及设置文件均保留。出现新版本时的首页按钮用模拟清单做了 Flutter 测试。39.2 升至后续版本的完整安装流程、真实手机和真实存档迁移仍待验证。
