@@ -118,7 +118,7 @@ void main() {
   test('all advertised mappings have verified library pins', () {
     expect(standaloneVersions.length,874);
     expect(cachedVersions.map((v)=>v.id).toSet().length,104);
-    expect(loadersFor('1.12.2').keys,['legacyfabric']);
+    expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader']);
     expect(loadersFor('1.13.2').keys,['legacyfabric']);
     expect(loadersFor('1.14.3').keys,['fabric']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt']);

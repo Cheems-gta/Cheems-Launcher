@@ -30,3 +30,6 @@ java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(
 java -m jdk.compiler/com.sun.tools.javac.Main -d "$dir/classes" runtime/LegacyClient.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java
+# Scoped to Java 21 instances running the Java 8 Forge patch reader.
+java -m jdk.compiler/com.sun.tools.javac.Main --patch-module java.base=runtime -d "$dir/pack" runtime/Pack200.java
+java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/legacy-pack.jar" -C "$dir/pack" .

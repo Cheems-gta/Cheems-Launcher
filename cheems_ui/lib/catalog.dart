@@ -294,11 +294,28 @@ const forgeLoaders = <String,Map<String,String>>{
   '1.21.9': {'forge':'Forge 59.0.5', 'neoforge':'NeoForge 21.9.16-beta'},
 };
 bool modernFabric(String game) => const {'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'}.contains(game);
+const liteVersions = {
+  '1.10':'1.10-SNAPSHOT',
+  '1.10.2':'1.10.2',
+  '1.11':'1.11-SNAPSHOT',
+  '1.11.2':'1.11.2-SNAPSHOT',
+  '1.12':'1.12-SNAPSHOT',
+  '1.12.1':'1.12.1-SNAPSHOT',
+  '1.12.2':'1.12.2-SNAPSHOT',
+  '1.8':'1.8',
+  '1.8.9':'1.8.9-SNAPSHOT',
+  '1.9':'1.9-SNAPSHOT',
+  '1.9.4':'1.9.4',
+};
 Map<String,String> loadersFor(String game) =>
     !standaloneVersions.contains(game) || byVersionId[game]?.kind != 'release' ? {} :
     unobfuscatedFabric.contains(game) ? {'fabric':'Fabric 0.20.1'} :
     java25Games.contains(game) ? {} :
-    legacyMappings.containsKey(game) ? {'legacyfabric':'Legacy Fabric 0.16.14'} :
+    (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
+      if (legacyMappings.containsKey(game)) 'legacyfabric':'Legacy Fabric 0.16.14',
+      if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',
+      if (liteVersions.containsKey(game)) 'liteloader':'LiteLoader ${liteVersions[game]}',
+    } :
     compatibilityGames.contains(game) ? {
       if (olderFabric.contains(game)) 'fabric': loaders['fabric']!,
       if (olderQuilt.contains(game)) 'quilt': loaders['quilt']!,

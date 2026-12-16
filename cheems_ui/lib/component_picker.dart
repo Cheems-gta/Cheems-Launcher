@@ -215,7 +215,7 @@ class ComponentPicker extends StatelessWidget {
       ));
     }
     if(tab==InstallTab.loaders) {
-      const descriptions={'legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
+      const descriptions={'liteloader':'轻量旧版模组','legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
       content.add(grid([
         tile('vanilla','原版','不加载 Mod 和光影',()=>loader(context,''),selected:active.isEmpty),
         for(final id in ids)

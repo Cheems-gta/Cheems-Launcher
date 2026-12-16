@@ -12,6 +12,7 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
                 bundle.write(file, file.relative_to(root))
     if not target.name.endswith('-25.zip'):
         bundle.write(root / 'lwjglx.jar', 'lwjglx.jar')
+        bundle.write(root / 'legacy-pack.jar', 'legacy-pack.jar')
     bundle.write(root / 'cheems-bootstrap.jar', 'cheems-bootstrap.jar')
     bundle.write(root / 'libcheemsprobe.so', 'libcheemsprobe.so')
     bundle.write(root / 'glfw-3.4/LICENSE.md', 'licenses/glfw/LICENSE.md')

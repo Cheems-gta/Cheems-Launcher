@@ -26,6 +26,11 @@ final class ModLibrary {
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
         if (loader.equals("fabric") && (game.equals("26.1") || game.equals("26.1.1") || game.equals("26.1.2"))) return 1;
+        if (revision.isEmpty() && loader.equals("forge") && game.equals("1.12.2")) return 159;
+        if (loader.equals("liteloader")) return switch (game) {
+            case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
+            default -> -1;
+        };
         if (loader.equals("legacyfabric")) return switch (game) {
             case "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9" -> 1;
             case "1.8.8", "1.8.7", "1.8.6", "1.8.5", "1.8.4", "1.8.3" -> 1;
@@ -221,10 +226,10 @@ final class ModLibrary {
             java.util.Set<String> loaders = new java.util.HashSet<>();
             File[] folders = base.listFiles(File::isDirectory);
             if (folders != null) for (File folder : folders) loaders.add(folder.getName());
-            for (String type : new String[]{"fabric","legacyfabric","quilt","forge","neoforge"}) if (entry(game,type) > 0) loaders.add(type);
+            for (String type : new String[]{"fabric","legacyfabric","quilt","forge","neoforge","liteloader"}) if (entry(game,type) > 0) loaders.add(type);
             for (String loader : loaders) {
                 File folder = modDirectory(root, game, segment(loader));
-                File[] jars = folder.listFiles(f -> f.isFile() && (f.getName().endsWith(".jar") || f.getName().endsWith(".jar.disabled")));
+                File[] jars = folder.listFiles(f -> f.isFile() && f.getName().matches(".*[.](jar|litemod)([.]disabled)?"));
                 if (jars != null) for (File jar : jars) entries.add(loader + "/" + jar.getName());
             }
             Collections.sort(entries);
@@ -236,9 +241,9 @@ final class ModLibrary {
             if (parts.length != 2) throw new IOException("无效的模组路径");
             File folder = modDirectory(root, game, segment(parts[0]));
             File jar = new File(folder, parts[1]);
-            boolean disabled = parts[1].endsWith(".jar.disabled");
+            boolean disabled = parts[1].endsWith(".disabled");
             if (!jar.equals(jar.getCanonicalFile()) || !jar.getParentFile().equals(folder) ||
-                    (!disabled && !parts[1].endsWith(".jar")) || !jar.isFile()) throw new IOException("找不到这个 Mod");
+                    !parts[1].matches(".*[.](jar|litemod)([.]disabled)?") || !jar.isFile()) throw new IOException("找不到这个 Mod");
             if (method.equals("toggle")) {
                 String next = disabled ? parts[1].substring(0,parts[1].length()-9) : parts[1]+".disabled";
                 File target = new File(folder,next);
@@ -268,7 +273,7 @@ final class ModLibrary {
             for (Object path : paths) {
                 File source = new File((String) path).getCanonicalFile();
                 if (!source.getPath().startsWith(cache.getPath() + "/") || !source.isFile()
-                        || source.length() > 268435456L || !source.getName().endsWith(".jar"))
+                        || source.length() > 268435456L || !(source.getName().endsWith(".jar") || (loader.equals("liteloader") && source.getName().endsWith(".litemod"))))
                     throw new IOException("请选择有效的 Mod JAR");
                 try (ZipFile jar = new ZipFile(source)) {
                     if (source.getName().equals(arguments.get("optifine")) &&
@@ -285,6 +290,7 @@ final class ModLibrary {
                     }
                     boolean valid;
                     switch (loader) {
+                        case "liteloader": valid = jar.getEntry("litemod.json") != null; break;
                         case "fabric": case "legacyfabric": valid = jar.getEntry("fabric.mod.json") != null; break;
                         case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
                         case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar); break;

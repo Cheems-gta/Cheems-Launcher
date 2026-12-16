@@ -17,6 +17,8 @@ import io.flutter.plugin.common.MethodChannel;
 
 public final class CheemsActivity extends FlutterActivity {
     private static final int GAME_REQUEST = 21;
+    private static final int DOCUMENT_REQUEST = 4821;
+    private MethodChannel.Result document;
     private long gameStartedAt;
     private String gameVersion;
 
@@ -35,6 +37,34 @@ public final class CheemsActivity extends FlutterActivity {
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
+        if (request == DOCUMENT_REQUEST) {
+            MethodChannel.Result pending = document;
+            document = null;
+            if (pending == null) return;
+            if (result != RESULT_OK || data == null || data.getData() == null) {
+                pending.success(null);
+                return;
+            }
+            var uri = data.getData();
+            worker.execute(() -> {
+                try {
+                    File copied = DocumentImport.copy(getContentResolver(),uri,getFilesDir().getCanonicalFile());
+                    runOnUiThread(() -> {
+                        if (isDestroyed() || isFinishing()) {
+                            copied.delete();
+                            copied.getParentFile().delete();
+                        } else pending.success(copied.getPath());
+                    });
+                } catch (Exception failure) {
+                    String message = failure.getClass()==IOException.class ? failure.getMessage()
+                            : "无法读取文件，请下载到手机本地后再试";
+                    runOnUiThread(() -> {
+                        if (!isDestroyed() && !isFinishing()) pending.error("document", message, null);
+                    });
+                }
+            });
+            return;
+        }
         super.onActivityResult(request, result, data);
         if (request != GAME_REQUEST || result == RESULT_OK) return;
         long attempt = gameStartedAt;
@@ -66,6 +96,21 @@ public final class CheemsActivity extends FlutterActivity {
         var messenger = engine.getDartExecutor().getBinaryMessenger();
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
+                case "pickDocument":
+                    if (document!=null) {
+                        result.error("document","请先完成文件选择",null);
+                        break;
+                    }
+                    document=result;
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), DOCUMENT_REQUEST);
+                    } catch (RuntimeException unavailable) {
+                        document=null;
+                        result.error("document","系统文件选择器不可用",null);
+                    }
+                    break;
                 case "updateFile":
                     result.success(AppUpdate.file(this).getAbsolutePath());
                     break;
@@ -235,7 +280,19 @@ public final class CheemsActivity extends FlutterActivity {
             if (!shim.isFile()) throw new LaunchFailure("旧版窗口适配组件未就绪");
             cp = shim.getAbsolutePath() + ":" + cp;
         }
-        if (entry >= 3) cp = new File(GameActivity.runtimeFolder(root), "cheems-bootstrap.jar").getAbsolutePath() + ":" + cp;
+        if (entry==159 || entry==160) {
+            arguments = new java.util.ArrayList<>(arguments);
+            arguments.add("--tweakClass");
+            arguments.add(entry==159 ? "net.minecraftforge.fml.common.launcher.FMLTweaker"
+                                     : "com.mumfrey.liteloader.launch.LiteLoaderTweaker");
+            if (entry==159) {
+                File config=new File(instance,"config");
+                if (!config.equals(config.getCanonicalFile())) throw new LaunchFailure("实例配置路径无效");
+                Files.createDirectories(config.toPath());
+                File splash=new File(config,"splash.properties");
+                if (splash.createNewFile()) Files.write(splash.toPath(), "enabled=false\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } else if (entry >= 3) cp = new File(GameActivity.runtimeFolder(root), "cheems-bootstrap.jar").getAbsolutePath() + ":" + cp;
         var plan = new GameHandoff.Plan(cp, arguments.toArray(new String[0]), option);
         long remaining = expires.longValue() - System.currentTimeMillis();
         Bundle extras = new Bundle();

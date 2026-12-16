@@ -31,6 +31,13 @@ void main() {
     for (final game in standaloneVersions) {
       for (final loader in loadersFor(game).keys) {
         final revisions = loaderVersions(game, loader);
+        if (loader=='liteloader' || (game=='1.12.2' && loader=='forge')) {
+          expect(revisions,hasLength(1));
+          final profile=await forgeProfile(game,loader,revision:revisions.single);
+          expect(profile['classpath'],contains(predicate<String>((path)=>path.endsWith('.jar') && path.contains(revisions.single))));
+          expect(profile['legacy'],isTrue);
+          continue;
+        }
         expect(revisions.length, greaterThan(1));
         expect(revisions.toSet().length, revisions.length);
         for (final revision in revisions) {

@@ -42,7 +42,7 @@ bash runtime/build-lwjglx.sh "$RUNNER_TEMP/legacy"
 for abi in arm64-v8a x86_64; do
   dir="$RUNNER_TEMP/runtime-$abi"
   bash runtime/build-device-runtime.sh "$dir" "$ndk" "$abi"
-  cp "$RUNNER_TEMP/legacy/lwjglx.jar" "$dir/"
+  cp "$RUNNER_TEMP/legacy/"{lwjglx,legacy-pack}.jar "$dir/"
   python3 runtime/package-runtime.py "$dir" "$main/assets/runtime/$abi.zip"
   bash runtime/java25.sh "$dir" "$abi" "$ndk"
   cp "$ndk/NOTICE" "$main/assets/notices/NDK-NOTICE"
@@ -53,6 +53,6 @@ done
 cd "$project"
 flutter pub get
 flutter build apk --release --target-platform android-arm64,android-x64 \
-  --build-name 1.3.9.4-cheems.39.4 --build-number 1408 \
+  --build-name 1.3.9.5-cheems.39.5 --build-number 1409 \
   --dart-define=BUILD_SHA="${GITHUB_SHA:-local}" --dart-define=CHEEMS_EMBEDDED_RUNTIME=true \
   --dart-define=CHEEMS_MICROSOFT_CLIENT_ID="$CHEEMS_MICROSOFT_CLIENT_ID"

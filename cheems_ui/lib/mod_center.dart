@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:file_selector/file_selector.dart';
+import 'document_import.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -676,31 +676,16 @@ class _ModCenterState extends State<ModCenter> {
     });
     Directory? staging;
     try {
-      final source = await openFile(
-        acceptedTypeGroups: [
-          XTypeGroup(
-            label: section.label,
-            extensions: const ['jar'],
-            mimeTypes: const ['*/*'],
-          ),
-        ],
-      );
+      final source = await pickDocument();
       if (source == null) return;
-      final selectedName = modrinthFileName(
-        source.name,
-        extension: section.extension,
-      );
+      staging = source.parent;
+      if (!mounted) return;
+      final selectedName = modrinthFileName(source.uri.pathSegments.last);
       if (publisherFile != null && !publisherFile.matches(selectedName)) {
         throw FormatException('请选择 ${publisherFile.fileName}。其他版本可用顶部的「导入文件」。');
       }
-      final name = publisherFile?.fileName ?? selectedName;
-      final size = await source.length();
-      if (size <= 0 || size > maxModFileSize)
-        throw const FormatException('文件超出大小限制');
-      final root = await (await client.cacheRoot()).create(recursive: true);
-      staging = await root.createTemp('.import-');
-      final file = File('${staging.path}/$name');
-      await source.saveTo(file.path);
+      final file = publisherFile == null ? source :
+          await source.rename('${staging.path}/${publisherFile.fileName}');
       await installFiles([file], selected, local: true, targetGame: publisherFile?.game);
     } catch (failure) {
       if (mounted) setState(() => message = '导入失败：${_errorText(failure)}');

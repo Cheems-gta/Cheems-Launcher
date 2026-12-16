@@ -14,6 +14,7 @@ class ComponentIcon extends StatelessWidget {
       'Architectury API' => (Icons.architecture_rounded,0xff326297,0xffdcecff),
       'Cloth Config' => (Icons.settings_suggest_rounded,0xffbd5c27,0xffffead8),
       '不添加光影' => (Icons.light_mode_outlined,0xff536e79,0xffe5eff2),
+      'liteloader' => (Icons.flight_outlined,0xffa77c2f,0xffffefd3),
       'legacyfabric' => (Icons.layers_outlined,0xff775735,0xffffebd3),
       'OptiFine' => (Icons.hd_outlined,0xffa83734,0xffffe5e4),
       'Iris' => (Icons.filter_vintage_rounded,0xff6956b8,0xffe9e4ff),

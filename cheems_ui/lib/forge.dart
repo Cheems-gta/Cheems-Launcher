@@ -11,6 +11,17 @@ Future<Map<String,dynamic>> forgeProfile(String game, String loader, {String rev
   if (revision.isNotEmpty && !loaderVersions(game,loader).contains(revision)) {
     throw const LaunchPlanFailure('加载器版本和游戏不匹配');
   }
+  if (loader=='liteloader' || (loader=='forge' && game=='1.12.2')) {
+    if (!loadersFor(game).containsKey(loader)) throw const LaunchPlanFailure('旧版加载器不支持此版本');
+    final data=jsonDecode(await rootBundle.loadString('assets/forge/legacy-launch.json')) as Map;
+    final lite=loader=='liteloader';
+    final files=Map<String,dynamic>.from(data[lite?'shared':'forge'] as Map);
+    if (lite) {
+      final item=data['lite'][game] as List;
+      files[item[1] as String]=item[2];
+    }
+    return {'game':game,'loader':loader,'files':files,'classpath':files.keys.toList(),'modules':[],'legacy':true};
+  }
   if (forgeLoaders[game]?[loader]==null) {
     throw const LaunchPlanFailure('此版本暂未适配 Forge 系列加载器');
   }
@@ -37,7 +48,7 @@ Future<List<String>> prepareForge(String game, String loader, Directory root,
       final size = info[1] as int;
       final hash = info[2] as String;
       if (uri.scheme != 'https' || uri.port != 443 || uri.userInfo.isNotEmpty ||
-          !{...libraryHosts,'maven.neoforged.net','maven.minecraftforge.net'}.contains(uri.host) ||
+          !{...libraryHosts,'bmclapi2.bangbang93.com','repo.maven.apache.org','maven.fabricmc.net','maven.neoforged.net','maven.minecraftforge.net'}.contains(uri.host) ||
           size <= 0 || size > 128*1024*1024 || ![40,64].contains(hash.length)) {
         throw const LaunchPlanFailure('无效的加载器组件');
       }
@@ -52,13 +63,24 @@ Future<List<String>> prepareForge(String game, String loader, Directory root,
         final temp = File('${stage.path}/download');
         try {
           for (var attempt=0;attempt<3;attempt++) {
-            final source = attempt==0 ? uri : Uri.https(
+            final source = attempt==0 ? uri : uri.host=='bmclapi2.bangbang93.com' ?
+                Uri.https(attempt==1?'mirror.nyist.edu.cn':'mirrors.cernet.edu.cn','/bmclapi/${entry.key}') : Uri.https(
                 attempt==1?'repo.maven.apache.org':'maven.neoforged.net',
                 '/${attempt==1?"maven2":"releases"}/${entry.key}');
             try {
               final request = http.Request('GET',source)..followRedirects=false;
               request.headers['User-Agent']='Cheems-Launcher/31 (github.com/Cheems-gta/Cheems-Launcher)';
-              final response=await client.send(request).timeout(const Duration(seconds:40));
+              var response=await client.send(request).timeout(const Duration(seconds:40));
+              for (var hop=0;source.host=='bmclapi2.bangbang93.com' && response.isRedirect && hop<4;hop++) {
+                final target=response.request!.url.resolve(response.headers['location']!);
+                await response.stream.listen((_){ }).cancel();
+                if (target.scheme!='https' || target.port!=443 || target.userInfo.isNotEmpty ||
+                    !(target.host.endsWith('.bangbang93.com') || target.host.endsWith('.bmclapi.net') ||
+                      target.host.endsWith('.edu.cn') || target.host=='mirrors.cloud.tencent.com')) {
+                  throw const FormatException('无法验证下载镜像');
+                }
+                response=await client.send(http.Request('GET',target)..followRedirects=false).timeout(const Duration(seconds:40));
+              }
               if(response.statusCode!=200){
                 await response.stream.listen((_){ }).cancel();
                 throw const FormatException();
@@ -95,6 +117,7 @@ Future<List<String>> prepareForge(String game, String loader, Directory root,
 // Mojang's unpatched jar or a second version of a module on the classpath.
 Future<List<String>> forgeClasspath(String game,String loader,List<String> vanilla, {String revision = ''}) async {
   final profile=await forgeProfile(game,loader,revision:revision);
+  if (profile['legacy']==true) return vanilla;
   String key(String p)=>p.split('/').reversed.skip(2).toList().reversed.join('/');
   final replaced={for(final p in [...(profile['modules'] as List),...(profile['classpath'] as List)]) key(p as String)};
   return vanilla.where((p)=>p.contains('/libraries/') && !replaced.contains(key(p.split('/libraries/').last))).toList();

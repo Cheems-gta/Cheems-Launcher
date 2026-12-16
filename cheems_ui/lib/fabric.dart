@@ -296,7 +296,7 @@ Uri loaderLibraryUri(String path) {
 
 Future<List<String>> prepareLoader(String game, String loader, Directory root,
     http.Client client, void Function(String) progress, {String revision = ''}) async {
-  if (loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress,revision:revision);
+  if (loader == "liteloader" || loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress,revision:revision);
   final libraries = await versionLibraries(game, loader, revision);
   final title = loaderLabel(game,loader,revision);
   final classpath = <String>[];
