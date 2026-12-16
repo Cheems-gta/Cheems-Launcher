@@ -37,8 +37,8 @@ jobs:
             if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar" -o "$jar"; then break; fi
           done
           echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
-          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,Hotbar,ShaderPacks,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace}.java host/test/*.java
-          for check in LaunchArguments RuntimeStore Hotbar ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace; do
+          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,TouchOptions,Hotbar,ShaderPacks,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace}.java host/test/*.java
+          for check in LaunchArguments RuntimeStore TouchOptions Hotbar ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace; do
             java -ea -cp "$out:$jar" "win.cheems.independent.${check}Check"
             echo "$check passed"
           done
@@ -75,22 +75,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir output
-          apk=output/Cheems-Launcher-cheems.39.3.apk
+          apk=output/Cheems-Launcher-cheems.39.4.apk
           cp "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-release.apk" "$apk"
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           grep -F "package: name='win.cheems.launcher.autonomous.stable'" output/badging.txt
-          grep -F "versionName='1.3.9.3-cheems.39.3'" output/badging.txt
+          grep -F "versionName='1.3.9.4-cheems.39.4'" output/badging.txt
           python3 host/check-icon.py "$apk" output/badging.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > output/merged-manifest.xml
           python3 host/check-android-manifest.py output/merged-manifest.xml
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
           cp LICENSE output/
-          git archive --format=tar.gz -o output/cheems.39.3-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
+          git archive --format=tar.gz -o output/cheems.39.4-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
           (cd output && sha256sum *.apk | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.39.3
+          name: Cheems-Launcher-cheems.39.4
           path: output/

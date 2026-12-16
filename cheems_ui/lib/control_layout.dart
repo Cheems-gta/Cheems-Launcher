@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-const controlStorageKey = 'virtual_controls_v2';
+const controlStorageKey = 'virtual_controls_v3';
+const previousControlStorageKey = 'virtual_controls_v2';
 const legacyControlStorageKey = 'virtual_controls_v1';
 const movementKeys = {'W','A','S','D'};
 const specialControlKeys = {'SPACE','ESC','ESCAPE','KEYBOARD','SHIFT','CTRL','ALT','TAB','ENTER','BACKSPACE','MOUSE_LEFT','MOUSE_RIGHT','SCROLL_UP','SCROLL_DOWN'};
@@ -73,9 +74,12 @@ String encodeLayout(List<VirtualControl> controls) => jsonEncode(controls.map((c
 List<VirtualControl> decodeLayout(String source) => (jsonDecode(source) as List)
   .map((j) => VirtualControl.fromJson(j as Map<String, dynamic>)).toList();
 // Normalized centers from Cheems' original independent touch prototype.
+const _keyboard = VirtualControl(id:'keyboard', label:'键盘', action:'KEYBOARD', x:.30, y:.09);
+const _chat = VirtualControl(id:'chat', label:'聊天', action:'T', x:.70, y:.10);
+
 List<VirtualControl> defaultControls() => [
   const VirtualControl(id:'pause', label:'Esc', action:'ESC', x:.08, y:.09),
-  const VirtualControl(id:'keyboard', label:'键盘', action:'KEYBOARD', x:.30, y:.09),
+  _keyboard,
   const VirtualControl(id:'sprint', label:'疾跑', action:'CTRL', x:.78, y:.48),
   const VirtualControl(id:'use', label:'交互', action:'MOUSE_RIGHT', x:.95, y:.51),
   const VirtualControl(id:'attack', label:'攻击', action:'MOUSE_LEFT', x:.86, y:.65),
@@ -92,7 +96,8 @@ List<VirtualControl> expandedControls() => [
   const VirtualControl(id:'use', label:'放置', action:'MOUSE_RIGHT', x:.80, y:.77),
   const VirtualControl(id:'inventory', label:'背包', action:'E', x:.92, y:.16),
   const VirtualControl(id:'pause', label:'暂停', action:'ESC', x:.08, y:.10),
-  const VirtualControl(id:'chat', label:'聊天', action:'T', x:.70, y:.10),
+  _chat,
+  _keyboard,
 ];
 
 // v1 positions were relative to the remaining rectangle, not its center.
@@ -108,15 +113,22 @@ List<VirtualControl> migrateLegacyLayout(List<VirtualControl> old) {
   return result;
 }
 
-List<VirtualControl> loadControlLayout(String? current, String? legacy) {
+List<VirtualControl> loadControlLayout(String? current, String? legacy, {String? saved}) {
+  if (saved != null) return decodeLayout(saved);
   final controls = current != null ? decodeLayout(current) :
       legacy != null ? migrateLegacyLayout(decodeLayout(legacy)) : defaultControls();
   final oldSlots = controls.where((c) =>
       (c.id=='previousSlot' && c.action=='SCROLL_UP') ||
       (c.id=='nextSlot' && c.action=='SCROLL_DOWN')).toList();
-  if (oldSlots.isEmpty) return controls;
   final kept = controls.where((c)=>!oldSlots.contains(c)).toList();
-  return encodeLayout(kept)==encodeLayout(expandedControls()) ? defaultControls() : kept;
+  // Only upgrade intact presets. A deliberate deletion, empty layout, moved
+  // control or imported binding must not be replaced by an unrelated preset.
+  final preset = expandedControls();
+  if (kept.length == preset.length - 1 &&
+      encodeLayout(kept) == encodeLayout(preset.sublist(0, preset.length - 1))) {
+    return preset;
+  }
+  return kept;
 }
 
 String encodeRuntimeLayout(List<VirtualControl> controls) {

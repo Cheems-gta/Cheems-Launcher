@@ -22,7 +22,8 @@ class _ControlsEditorState extends State<ControlsEditor> {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final loaded = loadControlLayout(prefs.getString(storageKey), prefs.getString(legacyControlStorageKey));
+      final loaded = loadControlLayout(prefs.getString(previousControlStorageKey),
+          prefs.getString(legacyControlStorageKey), saved:prefs.getString(storageKey));
       if (!mounted) return;
       setState(() { controls = loaded; loading = false; });
     } catch (_) {
@@ -174,6 +175,15 @@ class _ControlsEditorState extends State<ControlsEditor> {
           })))),
         const SizedBox(height:16),
         Wrap(spacing:8,runSpacing:8,children:[
+          if (!controls.any((c)=>c.mode=='key' && c.action.trim().toUpperCase()=='KEYBOARD'))
+            OutlinedButton.icon(icon:const Icon(Icons.keyboard), label:const Text('补回键盘'),
+              onPressed:controls.length>=48 ? null : ()=>setState(() {
+                final id='keyboard-${DateTime.now().microsecondsSinceEpoch}';
+                final slot=defaultControls().firstWhere((c)=>c.action=='KEYBOARD');
+                controls=[...controls,VirtualControl(id:id,label:slot.label,action:slot.action,x:slot.x,y:slot.y)];
+                selected=id;
+                dirty=true;
+              })),
           FilledButton.icon(onPressed:()=>edit(null),icon:const Icon(Icons.add),label:const Text('新增方框')),
           OutlinedButton.icon(onPressed:current==null?null:()=>edit(current),icon:const Icon(Icons.edit),label:const Text('编辑选中')),
           OutlinedButton.icon(onPressed:current==null?null:()=>setState((){controls=controls.where((c)=>c.id!=current.id).toList();selected=null;dirty=true;}),icon:const Icon(Icons.delete_outline),label:const Text('删除选中')),
@@ -182,7 +192,7 @@ class _ControlsEditorState extends State<ControlsEditor> {
         ]),
         if(current!=null) Padding(padding:const EdgeInsets.only(top:12),child:Text('选中：${current.label} · ${current.mode=='text'?'文本':'键盘'} · ${current.action}')),
         const SizedBox(height:16),
-        const Text('经典布局按住疾跑，松开停止。先点游戏内的输入框，再点「键盘」写入文字。扩展布局保留切换物品栏的按键。'),
+        const Text('推摇杆向前并按住疾跑。支持自动跳跃的版本首次使用预设疾跑键时会开启自动跳跃，可在游戏设置中关闭。先点游戏输入框，再点「键盘」写入。'),
         if(dirty) const Text('布局有未保存修改，请点击右上角保存。'),
       ])),
     );

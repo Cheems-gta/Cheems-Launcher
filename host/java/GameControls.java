@@ -15,6 +15,8 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.ImageButton;
+import android.os.SystemClock;
 
 /** Sends button transitions and pointer motion into the game's GLFW event loop. */
 final class GameControls {
@@ -31,7 +33,8 @@ final class GameControls {
     private int pointer = -1;
     private Stick stick;
     private AlertDialog keyboard;
-    private TextView menuToggle;
+    private ImageButton menuToggle;
+    private long inventoryUntil;
     private boolean grabbed, menuExpanded;
     private final java.util.Map<TextView, String[]> gameplay = new java.util.LinkedHashMap<>();
     private final Runnable updateMode = new Runnable() {
@@ -40,7 +43,15 @@ final class GameControls {
             boolean current = isGrabbed();
             if (current != grabbed) {
                 grabbed = current;
-                menuExpanded = false;
+                // Opening the bag from gameplay keeps the classic action keys.
+                // Other menus still need an unobstructed touch surface.
+                menuExpanded = !current && SystemClock.uptimeMillis() < inventoryUntil;
+                inventoryUntil = 0;
+                if (menuExpanded) {
+                    stick.stop();
+                    for (var binding : gameplay.entrySet())
+                        if (binding.getKey().isPressed()) releaseButton(binding.getKey(), binding.getValue());
+                }
                 applyVisibility();
             }
             overlay.postDelayed(this, 100);
@@ -76,12 +87,21 @@ final class GameControls {
             View hotbar = new View(activity);
             hotbar.setOnTouchListener(this::selectSlot);
             overlay.addView(hotbar, new FrameLayout.LayoutParams(-1,-1));
-            menuToggle = styledButton("按键", unit);
+            menuToggle = new ImageButton(activity);
+            menuToggle.setImageResource(activity.getApplicationInfo().icon);
+            menuToggle.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            GradientDrawable border = new GradientDrawable();
+            border.setColor(0xb827574e);
+            border.setStroke(Math.max(1, unit/40), 0xff94c7b4);
+            border.setCornerRadius(unit * .30f);
+            menuToggle.setBackground(border);
+            int inset = Math.max(2, unit/12);
+            menuToggle.setPadding(inset,inset,inset,inset);
             menuToggle.setOnClickListener(v -> {
                 menuExpanded = !menuExpanded;
                 applyVisibility();
             });
-            place(menuToggle, .93f, .09f, unit);
+            place(menuToggle, .915f, .082f, Math.round(.92f * unit));
             applyVisibility();
             updateMode.run();
         });
@@ -121,7 +141,7 @@ final class GameControls {
         }
         boolean show = grabbed || menuExpanded;
         menuToggle.setVisibility(grabbed ? View.INVISIBLE : View.VISIBLE);
-        menuToggle.setText(menuExpanded ? "收起" : "按键");
+        menuToggle.setContentDescription(menuExpanded ? "收起" : "按键");
         // Release only hidden bindings. RESET would also take focus away from
         // the newly opened inventory or interrupt a menu pointer gesture.
         for (var entry : gameplay.entrySet()) {
@@ -227,12 +247,15 @@ final class GameControls {
         if (keys.length == 1 && keys[0].equals("KEYBOARD")) {
             view.setOnClickListener(v -> openKeyboard());
         } else {
-            if (keys.length != 1 || !(keys[0].equals("ESC") || keys[0].equals("ESCAPE"))) {
+            if (keys.length != 1 || !(keys[0].equals("ESC") || keys[0].equals("ESCAPE")
+                    || keys[0].equals("ENTER") || keys[0].equals("BACKSPACE") || keys[0].equals("TAB"))) {
                 gameplay.put(view, keys);
             }
             view.setOnTouchListener((v, event) -> {
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN && !v.isPressed()) {
+                    if (grabbed && keys.length == 1 && keys[0].equals("E"))
+                        inventoryUntil = SystemClock.uptimeMillis() + 1000;
                     v.setPressed(true);
                     ((GradientDrawable) v.getBackground()).setColor(0xeb538575);
                     for (String key : keys) changeBinding(key, true);
@@ -269,6 +292,7 @@ final class GameControls {
     }
 
     void release() {
+        inventoryUntil = 0;
         heldSlot=-1;
         pointer = -1;
         pressed.clear();

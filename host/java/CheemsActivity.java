@@ -242,6 +242,13 @@ public final class CheemsActivity extends FlutterActivity {
         extras.putBinder(GameActivity.HANDOFF, new GameHandoff(plan, SystemClock.elapsedRealtime() + remaining));
         String layout = call.argument("controls");
         if (layout == null || layout.length() > 65536) throw new LaunchFailure("按键布局过大或不可用");
+        if (Boolean.TRUE.equals(call.argument("touchSprint"))) {
+            try {
+                TouchOptions.initialize(instance, version);
+            } catch (IOException failure) {
+                android.util.Log.w("CheemsTouch", "Cannot set initial movement options", failure);
+            }
+        }
         extras.putString("controlLayout", layout);
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);

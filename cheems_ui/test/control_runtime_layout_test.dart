@@ -20,13 +20,13 @@ void main() {
     expect(supportedControlAction('KEYBOARD+CTRL'),isFalse);
     final stored=loadControlLayout(encodeLayout(expandedControls()),null);
     expect(stored.any((c)=>c.action.startsWith('SCROLL_')),isFalse);
-    final legacy=[...expandedControls(),
+    final legacy=[...expandedControls().take(8),
       const VirtualControl(id:'previousSlot',label:'上一格',action:'SCROLL_UP'),
       const VirtualControl(id:'nextSlot',label:'下一格',action:'SCROLL_DOWN')];
-    expect(encodeLayout(loadControlLayout(encodeLayout(legacy),null)),encodeLayout(defaultControls()));
+    expect(encodeLayout(loadControlLayout(encodeLayout(legacy),null)),encodeLayout(expandedControls()));
     legacy.add(const VirtualControl(id:'mine',label:'自定义',action:'Q'));
     expect(loadControlLayout(encodeLayout(legacy),null).last.action,'Q');
-    expect(stored.any((c)=>c.action=='KEYBOARD'),isFalse);
+    expect(stored.any((c)=>c.action=='KEYBOARD'),isTrue);
     for (final aspect in [4/3,16/9,20/9]) {
       final side = aspect*.072 < .11 ? aspect*.072 : .11;
       for (final a in items) {
@@ -34,6 +34,20 @@ void main() {
           expect((a.x-b.x).abs()*aspect >= side || (a.y-b.y).abs() >= side, isTrue);
         }
       }
+    }
+  });
+  test('old presets keep all positions and expose the keyboard only once', () {
+    for (final preset in [defaultControls(),expandedControls()]) {
+      final old=preset.take(8).toList();
+      final updated=loadControlLayout(encodeLayout(old),null);
+      expect(encodeLayout(updated.take(8).toList()),encodeLayout(old));
+      expect(encodeLayout(loadControlLayout(encodeLayout(updated),null)),encodeLayout(updated));
+      final active=decodeLayout(encodeRuntimeLayout(updated));
+      expect(active.where((c)=>c.action=='KEYBOARD'),hasLength(1));
+      expect(active.any((c)=>c.action=='T'),preset.length==9);
+      expect(encodeLayout(loadControlLayout(null,null,saved:encodeLayout(old))),encodeLayout(old));
+      old[0]=old.first.copyWith(x:.19);
+      expect(encodeLayout(loadControlLayout(encodeLayout(old),null)),encodeLayout(old));
     }
   });
   test('legacy migration preserves custom key and saved text without WASD', () {

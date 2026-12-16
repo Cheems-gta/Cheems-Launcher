@@ -58,7 +58,9 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   } else {
     jars.addAll(plan.portableClasspath);
   }
-  final layout = encodeRuntimeLayout(loadControlLayout(prefs.getString(controlStorageKey), prefs.getString(legacyControlStorageKey)));
+  final controls = loadControlLayout(prefs.getString(previousControlStorageKey),
+      prefs.getString(legacyControlStorageKey), saved:prefs.getString(controlStorageKey));
+  final layout = encodeRuntimeLayout(controls);
   if (!active()) return;
   final session = BrowserSignIn.session;
   if (offlineProfile == null && session == null) {
@@ -75,6 +77,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
+    'touchSprint': controls.any((c)=>c.id=='sprint' && c.mode=='key' && c.action=='CTRL'),
     if (loader == 'forge' || loader == 'neoforge')
       'forgeRevision': revision == loaderVersions(version.id,loader).first ? '' : revision,
     'compatibilityGraphics': prefs.getBool(graphicsKey(version.id)) ?? false,
