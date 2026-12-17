@@ -13,6 +13,11 @@
 - [正式下载代码联网测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49972801392)使用公开 39.5 包，模拟旧版版本号，实际关闭并重建 HTTP 客户端。从第 9,252,435 字节继续，19 次请求后整包摘要一致。ARM64 真机和各运营商网络待验证。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
+- [构建 49972711184](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49972711184)通过 96 项 Flutter 测试和 Java 检查。[发布 562c1ed](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49973752006)验证证书后公开安装包及对应源码，分别回读比对一致。兼容旧版的更新清单为 1c6c08e。
+- 更新域名只绑定独立 Worker。新包 19 段全部验证后移除了临时导入代码。纯 KV 服务在切换清单前后两次返回 HTTP 200，308,370,072 字节逐字节相同。跨段请求 768374 至 17890264 返回 HTTP 206 和正确的 17,121,891 字节，越界返回 416。未跟随重定向。
+- [Flutter 联网子任务](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49973953912/job/154038725181)模拟本机版本号 1407，用实际清单和下载代码获取 39.6，在第 9,252,462 字节关闭客户端，重建后从原位置续传并通过 SHA-256 校验。
+- 上述工作流的独立命令行下载步骤以及[第二次尝试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49974093341/job/154039182071)收到 403，响应包含 `cf-mitigated: challenge`，Cloudflare 报告 Bot Fight Mode 触发验证。这两次命令行下载未进入安装步骤。未关闭全站防护。应用不能自动完成人机验证，各地网络可达性和速度仍需实测。
+- [同一下载文件的覆盖安装测试 ce3fe24](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49974205166)通过。Flutter 联网测试用正式代码在 9,252,453 字节处暂停并续传，校验 APK 后在 Android 37 x86_64 模拟器以 adb install -r 将公开 39.3（1407）覆盖为 39.6（1410）。用户 ID 不变，测试存档、Mod、光影和设置四个样本文件内容保留。点击[首页](docs/cheems-39/396/home.png)的「检查更新」，显示[当前已是最新版本](docs/cheems-39/396/current.png)。安装测试用样本文件，不涉及实际世界的读写。39.6 向后续版本的系统安装确认、ARM64 手机及中国大陆网络待验证。
 
 ## 本地 Mod、整合包与地图
 
