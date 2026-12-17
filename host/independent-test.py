@@ -86,7 +86,7 @@ selection = {
     "pickforge12":"Forge 14.23.5.2860",
     "picklite12":"LiteLoader 1.12.2-SNAPSHOT",
     "picklite8":"LiteLoader 1.8.9-SNAPSHOT",
-    "picklite10":"LiteLoader 1.10.2-SNAPSHOT",
+    "picklite10":"LiteLoader 1.10.2",
     "picklite11":"LiteLoader 1.11.2-SNAPSHOT",
     "picklegacy7":"Legacy Fabric 0.16.14",
     "picklegacy8":"Legacy Fabric 0.16.14",
