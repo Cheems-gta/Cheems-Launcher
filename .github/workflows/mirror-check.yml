@@ -1,0 +1,32 @@
+name: Verify dual update transport
+on:
+  push:
+    branches: [autonomy-device]
+    paths: ['.github/workflows/mirror-check.yml','host/mirror*']
+permissions:
+  contents: read
+jobs:
+  transport:
+    if: contains(github.event.head_commit.message, '[mirror-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7022bef36e4b5f356e95b9411d8f4d6f9d2c0796
+          path: app
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Test interruption, resumption and failover without a production mirror
+        working-directory: app/cheems_ui
+        run: |
+          flutter pub get
+          cp ../../host/mirror_test.dart test/
+          flutter test --reporter expanded test/mirror_test.dart
