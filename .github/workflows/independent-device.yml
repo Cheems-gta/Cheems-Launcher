@@ -16,7 +16,7 @@ jobs:
     env:
       MODE: ${{ matrix.mode }}
       LOADER_WORLDS: ${{ contains(github.event.head_commit.message, '[loader-worlds]') }}
-      BUILD_RUN: ${{ contains(github.event.head_commit.message, '[sdl40]') && '50080720323' || '50079168900' }}
+      BUILD_RUN: ${{ contains(github.event.head_commit.message, '[sdl40]') && '50081202415' || '50079168900' }}
       TEST_APK: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'Cheems-sdl-test-only' || 'Cheems-Launcher-cheems.39.10' }}
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'e96e0c78af075554a7fe7fedbe2363737d0a3372' || '8cac0bc47cb5db3364d88eb20d60411b88960a72' }}
+          ref: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'f005a0bda8180a59ba366fbfef794f2ac536fde2' || '8cac0bc47cb5db3364d88eb20d60411b88960a72' }}
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
