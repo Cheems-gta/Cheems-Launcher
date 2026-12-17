@@ -22,6 +22,19 @@ import java.nio.charset.StandardCharsets;
 public final class GameExitReport {
     private GameExitReport() {}
 
+    // Call only with the launcher's own fixed diagnostics, never Throwable text or raw log lines.
+    static void remember(Context context, long attempt, String summary) {
+        try {
+            new ErrorHistory(context.getNoBackupFilesDir()).save(attempt, summary);
+        } catch (IOException | RuntimeException unavailable) {
+            android.util.Log.w("Cheems", "Could not store game error summary");
+        }
+    }
+
+    static void rememberPreparation(Context context, String detail) {
+        remember(context, 0, detail + environment(context));
+    }
+
     public static void show(Activity activity, String report, Runnable close) {
         var dialog = new AlertDialog.Builder(activity).setTitle("Minecraft 启动中断")
                 .setMessage(report)
@@ -120,7 +133,7 @@ public final class GameExitReport {
                 + " · 内存页 " + Os.sysconf(OsConstants._SC_PAGESIZE) + " 字节";
     }
 
-    public static String describe(Context context, long startedAt, boolean allowNormalExit) {
+    private static String environment(Context context) {
         String device = deviceInfo();
         try {
             String version = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
@@ -128,6 +141,11 @@ public final class GameExitReport {
         } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException unavailable) {
             // An optional build label must not prevent reporting a game crash.
         }
+        return device;
+    }
+
+    public static String describe(Context context, long startedAt, boolean allowNormalExit) {
+        String device = environment(context);
         String reason = "未取得安卓退出记录";
         if (Build.VERSION.SDK_INT >= 30 && startedAt > 0) {
             ActivityManager manager = context.getSystemService(ActivityManager.class);

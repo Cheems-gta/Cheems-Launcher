@@ -79,10 +79,12 @@ public final class CheemsActivity extends FlutterActivity {
                 String stage = instance == null || reason.contains("Java 堆上限") ? "" :
                         GameExitReport.lastStage(instance, attempt);
                 String hint = instance == null ? "" : GameExitReport.logHint(instance, attempt);
+                String instanceInfo = version == null ? "" : "\n游戏实例 · " + version;
+                String report = reason + stage + instanceInfo + hint;
+                GameExitReport.remember(this, attempt, report);
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed() && attempt == gameStartedAt) {
-                        String instanceInfo = version == null ? "" : "\n游戏实例 · " + version;
-                        GameExitReport.show(this, reason + stage + instanceInfo + hint, null);
+                        GameExitReport.show(this, report, null);
                     }
                 });
             });
@@ -96,6 +98,19 @@ public final class CheemsActivity extends FlutterActivity {
         var messenger = engine.getDartExecutor().getBinaryMessenger();
         new MethodChannel(messenger, "win.cheems/game").setMethodCallHandler((call, result) -> {
             switch (call.method) {
+                case "errorHistory":
+                case "clearErrorHistory":
+                    worker.execute(() -> {
+                        try {
+                            ErrorHistory history = new ErrorHistory(getNoBackupFilesDir());
+                            if ("clearErrorHistory".equals(call.method)) history.clear();
+                            var entries = history.read();
+                            runOnUiThread(() -> result.success(entries));
+                        } catch (IOException | RuntimeException failure) {
+                            runOnUiThread(() -> result.error("history", "无法访问报错记录", null));
+                        }
+                    });
+                    break;
                 case "pickDocument":
                     if (document!=null) {
                         result.error("document","请先完成文件选择",null);
@@ -148,6 +163,7 @@ public final class CheemsActivity extends FlutterActivity {
                 case "prepare":
                     Integer requestedMajor = call.argument("javaMajor");
                     if (requestedMajor == null || (requestedMajor != 21 && requestedMajor != 25)) {
+                        worker.execute(() -> GameExitReport.rememberPreparation(this, "不支持所选 Java 版本"));
                         result.error("java_version", "当前支持 Java 21 和 25", null);
                         return;
                     }
@@ -156,6 +172,7 @@ public final class CheemsActivity extends FlutterActivity {
                             BundledRuntime.install(this, requestedMajor);
                             runOnUiThread(() -> result.success(null));
                         } catch (IOException failure) {
+                            GameExitReport.rememberPreparation(this, "运行组件准备失败");
                             runOnUiThread(() -> result.error("prepare_failed", "运行组件准备失败，请检查设备架构和可用空间", null));
                         }
                     });
@@ -176,6 +193,7 @@ public final class CheemsActivity extends FlutterActivity {
                                     startActivityForResult(game, GAME_REQUEST);
                                     result.success(null);
                                 } catch (RuntimeException failure) {
+                                    worker.execute(() -> GameExitReport.rememberPreparation(this, "无法打开游戏进程"));
                                     result.error("launch_failed", "无法打开游戏进程", null);
                                 }
                             });
@@ -184,6 +202,8 @@ public final class CheemsActivity extends FlutterActivity {
                             String detail = failure instanceof LaunchFailure ? failure.getMessage()
                                     : failure instanceof IllegalArgumentException ? "游戏启动参数解析失败"
                                     : "启动准备失败（" + failure.getClass().getSimpleName() + "）";
+                            GameExitReport.rememberPreparation(this, failure instanceof LaunchFailure
+                                    ? detail : "启动准备失败");
                             runOnUiThread(() -> result.error("launch_failed", detail, null));
                         }
                     });

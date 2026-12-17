@@ -66,6 +66,7 @@ public final class GameActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        startedAt = getIntent().getLongExtra("gameAttempt", 0);
         Bundle extras = getIntent().getExtras();
         try {
             pending = GameHandoff.take(extras == null ? null : extras.getBinder(HANDOFF));
@@ -154,7 +155,6 @@ public final class GameActivity extends Activity {
                            SurfaceView game, String layout) {
         started = true;
         this.workingDirectory = workingDirectory;
-        startedAt = getIntent().getLongExtra("gameAttempt", 0);
         GameHandoff.Plan plan = pending;
         pending = null;
         javaMajor = getIntent().getIntExtra("javaMajor",21);
@@ -238,7 +238,15 @@ public final class GameActivity extends Activity {
 
     private void showResult(String message) {
         setResult(RESULT_OK);
-        GameExitReport.show(this, message, this::finish);
+        String version = getIntent().getStringExtra("gameVersion");
+        String report = version == null ? message : message + "\n游戏实例 · " + version;
+        // onDestroy terminates :game. Finish writing before the user can dismiss the dialog.
+        new Thread(() -> {
+            GameExitReport.remember(this, startedAt, report);
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) GameExitReport.show(this, report, this::finish);
+            });
+        }, "CheemsReport").start();
     }
 
     @Override public void onBackPressed() {

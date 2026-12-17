@@ -1,3 +1,4 @@
+import 'error_history.dart';
 import 'app_update.dart';
 import 'version_actions.dart';
 import 'version_storage.dart' show homeVersionKey, savedHomeVersion;
@@ -486,6 +487,10 @@ class _LauncherHomeState extends State<LauncherHome> {
     ListTile(leading:const Icon(Icons.extension_outlined),title:const Text('管理与卸载 Mod'),
       subtitle:const Text('按游戏版本启用、停用或卸载单个 Mod'),
       trailing:const Icon(Icons.chevron_right),onTap:manageInstalledMods),
+    ListTile(leading:const Icon(Icons.history_rounded),title:const Text('报错记录'),
+      subtitle:const Text('仅在本机保留最近 20 条游戏启动与退出错误'),
+      trailing:const Icon(Icons.chevron_right),onTap:() => Navigator.push(context,
+        MaterialPageRoute<void>(builder: (_) => const ErrorHistoryPage()))),
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
     Wrap(spacing:8,runSpacing:6,children:[
