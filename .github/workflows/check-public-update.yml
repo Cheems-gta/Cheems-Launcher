@@ -17,15 +17,8 @@ jobs:
           persist-credentials: false
       - name: Check the previous public release before installing
         run: |
-          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.4/Cheems-Launcher-cheems.39.4.apk' -o previous.apk
-          echo "87ece5ae41f6cade549874bb85c773e1d3da5a3995e10bad9728c69e3fa92955  previous.apk" | sha256sum -c -
-      - name: Wait for tested update to be available
-        run: |
-          for i in {1..45}; do
-            if curl --proto '=https' --max-time 10 -fsS https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json | grep -F '"code": 1409'; then exit 0; fi
-            sleep 15
-          done
-          exit 1
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.6/Cheems-Launcher-cheems.39.6.apk' -o previous.apk
+          echo "a164ad1abe9525d86e0783a6d0b293771a5a2fa9b8e659100c4ee75b518b7f08  previous.apk" | sha256sum -c -
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
