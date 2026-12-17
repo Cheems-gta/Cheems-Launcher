@@ -403,7 +403,22 @@ try:
         pid=start_local(True)
         capture("title")
         print("Version check",mode,"display captured for visual review",flush=True)
-        if mode.startswith(("a1.","b1.","1.0","1.8.","1.12.","15w")):
+        if mode == "1.12.2":
+            # Use the visible options row. One tap only, no blind retries.
+            xs=[364,386,422,550,598,691,723,888,910]
+            rows=buttons(xs)
+            print("Legacy menu rows", rows,flush=True)
+            assert any(abs(y-606)<12 for y in rows)
+            then=time.monotonic()
+            tap(470,606)
+            for probe in range(10):
+                if not any(abs(y-354)<12 for y in buttons(xs)):break
+                time.sleep(.35)
+            else: raise AssertionError("Options did not open with one tap")
+            print("Options visual response upper bound including adb capture",time.monotonic()-then,flush=True)
+            capture("legacy-options")
+            assert ui["same_process"](pid)
+        elif mode.startswith(("a1.","b1.","1.0","1.8.","1.12.","15w")):
             assert ui["same_process"](pid)
         else:
             ui["quit_game"](parent,1)
