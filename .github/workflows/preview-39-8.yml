@@ -40,13 +40,12 @@ jobs:
           grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
           "$tools_dir/aapt" dump badging "$apk" > badging.txt
           grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1412'" badging.txt
-      - name: Publish APK and matching source
+      - name: Attach checked APK and matching source to existing draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create cheems-autonomy-39.8 -R "$GITHUB_REPOSITORY" --target d62004d82b0f67c656559e2ead681da0d4a4672a --prerelease --latest=false \
-            --title 'Cheems Launcher · cheems.39.8 · 更新仓库迁移' \
-            --notes '请保留旧版，按安卓提示覆盖安装。39.8 已连接到新的 Cheemsvery/cheems-updates 仓库地址，继续保留 Cheems 原有直连线路。Gitee 安装包分发需完成写入授权和匿名校验后启用。手机实际网络可达性待验证。未修改游戏运行层。
-
-          [测试记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-39.md)' \
-            Cheems-Launcher-cheems.39.8.apk SHA256SUMS checked/cheems.39.8-source.tar.gz
+          set -euo pipefail
+          tag=cheems-autonomy-39.8
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = 'd62004d82b0f67c656559e2ead681da0d4a4672a'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/486049535" --jq 'select(.draft and .prerelease) | .tag_name')" = "$tag"
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" Cheems-Launcher-cheems.39.8.apk SHA256SUMS checked/cheems.39.8-source.tar.gz
