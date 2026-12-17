@@ -13,7 +13,7 @@ adb shell wm size 1280x720
 adb shell wm density 160
 mkdir -p evidence
 adb install previous.apk
-adb shell dumpsys package "$pkg" | grep -F 'versionCode=1407'
+adb shell dumpsys package "$pkg" | grep -F 'versionCode=1408'
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 for item in saves/Example/level.dat mods/example.jar shaderpacks/example.zip options.txt; do
