@@ -8,7 +8,7 @@ import shutil
 import tempfile
 
 VOLUME = 80 * 1024 * 1024
-REPOSITORY = "Cheemsvery/cheems"
+REPOSITORY = "Cheemsvery/cheems-updates"
 
 
 def prepare(manifest, apk, output):

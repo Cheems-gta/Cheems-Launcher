@@ -9,6 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 void main(){
   final packet={'version':'cheems.38','code':1399,'size':3,'sha256':sha256.convert([1,2,3]).toString()};
+  test('39.8 pins the public updates repository and releases', () {
+    final routes=GiteeUpdates(updateRepo,updateBranch);
+    expect(routes.manifest.toString(),'https://gitee.com/Cheemsvery/cheems-updates/raw/master/android.json');
+    expect(routes.volume('cheems.39.8',0).path,
+        '/Cheemsvery/cheems-updates/releases/download/cheems.39.8/Cheems-Launcher-cheems.39.8.apk.001');
+    expect(routes.accepts(routes.manifest,
+        Uri.parse('https://raw.giteeusercontent.com/cheemsvery/cheems/raw/master/android.json')),false);
+  });
   final mirror = GiteeUpdates('cheems/updates','master');
   test('only allow the matching raw path or approved release hosts', () {
     final feed = mirror.manifest;

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 // Pinned at build time. A downloaded manifest cannot change the owner or host.
-const updateRepo = String.fromEnvironment('CHEEMS_GITEE_REPO', defaultValue: 'Cheemsvery/cheems');
+const updateRepo = String.fromEnvironment('CHEEMS_GITEE_REPO', defaultValue: 'Cheemsvery/cheems-updates');
 const updateBranch = String.fromEnvironment('CHEEMS_GITEE_BRANCH', defaultValue: 'master');
 const directManifest = 'https://updates.cheems.win/android.json';
 const volumeSize = 80 * 1024 * 1024;
