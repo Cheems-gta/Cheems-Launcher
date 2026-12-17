@@ -1,8 +1,21 @@
-# Cheems Launcher · cheems.39.8
+# Cheems Launcher · cheems.39.9
 
-[下载 cheems.39.8 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.8.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.8) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[下载 cheems.39.9 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.9.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.9) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.8 使用新仓库 Cheemsvery/cheems-updates。Gitee 尚待写入授权和实际下载验证，当前可用的是 Cheems 直连。39.6、39.7 可在首页检查更新。如果无法连接，请用相同签名的新版覆盖安装，勿卸载或清除数据。
+**应用内更新**　39.8 可在首页检查更新。若无法直连，请用相同签名的新版覆盖安装，勿卸载或清除数据。Gitee 分发仍待授权验证。
+
+**报错记录**　打开「设置 → 报错记录」可按时间查看最近 20 条游戏错误，点开单条即可复制。记录只保存在本机，清空记录不会删除存档。39.9 之前的错误无法补录。
+
+## 39.9 本机报错记录
+
+[源码 429bf04](https://github.com/Cheems-gta/Cheems-Launcher/commit/429bf04401948f3fee5a9b91cdf5a259ffd63890) · [构建 50068882226](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50068882226) · [签名](docs/cheems-39/399/signed.txt) · [APK 检查](docs/cheems-39/399/signed-check.txt) · [运行模块清单](docs/cheems-39/399/inventory.txt)
+
+- 版本号 1413，安装包 308,370,072 字节，SHA-256 `9576753cd5e192b81266c3dee3a3dcb93ecbcf1a7c5047dd7a394670e39270bf`。104 项 Flutter 测试及 Java 检查通过。[发布 e25a931](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50070496119)核对来源、证书、校验值和对应源码。
+- 设置中的报错记录来自安卓启动准备、游戏进程报错弹窗和启动器收到的异常退出。每次启动按时间标识去重，最多保留 20 条。内容包括可用的错误摘要、阶段、设备和实例信息。未保存原始日志、账号凭据或启动参数。支持复制单条和二次确认清空，记录不随备份同步。
+- 两个独立 JVM 并发读写 200 条模拟记录，重新打开后保留最近 20 条，清空后再次打开为空。Flutter 覆盖横屏详情、复制、取消清空、确认清空与读取失败重试。
+- 历史版本不补录。若启动器与游戏同时被强制终止、磁盘写入失败或系统未交付退出结果，记录可能缺失。不涵盖所有网络错误、启动器自身崩溃或没有退出的卡死。本次未调整游戏加载逻辑，ARM64 真机与游戏稳定性待验证。
+- 按授权仅删除 39.6 的 19 个直连分段，先核对了 GitHub 保留副本的哈希。旧客户端更新清单 2361ade。39.9 导入期间部分请求曾返回 404，重试后全部 19 段校验成功。撤下临时导入逻辑后，直连整包逐字节一致，跨段请求返回 206 且内容一致，越界请求返回 416，随后切换首页更新清单。GitHub 的 APK 与源码回读一致。
+- [Android 37 模拟器 ce74691](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50070990825) 从公开 39.8 [应用内升级](docs/cheems-39/399/available.png)，确认版本号 1413，重启[检查更新](docs/cheems-39/399/current.png)成功，应用 UID、存档、Mod、光影和设置样本保留。使用 x86_64 模拟器触发[游戏会话失效](docs/cheems-39/399/session-error.png)，关掉弹窗并强制重启后可见[报错记录](docs/cheems-39/399/history.png)，点击[复制记录](docs/cheems-39/399/detail.png)，[取消清空](docs/cheems-39/399/confirm.png)后内容保留，确认清空并再次重启后[列表为空](docs/cheems-39/399/empty.png)。复制内容由 Flutter 测试验证。模拟器日志中出现图形缓冲区警告，未影响本次界面测试。未启动真实游戏客户端或模拟原生进程崩溃。
 
 ## 39.8 更新仓库迁移
 
