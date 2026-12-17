@@ -164,3 +164,9 @@
   - Minecraft 1.12.2 的 [Forge 14.23.5.2860](docs/cheems-39/395/pickforge12.png) 与 [Legacy Fabric 0.16.14](docs/cheems-39/395/picklegacy12.png)。
   - LiteLoader 的 1.8、[1.8.9](docs/cheems-39/395/picklite8.png)、1.9、1.9.4、1.10、1.10.2、1.11、1.11.2、1.12、1.12.1、[1.12.2](docs/cheems-39/395/picklite12.png)。
 - 未验证组合加载器、实际第三方 .litemod 进入世界、用户手机与自有 Mod。Cleanroom 尚未适配。未改微软登录。本轮未重新验收正版账号、多人、长时间游玩、保存重进或连续启动 10 次。不能据此推断任意版本、Mod、整合包和设备均可运行。
+
+### 39.4 更新至 39.5
+
+[发布任务 636bd62](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49957544176) 发布 APK、源码和摘要。公开链接下载的 APK 和源码包与验证文件逐字节一致，随后由 f1b700c 更新首页清单。
+
+[公开版本覆盖测试 6e73584](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49957569533) 通过。在 Android 37 x86_64 模拟器安装公开 39.4，通过[首页提示](docs/cheems-39/395/home-available.png)下载 39.5，经系统安装界面覆盖至 1409，再次检查显示[当前版本](docs/cheems-39/395/current.png)。升级前后 UID 一致，1.21.1-fabric 下存档、Mod、光影和选项四份测试文件内容未变。此项验证数据保留，未执行真实世界读档。
