@@ -2,7 +2,7 @@ name: Cheems public upgrade check
 on:
   push:
     branches: [autonomy-device]
-    paths: ['.github/workflows/check-public-update.yml', 'host/update-ui.py','host/update-ui.sh']
+    paths: ['.github/workflows/check-public-update.yml', 'host/update-ui.py','host/update-ui.sh', 'host/error-ui.py']
 permissions:
   actions: read
   contents: read
@@ -17,8 +17,8 @@ jobs:
           persist-credentials: false
       - name: Check the previous public release before installing
         run: |
-          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.7/Cheems-Launcher-cheems.39.7.apk' -o previous.apk
-          echo "ab967ed9b586624e717ed24da731d372336cea201a366d8d17779259a657b1b3  previous.apk" | sha256sum -c -
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.8/Cheems-Launcher-cheems.39.8.apk' -o previous.apk
+          echo "97b61023016efe51cb33a707289ab3c6542c4eba932e438d011dbd4d6818a0e0  previous.apk" | sha256sum -c -
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
