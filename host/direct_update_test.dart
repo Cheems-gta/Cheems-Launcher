@@ -22,6 +22,7 @@ void main() {
       try {
         final next=(await availableUpdate(client))!;
         expect(next.url.host,'updates.cheems.win');
+        expect(next.digest,'a164ad1abe9525d86e0783a6d0b293771a5a2fa9b8e659100c4ee75b518b7f08');
         print('Got ${next.version}, ${next.size} bytes from ${next.url.host}');
         var stop=false;
         final offsets=<int>[];
