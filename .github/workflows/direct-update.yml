@@ -1,0 +1,34 @@
+name: Cheems direct updater checks
+on:
+  push:
+    branches: [autonomy-device]
+    paths: ['.github/workflows/direct-update.yml','host/direct*']
+permissions:
+  contents: read
+jobs:
+  live:
+    if: contains(github.event.head_commit.message, '[direct-update]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c020f6bbf9a4daa23e04dc4b30e660fb9c80317
+          path: app
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Resume a live download using the shipping transport
+        working-directory: app/cheems_ui
+        run: |
+          flutter pub get
+          cp ../../host/direct_update_test.dart test/
+          # Expose the private transport in this disposable checkout only.
+          echo 'final getForTest = _get;' >> lib/app_update.dart
+          flutter test --reporter expanded --timeout 7m test/direct_update_test.dart
