@@ -1,8 +1,18 @@
-# Cheems Launcher · cheems.39.6
+# Cheems Launcher · cheems.39.7
 
-[下载 cheems.39.6 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.6.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.6) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[下载 cheems.39.7 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.7.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.7) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.6 起，首页「检查更新」和「下载并更新」直连 updates.cheems.win。下载时可暂停，下次点「继续下载」。旧版仍使用 GitHub，若更新失败，请从上方链接下载 39.6 并按安卓提示覆盖安装一次。请勿卸载旧版或清除数据。
+**应用内更新**　39.7 支持同时检查 Cheems 和 Gitee。Gitee 线路待仓库公开和写入授权，目前已上线的是 Cheems 直连。39.6 可在首页检查更新。如果旧版连不上更新服务，请用相同签名的新版覆盖安装，勿卸载或清除数据。
+
+## 39.7 双线路更新客户端
+
+[源码 7022bef](https://github.com/Cheems-gta/Cheems-Launcher/commit/7022bef36e4b5f356e95b9411d8f4d6f9d2c0796) · [构建 50005800833](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50005800833) · [签名](docs/cheems-39/397/signed.txt) · [APK 检查](docs/cheems-39/397/signed-check.txt) · [运行模块清单](docs/cheems-39/397/inventory.txt)
+
+- 版本号 1411，安装包 308,370,072 字节，SHA-256 `ab967ed9b586624e717ed24da731d372336cea201a366d8d17779259a657b1b3`。通过 101 项 Flutter 测试及 Java 检查。运行层未更改。
+- [模拟线路测试 abbb421](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50006678224)通过中断续传和忽略范围请求两种情况。4 项 Python 同步测试通过，39.6 和 39.7 的四个分卷各自合并后与原签名包完全一致。
+- [发布 e054612](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50007247215)安装包和对应源码回读一致。Cheems 存储 19 个区块核对通过，切换到纯 KV 服务后回读 200 整包、206 跨区块内容一致，越界 416。清单提交 c8ae204。
+- [Gitee 同步任务](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50007247203)因缺少仓库密钥而跳过发布。Gitee 仓库尚未通过匿名访问验证。真实 Gitee 下载、ARM64 手机、国内不同网络待验证。详见[发布流程](updates/service/README.md)。
+- [覆盖测试 798fde3](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50007621718)在 Android 37 x86_64 模拟器通过。公开 39.6 在[首页发现升级](docs/cheems-39/397/available.png)，通过 Cheems 原线路[应用内下载](docs/cheems-39/397/downloading-8.png)，在安卓安装器确认后重启进入 [39.7](docs/cheems-39/397/current.png)，复查用户 ID 和四种测试文件。未使用 Gitee 或实际玩家存档。
 
 ## 39.6 应用内直连与断点续传
 

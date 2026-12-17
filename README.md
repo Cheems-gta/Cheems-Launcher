@@ -1,8 +1,8 @@
-# Cheems Launcher · cheems.39.6 安卓测试版
+# Cheems Launcher · cheems.39.7 安卓测试版
 
-[下载 cheems.39.6 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.6.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+[下载 cheems.39.7 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.7.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
 
-**应用内更新**　39.6 起，首页「检查更新」和「下载并更新」直连 updates.cheems.win。下载时可暂停，下次点「继续下载」。旧版仍使用 GitHub，若更新失败，请从上方链接下载 39.6 并按安卓提示覆盖安装一次。请勿卸载旧版或清除数据。
+**应用内更新**　39.7 支持同时检查 Cheems 和 Gitee。Gitee 线路待仓库公开和写入授权，目前已上线的是 Cheems 直连。39.6 可在首页检查更新。如果旧版连不上更新服务，请用相同签名的新版覆盖安装，勿卸载或清除数据。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
