@@ -11,7 +11,7 @@ const terms = '''Cheems Launcher 是非官方的 Minecraft Java 版启动器，�
 
 Mod 可以在游戏进程中运行代码。请只使用可信来源的文件，并在更换版本、卸载应用或调整模组前备份存档。''';
 
-const privacy = '''同意后，启动器会向 Mojang 获取版本列表，并通过 updates.cheems.win 检查启动器版本。安装包仅在你确认后从该域名下载，由 Cloudflare 提供分发服务。下载游戏和搜索模组时会向相应的文件服务、Modrinth 等发送版本、搜索词和必要的网络请求。第三方服务可获知请求来源的 IP 地址。
+const privacy = '''同意后，启动器会向 Mojang 获取版本列表，并通过 Cheems 更新服务及已配置的 Gitee 仓库检查版本。仅在你确认后下载更新，可能由 Cloudflare 或 Gitee 分发。下载游戏和搜索模组时会向相应的文件服务、Modrinth 等发送版本、搜索词和必要的网络请求。第三方服务可获知请求来源的 IP 地址。
 
 选择微软登录时，通过微软网页完成设备授权，向微软、Xbox 和 Minecraft 服务验证账号与所有权。启动器不收集微软密码。访问令牌用于当前会话，不写入本地档案。
 

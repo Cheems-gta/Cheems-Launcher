@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:cheems_launcher/update_routes.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cheems_launcher/app_update.dart';
@@ -7,6 +9,59 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 void main(){
   final packet={'version':'cheems.38','code':1399,'size':3,'sha256':sha256.convert([1,2,3]).toString()};
+  final mirror = GiteeUpdates('cheems/updates','master');
+  test('only allow the matching raw path or approved release hosts', () {
+    final feed = mirror.manifest;
+    expect(feed.toString(),'https://gitee.com/cheems/updates/raw/master/android.json');
+    final signed = feed.replace(host:'raw.giteeusercontent.com',query:'signature=test');
+    expect(mirror.accepts(feed,signed),true);
+    for (final bad in [signed.replace(scheme:'http'),signed.replace(port:4433),
+        signed.replace(host:'untrusted.invalid'),signed.replace(userInfo:'other'),
+        signed.replace(path:'/other/raw/master/android.json')]) {
+      expect(mirror.accepts(feed,bad),false);
+    }
+    expect(()=>GiteeUpdates('../bad','main'),throwsFormatException);
+    final part = mirror.volume('cheems.39.7',2);
+    expect(part.toString(),endsWith('/cheems.39.7/Cheems-Launcher-cheems.39.7.apk.003'));
+    expect(mirror.accepts(part,Uri.parse('https://gitee.com/other/releases/any')),false);
+    expect(mirror.accepts(part,Uri.parse('https://foruda.gitee.com/attach_file/demo')),true);
+  });
+  test('Gitee manifest survives offline direct service and vice versa', () async {
+    final encoded = jsonEncode({...packet,'giteePartSize':volumeSize});
+    final gitee = await checkSources((source) async {
+      if (source == null) throw const SocketException('offline');
+      return encoded;
+    },mirror);
+    expect(gitee.mirror,same(mirror));
+    final direct = await checkSources((source) async => source==null ? encoded : '<html>',mirror);
+    expect(direct.mirror,isNull);
+    final only = await checkSources((source) async => encoded,null);
+    expect(only.mirror,isNull);
+    await expectLater(checkSources((source) async=>throw const SocketException('offline'),mirror),
+        throwsFormatException);
+  });
+  test('one stuck channel cannot suppress the working one',()async{
+    final stalled=Completer<String>();
+    final selected=await checkSources((source) async => source==null ? stalled.future : jsonEncode(packet),
+        mirror,deadline:const Duration(milliseconds:20));
+    expect(selected.code,1399);
+    stalled.complete('late');
+  });
+  test('prefer newer code and reject a digest conflict',()async{
+    final chosen=await checkSources((source) async => jsonEncode({...packet,
+        'code':source==null ? 1400 : 1399,'giteePartSize':volumeSize}),mirror);
+    expect(chosen.code,1400);
+    expect(chosen.mirror,isNull);
+    await expectLater(checkSources((source) async => jsonEncode({...packet,
+        if(source!=null) 'sha256':'0'*64}),mirror),throwsFormatException);
+  });
+  test('server can ignore Range without duplicating partial content',() async {
+    final bytes=await volumeBytes(Stream.fromIterable([[1,2],[3,4],[5]]),3,5).expand((c)=>c).toList();
+    expect(bytes,[4,5]);
+    for(final expected in [2,4]){
+      await expectLater(volumeBytes(Stream.value([1,2,3]),0,expected).drain<void>(),throwsA(isA<HttpException>()));
+    }
+  });
   test('fixed release origin and bounded manifest',(){
     final item=AndroidUpdate.parse(jsonEncode(packet));
     expect(item.url.toString(),'https://updates.cheems.win/android/Cheems-Launcher-cheems.38.apk');

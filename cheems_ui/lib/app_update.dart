@@ -5,16 +5,17 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'build_info.dart';
+import 'update_routes.dart';
 
-const _feed = 'https://updates.cheems.win/android.json';
 const _channel = MethodChannel('win.cheems/game');
 
 class AndroidUpdate {
   final int code, size;
   final String version, digest;
-  const AndroidUpdate._(this.code,this.version,this.size,this.digest);
+  final GiteeUpdates? mirror;
+  const AndroidUpdate._(this.code,this.version,this.size,this.digest,this.mirror);
   Uri get url => Uri.https('updates.cheems.win', '/android/Cheems-Launcher-$version.apk');
-  factory AndroidUpdate.parse(String raw) {
+  factory AndroidUpdate.parse(String raw, {GiteeUpdates? source}) {
     final data=jsonDecode(raw);
     if (data is! Map || data['code'] is! int || data['size'] is! int ||
         data['version'] is! String || data['sha256'] is! String ||
@@ -23,7 +24,8 @@ class AndroidUpdate {
         !RegExp(r'^[a-f0-9]{64}$').hasMatch(data['sha256'])) {
       throw const FormatException('更新清单无效');
     }
-    return AndroidUpdate._(data['code'],data['version'],data['size'],data['sha256']);
+    return AndroidUpdate._(data['code'],data['version'],data['size'],data['sha256'],
+        data['giteePartSize'] == volumeSize ? source : null);
   }
   Future<bool> valid(File apk) async => await apk.exists() && await apk.length()==size &&
       (await sha256.bind(apk.openRead()).first).toString()==digest;
@@ -62,7 +64,8 @@ class AndroidUpdate {
         if (cancelled?.call()==true) return;
         var offset=await savedBytes(apk);
         if (offset==size) break;
-        final boundary=(offset~/blockSize+1)*blockSize;
+        final span = mirror == null ? blockSize : volumeSize;
+        final boundary=(offset~/span+1)*span;
         final end=(boundary<size ? boundary : size)-1;
         progress(offset/size);
         try {
@@ -107,21 +110,6 @@ class AndroidUpdate {
 typedef UpdateBlock=({String? range,int length,Stream<List<int>> data});
 typedef UpdateFetch=Future<UpdateBlock> Function(int first,int last);
 
-Future<HttpClientResponse> _get(HttpClient client,Uri uri,{String? range}) async {
-  if(uri.scheme!='https'||uri.host!='updates.cheems.win'||uri.port!=443||uri.userInfo.isNotEmpty) {
-    throw const FormatException('更新来源无效');
-  }
-  final req=await client.getUrl(uri).timeout(const Duration(seconds:25));
-  req.followRedirects=false;
-  req.headers.set('Accept-Encoding','identity');
-  if(range!=null) req.headers.set(HttpHeaders.rangeHeader,range);
-  final res=await req.close().timeout(const Duration(seconds:35));
-  if(res.statusCode==(range==null?200:206)) return res;
-  await res.listen((_){},onError:(_){ }).cancel();
-  if (res.isRedirect) throw const FormatException('更新地址出现重定向，已停止下载');
-  throw HttpException('更新服务返回 HTTP ${res.statusCode}');
-}
-
 String updateError(Object e) {
   if(e is FileSystemException) {
     return e.osError?.errorCode==28 ? '手机存储空间不足，清理空间后再继续下载' :
@@ -135,19 +123,114 @@ String updateError(Object e) {
   return '更新失败，请重试（${e.runtimeType}）';
 }
 
-/// Only the small release manifest is fetched in the background. The APK
-/// is fetched after the user confirms, using the existing verified installer.
+typedef ManifestReader = Future<String> Function(GiteeUpdates? source);
+
+Future<AndroidUpdate> checkSources(ManifestReader read, GiteeUpdates? mirror,
+    {Duration deadline = const Duration(seconds: 12)}) async {
+  final errors = <String>[];
+  Future<AndroidUpdate?> one(GiteeUpdates? source) async {
+    try {
+      return AndroidUpdate.parse(await read(source).timeout(deadline), source: source);
+    } catch (error) {
+      final host = source == null ? 'Cheems' : 'Gitee';
+      final reason = error is SocketException ? '连接失败' :
+          error is TimeoutException ? '响应超时' :
+          error is HandshakeException ? '安全连接失败' :
+          error is HttpException && error.message.startsWith('更新服务返回 HTTP')
+              ? error.message.substring('更新服务返回 '.length) : '清单不可用';
+      errors.add('$host $reason');
+      return null;
+    }
+  }
+  Future<AndroidUpdate?> gitee() async {
+    if (mirror == null) return null;
+    final result = await one(mirror);
+    if (result != null || mirror.branch != 'master' || errors.contains('Gitee 响应超时')) return result;
+    return one(GiteeUpdates(mirror.repository, 'main'));
+  }
+  final replies = await Future.wait([if (mirror != null) gitee().timeout(deadline,
+      onTimeout: () => null), one(null)]);
+  final valid = replies.whereType<AndroidUpdate>().toList();
+  if (valid.isEmpty) throw FormatException(errors.toSet().join(' · '));
+  final first = valid.first, last = valid.last;
+  if (first.code == last.code && (first.version != last.version ||
+      first.digest != last.digest || first.size != last.size)) {
+    throw const FormatException('两条线路的安装包信息不一致，已停止更新');
+  }
+  return last.code > first.code ? last : first;
+}
+
 Future<AndroidUpdate?> availableUpdate(HttpClient client) async {
   final code = await _channel.invokeMethod<int>('updateVersion');
   if (code == null) throw const FormatException('无法确认版本');
-  final response = await _get(client, Uri.parse(_feed));
-  final bytes = <int>[];
-  await for (final chunk in response.timeout(const Duration(seconds: 20))) {
-    if (bytes.length + chunk.length > 8192) throw const FormatException('更新清单过大');
-    bytes.addAll(chunk);
-  }
-  final update = AndroidUpdate.parse(utf8.decode(bytes));
+  final source = updateRepo.isEmpty ? null : GiteeUpdates(updateRepo, updateBranch);
+  final update = await checkSources((src) => readManifest(client, src), source);
   return update.code > code ? update : null;
+}
+
+// The public Cheems server still serves 16 MiB blocks. Group them only
+// when the selected release also has 80 MiB Gitee volumes.
+class ReleaseTransport {
+  final AndroidUpdate update;
+  final HttpClient client;
+  final ValueChanged<String> onRoute;
+  bool _direct = false;
+  ReleaseTransport(this.update, this.client, this.onRoute);
+
+  Stream<List<int>> _cloud(int first, int last) async* {
+    while (first <= last) {
+      final next = (first ~/ AndroidUpdate.blockSize + 1) * AndroidUpdate.blockSize;
+      final end = next <= last ? next - 1 : last;
+      final res = await fetchUpdate(client, update.url, range: 'bytes=$first-$end');
+      if (res.headers.value('content-range') != 'bytes $first-$end/${update.size}' ||
+          (res.contentLength >= 0 && res.contentLength != end - first + 1)) {
+        await discard(res);
+        throw const HttpException('直连文件范围不匹配');
+      }
+      yield* volumeBytes(res, 0, end - first + 1);
+      first = end + 1;
+    }
+  }
+
+  Stream<List<int>> _gitee(GiteeUpdates mirror, int first, int last) async* {
+    final index = first ~/ volumeSize;
+    final offset = first % volumeSize;
+    final length = last - index * volumeSize + 1;
+    final res = await fetchUpdate(client, mirror.volume(update.version, index),
+        mirror: mirror, range: 'bytes=$offset-${length - 1}');
+    final partial = res.statusCode == 206;
+    final expected = partial ? length - offset : length;
+    if ((partial && res.headers.value('content-range') != 'bytes $offset-${length - 1}/$length') ||
+        (res.contentLength >= 0 && res.contentLength != expected) ||
+        res.headers.contentType?.mimeType == 'text/html') {
+      await discard(res);
+      throw const HttpException('Gitee 分卷不可用');
+    }
+    yield* volumeBytes(res, partial ? 0 : offset, expected);
+  }
+
+  Stream<List<int>> _stream(int first, int last) async* {
+    final mirror = update.mirror;
+    final useMirror = mirror != null && !_direct;
+    onRoute(useMirror ? 'Gitee' : 'Cheems');
+    var cursor = first;
+    try {
+      final source = useMirror ? _gitee(mirror, first, last) : _cloud(first, last);
+      await for (final bytes in source.timeout(const Duration(seconds: 30))) {
+        cursor += bytes.length;
+        yield bytes;
+      }
+    } on Object catch (error) {
+      if (mirror == null || cursor > last ||
+          !(error is IOException || error is TimeoutException || error is FormatException)) rethrow;
+      _direct = useMirror;
+      onRoute(_direct ? 'Cheems' : 'Gitee');
+      yield* _direct ? _cloud(cursor, last) : _gitee(mirror, cursor, last);
+    }
+  }
+
+  Future<UpdateBlock> fetch(int first, int last) async =>
+      (range: 'bytes $first-$last/${update.size}', length: last - first + 1, data: _stream(first, last));
 }
 
 class HomeUpdate extends StatefulWidget {
@@ -191,7 +274,7 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
     final client = HttpClient();
     request = client;
     try {
-      final update = await widget.check(client).timeout(const Duration(seconds: 10));
+      final update = await widget.check(client).timeout(const Duration(seconds: 14));
       if (mounted) setState(() => next = update);
     } catch (_) {
       // No network is required to open the launcher or play offline.
@@ -306,12 +389,11 @@ class _UpdatePageState extends State<UpdatePage> {
         if (!await next.valid(cache)) {
           if (!mounted) return;
           setState((){status='正在下载 ${next.version}';progress=0;});
-          await next.download(cache,(first,last) async {
-            final res=await _get(client,next.url,range:'bytes=$first-$last');
-            return (range:res.headers.value('content-range'),length:res.contentLength,data:res);
-          },(value){
+          var route = 'Cheems';
+          final transport = ReleaseTransport(next, client, (name) { route = name; });
+          await next.download(cache,transport.fetch,(value){
             if(mounted) setState((){
-              status='正在下载 ${next.version} · ${(value*next.size/1048576).toStringAsFixed(1)} / ${(next.size/1048576).toStringAsFixed(1)} MiB';
+              status='$route · 正在下载 ${next.version} · ${(value*next.size/1048576).toStringAsFixed(1)} / ${(next.size/1048576).toStringAsFixed(1)} MiB';
               progress=value;
             });
           },cancelled:()=>!mounted,retrying:(attempt){
