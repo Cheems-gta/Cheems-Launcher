@@ -6,10 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
-  live:
+  android:
     if: contains(github.event.head_commit.message, '[direct-update]')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,22 +32,12 @@ jobs:
           # Expose the private transport in this disposable checkout only.
           echo 'final getForTest = _get;' >> lib/app_update.dart
           flutter test --reporter expanded --timeout 7m test/direct_update_test.dart
-  public:
-    if: contains(github.event.head_commit.message, '[direct-update]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 32
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Check the previous public release before installing
         run: |
           curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.3/Cheems-Launcher-cheems.39.3.apk' -o previous.apk
           echo "02e9e582d5ec6d0b99583ff17b42607176b9f673b567f41c51e049355e1bb2b8  previous.apk" | sha256sum -c -
-      - name: Download Cheems 39.6 from the direct domain without following redirects
+      - name: Verify the APK fetched by the app downloader
         run: |
-          trap "grep -Ei '^(HTTP/|cf-mitigated:|cf-ray:|content-type:|content-length:)' response.txt || true" EXIT
-          curl -fsS --proto '=https' --retry 3 --retry-all-errors --max-time 150 -D response.txt https://updates.cheems.win/android/Cheems-Launcher-cheems.39.6.apk -o current.apk
           echo "a164ad1abe9525d86e0783a6d0b293771a5a2fa9b8e659100c4ee75b518b7f08  current.apk" | sha256sum -c -
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm

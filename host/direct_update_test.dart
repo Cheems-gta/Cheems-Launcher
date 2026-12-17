@@ -41,6 +41,7 @@ void main() {
         } else {
           expect(await next.valid(file),true);
           expect(await next.savedBytes(file),0);
+          await file.copy('${Platform.environment["GITHUB_WORKSPACE"]!}/current.apk');
           print('Resumed at ${offsets.first}, ${offsets.length} requests, verified ${next.digest}');
         }
       } finally {client.close(force:true);}
