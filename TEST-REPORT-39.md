@@ -1,8 +1,16 @@
-# Cheems Launcher · cheems.39.5
+# Cheems Launcher · cheems.39.6
 
-[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.5/Cheems-Launcher-cheems.39.5.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.5) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[下载 cheems.39.6 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.6.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.6) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.2 至 39.4 可在首页右上角点「更新 39.5」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
+**应用内更新**　39.6 起，首页「检查更新」和「下载并更新」直连 updates.cheems.win。下载时可暂停，下次点「继续下载」。旧版仍使用 GitHub，若更新失败，请从上方链接下载 39.6 并按安卓提示覆盖安装一次。请勿卸载旧版或清除数据。
+
+## 39.6 应用内直连与断点续传
+
+[源码 1c020f6](https://github.com/Cheems-gta/Cheems-Launcher/commit/1c020f6bbf9a4daa23e04dc4b30e660fb9c80317) · [构建 49972711184](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49972711184) · [签名](docs/cheems-39/396/signed.txt) · [APK 检查](docs/cheems-39/396/signed-check.txt) · [运行模块清单](docs/cheems-39/396/inventory.txt)
+
+- 版本号 1410，安装包 308370072 字节，SHA-256 `a164ad1abe9525d86e0783a6d0b293771a5a2fa9b8e659100c4ee75b518b7f08`。未改动游戏运行层。
+- 客户端只接受同域 HTTPS 清单及分段响应，拒绝跳转。中断后按本地长度续传，错误分开报告。Android 仍须验证整包、签名、包名和更高版本号。
+- [正式下载代码联网测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49972801392)使用公开 39.5 包，模拟旧版版本号，实际关闭并重建 HTTP 客户端。从第 9,252,435 字节继续，19 次请求后整包摘要一致。ARM64 真机和各运营商网络待验证。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
 
