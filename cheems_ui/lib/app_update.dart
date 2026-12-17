@@ -6,17 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'build_info.dart';
 
-const _feed = 'https://raw.githubusercontent.com/Cheems-gta/Cheems-Launcher/runtime-autonomy/updates/android.json';
+const _feed = 'https://updates.cheems.win/android.json';
 const _channel = MethodChannel('win.cheems/game');
 
 class AndroidUpdate {
   final int code, size;
   final String version, digest;
   const AndroidUpdate._(this.code,this.version,this.size,this.digest);
-  Uri get url {
-    final number=version.substring('cheems.'.length);
-    return Uri.parse('https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-$number/Cheems-Launcher-$version.apk');
-  }
+  Uri get url => Uri.https('updates.cheems.win', '/android/Cheems-Launcher-$version.apk');
   factory AndroidUpdate.parse(String raw) {
     final data=jsonDecode(raw);
     if (data is! Map || data['code'] is! int || data['size'] is! int ||
@@ -31,47 +28,111 @@ class AndroidUpdate {
   Future<bool> valid(File apk) async => await apk.exists() && await apk.length()==size &&
       (await sha256.bind(apk.openRead()).first).toString()==digest;
 
-  Future<void> save(File apk,Stream<List<int>> stream,ValueChanged<double> progress) async {
-    await apk.parent.create(recursive:true);
-    final staging=await apk.parent.createTemp('.pending-');
-    final part=File('${staging.path}/download');
+  static const blockSize=16*1024*1024;
+  static bool _writing=false;
+  File partial(File apk) => File('${apk.path}.$digest.part');
+
+  Future<int> savedBytes(File apk) async {
+    final file=partial(apk);
+    if (!await file.exists()) return 0;
+    final length=await file.length();
+    return length<=size ? length : 0;
+  }
+
+  // A closed connection leaves only the verified release's private partial
+  // path. Never pass it to the Android installer before complete verification.
+  Future<void> download(File apk, UpdateFetch fetch, ValueChanged<double> progress,
+      {bool Function()? cancelled, ValueChanged<int>? retrying,
+       Duration retryDelay=const Duration(seconds:1)}) async {
+    if (_writing) throw const FormatException('上一次下载正在暂停，请稍后继续');
+    _writing=true;
+    final part=partial(apk);
     try {
-      final out=await part.open(mode:FileMode.write);
-      try {
-        var received=0;
-        var last=-1;
-        await for (final chunk in stream.timeout(const Duration(seconds:45))) {
-          received+=chunk.length;
-          if (received>size) throw const FormatException('文件长度异常');
-          await out.writeFrom(chunk);
-          final percent=received*100~/size;
-          if (percent!=last) { last=percent; progress(received/size); }
+      await apk.parent.create(recursive:true);
+      await for (final entry in apk.parent.list(followLinks:false)) {
+        if (entry is File && entry.path!=part.path &&
+            RegExp(r'^update[.]apk[.][0-9a-f]{64}[.]part$').hasMatch(entry.uri.pathSegments.last)) {
+          await entry.delete();
         }
-      } finally { await out.close(); }
-      if (!await valid(part)) throw const FormatException('安装包不完整或校验失败');
+      }
+      if (await part.exists() && await part.length()>size) await part.delete();
+      int retries=0;
+      int last=-1;
+      while (true) {
+        if (cancelled?.call()==true) return;
+        var offset=await savedBytes(apk);
+        if (offset==size) break;
+        final boundary=(offset~/blockSize+1)*blockSize;
+        final end=(boundary<size ? boundary : size)-1;
+        progress(offset/size);
+        try {
+          final res=await fetch(offset,end);
+          if (res.range!='bytes $offset-$end/$size' ||
+              (res.length>=0 && res.length!=end-offset+1)) {
+            await res.data.listen((_){},onError:(_){ }).cancel();
+            throw const FormatException('服务器返回的文件范围不匹配，请重新检查更新');
+          }
+          final out=await part.open(mode:FileMode.append);
+          try {
+            if (await out.length()!=offset) throw const FormatException('下载缓存已变化，请重试');
+            await for (final chunk in res.data.timeout(const Duration(seconds:45))) {
+              if (cancelled?.call()==true) return;
+              if (offset+chunk.length>end+1) throw const FormatException('更新数据超出请求范围');
+              await out.writeFrom(chunk);
+              offset+=chunk.length;
+              final percent=offset*100~/size;
+              if (last!=percent) {last=percent; progress(offset/size);}
+            }
+          } finally {await out.close();}
+          if (offset!=end+1) throw const HttpException('下载连接提前中断');
+          retries=0;
+        } catch(e) {
+          if(cancelled?.call()==true) return;
+          if (!(e is HttpException || e is SocketException || e is TimeoutException) ||
+              retries>=3) rethrow;
+          retries++;
+          retrying?.call(retries);
+          await Future<void>.delayed(retryDelay*(1<<(retries-1)));
+        }
+      }
+      if (!await valid(part)) {
+        if(await part.exists()) await part.delete();
+        throw const FormatException('安装包校验失败，已清除损坏的部分，请重新下载');
+      }
       await part.rename(apk.path);
-    } finally { if (await staging.exists()) await staging.delete(recursive:true); }
+    } finally { _writing=false; }
   }
 }
 
-Future<HttpClientResponse> _get(HttpClient client, Uri uri) async {
-  for (int i=0;i<5;i++) {
-    if (uri.scheme!='https' || uri.port!=443 || uri.userInfo.isNotEmpty ||
-        !const {'raw.githubusercontent.com','github.com','release-assets.githubusercontent.com',
-          'objects.githubusercontent.com'}.contains(uri.host)) {
-      throw const FormatException('更新来源无效');
-    }
-    final req=await client.getUrl(uri).timeout(const Duration(seconds:25));
-    req.followRedirects=false;
-    req.headers.set('Cache-Control','no-cache');
-    final res=await req.close().timeout(const Duration(seconds:30));
-    if (res.statusCode==200) return res;
-    final location=res.headers.value(HttpHeaders.locationHeader);
-    if (!res.isRedirect || location==null) throw HttpException('HTTP ${res.statusCode}');
-    await res.drain<void>().timeout(const Duration(seconds:20));
-    uri=uri.resolve(location);
+typedef UpdateBlock=({String? range,int length,Stream<List<int>> data});
+typedef UpdateFetch=Future<UpdateBlock> Function(int first,int last);
+
+Future<HttpClientResponse> _get(HttpClient client,Uri uri,{String? range}) async {
+  if(uri.scheme!='https'||uri.host!='updates.cheems.win'||uri.port!=443||uri.userInfo.isNotEmpty) {
+    throw const FormatException('更新来源无效');
   }
-  throw const FormatException('更新地址重定向过多');
+  final req=await client.getUrl(uri).timeout(const Duration(seconds:25));
+  req.followRedirects=false;
+  req.headers.set('Accept-Encoding','identity');
+  if(range!=null) req.headers.set(HttpHeaders.rangeHeader,range);
+  final res=await req.close().timeout(const Duration(seconds:35));
+  if(res.statusCode==(range==null?200:206)) return res;
+  await res.listen((_){},onError:(_){ }).cancel();
+  if (res.isRedirect) throw const FormatException('更新地址出现重定向，已停止下载');
+  throw HttpException('更新服务返回 HTTP ${res.statusCode}');
+}
+
+String updateError(Object e) {
+  if(e is FileSystemException) {
+    return e.osError?.errorCode==28 ? '手机存储空间不足，清理空间后再继续下载' :
+      '无法写入或读取更新缓存，请检查手机存储空间';
+  }
+  if(e is TimeoutException) return '更新服务响应超时，请稍后重试';
+  if(e is HandshakeException) return '更新服务安全连接失败，请检查系统时间后重试';
+  if(e is SocketException) return '无法连接 updates.cheems.win，请稍后重试';
+  if(e is HttpException) return e.message.startsWith('更新服务返回 HTTP') ? e.message : '更新连接中断，请重试';
+  if(e is FormatException) return e.message;
+  return '更新失败，请重试（${e.runtimeType}）';
 }
 
 /// Only the small release manifest is fetched in the background. The APK
@@ -232,7 +293,9 @@ class _UpdatePageState extends State<UpdatePage> {
         } else {
           latest=update;
           status='发现 ${update.version} · ${(update.size/1048576).toStringAsFixed(1)} MiB';
-          action=await update.valid(cache)?'继续安装':'下载并更新';
+          final bytes=await update.savedBytes(cache);
+          action=await update.valid(cache)?'继续安装':bytes>0?'继续下载':'下载并更新';
+          if(action=='继续下载') status+=' · 已下载 ${(bytes*100/update.size).floor()}%';
         }
       } else {
         if (await _channel.invokeMethod<bool>('gameRunning')!=false) {
@@ -243,8 +306,16 @@ class _UpdatePageState extends State<UpdatePage> {
         if (!await next.valid(cache)) {
           if (!mounted) return;
           setState((){status='正在下载 ${next.version}';progress=0;});
-          await next.save(cache,await _get(client,next.url),(value){
-            if(mounted) setState(()=>progress=value);
+          await next.download(cache,(first,last) async {
+            final res=await _get(client,next.url,range:'bytes=$first-$last');
+            return (range:res.headers.value('content-range'),length:res.contentLength,data:res);
+          },(value){
+            if(mounted) setState((){
+              status='正在下载 ${next.version} · ${(value*next.size/1048576).toStringAsFixed(1)} / ${(next.size/1048576).toStringAsFixed(1)} MiB';
+              progress=value;
+            });
+          },cancelled:()=>!mounted,retrying:(attempt){
+            if(mounted)setState(()=>status='连接中断，正在续传（$attempt/3）');
           });
         }
         if (!mounted) return;
@@ -256,12 +327,15 @@ class _UpdatePageState extends State<UpdatePage> {
     } on PlatformException catch(e) {
       status=e.message??'无法更新';
       if (e.code=='integrity') {latest=null; action='重新检查';}
-    } on SocketException {
-      status='无法连接 GitHub，请检查网络后重试。';
-    } on FormatException catch(e) {
-      status=e.message;
-    } catch (_) {
-      status='更新连接中断或文件写入失败，请检查网络和剩余空间后重试。';
+    } catch (e) {
+      status=updateError(e);
+      if (latest!=null) {
+        if (e is FormatException) {
+          action='下载并更新';
+        } else {
+          action='继续下载';
+        }
+      }
     } finally {
       if(mounted) setState((){busy=false;progress=null;});
     }
@@ -278,7 +352,7 @@ class _UpdatePageState extends State<UpdatePage> {
         const Text('只更新启动器，保留游戏、存档、Mod 和光影。',textAlign:TextAlign.center),
         const SizedBox(height:16),
         if (!busy) FilledButton.icon(onPressed:run,icon:const Icon(Icons.system_update),label:Text(action)),
-        if (progress!=null) TextButton(onPressed:()=>Navigator.pop(context),child:const Text('取消下载')),
+        if (progress!=null) TextButton(onPressed:()=>Navigator.pop(context),child:const Text('暂停下载')),
       ]));
     if (widget.dialog) {
       return Dialog(

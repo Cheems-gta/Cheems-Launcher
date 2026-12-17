@@ -9,26 +9,73 @@ void main(){
   final packet={'version':'cheems.38','code':1399,'size':3,'sha256':sha256.convert([1,2,3]).toString()};
   test('fixed release origin and bounded manifest',(){
     final item=AndroidUpdate.parse(jsonEncode(packet));
-    expect(item.url.toString(),'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38/Cheems-Launcher-cheems.38.apk');
+    expect(item.url.toString(),'https://updates.cheems.win/android/Cheems-Launcher-cheems.38.apk');
     for(final bad in [{'version':'../test'},{'size':-1},{'sha256':'abc'},{'size':2000000000},{'code':0}]) {
       expect(()=>AndroidUpdate.parse(jsonEncode({...packet,...bad})),throwsFormatException);
     }
   });
-  test('valid cache is reusable and a failed update never replaces it',()async{
+  final item=AndroidUpdate.parse(jsonEncode(packet));
+  Future<File> cache() async {
     final root=await Directory.systemTemp.createTemp('update');
     addTearDown(()=>root.delete(recursive:true));
-    final target=File('${root.path}/update.apk');
-    final item=AndroidUpdate.parse(jsonEncode(packet));
-    await item.save(target,Stream.value([1,2,3]),(_){});
-    await expectLater(item.save(target,Stream<List<int>>.error(const SocketException('offline')),(_){}),
-        throwsA(isA<SocketException>()));
+    return File('${root.path}/update.apk');
+  }
+  UpdateBlock response(int start, Stream<List<int>> data) =>
+      (range:'bytes $start-2/3',length:3-start,data:data);
+
+  test('resume a cancelled transfer after reopening without discarding earlier data',() async {
+    final target=await cache();
+    bool stopped=false;
+    await item.download(target,(first,last) async => response(0,
+        Stream.fromIterable([[1],[2,3]])),(value){if(value>0) stopped=true;},cancelled:()=>stopped);
+    expect(await item.savedBytes(target),1);
+    expect(await target.exists(),false);
+    final reopened=AndroidUpdate.parse(jsonEncode(packet));
+    await reopened.download(target,(first,last) async {
+      expect((first,last),(1,2));
+      return response(first,Stream.value([2,3]));
+    },(_){});
+    expect(await reopened.valid(target),true);
+    expect(await reopened.savedBytes(target),0);
+  });
+
+  test('interrupted range retries from disk and never requests completed bytes',() async {
+    final target=await cache();
+    final offsets=<int>[];
+    await item.download(target,(first,last) async {
+      offsets.add(first);
+      return response(first,Stream.value(first==0?[1,2]:[3]));
+    },(_){},retryDelay:Duration.zero);
+    expect(offsets,[0,2]);
     expect(await item.valid(target),true);
-    expect(await root.list().length,1);
-    for (final bytes in [[1],[3,2,1],[1,2,3,4]]) {
-      await expectLater(item.save(target,Stream.value(bytes),(_){}),throwsFormatException);
-      expect(await item.valid(target),true);
-      expect(await root.list().length,1);
+  });
+
+  test('invalid ranges, modified bytes and excess data cannot replace a cached APK',() async {
+    final target=await cache();
+    await target.writeAsBytes([8,9]);
+    for(final block in [response(1,Stream.value([2,3])),response(0,Stream.value([3,2,1])),
+        response(0,Stream.value([1,2,3,4]))]) {
+      await expectLater(item.download(target,(a,b)async=>block,(_){ }),throwsFormatException);
+      expect(await target.readAsBytes(),[8,9]);
+      expect(await item.savedBytes(target),0);
     }
+  });
+
+  test('a new release cannot reuse an old partial, failed retries stay bounded',() async {
+    final target=await cache();
+    final other=AndroidUpdate.parse(jsonEncode({...packet,'sha256':'0'*64}));
+    await other.partial(target).writeAsBytes([8]);
+    int attempts=0;
+    await expectLater(item.download(target,(a,b)async{
+      expect(a,0);
+      attempts++;
+      throw const SocketException('offline');
+    },(_){},retryDelay:Duration.zero),throwsA(isA<SocketException>()));
+    expect(attempts,4);
+    expect(await other.partial(target).exists(),isFalse);
+    expect(await target.exists(),isFalse);
+    expect(updateError(const FileSystemException('write','',OSError('full',28))),contains('空间不足'));
+    expect(updateError(const SocketException('offline')),contains('updates.cheems.win'));
   });
 
   testWidgets('home checks quietly, shows release once and opens an inline update', (t) async {
