@@ -54,6 +54,10 @@ with concurrent.futures.ThreadPoolExecutor(6) as pool:
         if d['mainClass']!='net.minecraft.client.main.Main' or d.get('assets') in ('legacy','pre-1.6') or not all(arg in args for arg in ('--gameDir','${auth_uuid}','${auth_access_token}')):
             continue
         if java==25:
+            if name in ('26.3','26.4'):
+                assert any(n.startswith("org.lwjgl:lwjgl-sdl:3.4.3") for n in libs)
+                profiles.setdefault('java25',[]).append(name)
+                continue
             if 'org.lwjgl:lwjgl-glfw:3.4.1' not in libs:continue
             if name=='26.2':
                 assert 'org.lwjgl:lwjgl:3.4.1:unsafe' in libs
