@@ -50,6 +50,7 @@ version = mode if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) else "1.
 if mode in ("forge","oculus","pickoculus"): version="1.20.1"
 if mode in ("forge19","pickold"): version="1.19.2"
 if mode in ("pickforge12","picklite12"): version="1.12.2"
+if mode.startswith("picklite."): version=mode.removeprefix("picklite.")
 if mode=="picklite8": version="1.8.9"
 if mode=="picklite10": version="1.10.2"
 if mode=="picklite11": version="1.11.2"
@@ -107,6 +108,10 @@ selection = {
     "pickneoforge": "NeoForge 21.1.268", "pickforge": "Forge 52.1.19",
     "pickvanilla": "原版", "pickold": "Forge 43.5.2", "pickshader": "Fabric 0.18.6",
 }.get(mode)
+if mode.startswith("picklite."):
+    import json
+    with open("app/cheems_ui/assets/forge/legacy-launch.json") as profiles:
+        selection="LiteLoader "+json.load(profiles)["lite"][version][0]
 if selection and mode not in ("pickpause","pickvanilla"):
     instance += "-" + selection.rsplit(" ",1)[0].replace(" ", "").lower()
 log = instance + "/logs/latest.log"

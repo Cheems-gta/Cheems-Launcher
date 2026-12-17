@@ -38,6 +38,7 @@ base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 adb shell mkdir -p "$base/files"
 version=1.21.1
+if [[ "$MODE" == picklite.* ]]; then version=${MODE#picklite.}; fi
 if [[ "$MODE" == pickforge12 || "$MODE" == picklite12 ]]; then version=1.12.2; fi
 if [[ "$MODE" == picklite8 ]]; then version=1.8.9; fi
 if [[ "$MODE" == picklite10 ]]; then version=1.10.2; fi
