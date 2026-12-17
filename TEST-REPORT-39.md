@@ -1,10 +1,16 @@
-# Cheems Launcher · cheems.39.4
+# Cheems Launcher · cheems.39.5
 
-[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.4/Cheems-Launcher-cheems.39.4.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.4) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[GitHub APK](https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.5/Cheems-Launcher-cheems.39.5.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.5) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.2 和 39.3 可在首页右上角点「更新 39.4」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
+**应用内更新**　39.2 至 39.4 可在首页右上角点「更新 39.5」或「检查更新」。39.1 及更早支持应用内更新的版本，请打开「设置 → 检查更新 → 下载并更新」，按安卓提示覆盖安装。不要卸载旧版。
 
 **画面限制**　Android 37 模拟器测试中，26.1 至 26.1.2 的 Fabric + Iris 主菜单被黑块遮挡。1.21.6 至 1.21.11 有图形风险。26.2 至 26.4 仅可下载。测试光影包能输出指定色块，但地形显示不完整。建议先用 1.21.1 且不加光影。
+
+## 本地 Mod、整合包与地图
+
+- 先在「版本」安装游戏和对应的 Mod 加载器。从首页选好版本，打开「本地 Mod」选择加载器，再点「导入 JAR」。可以在「设置 → 管理与卸载 Mod」启用、停用或卸载。文件来自不可信来源时不要导入。
+- **用文件管理器编辑**　退出游戏，在支持 Android 系统目录授权的文件管理器中添加目录。系统选择器左侧选择「Cheems Launcher」，打开如 `1.21.1-fabric` 的目录，点「使用此文件夹」并授权。该目录就是实例的 `mods`，可以放入 JAR 或 LITEMOD。后缀加 `.disabled` 表示停用。只对可信应用授权，它能改变游戏下次加载的代码。这个入口不包含存档和账号，卸载应用仍会删除应用私有数据。
+- 「下载中心 → 世界」按版本显示精选地图，也可导入只含一个 Java 版世界的 ZIP。世界保存在当前实例，重名自动加序号。「整合包」支持 Modrinth 的 MRPACK，需匹配游戏和加载器版本，仅下载支持的客户端必需文件，不自动安装可选文件。建议在没有其他 Mod 的实例安装。
 
 ## 安装入口
 
@@ -132,3 +138,29 @@
 [Android 37 x86_64 模拟器 2ef99f1](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49740350548) 两组通过。1.21.1 原版创建的存档名为 [New WorldCheems](docs/cheems-39/394/ime-confirmed.png)，物品栏点选和横滑依次选中 5、9、1 格。[背包](docs/cheems-39/394/inventory.png)中保留按键，山形图标可收起，关闭背包后[恢复游戏](docs/cheems-39/394/resumed.png)。
 
 在一次性测试世界中放置一格高的[测试台阶](docs/cheems-39/394/before-step.png)，重新进世界后双指推摇杆和[按住疾跑](docs/cheems-39/394/running.png)，未按跳跃。角色[落在高一格的平台](docs/cheems-39/394/after-step.png)，游戏统计疾跑 2349 厘米、跳跃 1 次。测试用数据包和双指探针不随应用发布。ARM64 手机、不同地形及其他版本的操作仍待验证。
+
+[39.3 → 39.4 首页覆盖安装](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49779924389) 通过。测试脚本 a8e3243 检查了 UID 和测试数据文件。39.4 发布提交为 290abbe，更新清单为 3be48b4。
+
+## cheems.39.5 本地 Mod 与旧版加载器
+
+### 构建和安装包
+
+[源码 bf150ea](https://github.com/Cheems-gta/Cheems-Launcher/tree/bf150eaa4094b947a567de33d8ffc072e5f6225d) · [构建 49955766789](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49955766789) · [证书](docs/cheems-39/395/signed.txt) · [运行包检查](docs/cheems-39/395/signed-check.txt) · [DEX 清单](docs/cheems-39/395/inventory.txt)
+
+- 93 项 Flutter 测试、Java 检查与 Android 构建通过。应用版本号 1409，签名与 39.4 一致。APK 308370072 字节，SHA-256 为 `2147399e0e47a634a59d4a767e9a16b75504b98a428b0e74992c0cbe2f05437c`。
+- ARM64 和 x86_64 各含两套 Java 运行包。未检出既有 FCL 包名、桥接或旧 app_runtime，保留 6 个 HMCL 类。标记扫描不能证明每一行代码的来源，第三方库和许可仍见 README 及随包说明。
+- 819619a 改用系统文档选择器，分块读入独立临时目录，关闭或取消不安装。410b7ae 增加仅公开 Mod 的系统文档提供程序、整合包与世界。无全盘读写权限。第三方写入不会经过启动器的 Mod 格式检查，授权和导入均限可信来源。此目录不是卸载后可保留的备份。
+- 首轮 [Android 37](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49781516122) 复现 Forge 的旧反射接口缺失、LiteLoader 的 InvalidActivityException 缺失和 1.8.9 启动中断。[第二轮](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49783041538) 首次授权探针点错弹窗标题。1ed0771 补齐旧 Java 接口并限制 Forge 适配范围，[复测 d59fb85](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49784955393) 通过 1.12.2 三个加载器和[光影下载](docs/cheems-39/395/shader-installed.png)。1.8.9 仍使用旧版日志调用，f1d6216 在实例临时目录适配 LiteLoader 的两个日志类，保留原始下载和现用 Log4j。
+- [f1d6216 的复测](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49786179497) 暴露 1.8.9 与 1.11.2 的其他类仍引用旧 Booleans 接口，1.10.2 选择脚本误用 SNAPSHOT。bf150ea 补充接口并匹配不带 SNAPSHOT 的文件。用清单中的 SHA-256 与大小核对全部 11 份 LiteLoader，按运行时的 ASM 9.7.1 验证 [8 份旧日志适配和 3 份保留原样](docs/cheems-39/395/LiteLogCheck.java)。[文件测试](docs/cheems-39/395/LiteFilesCheck.java) 对每个版本验证含中文名的合成 .litemod 导入、列出、停用、恢复、卸载及损坏文件拒绝，没有执行第三方 Mod 代码。
+
+### 安卓验证
+
+在 Android API 37、x86_64 模拟器上运行同一构建的 CI APK，发布时改用稳定证书签名。参见[文件、内容和旧版启动测试 16cbb87](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49955830098)和[其余七个 LiteLoader 版本 d0169e6](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/49956312662)。
+
+- 独立应用通过系统选择器从[侧栏](docs/cheems-39/395/roots.png)进入[实例列表](docs/cheems-39/395/instances.png)，授权 [1.21.1-fabric](docs/cheems-39/395/folder.png)，成功新建测试文件、写入、改名、读回校验并删除。[授权后结果](docs/cheems-39/395/external-write.png)。未在 MT 管理器本身实测。
+- [Voidblock 地图](docs/cheems-39/395/world-2.png) 连续下载导入两次后保存两份 level.dat。[本地 MRPACK](docs/cheems-39/395/pack-installed.png) 安装并检查 Fabric API 的 SHA-256 和配置文件内容。未进入下载的世界，也没有验证任意远程整合包启动。
+- 飞行模式下先取消选择，再从[系统文件选择器](docs/cheems-39/395/document-picker.png)导入 Fabric API 0.116.5+1.21.1。返回启动器后[显示安装成功](docs/cheems-39/395/import-success.png)，校验目录与 SHA-256 正确，再[停用](docs/cheems-39/395/disabled.png)并重新启用。没有用户手机上的崩溃栈或原 Mod 文件，无法确认原先闪退的唯一原因。
+- 两批共 16 项检查通过（9 + 7）。13 个加载器组合均通过应用内选择和安装加载器、离线启动、日志匹配、主菜单显示、点退出并正常返回 Cheems 的检查。模拟器预置了经校验的游戏基础文件。
+  - Minecraft 1.12.2 的 [Forge 14.23.5.2860](docs/cheems-39/395/pickforge12.png) 与 [Legacy Fabric 0.16.14](docs/cheems-39/395/picklegacy12.png)。
+  - LiteLoader 的 1.8、[1.8.9](docs/cheems-39/395/picklite8.png)、1.9、1.9.4、1.10、1.10.2、1.11、1.11.2、1.12、1.12.1、[1.12.2](docs/cheems-39/395/picklite12.png)。
+- 未验证组合加载器、实际第三方 .litemod 进入世界、用户手机与自有 Mod。Cleanroom 尚未适配。未改微软登录。本轮未重新验收正版账号、多人、长时间游玩、保存重进或连续启动 10 次。不能据此推断任意版本、Mod、整合包和设备均可运行。

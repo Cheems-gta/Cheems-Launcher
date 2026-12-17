@@ -1,0 +1,56 @@
+name: Cheems 39.5 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-39-5.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-39-5]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=bf150eaa4094b947a567de33d8ffc072e5f6225d
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49955766789" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17071382619/zip" > verified.zip
+          echo '104802ba7a4c04a3069cd678c6b912b71a514abdd70ba35e7194d4c98ac57bc7  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39.5-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.5.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.5.json
+          echo "2147399e0e47a634a59d4a767e9a16b75504b98a428b0e74992c0cbe2f05437c  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1409'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-39.5 -R "$GITHUB_REPOSITORY" --target bf150eaa4094b947a567de33d8ffc072e5f6225d --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.39.5 · 本地 Mod 与系统文件管理' \
+            --notes '从首页右上角检查更新。请保留旧版并按系统提示覆盖安装。
+
+          本地 Mod 改用安卓系统选文件，在后台读取。退出游戏后，在支持系统目录授权的文件管理器中选择 Cheems Launcher 和对应的版本与加载器，即可管理 Mod。请只向可信的文件管理器授权。
+          增加 1.12.2 Forge 和 11 个旧版 LiteLoader 选项。Android 37 x86_64 模拟器已验证进入主菜单并正常退出，使用具体 Mod 进世界仍待验证。
+          下载中心增加 Modrinth 整合包与 Java 版世界。整合包需匹配已适配的加载器版本。ARM64 手机与 MT 管理器实测待验证，其他限制见测试记录。
+
+          [测试记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-39.md)' \
+            Cheems-Launcher-cheems.39.5.apk SHA256SUMS checked/cheems.39.5-source.tar.gz
