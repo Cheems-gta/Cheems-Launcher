@@ -1,0 +1,49 @@
+name: Cheems Gitee update mirror
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['updates/android.json', 'updates/service/gitee_*.py', '.github/workflows/gitee-sync.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cheems-gitee-updates
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && github.ref == 'refs/heads/runtime-autonomy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Test publication checks
+        run: python3 -B updates/service/test_gitee.py
+      - name: Check mirror access
+        id: check
+        env:
+          CONFIGURED: ${{ secrets.CHEEMS_GITEE_TOKEN != '' }}
+        run: |
+          echo "enabled=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [ "$CONFIGURED" != true ]; then
+            echo "::warning::Gitee sync inactive. Missing CHEEMS_GITEE_TOKEN. Nothing published."
+          fi
+      - name: Check public release against the pinned signed digest
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          tag=$(jq -er '.version | select(test("^cheems[.][0-9]+[.][0-9]+$"))' updates/android.json)
+          sha=$(jq -er '.sha256' updates/android.json)
+          test "$sha" = "$(jq -er .signed "audit/signing/${tag#cheems.}.json")"
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$RUNNER_TEMP/verified.apk" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/cheems-autonomy-${tag#cheems.}/Cheems-Launcher-$tag.apk"
+          echo "$sha  $RUNNER_TEMP/verified.apk" | sha256sum -c -
+      - name: Mirror signed volumes and verify public access before enabling Gitee downloads
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          CHEEMS_GITEE_TOKEN: ${{ secrets.CHEEMS_GITEE_TOKEN }}
+        run: python3 updates/service/gitee_sync.py "$RUNNER_TEMP/verified.apk" "$RUNNER_TEMP/volumes"

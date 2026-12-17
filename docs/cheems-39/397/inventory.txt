@@ -1,0 +1,8 @@
+signed.apk ab967ed9b586624e717ed24da731d372336cea201a366d8d17779259a657b1b3
+class_defs 1057
+com/tungsten/fcl 0
+com/mio/ 0
+org/jackhuang/hmcl/ 6
+win/cheems/independent/ 45
+Old app_runtime 0
+Cheems ABI archives ['assets/runtime/arm64-v8a-25.zip', 'assets/runtime/arm64-v8a.zip', 'assets/runtime/x86_64-25.zip', 'assets/runtime/x86_64.zip']
