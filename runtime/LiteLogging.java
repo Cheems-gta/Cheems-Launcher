@@ -15,7 +15,7 @@ import org.objectweb.asm.tree.*;
 final class LiteLogging {
     static URL[] prepare(URL[] urls) throws IOException {
         for (URL url : urls) {
-            if (!url.getPath().matches(".*/liteloader-1[.](8|9|10|11)([.][0-9]+)?-SNAPSHOT[.]jar")) continue;
+            if (!url.getPath().matches(".*/liteloader-1[.](8|9|10|11)([.][0-9]+)?(-SNAPSHOT)?[.]jar")) continue;
             Path dir = Paths.get(System.getProperty("java.io.tmpdir"));
             Path temp = Files.createTempFile(dir, "lite-logging-", ".jar");
             try {
