@@ -1,8 +1,18 @@
-# Cheems Launcher · cheems.39.7
+# Cheems Launcher · cheems.39.8
 
-[下载 cheems.39.7 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.7.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.7) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[下载 cheems.39.8 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.8.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.8) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.7 支持同时检查 Cheems 和 Gitee。Gitee 线路待仓库公开和写入授权，目前已上线的是 Cheems 直连。39.6 可在首页检查更新。如果旧版连不上更新服务，请用相同签名的新版覆盖安装，勿卸载或清除数据。
+**应用内更新**　39.8 使用新仓库 Cheemsvery/cheems-updates。Gitee 尚待写入授权和实际下载验证，当前可用的是 Cheems 直连。39.6、39.7 可在首页检查更新。如果无法连接，请用相同签名的新版覆盖安装，勿卸载或清除数据。
+
+## 39.8 更新仓库迁移
+
+[源码 d62004d](https://github.com/Cheems-gta/Cheems-Launcher/commit/d62004d82b0f67c656559e2ead681da0d4a4672a) · [构建 50009302532](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50009302532) · [签名](docs/cheems-39/398/signed.txt) · [APK 检查](docs/cheems-39/398/signed-check.txt) · [运行模块清单](docs/cheems-39/398/inventory.txt)
+
+- 版本号 1412，安装包 308,370,072 字节，SHA-256 `97b61023016efe51cb33a707289ab3c6542c4eba932e438d011dbd4d6818a0e0`。102 项 Flutter 测试和 Java 检查通过。游戏运行层未改动。
+- 最初[发布任务](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50010750015)创建发行版时出现 403，改用现有授权建立标签和草稿。[上传 e4737fe](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50011079490)随后通过签名及来源验证。发布后，APK 和对应源码回读相同。更新清单 1c8d83f。
+- 保留 GitHub 原发行版，按授权移除直连服务器上 39.5 的 19 个缓存分段。39.6、39.7 均仍可访问。39.8 上传到 KV 后回读 19 段，切换清单前验证 200 整包、206 跨段内容与 416 越界响应，全部符合预期。
+- 客户端与同步任务现使用公开仓库 Cheemsvery/cheems-updates。独立定时任务每 5 分钟检查，关闭公开地址。5 项 Node 模拟测试和 4 项 Python 测试通过。签名包拆为 4 卷后按顺序合并，内容与原包一致。未检测到写入授权，Gitee 分发、国内网络、ARM64 真机仍待验证。详见[发布流程](updates/service/README.md)。
+- [真实更新流程 7d68b40](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50011452801)通过。Android 37 x86_64 模拟器安装公开 39.7，点击[首页更新](docs/cheems-39/398/available.png)，经 Cheems 直连[下载](docs/cheems-39/398/downloading-1.png)，在系统安装器确认，重启后[复查 39.8](docs/cheems-39/398/current.png)。用户 ID、存档、Mod、光影和设置样本保留。未使用真实玩家存档。
 
 ## 39.7 双线路更新客户端
 
