@@ -1,0 +1,52 @@
+name: Cheems 39.8 verified Android update
+on:
+  push:
+    branches: [runtime-autonomy]
+    paths: ['.github/workflows/preview-39-8.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-39-8]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=d62004d82b0f67c656559e2ead681da0d4a4672a
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50009302532" --jq 'select(.conclusion=="success" and .head_branch=="runtime-autonomy") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17094084123/zip" > verified.zip
+          echo '0692d25e8c9d34091fdd0f02f5c5dd4c889fec9cd3d262c8309434333b33b2f8  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39.8-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.8.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.8.json
+          echo "97b61023016efe51cb33a707289ab3c6542c4eba932e438d011dbd4d6818a0e0  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1412'" badging.txt
+      - name: Publish APK and matching source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create cheems-autonomy-39.8 -R "$GITHUB_REPOSITORY" --target d62004d82b0f67c656559e2ead681da0d4a4672a --prerelease --latest=false \
+            --title 'Cheems Launcher · cheems.39.8 · 更新仓库迁移' \
+            --notes '请保留旧版，按安卓提示覆盖安装。39.8 已连接到新的 Cheemsvery/cheems-updates 仓库地址，继续保留 Cheems 原有直连线路。Gitee 安装包分发需完成写入授权和匿名校验后启用。手机实际网络可达性待验证。未修改游戏运行层。
+
+          [测试记录](https://github.com/Cheems-gta/Cheems-Launcher/blob/runtime-autonomy/TEST-REPORT-39.md)' \
+            Cheems-Launcher-cheems.39.8.apk SHA256SUMS checked/cheems.39.8-source.tar.gz

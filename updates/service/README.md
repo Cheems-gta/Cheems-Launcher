@@ -23,8 +23,12 @@ python3 updates/service/render.py --current cheems.39.5 --stage cheems.39.6 old.
 
 公开仓库为 `Cheemsvery/cheems-updates`，默认读取 master，失败时尝试 main。根据 [Gitee 发行版文档](https://help.gitee.com/repository/release/create)，普通仓库每个附件上限 100 MB，总计 1 GB。每份约 294 MiB 的 APK 按 80 MiB 分卷，三版后要核对余量。同步过程不会删除任何旧发行版。
 
-发布者用已受保护的仓库 Actions 密钥 `CHEEMS_GITEE_TOKEN` 授权写入。只有受信任的维护人员能修改发布分支及工作流时才应启用此密钥。不得把令牌放在源码、聊天或客户端中。没有密钥时只运行测试并记录警告。工作流成功不等于镜像发布成功，需要核对匿名回读结果。
+### 自动发布
 
-- 工作流读取已发布的 APK，用对应版本的签名记录和清单核对整包。确认目标仓库可匿名访问，按同名标签发布附件。首次初始化时先放置未启用分卷的清单。四个分卷全部匿名回读一致后才写入 `giteePartSize`。失败可重跑，不会覆盖同名附件。
-- 配好密钥后，可在 Actions 重新运行最近一次 `Cheems Gitee update mirror` 工作流。若当前默认分支没有列出此工作流，在 runtime-autonomy 的对应提交打开运行记录。确认输出含 `Gitee feed and all volumes available`，再测试关闭原线路的手机实际下载。
-- 本地验证命令为 `python3 -B updates/service/test_gitee.py`。分卷准备命令为 `python3 updates/service/gitee_release.py updates/android.json signed.apk 新目录`。
+独立的 Cloudflare Worker `cheems-gitee-sync` 每五分钟执行一次，仅提供 scheduled 入口，关闭 workers.dev、预览及所有公开路由。绑定 `UPDATES` 指向 `cheems-android-updates` 服务，`STATE` 为同一个 KV 命名空间。源文件为 `gitee-cron.mjs`，部署时按模块加载。密钥只通过后台的 Secret 类型设置 `CHEEMS_GITEE_TOKEN`。密钥只发往固定仓库的 Gitee 写入接口，写入请求禁止自动跳转。不要在公开 Worker、源码、脚本或日志里设置令牌。更新代码时保留 Secret 绑定。
+
+- 检查原服务当前清单，只同步版本号 1412 起的正式签名包。未授权时不访问 Gitee。目标仓库必须公开。遇到已有清单，拒绝降级及相同版本号替换。首次初始化先放置未声明分卷的清单。然后创建发行版，按固定文件名流式上传各卷。
+- 在无凭据状态下回读各卷，按顺序计算整包 SHA-256 并与原清单比对。全部通过后才设置 `giteePartSize`，再次读取公开清单。网络失败或附件不一致时按退避间隔重试，最多六小时。同一文件跳过重复上传，任何损坏附件都需要维护者人工核实，不自动删除。
+- 在 KV 的 `sync/gitee-v1` 检查版本、状态和重试时间，状态为 verified 表示对应版本已完成自动发布检查。仍需在实际网络和手机上验证连通性。重新发布前要核对剩余额度和旧版保留情况。
+- GitHub 上的 `Cheems Gitee update mirror` 只作手动备份。不要让两个发布器同时写入同一仓库。若确需手动切换，先停用定时任务，再配置受保护的 Actions 密钥。建议只保留一个活动令牌。
+- 本地模拟测试使用 `node --test updates/service/gitee-cron.test.mjs` 和 `python3 -B updates/service/test_gitee.py`。准备分卷使用 `python3 updates/service/gitee_release.py updates/android.json signed.apk 新目录`。
