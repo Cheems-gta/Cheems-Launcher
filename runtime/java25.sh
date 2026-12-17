@@ -18,6 +18,8 @@ mkdir "$dir/jre"
 tar -xJf "$dir/java25.tar.xz" -C "$dir/jre"
 curl -fsSL --retry 3 --max-time 120 'https://raw.githubusercontent.com/AngelAuraMC/Amethyst-Android/9423d6054115767b56de7ed0b83ed18fc1eba3c2/app_pojavlauncher/libs/lwjgl-3.4.1-natives-release.aar' -o "$dir/lwjgl.aar"
 echo "ccb9c7abe942cd40a0490637ca70756a259a40ec1257a515d3343c2f536503c0  $dir/lwjgl.aar" | sha256sum -c -
-for component in liblwjgl.so liblwjgl_opengl.so liblwjgl_stb.so liblwjgl_tinyfd.so libfreetype.so; do
+for component in liblwjgl.so liblwjgl_opengl.so liblwjgl_stb.so liblwjgl_tinyfd.so libfreetype.so libshaderc.so; do
   unzip -p "$dir/lwjgl.aar" "assets/components/lwjgl-3.4.1-natives/$abi/$component" > "$dir/graphics/$component"
 done
+
+bash runtime/build-sdl.sh "$dir" "$abi" "$ndk"

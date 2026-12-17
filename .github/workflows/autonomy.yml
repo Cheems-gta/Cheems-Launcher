@@ -1,7 +1,7 @@
-name: Cheems independent Android
+name: Cheems SDL experiment
 on:
   push:
-    branches: [runtime-autonomy]
+    branches: [cheems-sdl-probe]
     paths: ['host/**', 'runtime/**', 'cheems_ui/**', '.github/workflows/autonomy.yml']
   workflow_dispatch:
 permissions:
@@ -92,5 +92,5 @@ jobs:
           (cd output && sha256sum *.apk | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.39.10
+          name: Cheems-sdl-test-only
           path: output/

@@ -10,6 +10,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         for file in sorted((root / directory).rglob('*')):
             if file.is_file() and (directory != 'graphics' or file.suffix == '.so'):
                 bundle.write(file, file.relative_to(root))
+    if target.name.endswith('-25.zip'):
+        bundle.write(root / 'SDL-release-3.4.2/LICENSE.txt', 'licenses/SDL3/LICENSE.txt')
     if not target.name.endswith('-25.zip'):
         bundle.write(root / 'lwjglx.jar', 'lwjglx.jar')
         bundle.write(root / 'legacy-pack.jar', 'legacy-pack.jar')

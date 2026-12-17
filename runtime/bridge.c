@@ -278,7 +278,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     // libvulkan.so as a desktop Vulkan stack (shaderc/SPVC/VMA are not bundled).
     // Zink, when used underneath EGL, opens the Android driver independently.
     const char *instance = strrchr(working, '/');
-    if (instance && strcmp(instance + 1, "26.2") == 0)
+    if (instance && (!strcmp(instance+1,"26.2") || !strcmp(instance+1,"26.3") || !strcmp(instance+1,"26.4")))
         options[option_count++].optionString = "-Dorg.lwjgl.vulkan.libname=libvulkan.so.1";
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
@@ -397,14 +397,30 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 startup.width = target.width;
                 startup.height = target.height;
                 attach(&target);
+                typedef int (*ReadInput)(CheemsEvent *, int);
+                typedef void (*AttachSDL)(const CheemsGlfwSurface *, ReadInput);
+                AttachSDL attach_sdl = NULL;
+                const char *id = working_directory ? strrchr(working_directory, '/') : NULL;
+                bool sdl = id && (!strcmp(id+1,"26.3") || !strcmp(id+1,"26.4"));
+                if (sdl) {
+                    char library[1024];
+                    snprintf(library,sizeof(library),"%s/graphics/libSDL3.so",root);
+                    setenv("SDL_VIDEO_DRIVER", "cheems", 1);
+                    void *handle = dlopen(library,RTLD_NOW|RTLD_LOCAL);
+                    ReadInput input = (ReadInput)dlsym(glfw,"cheemsTakeInput");
+                    if (handle && input) attach_sdl = (AttachSDL)dlsym(handle,"cheemsAttachSDL");
+                    if (attach_sdl) attach_sdl(&target,input);
+                }
                 atomic_store(&presented, 0);
                 // Window initialization briefly made the context current on this
                 // thread. A loader may create GLFW on another render thread.
-                if (startup.loader > 0 && !bind_surface(&window, false)) {
+                if (sdl && !attach_sdl) { result = -41; }
+                else if (startup.loader > 0 && !bind_surface(&window, false)) {
                     result = -40;
                 } else {
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
                 }
+                if (attach_sdl) attach_sdl(NULL,NULL);
                 attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);

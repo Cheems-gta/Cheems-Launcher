@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+typedef struct { int kind, code; float x, y; } CheemsEvent;
+
 typedef struct {
     void *window;
     bool (*bind)(void *window, bool current);
