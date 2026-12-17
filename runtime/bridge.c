@@ -274,11 +274,17 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         options[option_count++].optionString = libraries;
         #include "forge-options.h"
     }
+    // 26.2 still offers a GLFW OpenGL backend. Do not offer Android's system
+    // libvulkan.so as a desktop Vulkan stack (shaderc/SPVC/VMA are not bundled).
+    // Zink, when used underneath EGL, opens the Android driver independently.
+    const char *instance = strrchr(working, '/');
+    if (instance && strcmp(instance + 1, "26.2") == 0)
+        options[option_count++].optionString = "-Dorg.lwjgl.vulkan.libname=libvulkan.so.1";
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
     if (startup->modern && !startup->mesa) {
         options[option_count++].optionString =
-            "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access";
+            "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access,GL_ARB_vertex_attrib_binding";
     }
     if (startup->loader == 2) {
         options[option_count++].optionString = "-XX:+UnlockDiagnosticVMOptions";

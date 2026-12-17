@@ -15,6 +15,7 @@ fetch() {
 }
 fetch https://codeload.github.com/BoyOrigin/lwjglx/tar.gz/1ecad7a7939156810a0a1e1d4500b1d15ce35d3a src.tgz 892d133ca1643e3eb8ddfa3693013a4fd424a5cd73df532b7073023480acd143
 tar xzf "$dir/src.tgz" --strip-components=1 -C "$dir/src"
+patch -s --fuzz=0 -p1 -d "$dir/src/src/main/java/org/lwjgl" < runtime/lwjglx-input.patch
 fetch https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar libs/lwjgl-3.3.3.jar dc9c7b2d48e8396d68895f8902ffa01e46253de44dfe927533ff09457ebfeec4
 fetch https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar libs/lwjgl-opengl-3.3.3.jar 5062da750e5f7ec89e27e8b67b7d40fa8c4b16890159e35f828116ce6c8eca1e
 fetch https://libraries.minecraft.net/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar libs/lwjgl-stb-3.3.3.jar 0cff7aa46ea9d70fcc20857015293ea80fbf21adcac34600c84da9b81a44ca93

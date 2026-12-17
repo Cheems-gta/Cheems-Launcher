@@ -1,0 +1,81 @@
+--- a/input/Mouse.java
++++ b/input/Mouse.java
+@@ -44,11 +44,6 @@
+     private static boolean clipPostionToDisplay = true;
+     private static int ignoreNextDelta = 0;
+-    private static int ignoreNextMove = 0;
+
+     public static void addMoveEvent(double mouseX, double mouseY) {
+-        if (ignoreNextMove > 0) {
+-            ignoreNextMove--;
+-            return;
+-        }
+         dx += (int) mouseX - latestX;
+         dy += Display.getHeight() - (int) mouseY - latestY;
+@@ -162,9 +157,8 @@
+         grabbed = grab;
+         if (!grab) {
+-            // The old cursor position is sent instead of the new one in the events following mouse ungrab.
+-            ignoreNextMove += 2;
+-            setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
+-            // Movement events are not properly sent when toggling mouse grab mode.
+-            // Trick the game into getting the correct mouse position if no new events appear.
++            // Cheems: GLFW Null does not emit desktop warp events. Move the
++            // backing cursor only, then queue one center event below. Never
++            // discard the next real touch after opening a menu.
++            GLFW.glfwSetCursorPos(Display.getWindow(), Display.getWidth() / 2, Display.getHeight() / 2);
+             latestX = Display.getWidth() / 2;
+             latestY = Display.getHeight() / 2;
+@@ -199,4 +193,5 @@
+
+     public static boolean next() {
++        Display.cheemsPollBeforeTick();
+         return queue.next();
+     }
+--- a/input/Keyboard.java
++++ b/input/Keyboard.java
+@@ -265,4 +265,5 @@
+
+     public static boolean next() {
++        Display.cheemsPollBeforeTick();
+         boolean next = eventQueue.size() > 1;
+         if (next) {
+--- a/opengl/Display.java
++++ b/opengl/Display.java
+@@ -290,4 +290,6 @@
+
+         displayCreated = true;
++        inputOwner = Thread.currentThread();
++        inputDue = true;
+
+         if (startFullscreen) {
+@@ -337,8 +339,23 @@
+     }
+
++    // Cheems: legacy clients may sleep after swapping and polling, then
++    // consume stale input before rendering the next frame. Pump GLFW once
++    // at the first event read, never from loader threads or inside a callback.
++    private static volatile Thread inputOwner;
++    private static boolean inputDue;
++
++    public static void cheemsPollBeforeTick() {
++        if (Thread.currentThread() != inputOwner || !inputDue) return;
++        inputDue = false;
++        glfwPollEvents();
++        Mouse.poll();
++    }
++
+     public static void processMessages() {
++        inputDue = false;
+         glfwPollEvents();
+         Keyboard.poll();
+         Mouse.poll();
++        inputDue = true;
+
+         if (latestResized) {
+@@ -357,4 +374,5 @@
+
+     public static void destroy() {
++        inputOwner = null;
+         Window.releaseCallbacks();
+         glfwDestroyWindow(Window.handle);

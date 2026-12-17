@@ -116,7 +116,10 @@ void main() {
     }
   });
   test('all advertised mappings have verified library pins', () {
-    expect(standaloneVersions.length,874);
+    expect(standaloneVersions.length,875);
+    expect(java25Games.contains('26.2'), isTrue);
+    expect(runtimeGap('26.2'), isNull);
+    expect(runtimeGap('26.4'), contains('SDL'));
     expect(cachedVersions.map((v)=>v.id).toSet().length,104);
     expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader']);
     expect(loadersFor('1.13.2').keys,['legacyfabric']);

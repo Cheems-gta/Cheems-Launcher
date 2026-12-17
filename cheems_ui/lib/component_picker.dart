@@ -322,7 +322,7 @@ class ComponentPicker extends StatelessWidget {
       }
       if(plan.engine) {
         content.add(const Padding(padding:EdgeInsets.only(top:8),
-          child:Text('部分设备开启光影会黑屏或缺少地形，可在「管理光影」关闭。',style:TextStyle(color:Color(0xff915212)))));
+          child:Text('光影提示 · 若开启后出现黑屏或地形缺失，请在「管理光影」关闭光影包。',style:TextStyle(color:Color(0xff915212)))));
       }
     }
     final body=ListView(key:ValueKey(tab),

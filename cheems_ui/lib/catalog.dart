@@ -260,7 +260,6 @@ final standaloneVersions = Set<String>.unmodifiable([
 String? runtimeGap(String game) {
   if (standaloneVersions.contains(game)) return null;
   if (game == '26.3' || game == '26.4') return '尚缺 SDL 窗口与图形适配';
-  if (game == '26.2') return '尚缺新版图形组件';
   if (game.startsWith('26.')) return '新版图形接口待适配';
   return '早期资源和启动参数待适配';
 }
@@ -326,7 +325,7 @@ Map<String,String> loadersFor(String game) =>
 };
 
 // Some GLES drivers produce a broken title screen with the 1.21.6+ GUI pipeline.
-const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
+const graphicsPreview = <String>{'26.1','26.1.1','26.1.2','26.2','1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
 
 List<GameVersion> displayedReleases(List<GameVersion> versions, String query) {
   final key = query.trim().toLowerCase();

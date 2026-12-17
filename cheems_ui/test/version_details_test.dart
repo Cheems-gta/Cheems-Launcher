@@ -45,8 +45,9 @@ void main() {
       expect(find.text('下载游戏'), findsOneWidget);
       expect(find.textContaining('图形兼容测试'), findsNothing);
       expect(find.textContaining('主菜单可能出现黑块'),
-          graphicsPreview.contains(game.id) ? findsOneWidget : findsNothing,
+          graphicsPreview.contains(game.id) && game.id!='26.2' ? findsOneWidget : findsNothing,
           reason: game.id);
+      expect(find.textContaining('原版 OpenGL 试运行'),game.id=='26.2' ? findsOneWidget : findsNothing);
       final available = loadersFor(game.id);
       if (available.isEmpty) {
         expect(find.text(runtimeGap(game.id)==null ? '原版 · 兼容测试' : '仅下载游戏文件'), findsOneWidget);

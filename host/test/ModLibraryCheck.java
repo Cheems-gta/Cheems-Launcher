@@ -46,6 +46,10 @@ public class ModLibraryCheck {
             Files.move(extra, mods.resolve("extra.jar"));
             assert ShaderPacks.hasBundledConflict(mods.getParent().toFile());
         }
+        assert GameProfiles.profile("26.2").equals("java25");
+        assert ModLibrary.entry("26.2","")==0;
+        assert ModLibrary.entry("26.2","fabric")==-1;
+        assert !ModLibrary.supportsGame("26.3") && !ModLibrary.supportsGame("26.4");
         assert ModLibrary.entry("26.1.2","fabric")==1;
         assert ModLibrary.entry("26.1.2","quilt")==-1;
         assert ModLibrary.entry("1.12.2","legacyfabric")==1;

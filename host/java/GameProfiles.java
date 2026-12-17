@@ -52,7 +52,7 @@ final class GameProfiles {
             case "1.6", "13w26a", "13w25c", "13w25b", "13w25a", "13w24b", "13w24a" -> "historicalMain";
             case "13w23b", "13w23a", "13w22a", "13w21b", "13w21a", "13w19a", "13w18c" -> "historicalMain";
             case "13w18b", "13w18a", "13w17a", "13w16b", "13w16a" -> "historicalMain";
-            case "26.1.2", "26.1.2-rc-1", "26w14a", "26.1.1", "26.1.1-rc-1", "26.1", "26.1-rc-3" -> "java25";
+            case "26.2", "26.1.2", "26.1.2-rc-1", "26w14a", "26.1.1", "26.1.1-rc-1", "26.1", "26.1-rc-3" -> "java25";
             case "26.1-rc-2", "26.1-rc-1", "26.1-pre-3", "26.1-pre-2", "26.1-pre-1", "26.1-snapshot-11", "26.1-snapshot-10" -> "java25";
             case "26.1-snapshot-9", "26.1-snapshot-8" -> "java25";
             case "1.12.2", "1.12.2-pre2", "1.12.2-pre1", "1.12.1", "1.12.1-pre1", "17w31a", "1.12" -> "lwjgl2";

@@ -70,6 +70,8 @@ with ZipFile(argv[1]) as apk:
                     with ZipFile(BytesIO(runtime.read('lwjglx.jar'))) as shim:
                         for member in ('LICENSE', 'win/cheems/bootstrap/LegacyClient.class', 'win/cheems/bootstrap/LiteLogging.class', 'javax/activity/InvalidActivityException.class', 'org/apache/logging/log4j/core/helpers/Booleans.class', 'win/cheems/bootstrap/ForgeRegistryTweaker.class', 'win/cheems/bootstrap/AndroidWindowTweaker.class', 'org/lwjgl/opengl/Display.class', 'org/lwjgl/input/Keyboard.class'):
                             assert member in shim.namelist()
+                        for cls in ('input/Mouse', 'input/Keyboard', 'opengl/Display'):
+                            assert b'cheemsPollBeforeTick' in shim.read('org/lwjgl/' + cls + '.class')
                         for entry in shim.namelist():
                             check(entry, shim.read(entry))
                 for file in runtime.namelist():
