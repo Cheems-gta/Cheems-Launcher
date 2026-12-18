@@ -95,6 +95,13 @@ if [[ "$MODE" == pick* && "$MODE" != pickvanilla ]]; then
   if [[ "$MODE" == pickdefaultneo || "$MODE" == pickremove || "$MODE" == pickmodneo ]]; then loader=neoforge; fi
   dest="$RUNNER_TEMP/data/instances/$version-$loader"
   mkdir -p "$dest"
+  if [[ "${IC2_TEST:-}" == true ]]; then
+    mkdir -p "$dest/mods"
+    name=industrialcraft-2-2.8.222-ex112.jar
+    curl -fsSL --proto '=https' --retry 3 "https://maven.ic2.player.to/net/industrial-craft/industrialcraft-2/2.8.222-ex112/$name" -o "$dest/mods/$name" ||
+      curl -fsSL --proto '=https' --retry 3 "https://mediafilez.forgecdn.net/files/3838/713/$name" -o "$dest/mods/$name"
+    echo "f96b1886b6d060b308fb811029d5c5cc76deb17b835aa368dcb6071f2de290d4  $dest/mods/$name" | sha256sum -c -
+  fi
   if [[ "$MODE" == pickrender* ]]; then
     engine=iris
     if [[ "$loader" == forge ]]; then engine=oculus; fi

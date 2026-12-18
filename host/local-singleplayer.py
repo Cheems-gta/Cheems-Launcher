@@ -57,7 +57,20 @@ def start_local(first):
             if i in (3,7,11): capture("display-"+str(i))
         return pid
     wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
-    if mode.startswith(("picklegacy","picklite","pickforge12")):
+    if mode == "pickforge12":
+        files=adb("find",instance+"/mods","-name","*.jar")
+        ic2=os.environ.get("IC2_TEST")=="true"
+        if ic2:
+            assert len(files.splitlines())==1 and files.endswith("/industrialcraft-2-2.8.222-ex112.jar"),files
+        else: assert not files,files
+        wait_for(pid, "Forge Mod Loader has successfully loaded", 240)
+        time.sleep(12)
+        assert ui["same_process"](pid)
+        if ic2:
+            assert "ic2" in adb("cat",log).lower()
+        print("Forge loading complete, IndustrialCraft 2 enabled:",ic2,flush=True)
+        return pid
+    if mode.startswith(("picklegacy","picklite")):
         time.sleep(32)
         assert ui["same_process"](pid)
         return pid
