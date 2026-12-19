@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)
     (work/(api+'.java')).write_text('package '+pkg+';'+decl)
     (work/(name+'.java')).write_text('package checks;'+body+method+'}')
-    subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','--release','8','-Xlint:-options','-d',str(work),*map(str,work.glob('*.java'))],check=True)
+    subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-source','8','-target','8','-Xlint:-options','-d',str(work),*map(str,work.glob('*.java'))],check=True)
     with zipfile.ZipFile(destination,'w') as jar:
         jar.write(work/'checks'/(name+'.class'),'checks/'+name+'.class')
         for k,v in metadata.items():jar.writestr(k,v if isinstance(v,str) else json.dumps(v))

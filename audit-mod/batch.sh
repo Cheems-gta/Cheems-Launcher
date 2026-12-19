@@ -23,9 +23,9 @@ for id in $CASES;do
  adb shell pm clear "$pkg" | grep -F Success
  adb shell mkdir -p "$base/files"
  uid=$(adb shell stat -c %u "$base" | tr -d '\r')
- root="$RUNNER_TEMP/fixture-$id"
+ root="$RUNNER_TEMP/fixtures"
  mkdir -p "evidence/$id"
- if ! (cd app/cheems_ui && timeout 260s dart run tool/stage_demo.dart "$root" "$game");then
+ if [[ ! -f "$root/versions/$game/$game.json" ]] && ! (cd app/cheems_ui && (timeout 240s dart run tool/stage_demo.dart "$root" "$game" || timeout 120s dart run tool/stage_demo.dart "$root" "$game"));then
     echo "{\"case\":\"$id\",\"state\":\"game-files\"}" > "evidence/$id/result.json"
     fail=1
     continue
@@ -37,7 +37,10 @@ for id in $CASES;do
  ext=jar
  if [[ "$loader" == liteloader ]];then ext=litemod;fi
  python3 audit-mod/sample.py "$game" "$loader" "$folder/mods/cheemsaudit.$ext"
- tar cf - -C "$root" . | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
+ if ! python3 audit-mod/ordinary.py "$id" "$folder/mods" "evidence/$id/component.json";then
+    echo "Failed to verify public library, run audit mod alone" > "evidence/$id/failed-download.txt"
+ fi
+ tar cf - -C "$root" assets libraries "versions/$game" "instances/$id" "instances/$game" | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
  adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
  if ! MODE="$id" timeout 540s python3 audit-mod/run.py;then fail=1;fi
  adb shell am force-stop "$pkg"

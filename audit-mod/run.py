@@ -11,6 +11,14 @@ instance='/data/user/0/'+pkg+'/files/instances/'+case
 output=Path("evidence")/case
 output.mkdir(parents=True,exist_ok=True)
 report={'case':case,'state':'launcher','init':False,'menu':False}
+if (output/'component.json').is_file():
+    report['component']=json.loads((output/'component.json').read_text())
+def component_log():
+    if not report.get('component'): return
+    # Only report a loader log mention. Do not equate a JAR being discovered with initialization.
+    raw=adb('cat',instance+'/logs/latest.log',instance+'/logs/debug.log').lower()
+    named=report['component']['id'].replace('_','[-_]')
+    report['mention']=bool(re.search(r'(?m)(?:^|[\s(])'+named+r'(?:[\s)@]|$)',raw))
 def save():
     (output/'result.json').write_text(json.dumps(report,ensure_ascii=False))
     print('AUDIT',json.dumps(report,ensure_ascii=False),flush=True)
@@ -83,6 +91,7 @@ def run():
             if ready() and ui['same_process'](pid):
                 capture('title')
                 report['menu']=True
+                component_log()
                 phase('menu-candidate')
                 if report['init']:return
                 raise RuntimeError('Menu without marker')
@@ -95,6 +104,7 @@ except Exception as err:
     report['error']=str(err)[:120]
     traceback.print_exc()
     capture('failed')
+    component_log()
     lines=adb('tail','-250',instance+'/logs/latest.log').splitlines()
     report['diagnosis']=[line[:195] for line in lines if re.search(r'Caused by:|Exception in thread|Mod resolution failed|Missing mandatory|Unable to launch|Incompatible mod|Could not execute entrypoint',line)][:6]
     save()
