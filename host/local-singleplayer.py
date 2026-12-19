@@ -287,6 +287,12 @@ try:
             wait_ui("Builder")
         else:
             ui["local_login"]()
+        if mode in ("fabric","neo"):
+            assert click("选择版本")
+            wait_ui("已安装 (")
+            time.sleep(1)
+            assert click(ui["version"])
+            wait_ui("本地 Mod")
         if (mode[0].isdigit() or mode.startswith(("b1.","a1."))) or mode.startswith("forge") or mode=="oculus":
             tap(44,169)
             wait_ui("已安装 (")
