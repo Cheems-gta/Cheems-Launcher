@@ -1,18 +1,18 @@
 name: Independent Cheems on Android 37
 on:
   push:
-    branches: [cheems-39-10-android]
+    branches: [cheems-mod-3910]
 permissions:
   actions: read
   contents: read
 jobs:
   launch:
-    if: "!contains(github.event.head_commit.message, '[renderer-lab]') && !contains(github.event.head_commit.message, '[public-update]')"
+    if: contains(github.event.head_commit.message, '[publicmods]')
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ["import", "1.21.1"]
+        mode: ["fabric", "forge19", "forge", "neo", "pickmodneo", "pickforge"]
     env:
       MODE: ${{ matrix.mode == 'ic2' && 'pickforge12' || matrix.mode }}
       IC2_TEST: ${{ matrix.mode == 'ic2' }}
@@ -81,32 +81,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "${{ contains(github.event.head_commit.message, '[signed391]') }}" == true ]]; then
-            apk=Cheems-Launcher-cheems.39.1.apk
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.1/$apk" -o "$apk"
-            echo "2d9de6626815fe51404d19e7417f445dcab4a3c3a9d9904fc70e365c34b95234  $apk" | sha256sum -c -
-            exit 0
-          fi
-          if [[ "${{ contains(github.event.head_commit.message, '[public-loaders]') }}" == true ]]; then
-            apk=Cheems-Launcher-cheems.38.2.apk
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/$apk" -o "$apk"
-            echo "1a2f982735a1265d66f39e824bd672507af5b83166b3cab6f7f16339f3fa6b32  $apk" | sha256sum -c -
-            exit 0
-          fi
-          if [[ "${{ contains(github.event.head_commit.message, '[stable399]') }}" == true ]]; then
-            apk=Cheems-Launcher-cheems.39.9.apk
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.9/$apk" -o "$apk"
-            echo "9576753cd5e192b81266c3dee3a3dcb93ecbcf1a7c5047dd7a394670e39270bf  $apk" | sha256sum -c -
-            exit 0
-          fi
-          for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n "$TEST_APK" -D "$RUNNER_TEMP/download-$i"; then break; fi
-            if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
-            sleep 15
-          done
-          cp "$RUNNER_TEMP/download-$i/"{*.apk,SHA256SUMS} .
-          if [[ "$MODE" == arm ]]; then shasum -a 256 -c SHA256SUMS; else sha256sum -c SHA256SUMS; fi
-          if [[ "$MODE" == upgrade ]]; then bash host/upgrade-fixture.sh; fi
+          apk=Cheems-Launcher-cheems.39.10.apk
+          curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.10/$apk" -o "$apk"
+          echo "157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3  $apk" | sha256sum -c -
       - if: matrix.mode == 'arm'
         uses: reactivecircus/android-emulator-runner@v2
         env:
