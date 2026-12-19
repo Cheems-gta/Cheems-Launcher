@@ -1,8 +1,10 @@
-# Cheems Launcher · cheems.39.9 安卓测试版
+# Cheems Launcher · cheems.39.10 安卓测试版
 
-[下载 cheems.39.9 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.9.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
+[下载 cheems.39.10 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.10.apk) · [正式版兼容清单](docs/cheems-39/releases.md) · [测试记录](TEST-REPORT-39.md)
 
-**应用内更新**　39.8 可在首页检查更新。若无法直连，请用相同签名的新版覆盖安装，勿卸载或清除数据。Gitee 分发仍待授权验证。
+**应用内更新**　39.9 可在首页检查更新。若无法直连，请用相同签名的新版覆盖安装，勿卸载或清除数据。Gitee 分发仍待授权验证。
+
+**Mod 导入检查**　同一实例的相同文件改名后再次导入会跳过。Fabric 和 Legacy Fabric 新增部分版本和前置检查。安装包基于 [39.10 发行源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.10)。旧 Forge 兼容问题仍在排查。
 
 **报错记录**　打开「设置 → 报错记录」可按时间查看最近 20 条游戏错误，点开单条即可复制。记录只保存在本机，清空记录不会删除存档。39.9 之前的错误无法补录。
 

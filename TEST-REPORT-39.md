@@ -1,10 +1,24 @@
-# Cheems Launcher · cheems.39.9
+# Cheems Launcher · cheems.39.10
 
-[下载 cheems.39.9 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.9.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.9) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
+[下载 cheems.39.10 APK](https://updates.cheems.win/android/Cheems-Launcher-cheems.39.10.apk) · [对应源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.10) · [逐版清单](docs/cheems-39/releases.md) · [38.2 对照记录](TEST-REPORT-38.md)
 
-**应用内更新**　39.8 可在首页检查更新。若无法直连，请用相同签名的新版覆盖安装，勿卸载或清除数据。Gitee 分发仍待授权验证。
+**应用内更新**　39.9 可在首页检查更新。若无法直连，请用相同签名的新版覆盖安装，勿卸载或清除数据。Gitee 分发仍待授权验证。
+
+**Mod 导入检查**　同一实例的相同文件改名后再次导入会跳过。Fabric 和 Legacy Fabric 新增部分版本和前置检查。安装包基于 [39.10 发行源码](https://github.com/Cheems-gta/Cheems-Launcher/releases/tag/cheems-autonomy-39.10)。旧 Forge 兼容问题仍在排查。
 
 **报错记录**　打开「设置 → 报错记录」可按时间查看最近 20 条游戏错误，点开单条即可复制。记录只保存在本机，清空记录不会删除存档。39.9 之前的错误无法补录。
+
+## 39.10 Mod 导入检查
+
+[发行源码 ce5d405](https://github.com/Cheems-gta/Cheems-Launcher/tree/ce5d4056c170fa357cf5bdd452907e6499da09aa) · [构建 50434528452](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50434528452) · [设备测试 b968b2d](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50434600591) · [签名及安装检查 fc615ca](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50435484586)
+
+- 发行包延续 39.9 的运行层，版本号 1414，共 308,386,456 字节。SHA-256 为 `157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3`。请按上面的发行源码链接复现，开发分支还含有未发布的图形实验。
+- Java 检查 11 组，Flutter 测试 104 项通过。发布签名通过 [v2 与 v3 校验](docs/cheems-39/3910/signed.txt)。[归档检查](docs/cheems-39/3910/signed-check.txt)未命中已知 FCL 标记。GitHub 公开 APK 和对应源码包回读摘要与本地一致。
+- Android 37 x86_64 模拟器用正式签名包全新安装、从 39.9 覆盖安装均显示首次使用界面。候选包另行验证 [1.21.1 原版主菜单](docs/cheems-39/3910/title.png)、系统文件选择器[导入 Fabric API](docs/cheems-39/3910/import-success.png)、[跳过改名副本](docs/cheems-39/3910/duplicate-skipped.png)、[停用](docs/cheems-39/3910/disabled.png)和重新启用。
+- 本地 JVM 以只含声明文件的测试归档检查 160 个游戏版本与默认加载器组合，改名副本均未重复写入。46 个 Fabric 组合拦截测试中的版本不符、缺少必需依赖。仅检查已识别的声明，未覆盖所有依赖版本语法、嵌套层级或从外部写入的文件。
+- ARM64 实机、世界长期运行以及各模组的实际兼容性待验证。旧 Forge 的 Java 反射兼容问题尚未修复。卸载应用可能清除应用私有数据，重新安装不能保证找回存档。
+- 新版发布前核实了 GitHub 上 39.7 备份的完整摘要，仅移除该版的 19 个直连分段。39.8 和 39.9 保留。新版 19 段回读校验通过。撤下导入逻辑后，直连整包与签名 APK 逐字节一致，跨段请求返回 206，越界请求返回 416。旧客户端清单提交 de3dcf1。
+- [应用内更新验证 31b798f](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50436159039)从公开签名 39.9 的[首页更新入口](docs/cheems-39/3910/available.png)安装 39.10，重启后[显示当前已是最新版本](docs/cheems-39/3910/current.png)。应用 UID、测试存档、模组、光影和设置样本均保留，报错记录复制、取消清空及确认清空检查通过。
 
 ## 39.9 本机报错记录
 
