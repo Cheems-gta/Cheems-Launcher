@@ -1,0 +1,54 @@
+name: Cheems signed Mod coverage
+on:
+  push:
+    branches: [cheems-mod-3910]
+    paths: ['audit-mod/**', '.github/workflows/mod-audit.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        cases: ["1.21.1-fabric","1.20.1-quilt","1.20.1-forge","1.21.1-neoforge","1.12.2-liteloader","1.8.9-legacyfabric"]
+    env:
+      CASES: ${{ matrix.cases }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ce5d4056c170fa357cf5bdd452907e6499da09aa
+          path: app
+          sparse-checkout: cheems_ui
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Validate public signed APK
+        run: |
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.10/Cheems-Launcher-cheems.39.10.apk' -o cheems.apk
+          echo '157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3  cheems.apk' | sha256sum -c -
+          (cd app/cheems_ui && flutter pub get)
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: bash audit-mod/batch.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cases-${{ strategy.job-index }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
