@@ -252,6 +252,10 @@ final class ModLibrary {
                 String next = disabled ? parts[1].substring(0,parts[1].length()-9) : parts[1]+".disabled";
                 File target = new File(folder,next);
                 if (Files.exists(target.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) throw new IOException("已存在同名 Mod");
+                if (disabled) {
+                    if (hasCopy(folder, jar)) throw new IOException("已有内容相同的 Mod 正在使用");
+                    FabricImportCheck.validate(folder, game, parts[0], Collections.singletonList(jar));
+                }
                 Files.move(jar.toPath(),target.toPath());
                 if (disabled && (parts[0].equals("forge") || game.equals("1.17"))) {
                     try { ShaderPacks.checkProviders(folder.getParentFile()); }
@@ -311,6 +315,7 @@ final class ModLibrary {
                     if (!Arrays.equals(digest(source), digest(target))) throw new IOException("已存在同名的不同文件");
                     continue;
                 }
+                if (hasCopy(destination, source)) continue;
                 File temp = File.createTempFile(".import-", ".part", destination);
                 try {
                     Files.copy(source.toPath(), temp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -320,6 +325,7 @@ final class ModLibrary {
                     Files.deleteIfExists(temp.toPath());
                 }
             }
+            FabricImportCheck.validate(destination, game, loader, added);
             if (loader.equals("forge") || game.equals("1.17")) ShaderPacks.checkProviders(destination.getParentFile());
             return added.size();
         } catch (Exception failure) {
@@ -341,6 +347,26 @@ final class ModLibrary {
         File folder = new File(root.getCanonicalFile(), path);
         if (!folder.equals(folder.getCanonicalFile())) throw new IOException("无效的模组目录");
         return folder;
+    }
+
+    // Restrict the scan to this instance, including earlier additions in the same batch.
+    // Size is only a cheap filter. An equal size alone never identifies a copy.
+    private static boolean hasCopy(File folder, File incoming) throws Exception {
+        File[] files = folder.listFiles();
+        if (files == null) throw new IOException("无法检查现有 Mod");
+        byte[] hash = null;
+        boolean enabling = incoming.getName().endsWith(".disabled");
+        for (File file : files) {
+            boolean disabled = file.getName().endsWith(".disabled");
+            if (disabled && enabling || !file.getName().matches(".*[.](jar|litemod)([.]disabled)?")
+                    || !file.isFile() || file.length() != incoming.length()
+                    || !file.equals(file.getCanonicalFile())) continue;
+            if (hash == null) hash = digest(incoming);
+            if (!Arrays.equals(hash, digest(file))) continue;
+            if (disabled) throw new IOException("相同内容的 Mod 已停用，请在管理 Mod 中查看");
+            return true;
+        }
+        return false;
     }
 
     private static byte[] digest(File file) throws Exception {

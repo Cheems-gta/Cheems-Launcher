@@ -1,7 +1,7 @@
 name: Cheems independent Android
 on:
   push:
-    branches: [runtime-autonomy]
+    branches: [runtime-autonomy, cheems-39-10-import]
     paths: ['host/**', 'runtime/**', 'cheems_ui/**', '.github/workflows/autonomy.yml']
   workflow_dispatch:
 permissions:
@@ -37,9 +37,15 @@ jobs:
             if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/google/protobuf/protobuf-javalite/4.33.5/protobuf-javalite-4.33.5.jar" -o "$jar"; then break; fi
           done
           echo "ece36ddd43e05288257566417a6225fbda08b01ecdc81be1ff9627803c87b22f  $jar" | sha256sum -c -
-          javac -cp "$jar" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,DocumentArchive,TouchOptions,Hotbar,ShaderPacks,ModLibrary,GameMemory,GameCrashAnalysis,NativeCrashTrace,ErrorHistory}.java host/test/*.java
-          for check in LaunchArguments RuntimeStore DocumentArchive TouchOptions Hotbar ModLibrary GameMemory GameCrashAnalysis NativeCrashTrace ErrorHistory; do
-            java -ea -cp "$out:$jar" "win.cheems.independent.${check}Check"
+          # The APK uses Android's built-in org.json. Only JVM checks need a stand-in.
+          json="$out/android-json.jar"
+          for domain in maven-central.storage-download.googleapis.com repo.maven.apache.org repo1.maven.org; do
+            if curl -fsSL --retry 1 --max-time 60 "https://$domain/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar" -o "$json"; then break; fi
+          done
+          echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $json" | sha256sum -c -
+          javac -cp "$jar:$json" -d "$out" host/hmcl/*.java host/java/{GameProfiles,LaunchArguments,RuntimeStore,DocumentArchive,TouchOptions,Hotbar,ShaderPacks,ModLibrary,FabricImportCheck,GameMemory,GameCrashAnalysis,NativeCrashTrace,ErrorHistory}.java host/test/*.java
+          for check in LaunchArguments RuntimeStore DocumentArchive TouchOptions Hotbar ModLibrary ModImport GameMemory GameCrashAnalysis NativeCrashTrace ErrorHistory; do
+            java -ea -cp "$out:$jar:$json" "win.cheems.independent.${check}Check"
             echo "$check passed"
           done
       - name: Flutter offline profiles, legal UI and shared frontend
@@ -75,22 +81,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir output
-          apk=output/Cheems-Launcher-cheems.39.9.apk
+          apk=output/Cheems-Launcher-cheems.39.10.apk
           cp "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-release.apk" "$apk"
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           grep -F "package: name='win.cheems.launcher.autonomous.stable'" output/badging.txt
-          grep -F "versionName='1.3.9.9-cheems.39.9'" output/badging.txt
+          grep -F "versionName='1.3.9.10-cheems.39.10'" output/badging.txt
           python3 host/check-icon.py "$apk" output/badging.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > output/merged-manifest.xml
           python3 host/check-android-manifest.py output/merged-manifest.xml
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
           cp LICENSE output/
-          git archive --format=tar.gz -o output/cheems.39.9-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
+          git archive --format=tar.gz -o output/cheems.39.10-source.tar.gz HEAD LICENSE README.md audit cheems_ui host runtime .github/workflows/autonomy.yml
           (cd output && sha256sum *.apk | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: Cheems-Launcher-cheems.39.9
+          name: Cheems-Launcher-cheems.39.10
           path: output/

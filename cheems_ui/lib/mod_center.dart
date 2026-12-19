@@ -501,7 +501,9 @@ class _ModCenterState extends State<ModCenter> {
       game = selectedGame;
       loader = targetLoader;
       progress = 1;
-      message = standaloneVersions.contains(game) && loadersFor(game).containsKey(loader)
+      message = count == 0
+          ? '当前实例已安装相同内容，已跳过重复文件。'
+          : standaloneVersions.contains(game) && loadersFor(game).containsKey(loader)
           ? '已安装到 $game ${modLoaders[loader]}（新增 $count 个）。请在首页选择对应加载器启动。'
           : '已保存到 $game / ${modLoaders[loader]} 模组库（新增 $count 个）。该加载器暂不支持启动。';
     });
