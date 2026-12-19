@@ -642,6 +642,20 @@ def import_from_downloads(directory):
         assert click("fabric-api.jar")
     wait_ui("已安装到 1.21.1 Fabric")
     capture("import-success")
+    if mode == "import":
+        assert click("导入 JAR")
+        time.sleep(4)
+        if not click("copy.jar"):
+            if not click("Show roots"):
+                tap(36,49)
+            time.sleep(2)
+            assert click("Downloads")
+            time.sleep(2)
+            assert click("copy.jar")
+        wait_ui("已跳过重复文件")
+        assert adb("find",directory+"/mods","-name","*.jar").splitlines()==[path]
+        print("Duplicate with a different name skipped, only the original remains",flush=True)
+        capture("duplicate-skipped")
     assert click("管理 Mod")
     wait_ui("fabric-api.jar")
     capture("import-list")

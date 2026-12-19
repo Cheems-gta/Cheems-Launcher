@@ -149,6 +149,10 @@ if [[ "$MODE" == fabric || "$MODE" == tree || "$MODE" == import ]]; then
   jar="$RUNNER_TEMP/fabric-api.jar"
   curl -fsSL --retry 3 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.5+1.21.1/fabric-api-0.116.5+1.21.1.jar' -o "$jar"
   echo "0e66918a77abbfac7b564e7002e608fe7d3213c773f05844166032e7eae9569c  $jar" | sha256sum -c -
+  if [[ "$MODE" == import ]]; then
+    adb push "$jar" /sdcard/Download/copy.jar
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/copy.jar
+  fi
   adb push "$jar" /sdcard/Download/fabric-api.jar
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/fabric-api.jar
 fi
