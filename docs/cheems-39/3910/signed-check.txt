@@ -1,0 +1,5 @@
+assets/runtime/arm64-v8a-25.zip verified 329 entries 8effa708f313932a4aa49b7038ccbb849ca7732e2c49fc1a48c8b12fac9d109f
+assets/runtime/arm64-v8a.zip verified 287 entries 24d1fd0bad9bbdbaa15297122bb329c584a7d671dbf02a1261c7708bfc6e4f54
+assets/runtime/x86_64-25.zip verified 330 entries ca827039f08e11a0e20df7dd6c1fc59aeddf30b334a3980def406bc206f6e672
+assets/runtime/x86_64.zip verified 287 entries e948d0d846bde78c988dd91b24910616d866613f53093c3933a520445968c282
+Verified Cheems host and HMCL arguments. No matching FCL signatures in APK or nested runtime entries.
