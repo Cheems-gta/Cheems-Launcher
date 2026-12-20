@@ -47,7 +47,7 @@ def run():
     assert click(game)
     wait('本地 Mod')
     assert click('本地 Mod')
-    page=wait('导入 JAR')
+    page=wait('准备并启用')
     phase('loader-choice')
     for n in ET.fromstring(page).iter('node'):
         text=(n.get('content-desc','') or n.get('text','')).strip()
@@ -85,7 +85,7 @@ def run():
         if not report['init'] and adb('cat',instance+'/cheems-audit-init.txt')==case:
             report['init']=True
             phase('initialized')
-        menu=ready()
+        menu=report['init'] and ready()
         if menu and last:
             time.sleep(4)
             if ready() and ui['same_process'](pid):

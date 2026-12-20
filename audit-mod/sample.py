@@ -25,6 +25,15 @@ elif loader=='liteloader':
     public void upgradeSettings(String v, java.io.File current, java.io.File old){}'''
     metadata['litemod.json']=dict(name='CheemsAudit',mcversion=version,version='1.0.0',revision='1')
 elif loader in ('forge','neoforge'):
+    if loader == 'forge' and version != '1.12.2':
+        # Forge treats missing pack.mcmeta as a user-facing warning.
+        formats = {'1.19':9,'1.19.1':9,'1.19.2':9,'1.19.3':12,'1.19.4':13,'1.20':15,'1.20.1':15,
+                   '1.20.2':18,'1.20.3':22,'1.20.4':22,'1.20.5':32,'1.20.6':32,'1.21':34,'1.21.1':34,
+                   '1.21.3':42,'1.21.4':46,'1.21.5':55,'1.21.6':63,'1.21.7':64,'1.21.8':64}
+        fmt=formats.get(version,69)
+        pack={'description':'Cheems audit','pack_format':fmt}
+        if fmt >= 69: pack.update(min_format=fmt,max_format=fmt)
+        metadata['pack.mcmeta']={'pack': pack}
     api='Mod'
     neo=loader=='neoforge' and version!='1.20.1'
     old=version=='1.12.2'
