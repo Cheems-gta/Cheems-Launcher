@@ -17,6 +17,8 @@ def component_log():
     if os.environ.get("SHADER_TEST")=="true":
         raw=adb('cat',instance+'/logs/latest.log')
         report['optifine']=bool(re.search(r'\[OptiFine\]|OptiFine_1.12.2_HD_U_G5',raw))
+        report['shader_log']=[line.split(']: ')[-1][:165] for line in raw.splitlines()
+            if re.search(r'\[Shaders\]|OptiFine version|OptiFine ClassTransformer|Loaded shaderpack|BSL_v10',line,re.I)][:15]
         report['bsl']=bool(re.search(r'Loaded shaderpack:.*BSL_v10',raw,re.I))
         report['shader_errors']=len(re.findall(r'Shader error|Invalid program|Error compiling',raw,re.I))
 
@@ -45,6 +47,31 @@ def ready():
             if max(pixels)-min(pixels)<16 and 58<min(pixels)<167:matches+=1
         if matches>=6: rows.append(y)
     return len(rows)>19 and rows[-1]-rows[0]>105
+def check_world(pid):
+    # Coordinates only for the 1280x720 disposable fixture at default 3x GUI scale.
+    assert case=='1.12.2-forge' and adb('getprop','ro.kernel.qemu')=='1'
+    assert not adb('ls','-A',instance+'/saves')
+    tap(640,355)
+    time.sleep(4)
+    capture('world-list')
+    tap(865,595)
+    time.sleep(3)
+    capture('new-world')
+    tap(398,666)
+    report['joined']=False
+    for i in range(32):
+        time.sleep(3)
+        if not ui['same_process'](pid):
+            report['world_exit']=True
+            break
+        if 'joined the game' in adb('tail','-200',instance+'/logs/latest.log'):
+            time.sleep(10)
+            report['joined']=True
+            break
+    capture('world-result')
+    component_log()
+    save()
+
 def run():
     assert adb('getprop','ro.kernel.qemu')=='1'
     ui['local_login']()
@@ -100,6 +127,7 @@ def run():
                 report['menu']=True
                 component_log()
                 phase('menu-candidate')
+                if os.environ.get('SHADER_TEST')=='true':check_world(pid)
                 if report['init']:return
                 raise RuntimeError('Menu without marker')
         last=menu

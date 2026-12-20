@@ -4,32 +4,46 @@ from pathlib import Path
 ui=runpy.run_path("host/independent-test.py")
 click,wait,adb,capture,pkg=[ui[k] for k in ('click','wait_ui','adb','capture','pkg')]
 game,loader=os.environ["MODE"].split('-')
-label,rev={'ornithe':('Ornithe','0.16.14'),'forge':('Forge','14.23.5.2860')}[loader]
+label,rev={'neoforge':('NeoForge','21.1.268'),'fabric':('Fabric','0.16.14'),'ornithe':('Ornithe','0.16.14'),'forge':('Forge','14.23.5.2860')}[loader]
 assert adb('getprop','ro.kernel.qemu')=='1'
 try:
     ui['local_login']()
     assert click('选择版本')
     wait('已安装 (')
     assert click('管理版本')
-    wait('Mod 加载器')
+    wait('安装组件')
+    wait(label)
     capture('loaders')
     assert click(label)
     wait(label+' 加载器版本')
     assert click(rev+' · 默认')
     wait(label+' '+rev)
+    capture('loader-chosen')
+    assert click('Mod')
+    wait('前置 Mod')
+    capture('mods')
+    assert click('光影')
+    screen=wait('光影与图形组件')
+    assert '光影加载器' not in screen and 'Mod 加载器' not in screen
     if loader=='forge':
-        assert click('光影加载器')
         wait('OptiFine')
         assert click('OptiFine')
         wait('OptiFine_1.12.2_HD_U_G5.jar')
         capture('publisher')
         assert click('取消')
-        wait('光影加载器')
-    assert click('光影')
+        wait('光影与图形组件')
     wait('BSL')
     capture('shader-list')
-    assert click('BSL')
+    assert click('Complementary Reimagined' if loader=='neoforge' else 'BSL')
     wait('安装所选组件')
+    if loader in ('fabric','neoforge'):
+        wait('已选光影包')
+        capture('selected')
+        assert click('不添加光影')
+        wait('安装加载器')
+        capture('cleared')
+        print('Verified direct Iris and shader pack selection and clearing in one tab',flush=True)
+        raise SystemExit(0)
     assert click('安装所选组件')
     wait('重新校验',180)
     folder='/data/user/0/'+pkg+'/files/instances/'+game+'-'+loader
