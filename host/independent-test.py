@@ -656,6 +656,21 @@ def import_from_downloads(directory):
         assert adb("find",directory+"/mods","-name","*.jar").splitlines()==[path]
         print("Duplicate with a different name skipped, only the original remains",flush=True)
         capture("duplicate-skipped")
+        if os.environ.get("COLLISION_TEST")=="true":
+            assert click("导入 JAR")
+            time.sleep(4)
+            if not click("new.jar"):
+                if not click("Show roots"):
+                    tap(36,49)
+                time.sleep(2)
+                assert click("Downloads")
+                time.sleep(2)
+                assert click("new.jar")
+            message=wait_ui("重复的 Mod ID")
+            assert "fabric-api.jar" in message and "new.jar" in message
+            assert adb("find",directory+"/mods","-name","*.jar").splitlines()==[path]
+            print("Blocked conflicting versions through the Android picker, original unchanged",flush=True)
+            capture("collision-blocked")
     assert click("管理 Mod")
     wait_ui("fabric-api.jar")
     capture("import-list")

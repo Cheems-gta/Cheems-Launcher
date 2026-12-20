@@ -150,6 +150,13 @@ if [[ "$MODE" == fabric || "$MODE" == tree || "$MODE" == import ]]; then
   curl -fsSL --retry 3 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.5+1.21.1/fabric-api-0.116.5+1.21.1.jar' -o "$jar"
   echo "0e66918a77abbfac7b564e7002e608fe7d3213c773f05844166032e7eae9569c  $jar" | sha256sum -c -
   if [[ "$MODE" == import ]]; then
+    if [[ "${COLLISION_TEST:-}" == true ]]; then
+      other="$RUNNER_TEMP/new.jar"
+      curl --proto '=https' -fsSL --retry 3 'https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar' -o "$other"
+      echo "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d  $other" | sha256sum -c -
+      adb push "$other" /sdcard/Download/new.jar
+      adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/new.jar
+    fi
     adb push "$jar" /sdcard/Download/copy.jar
     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/copy.jar
   fi
