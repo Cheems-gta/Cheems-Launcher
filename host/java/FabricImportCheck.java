@@ -14,7 +14,7 @@ final class FabricImportCheck {
     private static final Pattern NUMBER = Pattern.compile("[0-9]{1,8}(?:[.][0-9]{1,8}){0,3}");
     private static final Pattern TEST = Pattern.compile("(>=|<=|>|<|=)?(" + NUMBER + ")([.][xX*]|-)?");
     private final Set<String> available = new HashSet<>(Arrays.asList("java","minecraft","fabricloader"));
-    private final Set<String> ids = new HashSet<>();
+    private final Map<String,String> ids = new HashMap<>();
     private boolean complete = true;
     private int nestedBudget = 64 * 1024 * 1024;
 
@@ -43,8 +43,9 @@ final class FabricImportCheck {
             JSONObject mod;
             try (InputStream input = archive.getInputStream(meta)) { mod = read(input); }
             String id = mod.optString("id", "");
-            if (ID.matcher(id).matches() && !ids.add(id) && incoming)
-                throw new IOException("同一实例中存在重复的 Mod ID（" + id + "）");
+            String previous = ID.matcher(id).matches() ? ids.putIfAbsent(id,file.getName()) : null;
+            if (previous != null && incoming)
+                throw new IOException("重复的 Mod ID（" + id + "）\n" + previous + " 与 " + file.getName() + " 只能启用一个，请先停用旧版。");
             provide(mod);
             JSONArray nested = mod.optJSONArray("jars");
             if (nested != null) for (int i = 0; i < nested.length(); i++) {

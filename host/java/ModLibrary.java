@@ -254,7 +254,7 @@ final class ModLibrary {
                 if (Files.exists(target.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) throw new IOException("已存在同名 Mod");
                 if (disabled) {
                     if (hasCopy(folder, jar)) throw new IOException("已有内容相同的 Mod 正在使用");
-                    FabricImportCheck.validate(folder, game, parts[0], Collections.singletonList(jar));
+                    ModIdentityCheck.validate(folder, game, parts[0], Collections.singletonList(jar));
                 }
                 Files.move(jar.toPath(),target.toPath());
                 if (disabled && (parts[0].equals("forge") || game.equals("1.17"))) {
@@ -325,7 +325,7 @@ final class ModLibrary {
                     Files.deleteIfExists(temp.toPath());
                 }
             }
-            FabricImportCheck.validate(destination, game, loader, added);
+            ModIdentityCheck.validate(destination, game, loader, added);
             if (loader.equals("forge") || game.equals("1.17")) ShaderPacks.checkProviders(destination.getParentFile());
             return added.size();
         } catch (Exception failure) {
