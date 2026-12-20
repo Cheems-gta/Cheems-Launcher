@@ -264,7 +264,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         Expanded(child:Column(children:[
           if(loading) const LinearProgressIndicator(),
           if(!downloading && !loading && plan!=null && value!=null)
-            if (loadersFor(game).isEmpty)
+            if (loadersFor(game).isEmpty && widget.version.kind!='release')
               Expanded(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(12),child:Column(
                 mainAxisSize:MainAxisSize.min,children:[
                   Icon(gap == null ? Icons.inventory_2_outlined : Icons.download_for_offline_outlined,
@@ -273,11 +273,6 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                   const SizedBox(height:5),
                   Text(historicalGames.contains(game) ? '早期版本使用独立的资源目录，仅测试原版单人游戏。' :
                     gap == null ? '此版本暂不提供自动加载器安装。' : '$gap。下载后暂时无法在手机上启动。',textAlign:TextAlign.center),
-                  if(widget.version.kind=='release') ...[
-                    const SizedBox(height:8),
-                    VersionDownloads(game,'',disabled:disabled),
-                    const Text('可浏览 Mod、保存光影包。原版无法直接加载。'),
-                  ],
                 ]))))
             else Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),

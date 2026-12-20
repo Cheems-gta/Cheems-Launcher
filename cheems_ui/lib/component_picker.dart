@@ -31,8 +31,7 @@ class VersionDownloads extends StatelessWidget {
 enum InstallTab {
   loaders('加载器', Icons.layers_outlined),
   mods('Mod', Icons.extension_outlined),
-  shaders('光影', Icons.wb_twilight_rounded),
-  shaderLoaders('光影加载器', Icons.wb_twilight_rounded);
+  shaders('光影', Icons.wb_twilight_rounded);
   static const navigation = [loaders, mods, shaders];
   const InstallTab(this.label, this.icon);
   final String label;
@@ -123,6 +122,7 @@ class ComponentPicker extends StatelessWidget {
   }
 
   Future<void> chooseEnginePlatform(BuildContext context,String name,List<String> ids) async {
+    if(ids.length==1) return loader(context,ids.single);
     final index=await pick(context,name,'$name · 选择 Mod 加载器',
         [for(final id in ids) modLoaders[id]!],-1);
     if(!context.mounted || index==null) return;
@@ -175,7 +175,7 @@ class ComponentPicker extends StatelessWidget {
   }
 
   Widget category(InstallTab item,bool small) {
-    final current=tab==item || (tab==InstallTab.shaderLoaders && item==InstallTab.loaders);
+    final current=tab==item;
     final color=current?_accent:_muted;
     return Semantics(selected:current,button:true,child:Material(
       color:current?const Color(0xffd5eddf):Colors.transparent,
@@ -218,22 +218,6 @@ class ComponentPicker extends StatelessWidget {
         Text(help,style:TextStyle(fontSize:compact?12:14,color:_muted)),
       ]));
     final content=<Widget>[];
-    final engines=tab==InstallTab.shaderLoaders;
-    if(tab==InstallTab.loaders || engines) {
-      content.add(Padding(
-        padding:EdgeInsets.only(bottom:compact?6:12),
-        child:Wrap(spacing:8,runSpacing:4,children:[
-          for(final kind in [InstallTab.loaders,InstallTab.shaderLoaders])
-            ChoiceChip(
-              avatar:Icon(kind==InstallTab.loaders?Icons.extension_outlined:kind.icon,size:18,color:_accent),
-              label:Text(kind==InstallTab.loaders?'Mod 加载器':kind.label),
-              showCheckmark:false,selected:tab==kind,
-              selectedColor:const Color(0xffd5eddf),
-              visualDensity:compact?VisualDensity.compact:VisualDensity.standard,
-              onSelected:disabled?null:(_)=>onTab(kind)),
-        ]),
-      ));
-    }
     if(tab==InstallTab.loaders) {
       const descriptions={'ornithe':'Fabric · 仅限 Ornithe Gen 1 模组','liteloader':'轻量旧版模组','legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
       content.add(grid([
@@ -244,73 +228,19 @@ class ComponentPicker extends StatelessWidget {
             : '${descriptions[id]} · ${loaderVersions(game,id).length} 个版本',
             ()=>loader(context,id),selected:active==id),
       ],compact));
-    } else if(engines && plan.engineFiles.isEmpty) {
-      final choices=<String,List<String>>{};
-      for(final id in ids) {
-        final candidate=catalog.plan(game,id);
-        if(candidate.engineFiles.isNotEmpty) {
-          (choices[candidate.engineName]??=[]).add(id);
-        }
-        if(candidate.supportsOptiFine) (choices['OptiFine']??=[]).add(id);
+      if(ids.isEmpty) {
+        content.add(heading(runtimeGap(game)==null?'原版 · 兼容测试':'仅下载游戏文件',
+          runtimeGap(game)??'此版本暂未接入 Mod 加载器'));
       }
-      content.add(heading('光影支持 · $game',active.isEmpty
-          ? '选光影加载器，再选兼容的 Mod 平台'
-          : plan.supportsOptiFine?'可导入官网 JAR，其他平台使用独立实例':'${modLoaders[active]} 暂无自动安装方案'));
-      if(choices.isEmpty) content.add(const Text('该版本暂无匹配的光影加载器。可只装 Mod 加载器。'));
+    } else if(showMods && plan.mods.isEmpty) {
+      content.add(heading('前置 Mod',active.isEmpty
+          ? '先选加载器，再选需要的模组'
+          : active=='ornithe' ? '请选择支持 Ornithe Gen 1 的模组' : '此组合没有预设前置，可浏览其他模组'));
       content.add(grid([
-        for(final item in choices.entries)
-          if(item.key=='OptiFine' && plan.supportsOptiFine)
-            tile('OptiFine','OptiFine',plan.optiFine?.name??'官网获取 · 导入本地 JAR',()=>importOptiFine(context),
-              selected:plan.optiFine!=null,remove:plan.optiFine==null?null:(){plan.selectShader(false,null);onChange();})
-          else
-            tile(item.key,item.key,'${item.value.map((id)=>modLoaders[id]).join(" / ")} · ${item.key=="OptiFine"?"手动导入":"自动安装"}',
-              ()=>chooseEnginePlatform(context,item.key,item.value)),
+        for(final id in ids)
+          if(active.isEmpty || catalog.plan(game,id).mods.isNotEmpty)
+            tile(id,'选择 ${modLoaders[id]}','选择版本',()=>loader(context,id)),
       ],compact));
-      if(active.isNotEmpty && choices.values.any((list)=>!list.contains(active))) {
-        content.add(const Text('切换 Mod 加载器会切换到独立的模组和存档目录。'));
-      }
-    } else if((showMods && plan.mods.isEmpty) || (!showMods && plan.engineFiles.isEmpty)) {
-      final alternatives=[for(final id in ids)
-        if(showMods?catalog.plan(game,id).mods.isNotEmpty:catalog.plan(game,id).engineFiles.isNotEmpty) id];
-      content.add(heading(showMods?'前置 Mod':'光影包',active.isEmpty
-          ? '原版不加载${showMods?"模组":"光影"}，请先选择加载器。'
-          : '${modLoaders[active]} $game 暂无可自动安装的${showMods?"前置 Mod":"光影引擎"}。'));
-      if(showMods && ids.contains('ornithe')) {
-        content.add(const Text('Ornithe 使用独立映射，需选择作者标注支持 Gen 1 的 Mod。'));
-      }
-      if(!showMods && ids.contains('forge') && catalog.plan(game,'forge').supportsOptiFine && !plan.supportsOptiFine) {
-        content.add(grid([tile('OptiFine','OptiFine','使用 Forge · 选择加载器版本',()=>loader(context,'forge'))],compact));
-      }
-      if(!showMods && plan.supportsOptiFine) {
-        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),child:Text(plan.optiFine?.name??'前往光影加载器导入 OptiFine')));
-      }
-      if(alternatives.isNotEmpty) {
-        content.add(grid([
-          for(final id in alternatives)
-            tile(id,'选择 ${modLoaders[id]}',showMods?'查看可用的前置 Mod':'支持 ${catalog.plan(game,id).engineName} 和光影包',
-              ()=>loader(context,id)),
-        ],compact));
-      } else {
-        if(!showMods && game!='1.12.2') content.add(const Text('可下载并保存光影 ZIP。运行光影还需适配的引擎。'));
-      }
-      if(!showMods && alternatives.isEmpty && plan.packs.isNotEmpty) {
-        content.add(grid([
-          for(final name in plan.packs)
-            tile(name,name,plan.optiFine==null?'下载 ZIP · 不自动启用':'与 OptiFine 一起安装',
-              (){plan.pack=name;onChange();},selected:plan.pack==name,
-              remove:plan.pack==name?(){plan.pack=null;onChange();}:null),
-        ],compact));
-      }
-      if(!showMods && active.isEmpty && alternatives.isEmpty && game!='1.12.2') {
-        content.add(grid([
-          for(final id in ids)
-            if(catalog.plan(game,id).packs.isNotEmpty)
-              tile(id,'选择 ${modLoaders[id]}','选择光影包存放实例',()=>loader(context,id)),
-        ],compact));
-      }
-      if(active.isNotEmpty && alternatives.isNotEmpty) {
-        content.add(const Text('换加载器将使用独立的存档和模组目录。',style:TextStyle(color:_muted)));
-      }
     } else if(showMods) {
       content.add(heading('前置 Mod','按模组需要选装，点卡片选择版本'));
       content.add(grid([
@@ -324,49 +254,69 @@ class ComponentPicker extends StatelessWidget {
         content.add(const Text('所选组件需要 Fabric API，安装时会自动补齐。'));
       }
     } else {
-      void select(bool engine,String? pack) {plan.selectShader(engine,pack);onChange();}
+      final automatic=plan.engineFiles.isNotEmpty;
+      final manual=plan.supportsOptiFine;
       final engine=plan.engineName;
-      if(engines) {
-        content.add(heading('${modLoaders[active]} · $game','可单独安装光影加载器'));
-        content.add(grid([
-          tile('不添加光影','不添加光影','保留已安装的文件',()=>select(false,null),selected:!plan.engine && plan.optiFine==null),
-          tile(engine,engine,plan.pack==null?'运行光影包，自动补齐依赖':'已选光影包 · ${plan.pack}',
-            ()=>select(true,plan.pack),selected:plan.engine),
-          if(plan.supportsOptiFine)
-            tile('OptiFine','OptiFine',plan.optiFine?.name??'官网获取 · 导入本地 JAR',()=>importOptiFine(context),
-              selected:plan.optiFine!=null),
-        ],compact));
-        if(plan.optiFine==null && plan.packs.isNotEmpty) {
-          content.add(Align(alignment:Alignment.centerLeft,child:TextButton.icon(
-            onPressed:disabled?null:()=>onTab(InstallTab.shaders),
-            icon:const Icon(Icons.wb_twilight_rounded),label:const Text('选择光影包'))));
+      final choices=<String,List<String>>{};
+      for(final id in ids) {
+        final other=catalog.plan(game,id);
+        if(other.engineFiles.isNotEmpty) (choices[other.engineName]??=[]).add(id);
+        if(other.supportsOptiFine) (choices['OptiFine']??=[]).add(id);
+      }
+      void select(bool enable,String? name) {plan.selectShader(enable,name);onChange();}
+      void clear() => select(false,null);
+      final selected=plan.optiFine!=null || plan.engine || plan.pack!=null;
+      content.add(heading('光影与图形组件',automatic
+          ? '选择光影包会一起安装 $engine 和所需依赖'
+          : manual ? '从官网导入 OptiFine，再选光影包'
+          : choices.isEmpty ? '此版本暂未接入光影引擎'
+          : active.isEmpty ? '选择引擎，再选支持它的加载器版本' : '${modLoaders[active]} $game 暂无自动安装方案'));
+      content.add(grid([
+        tile('不添加光影','不添加光影','保留已有设置',clear,selected:!selected),
+        if(automatic)
+          tile(engine,engine,plan.pack==null?'只装光影引擎，不添加光影包':'已选光影包 · ${plan.pack}',
+            ()=>select(true,null),selected:plan.engine),
+        if(manual)
+          tile('OptiFine','OptiFine',plan.optiFine?.name??'导入官网 JAR',()=>importOptiFine(context),
+            selected:plan.optiFine!=null,remove:plan.optiFine==null?null:clear),
+        if(!automatic)
+          for(final item in choices.entries)
+            if(item.key!='OptiFine'||!manual)
+              tile(item.key,item.key,'适用 ${item.value.map((id)=>modLoaders[id]).join(" / ")}',
+                ()=>chooseEnginePlatform(context,item.key,item.value)),
+      ],compact));
+      content.add(SizedBox(height:compact?9:16));
+      final canActivate=automatic || plan.optiFine!=null;
+      content.add(heading('光影包',plan.packs.isEmpty
+          ? ids.isEmpty?'可浏览和下载，原版无法启用光影':'选择支持的加载器后查看可用光影包'
+          : canActivate?'选一个，安装后自动启用':'仅保存光影包，需安装引擎才能启用'));
+      if(plan.packs.isNotEmpty) {
+        void choosePack(String? name) {
+          if(automatic && plan.optiFine==null) {select(true,name);return;}
+          plan.pack=name;
+          onChange();
         }
-      } else if(plan.optiFine!=null) {
-        content.add(heading('光影包','OptiFine 安装完成后，在「管理光影」导入光影 ZIP。'));
-        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),
-          child:const Text('光影加载器 · OptiFine')));
-      } else {
-        content.add(heading('光影包','选包会一并安装 $engine 和所需依赖'));
-        if(plan.packs.isEmpty) content.add(const Text('当前版本暂无可自动安装的光影包。'));
         content.add(grid([
           for(final name in plan.packs)
-            tile(name,name,name=='BSL'?'暖色光照与柔和阴影':'自然光照与天空效果',
-              ()=>select(true,name),selected:plan.pack==name,
-              remove:plan.pack==name?(){select(true,null);}:null),
+            tile(name,name,!canActivate?'仅下载 ZIP':name=='BSL'?'暖色光照与柔和阴影':'自然光照与天空效果',
+              ()=>choosePack(name),selected:plan.pack==name,
+              remove:plan.pack==name?(){choosePack(null);}:null),
         ],compact));
-        content.add(Wrap(spacing:8,children:[
-          TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),
-            child:Text('光影加载器 · $engine')),
-          if(plan.engine) TextButton(onPressed:disabled?null:()=>select(false,null),
-            child:const Text('不添加光影')),
-        ]));
+      } else if(plan.optiFine!=null || automatic) {
+        content.add(const Text('可在「管理光影」导入光影包。'));
+      } else if(choices.isEmpty && active.isEmpty) {
+        content.add(grid([
+          for(final id in ids)
+            if(catalog.plan(game,id).packs.isNotEmpty)
+              tile(id,'选择 ${modLoaders[id]}','选择保存位置',()=>loader(context,id)),
+        ],compact));
       }
       if(plan.engine) {
         content.add(const Padding(padding:EdgeInsets.only(top:8),
           child:Text('部分设备开启光影会黑屏或缺少地形，可在「管理光影」关闭。',style:TextStyle(color:Color(0xff915212)))));
       }
     }
-    if(showMods || tab==InstallTab.shaders || (engines && plan.engineFiles.isEmpty)) {
+    if(showMods || tab==InstallTab.shaders) {
       content.add(Padding(padding:const EdgeInsets.only(top:8),
         child:VersionDownloads(game,active,disabled:disabled,mods:showMods,shaders:!showMods)));
     }

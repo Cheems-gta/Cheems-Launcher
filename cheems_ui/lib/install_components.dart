@@ -121,7 +121,7 @@ class ComponentPlan {
     final existing = await _channel.invokeListMethod<String>('list', {'game':game}) ?? [];
     final targets = jars;
     final local = optiFine;
-    if(local!=null && (!supportsOptiFine || engine || (pack!=null && engineFiles.isNotEmpty) ||
+    if(local!=null && (!supportsOptiFine || engine ||
         !optiFineFiles[game]!.containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
 
     final current = existing.where((path) => path.startsWith('$loader/'))

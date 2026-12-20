@@ -37,7 +37,7 @@ void main() {
           if (plan.engineFiles.isNotEmpty) expected.add(plan.engineName);
           if (plan.supportsOptiFine) expected.add('OptiFine');
         }
-        await page.tap(t,'光影加载器');
+        await page.tap(t,'光影');
         for (final engine in ['Iris', 'Oculus', 'OptiFine']) {
           expect(find.widgetWithText(ComponentTile, engine),
               expected.contains(engine) ? findsOneWidget : findsNothing, reason: id);
@@ -63,8 +63,7 @@ void main() {
           expect(find.widgetWithText(ComponentTile,name),findsOneWidget);
         }
         if (plan.mods.isNotEmpty) expect(find.byType(ComponentIcon), findsWidgets);
-        await page.tap(t,'加载器');
-        await page.tap(t,'光影加载器');
+        await page.tap(t,'光影');
         for (final engine in ['Iris','Oculus','OptiFine']) {
           expect(find.widgetWithText(ComponentTile,engine).evaluate().length,lessThanOrEqualTo(1));
         }
@@ -72,17 +71,16 @@ void main() {
           expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);
         }
         if (plan.supportsOptiFine) expect(find.widgetWithText(ComponentTile,'OptiFine'),findsOneWidget);
-        expect(find.text('BSL'),findsNothing);
-        await page.tap(t,'光影');
+        expect(find.text('光影加载器'),findsNothing);
         expect(find.text('光影包'),findsOneWidget);
         for (final name in plan.mods) {
           expect(find.widgetWithText(ComponentTile,name),findsNothing);
         }
         if (plan.engineFiles.isEmpty) {
-          if (!compatibilityGames.contains(id)) expect(find.text('选择 Fabric'),findsOneWidget);
+          if (!compatibilityGames.contains(id)) expect(find.text('Iris'),findsOneWidget);
           expect(find.text('BSL'),plan.packs.contains('BSL')?findsOneWidget:findsNothing);
         } else {
-          expect(find.widgetWithText(ComponentTile,plan.engineName),findsNothing);
+          expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);
           for (final pack in plan.packs) {
             expect(find.widgetWithText(ComponentTile,pack),findsOneWidget);
           }
