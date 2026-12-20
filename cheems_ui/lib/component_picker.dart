@@ -7,6 +7,26 @@ import 'catalog.dart';
 import 'component_icon.dart';
 import 'install_components.dart';
 import 'mod_loaders.dart';
+import 'mod_center.dart' show ModCenter, CatalogSection;
+
+class VersionDownloads extends StatelessWidget {
+  final String game,loader;
+  final bool disabled;
+  final bool mods,shaders;
+  const VersionDownloads(this.game,this.loader,{super.key,this.disabled=false,this.mods=true,this.shaders=true});
+  @override Widget build(BuildContext context) {
+    void open(CatalogSection section) {
+      Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ModCenter(
+        gameVersion:game,initialLoader:loader,initialSection:section)));
+    }
+    return Wrap(spacing:10,runSpacing:4,children:[
+      if(mods) OutlinedButton.icon(icon:const Icon(Icons.extension_outlined),
+        label:const Text('浏览 Mod'),onPressed:disabled?null:()=>open(CatalogSection.mods)),
+      if(shaders) OutlinedButton.icon(icon:const Icon(Icons.wb_twilight_outlined),
+        label:const Text('下载光影包'),onPressed:disabled?null:()=>open(CatalogSection.shaders)),
+    ]);
+  }
+}
 
 enum InstallTab {
   loaders('加载器', Icons.layers_outlined),
@@ -215,7 +235,7 @@ class ComponentPicker extends StatelessWidget {
       ));
     }
     if(tab==InstallTab.loaders) {
-      const descriptions={'liteloader':'轻量旧版模组','legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
+      const descriptions={'ornithe':'Fabric · 仅限 Ornithe Gen 1 模组','liteloader':'轻量旧版模组','legacyfabric':'旧版模组 · 实验性支持','fabric':'轻量模组','quilt':'兼容部分 Fabric 模组','forge':'经典模组','neoforge':'新一代模组'};
       content.add(grid([
         tile('vanilla','原版','不加载 Mod 和光影',()=>loader(context,''),selected:active.isEmpty),
         for(final id in ids)
@@ -255,8 +275,14 @@ class ComponentPicker extends StatelessWidget {
       content.add(heading(showMods?'前置 Mod':'光影包',active.isEmpty
           ? '原版不加载${showMods?"模组":"光影"}，请先选择加载器。'
           : '${modLoaders[active]} $game 暂无可自动安装的${showMods?"前置 Mod":"光影引擎"}。'));
+      if(showMods && ids.contains('ornithe')) {
+        content.add(const Text('Ornithe 使用独立映射，需选择作者标注支持 Gen 1 的 Mod。'));
+      }
+      if(!showMods && ids.contains('forge') && catalog.plan(game,'forge').supportsOptiFine && !plan.supportsOptiFine) {
+        content.add(grid([tile('OptiFine','OptiFine','使用 Forge · 选择加载器版本',()=>loader(context,'forge'))],compact));
+      }
       if(!showMods && plan.supportsOptiFine) {
-        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),child:const Text('前往光影加载器导入 OptiFine')));
+        content.add(TextButton(onPressed:disabled?null:()=>onTab(InstallTab.shaderLoaders),child:Text(plan.optiFine?.name??'前往光影加载器导入 OptiFine')));
       }
       if(alternatives.isNotEmpty) {
         content.add(grid([
@@ -265,7 +291,22 @@ class ComponentPicker extends StatelessWidget {
               ()=>loader(context,id)),
         ],compact));
       } else {
-        content.add(const Text('暂无可自动添加的组件，仍可安装所选的 Mod 加载器。'));
+        if(!showMods && game!='1.12.2') content.add(const Text('可下载并保存光影 ZIP。运行光影还需适配的引擎。'));
+      }
+      if(!showMods && alternatives.isEmpty && plan.packs.isNotEmpty) {
+        content.add(grid([
+          for(final name in plan.packs)
+            tile(name,name,plan.optiFine==null?'下载 ZIP · 不自动启用':'与 OptiFine 一起安装',
+              (){plan.pack=name;onChange();},selected:plan.pack==name,
+              remove:plan.pack==name?(){plan.pack=null;onChange();}:null),
+        ],compact));
+      }
+      if(!showMods && active.isEmpty && alternatives.isEmpty && game!='1.12.2') {
+        content.add(grid([
+          for(final id in ids)
+            if(catalog.plan(game,id).packs.isNotEmpty)
+              tile(id,'选择 ${modLoaders[id]}','选择光影包存放实例',()=>loader(context,id)),
+        ],compact));
       }
       if(active.isNotEmpty && alternatives.isNotEmpty) {
         content.add(const Text('换加载器将使用独立的存档和模组目录。',style:TextStyle(color:_muted)));
@@ -324,6 +365,10 @@ class ComponentPicker extends StatelessWidget {
         content.add(const Padding(padding:EdgeInsets.only(top:8),
           child:Text('部分设备开启光影会黑屏或缺少地形，可在「管理光影」关闭。',style:TextStyle(color:Color(0xff915212)))));
       }
+    }
+    if(showMods || tab==InstallTab.shaders || (engines && plan.engineFiles.isEmpty)) {
+      content.add(Padding(padding:const EdgeInsets.only(top:8),
+        child:VersionDownloads(game,active,disabled:disabled,mods:showMods,shaders:!showMods)));
     }
     final body=ListView(key:ValueKey(tab),
       padding:EdgeInsets.symmetric(vertical:compact?4:14,horizontal:compact?10:20),children:content);

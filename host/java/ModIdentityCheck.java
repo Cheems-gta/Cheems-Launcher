@@ -16,7 +16,7 @@ final class ModIdentityCheck {
 
     static void validate(File folder, String game, String loader, List<File> incoming) throws IOException {
         if (incoming.isEmpty()) return;
-        if ("fabric".equals(loader) || "legacyfabric".equals(loader)) {
+        if ("fabric".equals(loader) || "legacyfabric".equals(loader) || "ornithe".equals(loader)) {
             FabricImportCheck.validate(folder, game, loader, incoming);
             return;
         }

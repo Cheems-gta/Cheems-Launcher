@@ -80,7 +80,7 @@ void main() {
         }
         if (plan.engineFiles.isEmpty) {
           if (!compatibilityGames.contains(id)) expect(find.text('选择 Fabric'),findsOneWidget);
-          expect(find.text('BSL'),findsNothing);
+          expect(find.text('BSL'),plan.packs.contains('BSL')?findsOneWidget:findsNothing);
         } else {
           expect(find.widgetWithText(ComponentTile,plan.engineName),findsNothing);
           for (final pack in plan.packs) {

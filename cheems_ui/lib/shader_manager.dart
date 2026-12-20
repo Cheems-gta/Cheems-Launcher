@@ -34,7 +34,7 @@ class _ShaderManagerState extends State<ShaderManager> {
 
   @override void initState(){
     super.initState();
-    loader=loadersFor(game).containsKey(widget.initial)?widget.initial:loadersFor(game).keys.firstOrNull??'fabric';
+    loader=loadersFor(game).containsKey(widget.initial)?widget.initial:loadersFor(game).keys.firstOrNull??'vanilla';
     run(()async=>null);
   }
 
@@ -120,14 +120,16 @@ class _ShaderManagerState extends State<ShaderManager> {
           loader=e.key;provider=false;active='';files=[];recipe=[];return null;}))]),
       const SizedBox(height:10),
       if(loader=='forge') const Text('OptiFine 可在「本地 Mod → 导入 JAR」手动安装。请核对官方标注的 Forge 版本，并先停用 Oculus 及其渲染依赖。'),
-      if(!provider&&recipe.isEmpty) const Text('此组合暂无适配的自动安装方案。请检查作者提供的版本，或切换至 Fabric。')
+      if(!provider&&recipe.isEmpty) Text(game=='1.12.2' && loader!='forge'
+          ? '如需 OptiFine，请选择 Forge 实例。'
+          : '此组合暂无自动安装方案。可先保存光影 ZIP，安装兼容引擎后才能启用。')
       else Text(provider?'已检测到 $engine · ${active.isEmpty?"光影关闭":"已选择 $active"}':
         '需要 $engine 和兼容依赖。${recipe.isEmpty?"请在 Mod 页安装适配版本。":"可在下方安装。"}'),
       Wrap(spacing:8,runSpacing:4,children:[
         if(!provider&&recipe.isNotEmpty) FilledButton(onPressed:busy?null:()=>run(install),child:Text('安装 $engine 和依赖')),
         OutlinedButton(onPressed:busy?null:()=>run(importZip),child:const Text('导入光影 ZIP')),
         OutlinedButton(onPressed:busy||active.isEmpty?null:()=>run(()=>select('')),child:const Text('关闭光影')),
-        TextButton(onPressed:busy?null:()=>run(()async{
+        if(loader!='vanilla') TextButton(onPressed:busy?null:()=>run(()async{
           if(!await saveLoader(await SharedPreferences.getInstance(),game,loader)) throw const FormatException('保存失败');
           return '已将 $game 设置为 ${loadersFor(game)[loader]}，首次启动需联网准备加载器。';
         }),child:const Text('设为启动实例')),

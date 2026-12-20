@@ -36,3 +36,15 @@ const legacyMappings = {
   '1.7.4': ('net/legacyfabric/intermediary/1.7.4/intermediary-1.7.4.jar', 113113, '1f722892fdc1c3696fa60a76045113d4de6e2eaf53c2290a6020f7aca69525fb'),
   '1.7.3': ('net/legacyfabric/intermediary/1.7.3/intermediary-1.7.3.jar', 113089, '4da43103e805d9a82d11af2d7269fde1071983131b9c593f4126759a70fc2d13'),
 };
+
+// Ornithe Gen 1 uses Calamus, not Legacy Fabric intermediary names.
+// Verified upstream Fabric loader profiles and mapping JAR hashes, see audit/check-ornithe.py.
+const ornitheMappings = {
+  '1.13': ('net/ornithemc/calamus-intermediary/1.13/calamus-intermediary-1.13.jar', 348452, 'a98a31182e6413e2d56689ceb7d636a09422db1cfda7c6d100de6a52e7e33da7'),
+  '1.11.1': ('net/ornithemc/calamus-intermediary/1.11.1/calamus-intermediary-1.11.1.jar', 247991, 'fc32d69b8625fce8f55373f1e53ba8157189b6e7494f64b8c4293029ae33f139'),
+  '1.9.1': ('net/ornithemc/calamus-intermediary/1.9.1/calamus-intermediary-1.9.1.jar', 236737, '7d97e1f57d60bc34f8ee6b56affb1a66d454a7cd470a1fbaf88c40fab36e33b0'),
+  '1.9.2': ('net/ornithemc/calamus-intermediary/1.9.2/calamus-intermediary-1.9.2.jar', 236738, '8914f48ca2537e94ea53616050cec633ac3399c133ff5b213f92be8f2cb7554b'),
+  '1.13.1': ('net/ornithemc/calamus-intermediary/1.13.1/calamus-intermediary-1.13.1.jar', 350786, 'f58e6a3e4a2a2de18337be99058921ff01194c2acaee3560bc6b09ee499306fa'),
+  '1.10.1': ('net/ornithemc/calamus-intermediary/1.10.1/calamus-intermediary-1.10.1.jar', 241225, '557cd9551fbbf3f0aeb3a9d33e7a424fa6e441b85eaf968e59e7d946562da7bf'),
+  '1.9.3': ('net/ornithemc/calamus-intermediary/1.9.3/calamus-intermediary-1.9.3.jar', 236578, 'b0b3f09b228689a2ff7894e05c5b94265fbe31d1976c0a27cd6e03f4ca7ae9c7'),
+};

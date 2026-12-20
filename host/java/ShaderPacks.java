@@ -33,7 +33,11 @@ final class ShaderPacks {
         }
     }
 
-    static boolean optifine(ZipFile jar) {
+    static boolean optifine(ZipFile jar, boolean legacy) {
+        if (legacy) {
+            return jar.getEntry("optifine/OptiFineClassTransformer.class") != null &&
+                    jar.getEntry("optifine/OptiFineForgeTweaker.class") != null;
+        }
         return jar.getEntry("optifine/OptiFineTransformationService.class") != null &&
             jar.getEntry("META-INF/services/cpw.mods.modlauncher.api.ITransformationService") != null;
     }
@@ -60,7 +64,7 @@ final class ShaderPacks {
         for (File jar : jars) {
             try (ZipFile zip = new ZipFile(child(jar.getParentFile(), jar.getName()))) {
                 if (id.equals("optifine")) {
-                    if (optifine(zip)) return true;
+                    if (optifine(zip,instance.getName().equals("1.12.2-forge"))) return true;
                     continue;
                 }
                 for (String meta : new String[]{"fabric.mod.json","META-INF/neoforge.mods.toml","META-INF/mods.toml"}) {
@@ -101,7 +105,7 @@ final class ShaderPacks {
             state.put("files",Arrays.asList(files));
             state.put("active",active);
             state.put("engine",opti?"OptiFine":oculus?"Oculus":"Iris");
-            state.put("provider",provider(instance,engine));
+            state.put("provider",!loader.equals("vanilla") && provider(instance,engine));
             return state;
         }
         if (name==null || name.length()>184 || (!name.isEmpty() && !name.toLowerCase(Locale.ROOT).endsWith(".zip")))

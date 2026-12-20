@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'optifine.dart';
+import 'shader_releases.dart';
 
 import 'mod_center.dart' show saveShaderPack;
 import 'modrinth_client.dart';
@@ -28,7 +29,16 @@ class ComponentCatalog {
 
   ComponentPlan plan(String game, String loader) {
     final key = '$game-$loader';
-    final options = (items[key] as Map?) ?? const {};
+    final options = Map.of((items[key] as Map?) ?? const {});
+    // Offer ZIP downloads independently of a bundled engine. Never infer engine support from a pack.
+    if(loader.isNotEmpty && !shaders.keys.any((k)=>k.toString().startsWith('$game-'))) {
+      for(final name in packNames) {
+        final candidate = items['1.21.1-fabric']?[name] as List?;
+        if(candidate!=null && candidate.isNotEmpty && packGames[candidate.first['id']]?.contains(game)==true) {
+          options[name]=[candidate.first];
+        }
+      }
+    }
     return ComponentPlan(game, loader, {
       for (final e in options.entries) e.key as String: (e.value as List).cast<ModJson>(),
     }, ((shaders[key] as List?) ?? const []).cast<ModJson>());
@@ -49,7 +59,7 @@ class ComponentPlan {
     }
     optiFine=file;
     engine=false;
-    pack=null;
+    if(engineFiles.isNotEmpty) pack=null;
   }
 
   void selectShader(bool enabled,String? name) {
@@ -66,7 +76,7 @@ class ComponentPlan {
       componentFile(i).toLowerCase().startsWith('oculus-')) ? 'Oculus' : 'Iris';
   Iterable<String> get mods => options.keys.where((k) => !packNames.contains(k));
   Iterable<String> get packs => packNames.where(options.containsKey);
-  bool get pending => selected.isNotEmpty || engine || optiFine!=null;
+  bool get pending => selected.isNotEmpty || engine || optiFine!=null || pack!=null;
   bool get needsApi => selected.containsKey('Architectury API') && options.containsKey(fabricApi);
   bool get bundledApi => engine && engineFiles.any((v) => v['project_id'] == 'P7dR8mSH');
 
@@ -111,7 +121,7 @@ class ComponentPlan {
     final existing = await _channel.invokeListMethod<String>('list', {'game':game}) ?? [];
     final targets = jars;
     final local = optiFine;
-    if(local!=null && (!supportsOptiFine || engine || pack!=null ||
+    if(local!=null && (!supportsOptiFine || engine || (pack!=null && engineFiles.isNotEmpty) ||
         !optiFineFiles[game]!.containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
 
     final current = existing.where((path) => path.startsWith('$loader/'))
@@ -151,12 +161,12 @@ class ComponentPlan {
         await local.saveTo(path);
         paths.add(path);
       }
-      await _channel.invokeMethod<int>('import', {...args, 'files':paths,
+      if (paths.isNotEmpty) await _channel.invokeMethod<int>('import', {...args, 'files':paths,
         if(local!=null) 'optifine':local.name});
     } finally {
       try {await stage?.delete(recursive:true);} on FileSystemException { /* Cache cleanup may be retried. */ }
     }
-    if (zip != null) {
+    if (zip != null && (engine || local!=null)) {
       await _channel.invokeMethod<bool>('selectShader', {...args, 'name':zip.uri.pathSegments.last});
     }
   }

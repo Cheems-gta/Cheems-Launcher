@@ -247,6 +247,9 @@ const hashed = <String,Library>{
 
 
 List<Library> loaderLibraries(String game, String loader) {
+  if (loader=='ornithe' && loadersFor(game).containsKey(loader)) {
+    return [...fabricLibraries,ornitheMappings[game]!];
+  }
   if (loader=='legacyfabric' && loadersFor(game).containsKey(loader)) {
     return [...fabricLibraries,legacyMappings[game]!];
   }
@@ -263,6 +266,9 @@ List<Library> loaderLibraries(String game, String loader) {
 
 Future<List<Library>> versionLibraries(String game, String loader, String revision) async {
   if (revision.isEmpty) return loaderLibraries(game, loader);
+  if (loader=='ornithe' && loaderVersions(game,loader).contains(revision)) {
+    return [...(revision=='0.18.4'?currentFabricLibraries:fabricLibraries),ornitheMappings[game]!];
+  }
   if (loader=='legacyfabric' && loaderVersions(game,loader).contains(revision)) {
     return [...(revision=='0.18.4'?currentFabricLibraries:fabricLibraries),legacyMappings[game]!];
   }
@@ -285,6 +291,9 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
 // Requests deliberately reject redirects. The old maven.legacyfabric.net
 // address redirects to this repository, including the /legacyfabric prefix.
 Uri loaderLibraryUri(String path) {
+  if (path.startsWith('net/ornithemc/')) {
+    return Uri.https('maven.ornithemc.net', '/releases/$path');
+  }
   if (path.startsWith('net/legacyfabric/')) {
     return Uri.https('repo.legacyfabric.net', '/legacyfabric/$path');
   }

@@ -19,7 +19,7 @@ final class FabricImportCheck {
     private int nestedBudget = 64 * 1024 * 1024;
 
     static void validate(File folder, String game, String loader, List<File> incoming) throws IOException {
-        if (incoming.isEmpty() || !loader.equals("fabric") && !loader.equals("legacyfabric")) return;
+        if (incoming.isEmpty() || !loader.equals("fabric") && !loader.equals("legacyfabric") && !loader.equals("ornithe")) return;
         FabricImportCheck check = new FabricImportCheck();
         File[] files = folder.listFiles();
         if (files == null) throw new IOException("无法检查现有 Mod");

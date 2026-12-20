@@ -13,7 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'mod_loaders.dart';
 import 'shader_manager.dart';
 import 'fabric.dart';
-import 'catalog.dart' show standaloneVersions, loadersFor;
+import 'catalog.dart' show standaloneVersions, loadersFor, byVersionId;
 import 'game_launch_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
@@ -56,13 +56,15 @@ enum CatalogSection {
 
 // Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
 Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
-  if (loadersFor(game).isEmpty || !loadersFor(game).containsKey(loader)) {
+  final archive = loader=='vanilla' && loadersFor(game).isEmpty && byVersionId[game]?.kind=='release';
+  if (!archive && !loadersFor(game).containsKey(loader)) {
     throw const FormatException('游戏版本或加载器无效');
   }
   final name = modrinthFileName(zip.uri.pathSegments.last, extension: '.zip');
-  final folder = Directory('${root.path}/instances/$game-$loader/shaderpacks');
+  final instance = archive ? game : '$game-$loader';
+  final folder = Directory('${root.path}/instances/$instance/shaderpacks');
   await folder.create(recursive: true);
-  final expected = '${await root.resolveSymbolicLinks()}/instances/$game-$loader/shaderpacks';
+  final expected = '${await root.resolveSymbolicLinks()}/instances/$instance/shaderpacks';
   if (await folder.resolveSymbolicLinks() != expected) throw const FormatException('光影包目录无效');
   final target = File('${folder.path}/$name');
   if (await FileSystemEntity.type(target.path, followLinks: false) != FileSystemEntityType.notFound) {
@@ -143,12 +145,14 @@ class ModCenter extends StatefulWidget {
   final String gameVersion;
   final String initialLoader;
   final bool localOnly;
+  final CatalogSection initialSection;
   final http.Client? httpClient;
   const ModCenter({
     super.key,
     required this.gameVersion,
     this.initialLoader = '',
     this.localOnly = false,
+    this.initialSection = CatalogSection.mods,
     this.httpClient,
   });
 
@@ -185,6 +189,7 @@ class _ModCenterState extends State<ModCenter> {
   void initState() {
     super.initState();
     scroll.addListener(loadNextPage);
+    section = widget.initialSection;
     game = widget.gameVersion;
     gameOptions = {
       game,
@@ -195,6 +200,7 @@ class _ModCenterState extends State<ModCenter> {
       '1.16.5',
       '1.12.2',
       '1.7.10',
+      for (final v in byVersionId.values) if(v.kind=='release') v.id,
     }.toList();
     if (widget.localOnly) {
       loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : loadersFor(game).keys.first;
@@ -443,7 +449,7 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> installShader(ModJson version) async {
     if (installing) return;
-    if (loadersFor(game).isEmpty) {
+    if (loadersFor(game).isEmpty && byVersionId[game]?.kind!='release') {
       setState(() => message = '当前启动器尚不支持 $game，请切换游戏版本。');
       return;
     }
@@ -456,8 +462,12 @@ class _ModCenterState extends State<ModCenter> {
       builder: (ctx) => SimpleDialog(
         title: Text('选择 $game 光影包目录'),
         children: [
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 24),
-            child: Text('下载后还需安装适配的光影模组（如 Iris），在游戏画面设置中启用。不会自动切换加载器。')),
+          if (loadersFor(game).isEmpty)
+            SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,'vanilla'),
+              child:const Text('保存到此版本的光影库 · 暂无引擎，无法启用'))
+          else Padding(padding: const EdgeInsets.symmetric(horizontal:24),
+            child:Text(game=='1.12.2' ? '使用 OptiFine 请选择 Forge。保存 ZIP 不会自动安装引擎。'
+                : '光影包需要适配的引擎。仅保存 ZIP，不会切换加载器。')),
           for (final entry in loadersFor(game).entries)
             SimpleDialogOption(onPressed: () => Navigator.pop(ctx, entry.key),
               child: Text(entry.value + (entry.key == active ? ' · 当前实例' : ''))),
@@ -472,7 +482,7 @@ class _ModCenterState extends State<ModCenter> {
         if (mounted) setState(() => progress = value);
       }, extension: '.zip');
       await saveShaderPack(await getApplicationSupportDirectory(), game, target, zip);
-      if (mounted) setState(() => message = '已保存到 $game / ${modLoaders[target]} / shaderpacks。请到「管理光影」选择启用。');
+      if (mounted) setState(() => message = target=='vanilla' ? '已保存到 $game 光影库。该版本暂无引擎，无法启用。' : '已保存到 $game / ${modLoaders[target]} / shaderpacks。可在「管理光影」查看。');
     } catch (failure) {
       if (mounted) setState(() => message = '光影包保存失败 · ${_errorText(failure)}');
     } finally {
@@ -664,12 +674,12 @@ class _ModCenterState extends State<ModCenter> {
   }
 
   Future<void> manageShaders() async {
-    if (loadersFor(game).isEmpty) {
+    if (loadersFor(game).isEmpty && byVersionId[game]?.kind!='release') {
       setState(() => message='请先选择支持的游戏版本');
       return;
     }
     await Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>ShaderManager(
-      game:game,initial:loader,client:client,save:saveShaderPack)));
+      game:game,initial:game=='1.12.2' && loader.isEmpty ? 'forge' : loader,client:client,save:saveShaderPack)));
   }
 
   Future<void> manageMods() => showInstalledMods(context, game, onImport: () => importLocal());

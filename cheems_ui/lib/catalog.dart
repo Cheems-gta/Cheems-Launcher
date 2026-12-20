@@ -311,6 +311,7 @@ Map<String,String> loadersFor(String game) =>
     !standaloneVersions.contains(game) || byVersionId[game]?.kind != 'release' ? {} :
     unobfuscatedFabric.contains(game) ? {'fabric':'Fabric 0.20.1'} :
     java25Games.contains(game) ? {} :
+    ornitheMappings.containsKey(game) ? {'ornithe':'Ornithe 0.16.14'} :
     (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
       if (legacyMappings.containsKey(game)) 'legacyfabric':'Legacy Fabric 0.16.14',
       if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',
@@ -378,7 +379,7 @@ List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
   if (unobfuscatedFabric.contains(game)) return const ['0.20.1','0.20.0','0.19.5'];
-  if (loader=='legacyfabric') return const ['0.16.14','0.18.4'];
+  if (loader=='legacyfabric' || loader=='ornithe') return const ['0.16.14','0.18.4'];
   return [
     base.split(' ').last,
     if (loader == 'fabric') ...[

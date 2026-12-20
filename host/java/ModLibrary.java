@@ -31,6 +31,10 @@ final class ModLibrary {
             case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
             default -> -1;
         };
+        if (loader.equals("ornithe")) return switch (game) {
+            case "1.13", "1.13.1", "1.11.1", "1.10.1", "1.9.1", "1.9.2", "1.9.3" -> 1;
+            default -> -1;
+        };
         if (loader.equals("legacyfabric")) return switch (game) {
             case "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9" -> 1;
             case "1.8.8", "1.8.7", "1.8.6", "1.8.5", "1.8.4", "1.8.3" -> 1;
@@ -222,6 +226,12 @@ final class ModLibrary {
         File base = new File(root, "mod-library/" + game);
         if (method.equals("shaders") || method.equals("selectShader") || method.equals("removeShader")) {
             String loader = segment((String) arguments.get("loader"));
+            if (loader.equals("vanilla") && game.matches("[0-9]+(?:[.][0-9]+){1,2}")) {
+                if (method.equals("selectShader")) throw new IOException("原版没有光影引擎");
+                File instance = new File(root.getCanonicalFile(),"instances/"+game);
+                if (!instance.equals(instance.getCanonicalFile())) throw new IOException("无效的光影目录");
+                return ShaderPacks.handle(instance,loader,method,(String)arguments.get("name"));
+            }
             if (entry(game,loader) <= 0) throw new IOException("此实例无法加载光影");
             return ShaderPacks.handle(modDirectory(root,game,loader).getParentFile(), loader,method,(String)arguments.get("name"));
         }
@@ -230,7 +240,7 @@ final class ModLibrary {
             java.util.Set<String> loaders = new java.util.HashSet<>();
             File[] folders = base.listFiles(File::isDirectory);
             if (folders != null) for (File folder : folders) loaders.add(folder.getName());
-            for (String type : new String[]{"fabric","legacyfabric","quilt","forge","neoforge","liteloader"}) if (entry(game,type) > 0) loaders.add(type);
+            for (String type : new String[]{"fabric","legacyfabric","ornithe","quilt","forge","neoforge","liteloader"}) if (entry(game,type) > 0) loaders.add(type);
             for (String loader : loaders) {
                 File folder = modDirectory(root, game, segment(loader));
                 File[] jars = folder.listFiles(f -> f.isFile() && f.getName().matches(".*[.](jar|litemod)([.]disabled)?"));
@@ -286,22 +296,22 @@ final class ModLibrary {
                 try (ZipFile jar = new ZipFile(source)) {
                     if (source.getName().equals(arguments.get("optifine")) &&
                             (!loader.equals("forge") || !source.getName().startsWith("OptiFine_" + game + "_HD_U_") ||
-                             !ShaderPacks.optifine(jar))) throw new IOException("文件不是对应的 OptiFine 加载器");
-                    if (loader.equals("forge") && ShaderPacks.optifine(jar)) {
+                             !ShaderPacks.optifine(jar,game.equals("1.12.2")))) throw new IOException("文件不是对应的 OptiFine 加载器");
+                    if (loader.equals("forge") && ShaderPacks.optifine(jar,game.equals("1.12.2"))) {
                         File[] others=destination.listFiles(f -> f.isFile() && f.getName().endsWith(".jar")
                                 && !f.getName().equals(source.getName()));
                         if (others != null) for (File other : others) {
                             try (ZipFile installed=new ZipFile(other)) {
-                                if (ShaderPacks.optifine(installed)) throw new IOException("已有 OptiFine，请先停用旧版本");
+                                if (ShaderPacks.optifine(installed,game.equals("1.12.2"))) throw new IOException("已有 OptiFine，请先停用旧版本");
                             }
                         }
                     }
                     boolean valid;
                     switch (loader) {
                         case "liteloader": valid = jar.getEntry("litemod.json") != null; break;
-                        case "fabric": case "legacyfabric": valid = jar.getEntry("fabric.mod.json") != null; break;
+                        case "fabric": case "legacyfabric": case "ornithe": valid = jar.getEntry("fabric.mod.json") != null; break;
                         case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
-                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar); break;
+                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar,game.equals("1.12.2")); break;
                         case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;
                         default: throw new IOException("此加载器的 Mod 文件管理尚未迁移");
                     }

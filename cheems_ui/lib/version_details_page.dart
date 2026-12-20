@@ -273,6 +273,11 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                   const SizedBox(height:5),
                   Text(historicalGames.contains(game) ? '早期版本使用独立的资源目录，仅测试原版单人游戏。' :
                     gap == null ? '此版本暂不提供自动加载器安装。' : '$gap。下载后暂时无法在手机上启动。',textAlign:TextAlign.center),
+                  if(widget.version.kind=='release') ...[
+                    const SizedBox(height:8),
+                    VersionDownloads(game,'',disabled:disabled),
+                    const Text('可浏览 Mod、保存光影包。原版无法直接加载。'),
+                  ],
                 ]))))
             else Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),

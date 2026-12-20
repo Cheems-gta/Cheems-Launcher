@@ -14,6 +14,37 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('1.12.2 Forge exposes local OptiFine and separate shader packs', (t) async {
+    await t.binding.setSurfaceSize(const Size(800,364));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await page.open(t,byVersionId['1.12.2']!);
+    await page.tap(t,'Forge');
+    await page.tap(t,'14.23.5.2860 · 默认');
+    await page.tap(t,'光影加载器');
+    await page.tap(t,'OptiFine');
+    expect(find.text('OptiFine_1.12.2_HD_U_G5.jar'),findsOneWidget);
+    await page.tap(t,'取消');
+    await page.tap(t,'光影');
+    expect(find.text('BSL'),findsOneWidget);
+    expect(find.text('Complementary Reimagined'),findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
+
+  testWidgets('1.13 uses Ornithe and ZIP storage without claiming Iris', (t) async {
+    await t.binding.setSurfaceSize(const Size(800,364));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    await page.open(t,byVersionId['1.13']!);
+    await page.tap(t,'Ornithe');
+    await page.tap(t,'0.16.14 · 默认');
+    await page.tap(t,'Mod');
+    expect(find.text('浏览 Mod'),findsOneWidget);
+    await page.tap(t,'光影');
+    expect(find.text('BSL'),findsOneWidget);
+    expect(find.text('Iris'),findsNothing);
+    expect(find.text('下载光影包'),findsOneWidget);
+    expect(t.takeException(),isNull);
+  });
+
   test('all later 1.21 releases expose compatible mod and shader recipes', () async {
     final data = await ComponentCatalog.read();
     for (var i=2; i<=11; i++) {
@@ -41,14 +72,19 @@ void main() {
         expect(revisions.length, greaterThan(1));
         expect(revisions.toSet().length, revisions.length);
         for (final revision in revisions) {
-          if (loaders.containsKey(loader) || loader=='legacyfabric') {
+          if (loaders.containsKey(loader) || loader=='legacyfabric' || loader=='ornithe') {
             final libs = await versionLibraries(game, loader, revision);
-            final family=loader=='legacyfabric'?'fabric':loader;
+            final family=(loader=='legacyfabric'||loader=='ornithe')?'fabric':loader;
             expect(libs.any((f) => f.$1.endsWith('/$family-loader-$revision.jar')), isTrue);
             if (java25Games.contains(game)) {
               expect(libs.any((f)=>f.$1.contains('intermediary')),isFalse);
             } else {
-              expect(libs.last.$1, endsWith('/intermediary-$game.jar'));
+              if(loader=='ornithe') {
+                expect(loaderLibraryUri(libs.last.$1).toString(),
+                  'https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/$game/calamus-intermediary-$game.jar');
+              } else {
+                expect(libs.last.$1, endsWith('/intermediary-$game.jar'));
+              }
               if (loader == 'legacyfabric') {
                 final uri = loaderLibraryUri(libs.last.$1);
                 expect(uri.toString(), 'https://repo.legacyfabric.net/legacyfabric/'

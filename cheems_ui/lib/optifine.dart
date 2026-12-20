@@ -36,6 +36,10 @@ const optiFineFiles = <String,Map<String,String>>{
   '1.19.1': {
     'OptiFine_1.19.1_HD_U_H9.jar': 'Forge 42.0.9',
   },
+  '1.12.2': {
+    'OptiFine_1.12.2_HD_U_G5.jar': 'Forge 14.23.5.2847',
+    'OptiFine_1.12.2_HD_U_F5.jar': 'Forge 14.23.5.2847',
+  },
   '1.19': {
     'OptiFine_1.19_HD_U_H9.jar': 'Forge 41.1.0',
     'OptiFine_1.19_HD_U_H8.jar': 'Forge 41.0.63',
