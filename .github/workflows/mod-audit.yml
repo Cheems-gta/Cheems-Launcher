@@ -16,9 +16,14 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - {cases: "1.12.2-forge", check: run, shader: engine}
-          - {cases: "1.12.2-forge", check: run, shader: pack}
+          - {cases: "1.21.1-fabric", check: run}
+          - {cases: "1.20.1-forge", check: run}
+          - {cases: "1.21.1-neoforge", check: run}
+          - {cases: "1.20.1-quilt", check: run}
+          - {cases: "1.12.2-forge", check: run, shader: base}
+          - {cases: "1.12.2-legacyfabric", check: run}
     env:
+      SAF_TEST: 'true'
       CHECK: ${{ matrix.check }}
       SHADER_TEST: ${{ matrix.shader }}
       CASES: ${{ matrix.cases }}
@@ -28,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 36b7977a382fd8d604450354b927b3b78e192701
+          ref: a9806bd43cbf54140b8020fc8bb2f80863308004
           path: app
           sparse-checkout: |
             cheems_ui
@@ -39,16 +44,16 @@ jobs:
           flutter-version: '3.50.1'
           channel: stable
           cache: true
-      - name: Verify signed 39.13
+      - name: Verify signed 39.14
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk=Cheems-Launcher-cheems.39.13.apk
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17368918128/zip" > checked.zip
-          echo "df762aeb5bcf005c2540d143c3be5498d6e6dc378bdb5118d9bd190664c027f5  checked.zip" | sha256sum -c -
+          apk=Cheems-Launcher-cheems.39.14.apk
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17370173865/zip" > checked.zip
+          echo "633460d486efd5660331dbe4dac2005c0d1db94643b12f362df6836f83300580  checked.zip" | sha256sum -c -
           unzip -q checked.zip "$apk" -d build
-          python3 app/audit/signing/prepare.py apply "build/$apk" cheems.apk app/audit/signing/39.13.json
-          echo "9b17801ea02d0a7a6dfefe086de9df367b1e21ebc9e694d6f3370c8187544fcc  cheems.apk" | sha256sum -c -
+          python3 app/audit/signing/prepare.py apply "build/$apk" cheems.apk app/audit/signing/39.14.json
+          echo "2c3b2e4830ae26e561d089de51886c6dac1329123cc6bdefa64ce74c7fc3eaa2  cheems.apk" | sha256sum -c -
           (cd app/cheems_ui && flutter pub get)
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2

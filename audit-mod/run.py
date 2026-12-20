@@ -105,6 +105,11 @@ def run():
             break
     else: raise RuntimeError('Missing '+label)
     wait('准备并启用 '+label)
+    if os.getenv('SAF_TEST')=='true':
+        from saftest import exercise
+        phase('system-picker')
+        exercise(ui,instance,output,case,report)
+        save()
     assert click('准备并启用 '+label)
     phase('loader-files')
     for attempt in range(72):

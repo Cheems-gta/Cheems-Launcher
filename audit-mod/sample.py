@@ -15,6 +15,8 @@ if loader in ('fabric','legacyfabric','quilt','ornithe'):
     decl='public interface ModInitializer {void onInitialize();}'
     body='public class CheemsAudit implements net.fabricmc.api.ModInitializer { public void onInitialize(){record();}'
     metadata['fabric.mod.json']=dict(schemaVersion=1,version='1.0.0',id='cheemsaudit',name='Cheems audit',entrypoints={'main':['checks.CheemsAudit']})
+    if loader=='fabric' and version=='1.21.1' and __import__('os').getenv('SAF_TEST')=='true':
+        metadata['fabric.mod.json']['depends']={'fabric-api':'*'}
 elif loader=='liteloader':
     pkg,api='com.mumfrey.liteloader','LiteMod'
     decl='public interface LiteMod {}'

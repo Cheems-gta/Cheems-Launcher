@@ -43,6 +43,10 @@ for id in $CASES;do
  if ! python3 audit-mod/ordinary.py "$id" "$folder/mods" "evidence/$id/component.json";then
     echo "Failed to verify public library, run audit mod alone" > "evidence/$id/failed-download.txt"
  fi
+ if [[ "${SAF_TEST:-}" == true ]];then
+    mkdir -p picker-fixture
+    mv "$folder/mods/"*.jar picker-fixture/
+ fi
  tar cf - -C "$root" assets libraries "versions/$game" "instances/$id" "instances/$game" | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
  adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
  if ! MODE="$id" timeout 540s python3 audit-mod/${CHECK:-run}.py;then fail=1;fi

@@ -21,3 +21,10 @@
 - [各正式版引擎覆盖表](../3912/Cheems-39.12-shaders.csv)仍适用。1.13 系列的光影包只能保存，不能通过此版本启用。
 - 1.12.2 Forge 与个别模组的兼容性、状态 255 的实际原因仍待排查。本次不改 JVM。
 - ARM64 手机、长时间游玩、保存重进与连续启动均待验证。
+
+## 签名包实测
+
+- [全新安装、覆盖安装、文件选择器和冲突测试](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50634633060)通过。
+- [NeoForge 21.1.268](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50635104179)显式选择非默认版本后，可在「光影」同页选中和取消 Complementary。Fabric 1.21.1 的 BSL 选择、取消以及 1.12.2 Forge 的 BSL 文件下载校验通过。
+- [1.13](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50635407106)安装所选组件三次重试，仍出现 Ornithe 组件下载或校验失败。
+- [1.12.2 Forge 对照组](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50635346583/job/156243217204)与[OptiFine G5、G5 加 BSL 两组](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50635779010)均使用测试 Mod 确认初始化。均到达主菜单，创建世界时退出。三份报告均显示 DimensionManager 初始化触发 EnumHelper.newConstructorAccessor 空引用。没有验证世界内着色器。
