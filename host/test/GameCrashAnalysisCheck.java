@@ -11,6 +11,8 @@ public final class GameCrashAnalysisCheck {
                 == GameCrashAnalysis.NATIVE_LIBRARY;
         assert GameCrashAnalysis.fromLog("java.lang.UnsatisfiedLinkError: unable to load flite") == null;
         assert GameCrashAnalysis.fromLog("Incompatible Java and native library versions detected") == null;
+        assert GameCrashAnalysis.fromLog("net.minecraftforge.common.util.EnumHelper.newConstructorAccessor is null") == GameCrashAnalysis.FORGE_ENUM;
+        assert GameCrashAnalysis.fromLog("net.minecraftforge.common.util.EnumHelper") == null;
         assert GameCrashAnalysis.fromLog("Mod resolution failed") == GameCrashAnalysis.MOD_DEPENDENCY;
         assert GameCrashAnalysis.fromLog("Missing or unsupported mandatory dependencies:") == GameCrashAnalysis.MOD_DEPENDENCY;
         assert GameCrashAnalysis.fromLog("net.irisshaders.iris.gl.shader.ShaderCompileException") == GameCrashAnalysis.SHADER_PACK;

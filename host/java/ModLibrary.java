@@ -315,7 +315,9 @@ final class ModLibrary {
                         case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;
                         default: throw new IOException("此加载器的 Mod 文件管理尚未迁移");
                     }
-                    if (!valid) throw new IOException("模组声明与所选加载器不符");
+                    if (!valid) throw new IOException(source.getName()+" 模组声明与所选加载器不符");
+                } catch (java.util.zip.ZipException damaged) {
+                    throw new IOException(source.getName()+" 不是完整的 Mod 文件，请检查下载", damaged);
                 }
                 File target = new File(destination, source.getName());
                 if (new File(destination,source.getName()+".disabled").exists())

@@ -68,6 +68,10 @@ public class ModImportCheck {
         Path ok = mod("ok","good",",\"depends\":{\"minecraft\":\"1.21.x\"},\"suggests\":{\"optional\":\"*\"}",null);
         reject("版本", () -> add(ok,wrong));
         assert !Files.exists(mods.resolve("ok.jar")) && !Files.exists(mods.resolve("wrong.jar"));
+        Path broken = Files.writeString(cache.resolve("broken.jar"),"truncated");
+        reject("broken.jar", () -> add(ok,broken));
+        assert !Files.exists(mods.resolve("ok.jar")) && !Files.exists(mods.resolve("broken.jar"));
+        assert Files.isRegularFile(mods.resolve("library.jar"));
         assert add(ok)==1;
         assert add(mod("range","range",",\"depends\":{\"minecraft\":\">=1.21- <1.21.2-\"}",null))==1;
         reject("版本", () -> add(mod("previous","previous",",\"depends\":{\"minecraft\":\"<1.21.1-\"}",null)));

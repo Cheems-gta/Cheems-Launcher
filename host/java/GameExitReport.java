@@ -94,13 +94,35 @@ public final class GameExitReport {
     }
 
     public static String logHint(File gameDirectory, long startedAt) {
+        if (startedAt <= 0) return "";
+        File directory = new File(gameDirectory,"crash-reports");
+        try {
+            File root=gameDirectory.getCanonicalFile();
+            File newest=null;
+            if (directory.getCanonicalFile().equals(new File(root,"crash-reports"))) {
+                File[] reports=directory.listFiles((d,n)->n.startsWith("crash-") && n.endsWith(".txt"));
+                if (reports!=null) for (File candidate:reports) {
+                    if (candidate.lastModified()>=startedAt && candidate.lastModified()<=System.currentTimeMillis()+2000L &&
+                            (newest==null || candidate.lastModified()>newest.lastModified()) && candidate.isFile() &&
+                            candidate.getCanonicalFile().equals(new File(root,"crash-reports/"+candidate.getName()))) newest=candidate;
+                }
+            }
+            if (newest!=null) {
+                String report=readHint(newest,true);
+                if (!report.isEmpty()) return report;
+            }
+        } catch(IOException | SecurityException ignored) { /* Fall back to the instance log. */ }
         File log = new File(gameDirectory, "logs/latest.log");
-        if (startedAt <= 0 || !log.isFile() || log.lastModified() < startedAt) return "";
+        if (!log.isFile() || log.lastModified() < startedAt) return "";
+        return readHint(log,false);
+    }
+
+    private static String readHint(File log, boolean fromStart) {
         try (var stream = new RandomAccessFile(log, "r")) {
             long end = stream.length();
-            long start = Math.max(0, end - 65536);
+            long start = fromStart ? 0 : Math.max(0, end - 65536);
             stream.seek(start);
-            byte[] tail = new byte[(int)(end - start)];
+            byte[] tail = new byte[(int)Math.min(65536L,end - start)];
             stream.readFully(tail);
             GameCrashAnalysis cause = GameCrashAnalysis.fromLog(new String(tail, StandardCharsets.UTF_8));
             return cause == null ? "" : cause.report();

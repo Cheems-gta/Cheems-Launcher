@@ -687,6 +687,7 @@ class _ModCenterState extends State<ModCenter> {
   Future<void> importLocal({PublisherFile? publisherFile}) async {
     if (busy || installing) return;
     if (section != CatalogSection.mods) return;
+    final options = loadersFor(game);
     final selected =
         publisherFile?.loader ??
         (loader.isNotEmpty
@@ -696,7 +697,7 @@ class _ModCenterState extends State<ModCenter> {
                 builder: (dialog) => SimpleDialog(
                   title: Text('为 $game 选择模组加载器'),
                   children: [
-                    for (final entry in modLoaders.entries)
+                    for (final entry in (options.isEmpty ? modLoaders : options).entries)
                       SimpleDialogOption(
                         onPressed: () => Navigator.pop(dialog, entry.key),
                         child: Text(entry.value),
@@ -710,27 +711,31 @@ class _ModCenterState extends State<ModCenter> {
       progress = null;
       message = '';
     });
-    Directory? staging;
+    final staged = <File>[];
+    final destination = publisherFile?.game ?? game;
     try {
-      final source = await pickDocument();
-      if (source == null) return;
-      staging = source.parent;
-      if (!mounted) return;
-      final selectedName = modrinthFileName(source.uri.pathSegments.last);
-      if (publisherFile != null && !publisherFile.matches(selectedName)) {
-        throw FormatException('请选择 ${publisherFile.fileName}。其他版本可用顶部的「导入文件」。');
+      if (publisherFile == null) {
+        staged.addAll(await pickModDocuments());
+      } else {
+        final file = await pickDocument();
+        if (file != null) staged.add(file);
       }
-      final file = publisherFile == null ? source :
-          await source.rename('${staging.path}/${publisherFile.fileName}');
-      await installFiles([file], selected, local: true, targetGame: publisherFile?.game);
+      if (staged.isEmpty || !mounted) return;
+      for (final source in staged) {
+        final name = modrinthFileName(source.uri.pathSegments.last);
+        if (publisherFile != null && !publisherFile.matches(name)) {
+          throw FormatException('请选择 ${publisherFile.fileName}。其他版本可用顶部的「导入文件」。');
+        }
+      }
+      final files = publisherFile == null ? staged : [
+        await staged.single.rename('${staged.single.parent.path}/${publisherFile.fileName}'),
+      ];
+      if (!mounted) return;
+      await installFiles(files, selected, local:true, targetGame:destination);
     } catch (failure) {
       if (mounted) setState(() => message = '导入失败：${_errorText(failure)}');
     } finally {
-      try {
-        await staging?.delete(recursive: true);
-      } on FileSystemException {
-        // A later import uses a separate staging directory.
-      }
+      await discardDocuments(staged);
       if (mounted) setState(() => installing = false);
     }
   }
@@ -899,7 +904,7 @@ class _ModCenterState extends State<ModCenter> {
           Text('退出游戏后，在 MT 管理器添加系统目录，选择 Cheems Launcher → $game-$loader。找不到目录时，先点下方「准备并启用」。'),
           if(loader=='forge') const Text('可导入兼容的 OptiFine JAR。请核对 Minecraft 和 Forge 的版本。'),
           const SizedBox(height: 8),
-          Text('无需登录。首次联网准备加载器后即可离线管理 $game 模组。仅导入可信且适配当前加载器的 JAR，并补齐依赖。'),
+          Text('无需登录。首次联网准备加载器后即可离线管理 $game 模组。可长按多选，将可信的 Mod 和前置一起导入。'),
         ] else const Text('本地文件库'),
         const SizedBox(height: 16),
         Wrap(spacing: 10, runSpacing: 8, children: [

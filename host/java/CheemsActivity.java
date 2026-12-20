@@ -19,6 +19,7 @@ public final class CheemsActivity extends FlutterActivity {
     private static final int GAME_REQUEST = 21;
     private static final int DOCUMENT_REQUEST = 4821;
     private MethodChannel.Result document;
+    private boolean multipleDocuments;
     private long gameStartedAt;
     private String gameVersion;
 
@@ -41,21 +42,46 @@ public final class CheemsActivity extends FlutterActivity {
             MethodChannel.Result pending = document;
             document = null;
             if (pending == null) return;
-            if (result != RESULT_OK || data == null || data.getData() == null) {
+            boolean multiple = multipleDocuments;
+            if (result != RESULT_OK || data == null) {
                 pending.success(null);
                 return;
             }
-            var uri = data.getData();
+            var sources = new java.util.LinkedHashSet<android.net.Uri>();
+            if (data.getData() != null) sources.add(data.getData());
+            var clips = data.getClipData();
+            if (clips != null) {
+                if (clips.getItemCount() > 64) {
+                    pending.error("document","每次最多选择 64 个文件",null);
+                    return;
+                }
+                for (int i=0;i<clips.getItemCount();i++) {
+                    var uri=clips.getItemAt(i).getUri();
+                    if (uri!=null) sources.add(uri);
+                }
+            }
+            if (sources.isEmpty() || sources.size() > (multiple ? 64 : 1)) {
+                pending.error("document", multiple ? "请选择 1 至 64 个文件" : "请选择一个文件",null);
+                return;
+            }
             worker.execute(() -> {
+                var copies = new java.util.ArrayList<File>();
                 try {
-                    File copied = DocumentImport.copy(getContentResolver(),uri,getFilesDir().getCanonicalFile());
+                    long remaining=536870912L;
+                    var root=getFilesDir().getCanonicalFile();
+                    for (var uri:sources) {
+                        File copy=DocumentImport.copy(getContentResolver(),uri,root,remaining);
+                        copies.add(copy);
+                        remaining-=copy.length();
+                    }
+                    var paths = new java.util.ArrayList<String>();
+                    for (File file:copies) paths.add(file.getPath());
                     runOnUiThread(() -> {
-                        if (isDestroyed() || isFinishing()) {
-                            copied.delete();
-                            copied.getParentFile().delete();
-                        } else pending.success(copied.getPath());
+                        if (isDestroyed() || isFinishing()) DocumentImport.discard(copies);
+                        else pending.success(multiple ? paths : paths.get(0));
                     });
                 } catch (Exception failure) {
+                    DocumentImport.discard(copies);
                     String message = failure.getClass()==IOException.class ? failure.getMessage()
                             : "无法读取文件，请下载到手机本地后再试";
                     runOnUiThread(() -> {
@@ -111,15 +137,18 @@ public final class CheemsActivity extends FlutterActivity {
                         }
                     });
                     break;
+                case "pickModDocuments":
                 case "pickDocument":
                     if (document!=null) {
                         result.error("document","请先完成文件选择",null);
                         break;
                     }
                     document=result;
+                    multipleDocuments="pickModDocuments".equals(call.method);
                     try {
                         startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multipleDocuments)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), DOCUMENT_REQUEST);
                     } catch (RuntimeException unavailable) {
                         document=null;
