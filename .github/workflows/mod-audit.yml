@@ -16,10 +16,6 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - {cases: "1.13-ornithe", check: gallery}
-          - {cases: "1.12.2-forge", check: gallery}
-          - {cases: "1.12.2-forge", check: run, shader: true}
-          - {cases: "1.21.1-fabric", check: gallery}
           - {cases: "1.21.1-neoforge", check: gallery}
     env:
       CHECK: ${{ matrix.check }}

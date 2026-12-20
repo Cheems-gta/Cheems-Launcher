@@ -16,7 +16,7 @@ try:
     capture('loaders')
     assert click(label)
     wait(label+' 加载器版本')
-    assert click(rev+' · 默认')
+    assert click(rev)
     wait(label+' '+rev)
     capture('loader-chosen')
     assert click('Mod')
