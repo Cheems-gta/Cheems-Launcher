@@ -44,8 +44,20 @@ try:
         capture('cleared')
         print('Verified direct Iris and shader pack selection and clearing in one tab',flush=True)
         raise SystemExit(0)
-    assert click('安装所选组件')
-    wait('重新校验',180)
+    for attempt in range(3):
+        assert click('安装所选组件')
+        for i in range(50):
+            screen=ui['wait_ui']('安装组件',15)
+            if '重新校验' in screen:break
+            if '失败' in screen:
+                capture('retry'+str(attempt))
+                time.sleep(4)
+                break
+            time.sleep(2)
+        if '重新校验' in screen:
+            print('Install complete after',attempt+1,'attempts',flush=True)
+            break
+    assert '重新校验' in screen
     folder='/data/user/0/'+pkg+'/files/instances/'+game+'-'+loader
     pack=json.loads(Path('app/cheems_ui/assets/forge/components.json').read_text())['1.21.1-fabric']['BSL'][0]['file']
     target=folder+'/shaderpacks/'+pack['filename']
