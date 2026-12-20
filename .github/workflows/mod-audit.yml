@@ -4,6 +4,7 @@ on:
     branches: [cheems-mod-3910]
     paths: ['audit-mod/**', '.github/workflows/mod-audit.yml']
 permissions:
+  actions: read
   contents: read
 jobs:
   verify:
@@ -14,8 +15,20 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        cases: ["1.21.11-fabric", "1.21.11-quilt", "1.21.11-forge", "1.21.11-neoforge", "1.21.5-forge", "1.21.4-forge", "1.21.3-forge", "1.21.1-forge", "1.21-forge", "1.20.6-forge", "1.20.4-forge", "1.20.3-forge", "1.20.2-forge", "1.20.1-forge", "1.20-forge", "1.19.4-forge", "1.19.3-forge", "1.19.2-forge", "1.19.1-forge", "1.19-forge", "1.12.2-legacyfabric", "1.12.2-forge", "1.12.2-liteloader", "1.12.1-liteloader", "1.12-liteloader", "1.11-liteloader", "1.10-liteloader", "1.9-liteloader", "1.8.7-legacyfabric"]
+        include:
+          - {cases: "1.13-ornithe", check: gallery}
+          - {cases: "1.12.2-forge", check: gallery}
+          - {cases: "1.12.2-forge", check: run, shader: true}
+          - {cases: "1.13-ornithe", check: run}
+          - {cases: "1.13.1-ornithe", check: run}
+          - {cases: "1.11.1-ornithe", check: run}
+          - {cases: "1.10.1-ornithe", check: run}
+          - {cases: "1.9.3-ornithe", check: run}
+          - {cases: "1.9.2-ornithe", check: run}
+          - {cases: "1.9.1-ornithe", check: run}
     env:
+      CHECK: ${{ matrix.check }}
+      SHADER_TEST: ${{ matrix.shader }}
       CASES: ${{ matrix.cases }}
     steps:
       - uses: actions/checkout@v4
@@ -23,19 +36,27 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ce5d4056c170fa357cf5bdd452907e6499da09aa
+          ref: 6b1c6e992e749651dd8047ff4e1c32ecce349b0a
           path: app
-          sparse-checkout: cheems_ui
+          sparse-checkout: |
+            cheems_ui
+            audit/signing
           persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
           channel: stable
           cache: true
-      - name: Validate public signed APK
+      - name: Verify signed 39.12
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.10/Cheems-Launcher-cheems.39.10.apk' -o cheems.apk
-          echo '157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3  cheems.apk' | sha256sum -c -
+          apk=Cheems-Launcher-cheems.39.12.apk
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17358607587/zip" > checked.zip
+          echo "11c1135367e4424127f41cbcf08c2d82f4164cbc8ab6cae26908a405bf032829  checked.zip" | sha256sum -c -
+          unzip -q checked.zip "$apk" -d build
+          python3 app/audit/signing/prepare.py apply "build/$apk" cheems.apk app/audit/signing/39.12.json
+          echo "46d548dfdc8e508eaadbda2fad7ee5f8537c01ed4542c0f9e6a1e381cc0fdadf  cheems.apk" | sha256sum -c -
           (cd app/cheems_ui && flutter pub get)
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2

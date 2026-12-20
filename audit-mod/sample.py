@@ -10,7 +10,7 @@ method='''public static void record(){
 }'''.replace('VERSION',version).replace('LOADER',loader)
 assert version.replace('.','').isdigit()
 metadata={}
-if loader in ('fabric','legacyfabric','quilt'):
+if loader in ('fabric','legacyfabric','quilt','ornithe'):
     pkg,api='net.fabricmc.api','ModInitializer'
     decl='public interface ModInitializer {void onInitialize();}'
     body='public class CheemsAudit implements net.fabricmc.api.ModInitializer { public void onInitialize(){record();}'

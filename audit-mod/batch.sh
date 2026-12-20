@@ -36,13 +36,16 @@ for id in $CASES;do
  cp "$folder/options.txt" "$root/instances/$game/"
  ext=jar
  if [[ "$loader" == liteloader ]];then ext=litemod;fi
+ if [[ "${SHADER_TEST:-}" == true ]];then
+    python3 audit-mod/shader_fixture.py "$folder"
+ fi
  python3 audit-mod/sample.py "$game" "$loader" "$folder/mods/cheemsaudit.$ext"
  if ! python3 audit-mod/ordinary.py "$id" "$folder/mods" "evidence/$id/component.json";then
     echo "Failed to verify public library, run audit mod alone" > "evidence/$id/failed-download.txt"
  fi
  tar cf - -C "$root" assets libraries "versions/$game" "instances/$id" "instances/$game" | adb shell -T "tar xf - -C '$base/files' && chown -R $uid:$uid '$base/files' && restorecon -RF '$base/files'"
  adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
- if ! MODE="$id" timeout 540s python3 audit-mod/run.py;then fail=1;fi
+ if ! MODE="$id" timeout 540s python3 audit-mod/${CHECK:-run}.py;then fail=1;fi
  adb shell am force-stop "$pkg"
 done
 exit "$fail"

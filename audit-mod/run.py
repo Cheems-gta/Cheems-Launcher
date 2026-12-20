@@ -6,7 +6,7 @@ ui=runpy.run_path('host/independent-test.py')
 adb,tap,click,wait,capture,pkg=[ui[k] for k in ('adb','tap','click','wait_ui','capture','pkg')]
 case=os.environ['MODE']
 game,loader=case.split('-')
-label={'fabric':'Fabric','legacyfabric':'Legacy Fabric','quilt':'Quilt','forge':'Forge','neoforge':'NeoForge','liteloader':'LiteLoader'}[loader]
+label={'ornithe':'Ornithe','fabric':'Fabric','legacyfabric':'Legacy Fabric','quilt':'Quilt','forge':'Forge','neoforge':'NeoForge','liteloader':'LiteLoader'}[loader]
 instance='/data/user/0/'+pkg+'/files/instances/'+case
 output=Path("evidence")/case
 output.mkdir(parents=True,exist_ok=True)
@@ -14,6 +14,13 @@ report={'case':case,'state':'launcher','init':False,'menu':False}
 if (output/'component.json').is_file():
     report['component']=json.loads((output/'component.json').read_text())
 def component_log():
+    if os.environ.get("SHADER_TEST")=="true":
+        raw=adb('cat',instance+'/logs/latest.log')
+        report['optifine']=bool(re.search(r'\[OptiFine\]|OptiFine_1.12.2_HD_U_G5',raw))
+        report['bsl']=bool(re.search(r'Loaded shaderpack:.*BSL_v10',raw,re.I))
+        report['shader_errors']=len(re.findall(r'Shader error|Invalid program|Error compiling',raw,re.I))
+
+
     if not report.get('component'): return
     # Only report a loader log mention. Do not equate a JAR being discovered with initialization.
     raw=adb('cat',instance+'/logs/latest.log',instance+'/logs/debug.log').lower()
