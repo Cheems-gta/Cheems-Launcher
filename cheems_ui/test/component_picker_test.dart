@@ -189,7 +189,8 @@ void main() {
     await page.tap(t,'光影');
     expect(find.text('Cloth Config'),findsNothing);
     expect(find.text('BSL'),findsNothing);
-    expect(find.textContaining('Forge 1.21.1 暂无'),findsOneWidget);
+    expect(find.text('OptiFine'),findsOneWidget);
+    expect(find.text('从官网导入 OptiFine，再选光影包'),findsOneWidget);
     await page.tap(t,'Iris');
     await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
