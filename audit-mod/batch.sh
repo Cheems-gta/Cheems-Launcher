@@ -36,7 +36,7 @@ for id in $CASES;do
  cp "$folder/options.txt" "$root/instances/$game/"
  ext=jar
  if [[ "$loader" == liteloader ]];then ext=litemod;fi
- if [[ "${SHADER_TEST:-}" == true ]];then
+ if [[ "${SHADER_TEST:-}" == engine || "${SHADER_TEST:-}" == pack ]];then
     python3 audit-mod/shader_fixture.py "$folder"
  fi
  python3 audit-mod/sample.py "$game" "$loader" "$folder/mods/cheemsaudit.$ext"

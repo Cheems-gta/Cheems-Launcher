@@ -16,7 +16,9 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - {cases: "1.21.1-neoforge", check: gallery}
+          - {cases: "1.12.2-forge", check: run, shader: base}
+          - {cases: "1.12.2-forge", check: run, shader: engine}
+          - {cases: "1.12.2-forge", check: run, shader: pack}
     env:
       CHECK: ${{ matrix.check }}
       SHADER_TEST: ${{ matrix.shader }}

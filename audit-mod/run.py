@@ -14,7 +14,7 @@ report={'case':case,'state':'launcher','init':False,'menu':False}
 if (output/'component.json').is_file():
     report['component']=json.loads((output/'component.json').read_text())
 def component_log():
-    if os.environ.get("SHADER_TEST")=="true":
+    if os.environ.get("SHADER_TEST"):
         raw=adb('cat',instance+'/logs/latest.log')
         report['optifine']=bool(re.search(r'\[OptiFine\]|OptiFine_1.12.2_HD_U_G5',raw))
         report['shader_log']=[line.split(']: ')[-1][:165] for line in raw.splitlines()
@@ -70,7 +70,20 @@ def check_world(pid):
             break
     capture('world-result')
     component_log()
+    report['variant']=os.environ['SHADER_TEST']
+    runs=adb('ls','-1',instance+'/crash-reports').splitlines()
+    crash=[x for x in runs if re.fullmatch(r'crash-[a-zA-Z0-9._-]+\.txt',x)]
+    raw=''
+    for name in crash[:2]:
+        raw+=adb('head','-90',instance+'/crash-reports/'+name)+'\n'
+    raw+=adb('tail','-180',instance+'/logs/latest.log')+'\n'+adb('tail','-200',instance+'/logs/debug.log')
+    relevant=re.compile(r'Caused by:|Exception|Error:|Description:|\bat [\w.$]+\(|[Ww]rong|OptiFine|Shader|[Ff]atal|\bFATAL\b|[Cc]rash')
+    sensitive=re.compile('token|session|clientId|http|authorization|username|password|access.key',re.I)
+    lines=[line[:225] for line in raw.splitlines() if relevant.search(line) and not sensitive.search(line)]
+    report['details']=list(dict.fromkeys(lines))[:48]
+    report['reports']=crash[:2]
     save()
+    if not report['joined']:raise RuntimeError('Did not join the test world')
 
 def run():
     assert adb('getprop','ro.kernel.qemu')=='1'
@@ -127,7 +140,7 @@ def run():
                 report['menu']=True
                 component_log()
                 phase('menu-candidate')
-                if os.environ.get('SHADER_TEST')=='true':check_world(pid)
+                if os.environ.get('SHADER_TEST'):check_world(pid)
                 if report['init']:return
                 raise RuntimeError('Menu without marker')
         last=menu

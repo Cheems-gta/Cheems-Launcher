@@ -11,6 +11,7 @@ link=html.unescape(re.search(r'downloadx\?f=OptiFine_1.12.2_HD_U_G5.jar[^"\'<> ]
 data=get('https://optifine.net/'+link)
 assert hashlib.sha256(data).hexdigest()=='3b0006797771feb97f2d0d2908ae7c9a78cefb2e730af1c2e85d08a839ba271e'
 (folder/'mods'/name).write_bytes(data)
+if __import__('os').getenv('SHADER_TEST')=='engine':sys.exit(0)
 item=json.loads(Path('app/cheems_ui/assets/forge/components.json').read_text())['1.21.1-fabric']['BSL'][0]['file']
 assert item['url'].startswith('https://cdn.modrinth.com/') and item['filename']=='BSL_v10.1.9.zip'
 data=get(item['url'])
