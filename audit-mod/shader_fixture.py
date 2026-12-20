@@ -4,7 +4,7 @@ from pathlib import Path
 folder=Path(sys.argv[1])
 assert folder.name=='1.12.2-forge'
 def get(url):
-    return subprocess.check_output(['curl','-fsSL','--proto','=https','--max-time','50','--retry','2','--max-filesize','33554432',url])
+    return subprocess.check_output(['curl','-fsSL','--proto','=https','--max-time','50','--retry-all-errors','--retry-delay','6','--retry','4','--max-filesize','33554432',url])
 name='OptiFine_1.12.2_HD_U_G5.jar'
 page=get('https://optifine.net/adloadx?f='+name).decode()
 link=html.unescape(re.search(r'downloadx\?f=OptiFine_1.12.2_HD_U_G5.jar[^"\'<> ]*',page).group(0))
