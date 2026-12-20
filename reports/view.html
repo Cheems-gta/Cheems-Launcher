@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheems · Mod 兼容性实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#18342f;font:15px/1.6 system-ui,sans-serif}main{margin:auto;max-width:1170px;padding:30px 4% 60px}header{background:#103f37;color:white;padding:25px;border-radius:20px}h1{font-size:clamp(24px,4vw,36px);margin:.3em 0;letter-spacing:1px}header small{color:#bdeace;letter-spacing:2px}header p{margin:5px 0;color:#e1f2e6}nav,.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}button,input,select{font:inherit;color:inherit;border:1px solid #c8d7ce;background:white;padding:8px 12px;border-radius:10px;max-width:100%}button{cursor:pointer}button.on{background:#17674e;color:white;border-color:#17674e}input{flex:1;min-width:175px}#count{margin-left:auto;padding:6px 0;font-size:14px}.table{background:white;border:1px solid #dfebe3;border-radius:12px;overflow:auto;max-height:65vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:11px 12px;border-bottom:1px solid #e8efeb;min-width:85px;max-width:285px;overflow-wrap:anywhere}th{position:sticky;top:0;background:#edf4ef;white-space:nowrap}tr:hover{background:#f6faf7}.yes{color:#066140;font-weight:600}.no{color:#a24d18}a{color:#126450}footer,#note{font-size:14px;color:#475f59}footer{margin:17px 0}#note{margin:8px 0;padding:8px 0}#summary{font-weight:600;color:#bdeace}
+</style>
+<main>
+<header><small>CHEEMS LAUNCHER　/　39.10 + 39.11</small><h1>Mod 兼容性实测</h1>
+<p id="summary"></p><p>39.10 的游戏测试使用 Android 37 x86_64 模拟器。39.11 的对照数据来自 Java 导入检查。ARM64 手机、连续启动和长时间游玩仍待验证。</p></header>
+<nav></nav>
+<p id="note"></p>
+<div class="tools"><input type="search" placeholder="输入版本、加载器或 Mod 名称" aria-label="筛选"><select aria-label="筛选结果"></select><span id="count" aria-live="polite"></span></div>
+<div class="table"><table><thead></thead><tbody></tbody></table></div>
+<footer>点击「记录」可查看 GitHub 测试任务。一个任务会运行多个组合，任务总状态可能由其他组合失败导致。游戏安装文件和测试 Mod 直接放入独立测试实例。只判定当前软件版本和样本，不推断同名 Mod 的所有版本。<br>
+<a href="https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50437849883">933 项版本界面检查</a>　<a href="https://github.com/Cheems-gta/Cheems-Launcher/commit/c37e4f234d48914885b7ffc36b224b2562570506">39.11 源码改动</a>　<a href="https://github.com/Cheems-gta/Cheems-Launcher/tree/3e33b6682910bbecf685d73b5dd685bef427757f/audit-mod">测试代码</a></footer>
+</main>
+<script>
+const tabs=DATA_HERE;
+const notes=['覆盖 74 个游戏版本的 160 个默认加载器组合。测试 Mod 在初始化时写入实例标记。同装文件会列出公开 Mod 名称，但标记只证明测试 Mod 执行了。主菜单另看截图。','通过的六组均有玩家加入和存档写入记录。工业时代 2 单独安装时初始化失败。对照组只验证空 Forge。','先导入一个版本，再尝试另一个版本，检查当前实例是否拒绝重复 ID，并逐字节比对原文件。只覆盖有多个可选文件的项目。','618 个目录选项涉及 302 份不同 JAR。单文件通过包含导入、停用、重新启用与删除。加前置一栏检查与 Fabric API 同批导入。39.10 和 39.11 结果相同。','这些版本在 Cheems 39.10 没有可选择的 Mod 加载器，只检查了界面。上游社区可能另有实现。'];
+let active=0;
+const get=s=>document.querySelector(s),nav=get('nav'),search=get('input'),filter=get('select'),body=get('tbody');
+const list=tabs[0][2];
+get('#summary').textContent='39.10　'+list.filter(r=>r[3]==='已执行').length+' 组执行初始化　·　'+list.filter(r=>r[4]==='已到主菜单').length+' 组到主菜单　｜　39.11　320 组重复版本拦截';
+function draw(){
+ let [_,cols,rows]=tabs[active],i=[4,3,5,4,1][active];
+ const term=search.value.trim().toLowerCase();
+ let data=rows.filter(r=>(!filter.value||r[i]===filter.value)&&r.some(s=>!s.startsWith('https:')&&s.toLowerCase().includes(term)));
+ get('#count').textContent=data.length+' / '+rows.length+' 条';
+ body.replaceChildren();
+ for(const row of data){const tr=body.insertRow();for(const s of row){let cell=tr.insertCell();if(s.startsWith('https://github.com/')){let a=document.createElement('a');a.href=s;a.textContent='记录';cell.append(a)}else{cell.textContent=s;cell.className=['已到主菜单','拦截','进世界并保存','已执行','通过'].includes(s)?'yes':/异常|退出|中断|允许混装|缺少|未确认|待复测/.test(s)?'no':''}}}
+ get('.table').scrollTo(0,0)
+}
+function choose(j){active=j;search.value='';get('#note').textContent=notes[j];let [_,cols,rows]=tabs[j],i=[4,3,5,4,1][j];
+ [...nav.children].forEach((b,k)=>b.classList.toggle('on',k===j));
+ const tr=document.createElement('tr');get('thead').replaceChildren(tr);for(let c of cols){let el=document.createElement('th');el.textContent=c;tr.append(el)}
+ filter.replaceChildren(new Option('全部'+cols[i],''));for(let s of new Set(rows.map(r=>r[i])))filter.add(new Option(s,s));draw()}
+tabs.forEach(([n],i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);nav.append(b)});
+filter.onchange=search.oninput=draw;choose(0)
+</script></html>

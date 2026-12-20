@@ -1,0 +1,161 @@
+﻿游戏,加载器,同装文件,测试 Mod 初始化,画面或中断点,证据
+26.1.2,Fabric 0.20.1,fabric-api-0.155.5+26.1.2.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+26.1.1,Fabric 0.20.1,fabric-api-0.155.5+26.1.2.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+26.1,Fabric 0.20.1,fabric-api-0.155.5+26.1.2.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.21.11,Fabric 0.18.4,fabric-api-0.141.7+1.21.11.jar,已执行,模拟器超时，待复测,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706621
+1.21.11,Quilt 0.28.1,fabric-api-0.141.7+1.21.11.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706668
+1.21.11,Forge 61.2.4,仅测试 Mod,已执行,模拟器超时，待复测,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706747
+1.21.11,NeoForge 21.11.48,cloth-config-21.11.169-neoforge.jar,已执行,模拟器超时，待复测,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706262
+1.21.10,Fabric 0.18.4,fabric-api-0.138.4+1.21.10.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.21.10,Quilt 0.28.1,fabric-api-0.138.4+1.21.10.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.21.10,Forge 60.1.18,仅测试 Mod,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.21.10,NeoForge 21.10.64,cloth-config-20.0.168-neoforge.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.21.9,Fabric 0.18.4,fabric-api-0.134.1+1.21.9.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.21.9,Quilt 0.28.1,fabric-api-0.134.1+1.21.9.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.21.9,Forge 59.0.5,仅测试 Mod,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.21.9,NeoForge 21.9.16-beta,cloth-config-20.0.168-neoforge.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.21.8,Fabric 0.18.4,fabric-api-0.136.1+1.21.8.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.21.8,Quilt 0.28.1,fabric-api-0.136.1+1.21.8.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.21.8,Forge 58.1.26,仅测试 Mod,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.21.8,NeoForge 21.8.57,cloth-config-19.0.167-neoforge.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.21.7,Fabric 0.18.4,fabric-api-0.129.0+1.21.7.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.21.7,Quilt 0.28.1,fabric-api-0.129.0+1.21.7.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.21.7,Forge 57.0.3,仅测试 Mod,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.21.7,NeoForge 21.7.25-beta,cloth-config-19.0.167-neoforge.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.21.6,Fabric 0.18.4,fabric-api-0.128.2+1.21.6.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.21.6,Quilt 0.28.1,fabric-api-0.128.2+1.21.6.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.21.6,Forge 56.0.9,仅测试 Mod,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.21.6,NeoForge 21.6.20-beta,cloth-config-19.0.167-neoforge.jar,已执行,画面异常,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.21.5,Fabric 0.16.14,fabric-api-0.128.2+1.21.5.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.21.5,Quilt 0.28.1,fabric-api-0.128.2+1.21.5.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.21.5,Forge 55.1.18,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706493
+1.21.5,NeoForge 21.5.101,cloth-config-18.0.145-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.21.4,Fabric 0.16.14,fabric-api-0.119.4+1.21.4.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.21.4,Quilt 0.28.1,fabric-api-0.119.4+1.21.4.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.21.4,Forge 54.1.22,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706622
+1.21.4,NeoForge 21.4.161,cloth-config-17.0.144-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.21.3,Fabric 0.16.14,fabric-api-0.114.1+1.21.3.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.21.3,Quilt 0.28.1,fabric-api-0.114.1+1.21.3.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.21.3,Forge 53.1.16,cloth-config-17.0.144-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706574
+1.21.3,NeoForge 21.3.100,cloth-config-16.0.143-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.21.2,Fabric 0.16.14,fabric-api-0.106.1+1.21.2.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.21.2,Quilt 0.28.1,fabric-api-0.106.1+1.21.2.jar,未确认,游戏进程退出,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.21.2,NeoForge 21.2.1-beta,cloth-config-16.0.143-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.21.1,Fabric 0.16.14,fabric-api-0.116.5+1.21.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.21.1,Quilt 0.28.1,fabric-api-0.116.5+1.21.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.21.1,Forge 52.1.20,cloth-config-15.0.166-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706655
+1.21.1,NeoForge 21.1.172,cloth-config-15.0.166-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.21,Fabric 0.16.14,fabric-api-0.102.0+1.21.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.21,Quilt 0.28.1,fabric-api-0.102.0+1.21.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.21,Forge 51.0.33,cloth-config-15.0.166-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706556
+1.21,NeoForge 21.0.167,cloth-config-15.0.166-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.20.6,Fabric 0.16.14,fabric-api-0.100.8+1.20.6.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.20.6,Quilt 0.28.1,fabric-api-0.100.8+1.20.6.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.20.6,Forge 50.2.14,cloth-config-14.0.139-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706512
+1.20.6,NeoForge 20.6.144,cloth-config-14.0.139-neoforge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.20.5,Fabric 0.16.14,fabric-api-0.97.8+1.20.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.20.5,Quilt 0.28.1,fabric-api-0.97.8+1.20.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.20.5,NeoForge 20.5.21-beta,cloth-config-14.0.139-neoforge.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.20.4,Fabric 0.16.14,fabric-api-0.97.3+1.20.4.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.20.4,Quilt 0.28.1,fabric-api-0.97.3+1.20.4.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.20.4,Forge 49.2.13,cloth-config-13.0.138-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706549
+1.20.4,NeoForge 20.4.253,cloth-config-13.0.138-neoforge.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.20.3,Fabric 0.16.14,fabric-api-0.91.1+1.20.3.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.20.3,Quilt 0.28.1,fabric-api-0.91.1+1.20.3.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.20.3,Forge 49.0.2,cloth-config-13.0.138-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706611
+1.20.3,NeoForge 20.3.8-beta,cloth-config-13.0.138-neoforge.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.20.2,Fabric 0.16.14,fabric-api-0.91.6+1.20.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.20.2,Quilt 0.28.1,fabric-api-0.91.6+1.20.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.20.2,Forge 48.1.0,cloth-config-12.0.137-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706594
+1.20.2,NeoForge 20.2.93,cloth-config-12.0.137-neoforge.jar,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.20.1,Fabric 0.16.14,fabric-api-0.92.13+1.20.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.20.1,Quilt 0.28.1,fabric-api-0.92.13+1.20.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.20.1,Forge 47.4.0,cloth-config-11.1.165-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706651
+1.20.1,NeoForge 47.1.106,仅测试 Mod,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.20,Fabric 0.16.14,fabric-api-0.83.0+1.20.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741679
+1.20,Quilt 0.28.1,fabric-api-0.83.0+1.20.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741679
+1.20,Forge 46.0.14,cloth-config-11.1.165-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706730
+1.19.4,Fabric 0.16.14,fabric-api-0.87.2+1.19.4.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
+1.19.4,Quilt 0.28.1,fabric-api-0.87.2+1.19.4.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
+1.19.4,Forge 45.4.0,cloth-config-10.1.135-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706487
+1.19.3,Fabric 0.16.14,fabric-api-0.76.1+1.19.3.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.19.3,Quilt 0.28.1,fabric-api-0.76.1+1.19.3.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.19.3,Forge 44.1.0,cloth-config-9.1.104-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706696
+1.19.2,Fabric 0.16.14,fabric-api-0.77.0+1.19.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.19.2,Quilt 0.28.1,fabric-api-0.77.0+1.19.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.19.2,Forge 43.4.0,cloth-config-8.3.164-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706946
+1.19.1,Fabric 0.16.14,fabric-api-0.58.5+1.19.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741679
+1.19.1,Quilt 0.28.1,fabric-api-0.58.5+1.19.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741679
+1.19.1,Forge 42.0.9,cloth-config-8.3.164-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706913
+1.19,Fabric 0.16.14,fabric-api-0.58.0+1.19.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
+1.19,Quilt 0.28.1,fabric-api-0.58.0+1.19.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
+1.19,Forge 41.1.0,cloth-config-8.3.164-forge.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142707001
+1.18.2,Fabric 0.16.14,fabric-api-0.77.0+1.18.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.18.2,Quilt 0.28.1,fabric-api-0.77.0+1.18.2.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.18.1,Fabric 0.16.14,fabric-api-0.46.6+1.18.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.18.1,Quilt 0.28.1,fabric-api-0.46.6+1.18.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.18,Fabric 0.16.14,fabric-api-0.44.0+1.18.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.18,Quilt 0.28.1,fabric-api-0.44.0+1.18.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.17.1,Fabric 0.16.14,fabric-api-0.46.1+1.17.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.17.1,Quilt 0.28.1,fabric-api-0.46.1+1.17.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.17,Fabric 0.16.14,fabric-api-0.36.0+1.17.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.17,Quilt 0.28.1,fabric-api-0.36.0+1.17.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.16.5,Fabric 0.16.14,fabric-api-0.42.0+1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.16.5,Quilt 0.28.1,fabric-api-0.42.0+1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.16.4,Fabric 0.16.14,fabric-api-0.29.3%2B1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.16.4,Quilt 0.28.1,fabric-api-0.29.3%2B1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.16.3,Fabric 0.16.14,fabric-api-0.25.0%2Bbuild.415-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.16.3,Quilt 0.28.1,fabric-api-0.25.0%2Bbuild.415-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.16.2,Fabric 0.16.14,fabric-api-0.20.1%2Bbuild.401-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.16.2,Quilt 0.28.1,fabric-api-0.20.1%2Bbuild.401-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.16.1,Fabric 0.16.14,fabric-api-0.18.0%2Bbuild.387-1.16.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.16.1,Quilt 0.28.1,fabric-api-0.18.0%2Bbuild.387-1.16.1.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.16,Fabric 0.16.14,fabric-api-0.13.1%2Bbuild.370-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.16,Quilt 0.28.1,fabric-api-0.13.1%2Bbuild.370-1.16.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.15.2,Fabric 0.16.14,fabric-api-0.28.5%2B1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.15.2,Quilt 0.28.1,fabric-api-0.28.5%2B1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.15.1,Fabric 0.16.14,fabric-api-0.4.27%2Bbuild.286-1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.15.1,Quilt 0.28.1,fabric-api-0.4.27%2Bbuild.286-1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.15,Fabric 0.16.14,fabric-api-0.4.24%2Bbuild.279-1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.15,Quilt 0.28.1,fabric-api-0.4.24%2Bbuild.279-1.15.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.14.4,Fabric 0.16.14,fabric-api-0.28.5%2B1.14.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.14.4,Quilt 0.28.1,fabric-api-0.28.5%2B1.14.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.14.3,Fabric 0.16.14,fabric-api-0.3.0%2Bbuild.198.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.14.2,Fabric 0.16.14,fabric-api-0.3.0%2Bbuild.185.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.14.1,Fabric 0.16.14,fabric-api-0.3.0-pre%2Bbuild.157a.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.14,Fabric 0.16.14,fabric-0.2.7%2Bbuild.127.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.13.2,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.12.2,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706893
+1.12.2,Forge 14.23.5.2860,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706771
+1.12.2,LiteLoader 1.12.2-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706975
+1.12.1,LiteLoader 1.12.1-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706889
+1.12,LiteLoader 1.12-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706907
+1.11.2,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.11.2,LiteLoader 1.11.2-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741742
+1.11,LiteLoader 1.11-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706744
+1.10.2,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.10.2,LiteLoader 1.10.2,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741668
+1.10,LiteLoader 1.10-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706781
+1.9.4,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.9.4,LiteLoader 1.9.4,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741658
+1.9,LiteLoader 1.9-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706865
+1.8.9,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.8.9,LiteLoader 1.8.9-SNAPSHOT,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741651
+1.8.8,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
+1.8.7,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50603237143/job/156142706912
+1.8.6,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741768
+1.8.5,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741695
+1.8.4,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741931
+1.8.3,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741706
+1.8.2,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741681
+1.8.1,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741704
+1.8,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.8,LiteLoader 1.8,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741523
+1.7.10,Legacy Fabric 0.16.14,legacy-fabric-api-1.13.5.jar,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741713
+1.7.9,Legacy Fabric 0.16.14,仅测试 Mod,未确认,启动中断弹窗,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741691
+1.7.8,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741684
+1.7.7,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741828
+1.7.6,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741743
+1.7.5,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741620
+1.7.4,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741679
+1.7.3,Legacy Fabric 0.16.14,仅测试 Mod,已执行,已到主菜单,https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/50438167775/job/155627741645
