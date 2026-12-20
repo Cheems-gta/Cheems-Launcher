@@ -6,7 +6,7 @@
 </style>
 <main>
 <header><small>CHEEMS LAUNCHER　/　39.10 + 39.11</small><h1>Mod 兼容性实测</h1>
-<p id="summary"></p><p>39.10 的游戏测试使用 Android 37 x86_64 模拟器。39.11 的对照数据来自 Java 导入检查。ARM64 手机、连续启动和长时间游玩仍待验证。</p></header>
+<p id="summary"></p><p>游戏测试使用 Android 37 x86_64 模拟器，按构建版本分别列出。冲突和导入对照使用 Java 测试。ARM64 手机、连续启动和长时间游玩仍待验证。</p></header>
 <nav></nav>
 <p id="note"></p>
 <div class="tools"><input type="search" placeholder="输入版本、加载器或 Mod 名称" aria-label="筛选"><select aria-label="筛选结果"></select><span id="count" aria-live="polite"></span></div>
@@ -16,13 +16,13 @@
 </main>
 <script>
 const tabs=DATA_HERE;
-const notes=['覆盖 74 个游戏版本的 160 个默认加载器组合。测试 Mod 在初始化时写入实例标记。同装文件会列出公开 Mod 名称，但标记只证明测试 Mod 执行了。主菜单另看截图。','通过的六组均有玩家加入和存档写入记录。工业时代 2 单独安装时初始化失败。对照组只验证空 Forge。','先导入一个版本，再尝试另一个版本，检查当前实例是否拒绝重复 ID，并逐字节比对原文件。只覆盖有多个可选文件的项目。','618 个目录选项涉及 302 份不同 JAR。单文件通过包含导入、停用、重新启用与删除。加前置一栏检查与 Fabric API 同批导入。39.10 和 39.11 结果相同。','这些版本在 Cheems 39.10 没有可选择的 Mod 加载器，只检查了界面。上游社区可能另有实现。'];
+const notes=['39.10 覆盖 74 个游戏版本的 160 个默认加载器组合。测试 Mod 在初始化时写入实例标记。同装文件会列出公开 Mod 名称，但标记只证明测试 Mod 执行了。主菜单另看截图。','标为进世界并保存的组合均有玩家加入和存档写入记录。39.10 的工业时代 2 单独安装时初始化失败。对照组只验证空 Forge。','先导入一个版本，再尝试另一个版本，检查当前实例是否拒绝重复 ID，并逐字节比对原文件。只覆盖有多个可选文件的项目。','618 个目录选项涉及 302 份不同 JAR。单文件通过包含导入、停用、重新启用与删除。加前置一栏检查与 Fabric API 同批导入。39.10 和 39.11 结果相同。','这些版本在 Cheems 39.10 没有可选择的 Mod 加载器，只检查了界面。上游社区可能另有实现。'];
 let active=0;
 const get=s=>document.querySelector(s),nav=get('nav'),search=get('input'),filter=get('select'),body=get('tbody');
 const list=tabs[0][2];
 get('#summary').textContent='39.10　'+list.filter(r=>r[3]==='已执行').length+' 组执行初始化　·　'+list.filter(r=>r[4]==='已到主菜单').length+' 组到主菜单　｜　39.11　320 组重复版本拦截';
 function draw(){
- let [_,cols,rows]=tabs[active],i=[4,3,5,4,1][active];
+ let [_,cols,rows]=tabs[active],i=[4,4,5,4,1][active];
  const term=search.value.trim().toLowerCase();
  let data=rows.filter(r=>(!filter.value||r[i]===filter.value)&&r.some(s=>!s.startsWith('https:')&&s.toLowerCase().includes(term)));
  get('#count').textContent=data.length+' / '+rows.length+' 条';
@@ -30,7 +30,7 @@ function draw(){
  for(const row of data){const tr=body.insertRow();for(const s of row){let cell=tr.insertCell();if(s.startsWith('https://github.com/')){let a=document.createElement('a');a.href=s;a.textContent='记录';cell.append(a)}else{cell.textContent=s;cell.className=['已到主菜单','拦截','进世界并保存','已执行','通过'].includes(s)?'yes':/异常|退出|中断|允许混装|缺少|未确认|待复测/.test(s)?'no':''}}}
  get('.table').scrollTo(0,0)
 }
-function choose(j){active=j;search.value='';get('#note').textContent=notes[j];let [_,cols,rows]=tabs[j],i=[4,3,5,4,1][j];
+function choose(j){active=j;search.value='';get('#note').textContent=notes[j];let [_,cols,rows]=tabs[j],i=[4,4,5,4,1][j];
  [...nav.children].forEach((b,k)=>b.classList.toggle('on',k===j));
  const tr=document.createElement('tr');get('thead').replaceChildren(tr);for(let c of cols){let el=document.createElement('th');el.textContent=c;tr.append(el)}
  filter.replaceChildren(new Option('全部'+cols[i],''));for(let s of new Set(rows.map(r=>r[i])))filter.add(new Option(s,s));draw()}

@@ -50,6 +50,15 @@ world=[
  ['1.12.2','Forge 14.23.5.2860','工业时代 2 实验版 2.8.222','初始化异常 · EnumHelper',url(50438233654,155627953200)],
  ['1.12.2','Forge 14.23.5.2860','对照组，无 Mod','加载器完成加载',url(50438233654,155627952878)]]
 write('39.10-Mod-worlds',['游戏','加载器','模组','实测','证据'],world)
+world=[[ "39.10",*row ] for row in world]
+if (base/'world11.json').exists():
+    results=json.loads((base/'world11.json').read_text())
+    update=[]
+    for i,mode in enumerate(['forge19','forge','neo','fabric','pickforge','pickmodneo']):
+        ident,verdict=results[mode]
+        update.append(["39.11",*world[i][1:4],verdict,url(50604502149,ident)])
+    write('39.11-Mod-worlds',['构建','游戏','加载器','模组','实测','证据'],update)
+    world=update+world
 matrix=[]
 seen={}
 for run,name in zip(runs,['matrix','retest']):
@@ -79,6 +88,6 @@ for k in keys:
 assert len(seen)==len(keys) and set(seen)==set(keys)
 write('39.10-Mod-runtime',['游戏','加载器','同装文件','测试 Mod 初始化','画面或中断点','证据'],matrix)
 print(len(seen),len(no_loader),collections.Counter(r[-2] for r in matrix),collections.Counter(r[-3] for r in matrix))
-tabs=[['加载测试',['版本','加载器','同装文件','测试 Mod','结果','证据'],matrix],['进世界',['版本','加载器','模组','结果','证据'],world],['版本冲突',['版本','加载器','模组','原文件','再导入','39.10','39.11','原文件'],pairs],['导入检查',['版本','加载器','模组','文件','单文件','加前置'],[r[:-1] for r in files]],['无加载器',['版本','类型','原因'],no_loader]]
+tabs=[['加载测试',['版本','加载器','同装文件','测试 Mod','结果','证据'],matrix],['进世界',['构建','版本','加载器','模组','结果','证据'],world],['版本冲突',['版本','加载器','模组','原文件','再导入','39.10','39.11','原文件'],pairs],['导入检查',['版本','加载器','模组','文件','单文件','加前置'],[r[:-1] for r in files]],['无加载器',['版本','类型','原因'],no_loader]]
 html=Path('reports/view.html').read_text().replace('DATA_HERE',json.dumps(tabs,ensure_ascii=False).replace('<','\\u003c'))
 (out/'Cheems-Mod.html').write_text(html)
