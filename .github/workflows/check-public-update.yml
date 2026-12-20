@@ -1,7 +1,7 @@
 name: Cheems public upgrade check
 on:
   push:
-    branches: [autonomy-device]
+    branches: [autonomy-device, cheems-mod-3910]
     paths: ['.github/workflows/check-public-update.yml', 'host/update-ui.py','host/update-ui.sh', 'host/error-ui.py']
 permissions:
   actions: read
@@ -9,6 +9,12 @@ permissions:
 jobs:
   public:
     if: contains(github.event.head_commit.message, '[public-update]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {previous: '39.10', code: 1414, digest: '157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3'}
+          - {previous: '39.13', code: 1417, digest: '9b17801ea02d0a7a6dfefe086de9df367b1e21ebc9e694d6f3370c8187544fcc'}
     runs-on: ubuntu-latest
     timeout-minutes: 32
     steps:
@@ -17,8 +23,8 @@ jobs:
           persist-credentials: false
       - name: Check the previous public release before installing
         run: |
-          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.8/Cheems-Launcher-cheems.39.8.apk' -o previous.apk
-          echo "97b61023016efe51cb33a707289ab3c6542c4eba932e438d011dbd4d6818a0e0  previous.apk" | sha256sum -c -
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-${{ matrix.previous }}/Cheems-Launcher-cheems.${{ matrix.previous }}.apk' -o previous.apk
+          echo "${{ matrix.digest }}  previous.apk" | sha256sum -c -
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -28,10 +34,10 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disk-size: 12288M
-          script: OFFLINE_START=${{ contains(github.event.head_commit.message, '[offline-start]') && '1' || '0' }} bash host/update-ui.sh
+          script: PREVIOUS_CODE=${{ matrix.code }} OFFLINE_START=${{ contains(github.event.head_commit.message, '[offline-start]') && '1' || '0' }} bash host/update-ui.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: update-display
+          name: update-display-${{ matrix.previous }}
           path: evidence/
           if-no-files-found: ignore

@@ -13,7 +13,7 @@ adb shell wm size 1280x720
 adb shell wm density 160
 mkdir -p evidence
 adb install previous.apk
-adb shell dumpsys package "$pkg" | grep -F 'versionCode=1412'
+adb shell dumpsys package "$pkg" | grep -F "versionCode=$PREVIOUS_CODE "
 base=/data/user/0/$pkg
 uid=$(adb shell stat -c %u "$base" | tr -d '\r')
 for item in saves/Example/level.dat mods/example.jar shaderpacks/example.zip options.txt; do
@@ -28,4 +28,5 @@ for item in saves/Example/level.dat mods/example.jar shaderpacks/example.zip opt
 done
 test "$uid" = "$(adb shell stat -c %u "$base" | tr -d '\r')"
 echo 'Verified private world, Mod, shader and options fixture retention after in-app update'
-MODE=history python3 host/error-ui.py
+adb shell "test ! -f '$base/cache/cheems-updates/update.apk'"
+echo 'Verified cached installer is absent after latest-version check'
