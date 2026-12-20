@@ -12,22 +12,22 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        mode: ["pickforge12", "ic2"]
+        mode: ["neo","forge","forge19","pickmodneo","pickforge","fabric"]
     env:
       MODE: ${{ matrix.mode == 'ic2' && 'pickforge12' || matrix.mode }}
       IC2_TEST: ${{ matrix.mode == 'ic2' }}
       LOADER_WORLDS: ${{ contains(github.event.head_commit.message, '[loader-worlds]') }}
-      BUILD_RUN: ${{ contains(github.event.head_commit.message, '[sdl40]') && '50081202415' || '50434528452' }}
-      TEST_APK: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'Cheems-sdl-test-only' || 'Cheems-Launcher-cheems.39.10' }}
     runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'f005a0bda8180a59ba366fbfef794f2ac536fde2' || 'ce5d4056c170fa357cf5bdd452907e6499da09aa' }}
+          ref: e4a4e90d8f7c006fba262dcb10f121dbf25f41ee
           path: app
-          sparse-checkout: cheems_ui
+          sparse-checkout: |
+            cheems_ui
+            audit/signing
           persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
@@ -81,9 +81,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk=Cheems-Launcher-cheems.39.10.apk
-          curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.10/$apk" -o "$apk"
-          echo "157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3  $apk" | sha256sum -c -
+          apk=Cheems-Launcher-cheems.39.11.apk
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17357003069/zip" > checked.zip
+          echo "6e440aebc488a016bf61ab061610254181fffaa689d02edecdf8e936a453f880  checked.zip" | sha256sum -c -
+          unzip -q checked.zip "$apk" -d build
+          python3 app/audit/signing/prepare.py apply "build/$apk" "$apk" app/audit/signing/39.11.json
+          echo "5e601d91dcb5a6310896a87259a0898cf6c621db8186ab4510188ff3a9a4c0a7  $apk" | sha256sum -c -
       - if: matrix.mode == 'arm'
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -122,6 +125,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems3910-${{ matrix.mode }}
+          name: cheems3911-${{ matrix.mode }}
           path: evidence/
           if-no-files-found: ignore
