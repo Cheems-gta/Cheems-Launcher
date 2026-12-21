@@ -54,7 +54,7 @@ with concurrent.futures.ThreadPoolExecutor(6) as pool:
         if d['mainClass']!='net.minecraft.client.main.Main' or d.get('assets') in ('legacy','pre-1.6') or not all(arg in args for arg in ('--gameDir','${auth_uuid}','${auth_access_token}')):
             continue
         if java==25:
-            if 'org.lwjgl:lwjgl:3.4.1' not in libs or 'org.lwjgl:lwjgl-glfw:3.4.1' not in libs or any('lwjgl-vulkan' in n for n in libs):continue
+            if not name.startswith('26') or not any(re.fullmatch(r'org.lwjgl:lwjgl-(glfw|sdl):(3[.]3[.]3|3[.]4[.][123](-mojang)?)',n) for n in libs):continue
             kind='java25'
         elif any(n.startswith('org.lwjgl.lwjgl:lwjgl:') for n in libs):
             kind='lwjgl2'

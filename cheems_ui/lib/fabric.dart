@@ -258,12 +258,12 @@ List<Library> loaderLibraries(String game, String loader) {
   if (!loadersFor(game).containsKey(loader) || !loaders.containsKey(loader)) {
     throw const LaunchPlanFailure('不支持此版本与加载器组合');
   }
-  if (unobfuscatedFabric.contains(game)) return newFabricLibraries;
+  if (java25Games.contains(game)) return newFabricLibraries;
   if (snapshotMappings.containsKey(game)) return [...newFabricLibraries,intermediary[game]!];
   return [
     if (loader == 'quilt') ...[...quiltLibraries, hashed[game]!]
     else if(modernFabric(game)) ...currentFabricLibraries else ...fabricLibraries,
-    if (!unobfuscatedFabric.contains(game)) intermediary[game]!,
+    if (!java25Games.contains(game)) intermediary[game]!,
   ];
 }
 
@@ -287,7 +287,7 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
   return [
     for (final f in files) (f[0] as String, f[1] as int, f[2] as String),
     if (loader == 'quilt') hashed[game]!,
-    if (!unobfuscatedFabric.contains(game)) intermediary[game]!,
+    if (!java25Games.contains(game)) intermediary[game]!,
   ];
 }
 

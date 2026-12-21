@@ -6,6 +6,8 @@ from urllib.parse import unquote
 
 ui=Path('cheems_ui')
 pins=set(re.findall(r"^  '([^']+)'", (ui/'lib/snapshot_fabric.dart').read_text(), re.M))
+pins.update(re.findall(r"'(26[^']+)'",re.search(r'const java25Profiles = <String>\{([^}]+)',(ui/'lib/snapshot_pins.dart').read_text())[1]))
+pins.difference_update(re.findall(r"GameVersion\('([^']+)', *'release'",(ui/'lib/catalog.dart').read_text()))
 project='P7dR8mSH'
 url='https://api.modrinth.com/v2/project/'+project+'/version'
 versions=json.loads(Path(sys.argv[1]).read_bytes() if len(sys.argv)>1 else

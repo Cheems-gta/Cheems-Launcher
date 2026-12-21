@@ -16,6 +16,9 @@ with ZipFile(argv[1]) as apk:
                 assert name in runtime.namelist(), name
         with ZipFile(BytesIO(apk.read(f"assets/runtime/{abi}-25.zip"))) as runtime:
             assert runtime.read("graphics/libc++_shared.so")[:4] == b"\x7fELF"
+            for library in ("libSDL3.so", "libcheemslwjgl.so", "libshaderc.so", "libspirv-cross-c-shared.so"):
+                assert runtime.read("graphics/" + library)[:4] == b"\x7fELF"
+            assert b"Java_org_lwjgl_system_MemoryUtil_ngetPageSize" in runtime.read("graphics/libcheemslwjgl.so")
             assert b'JAVA_VERSION="25' in runtime.read("jre/release")
             assert 'graphics/liblwjgl.so' in runtime.namelist()
     assert "assets/flutter_assets/assets/scenery/meadow.webp" in paths
@@ -42,7 +45,7 @@ with ZipFile(argv[1]) as apk:
     assert set(json.loads(apk.read(prefix+'loader-builds.json'))) == {'fabric','quilt'}
     components = json.loads(apk.read(prefix+'components.json'))
     shaders = json.loads(apk.read(prefix+'shaders.json'))
-    assert len(components) == 132 and len(shaders) == 80
+    assert len(components) == 136 and len(shaders) == 84
     assert set(shaders) <= set(components)
     assert "Legacy Fabric API" in components["1.12.2-legacyfabric"]
     assert {"1.16.5-fabric","1.18.2-quilt","26.1.2-fabric"} <= set(shaders)

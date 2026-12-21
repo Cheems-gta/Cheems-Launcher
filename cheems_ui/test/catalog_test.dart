@@ -9,7 +9,7 @@ import 'package:cheems_launcher/main.dart' show VersionList;
 import 'package:flutter/material.dart';
 void main() {
   test('catalogue includes historical and special versions without invented loaders', () {
-    expect(byVersionId.length, 933);
+    expect(byVersionId.length, 936);
     expect(allVersions.where((v)=>groupOf(v)==ReleaseGroup.alpha),hasLength(35));
     expect(allVersions.where((v)=>groupOf(v)==ReleaseGroup.beta),hasLength(26));
     for (final id in aprilGames.keys) {
@@ -99,7 +99,7 @@ void main() {
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
-    expect(recipes.length,80);
+    expect(recipes.length,84);
     for(final entry in recipes.entries){
       final parts=(entry.key as String).split('-');
       expect(loadersFor(parts.first),contains(parts.last));
@@ -116,14 +116,14 @@ void main() {
     }
   });
   test('all advertised mappings have verified library pins', () {
-    expect(standaloneVersions.length,874);
-    expect(cachedVersions.map((v)=>v.id).toSet().length,104);
+    expect(standaloneVersions.length,936);
+    expect(cachedVersions.map((v)=>v.id).toSet().length,105);
     expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader']);
     expect(loadersFor('1.13.2').keys,['legacyfabric']);
     expect(loadersFor('1.14.3').keys,['fabric']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt']);
     expect(runtimeGap('1.0'),isNull);
-    expect(runtimeGap('26.3'),isNotNull);
+    expect(runtimeGap('26.3'),isNull);
     expect(runtimeGap('26.1'),isNull);
     for (final v in cachedVersions) {
       expect(v.url,contains(v.sha1));
@@ -146,8 +146,8 @@ void main() {
   });
   test('sort all game versions newest first without demoting preview graphics', () {
     final list = displayedReleases(cachedVersions, '');
-    expect(list.first.id,'26.4');
-    expect(list.length,104);
+    expect(list.first.id,'26.4.1');
+    expect(list.length,105);
     final ids = list.map((v) => v.id).toList();
     expect(ids.sublist(ids.indexOf('1.21.11'), ids.indexOf('1.21.1')+1),
         [for(int i=11;i>=1;i--) '1.21.$i']);
@@ -171,8 +171,8 @@ void main() {
       versions:cachedVersions,installed:const <String>{},onlyLocal:false,
       onDetails:(_){},onPick:(_){},onToggle:(_){},
     ))));
-    expect(find.text('游戏下载 (104)'),findsOneWidget);
-    expect(find.widgetWithText(ListTile,'26.4'),findsOneWidget);
+    expect(find.text('游戏下载 (105)'),findsOneWidget);
+    expect(find.widgetWithText(ListTile,'26.4.1'),findsOneWidget);
     expect(find.textContaining('仅下载'), findsWidgets);
     await t.enterText(find.byType(TextField),'1.20.1');
     await t.pumpAndSettle();

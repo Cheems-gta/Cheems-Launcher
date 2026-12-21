@@ -81,7 +81,7 @@ GLFWbool cheemsGlfwContext(_GLFWwindow *window, const _GLFWctxconfig *ctxconfig)
 #include <string.h>
 
 /* Android writes touch events. Only the GLFW polling thread invokes the game's callbacks. */
-typedef struct { int kind, code; float x, y; } TouchEvent;
+typedef CheemsEvent TouchEvent;
 static pthread_mutex_t input_lock = PTHREAD_MUTEX_INITIALIZER;
 static TouchEvent input[256];
 static int pending_count;
@@ -125,6 +125,17 @@ JNIEXPORT void JNICALL Java_win_cheems_independent_GameControls_send(
     pthread_mutex_unlock(&input_lock);
 }
 
+GLFWAPI int cheemsTakeInput(CheemsEvent *events, int grabbed) {
+    pthread_mutex_lock(&input_lock);
+    frame_size = ((jlong)android_surface.width << 32) | (unsigned int)android_surface.height;
+    cursor_grabbed = grabbed;
+    int count = pending_count;
+    memcpy(events, input, sizeof(TouchEvent) * count);
+    pending_count = 0;
+    pthread_mutex_unlock(&input_lock);
+    return count;
+}
+
 static void point_at(double x, double y) {
     _glfwSetCursorPosNull(game_window, x, y);
     _glfwInputCursorPos(game_window, x, y);
@@ -139,13 +150,7 @@ void cheemsGlfwPollInput(void) {
         _glfwInputFramebufferSize(game_window, android_surface.width, android_surface.height);
     }
     TouchEvent events[256];
-    pthread_mutex_lock(&input_lock);
-    frame_size = ((jlong)android_surface.width << 32) | (unsigned int)android_surface.height;
-    cursor_grabbed = game_window && game_window->cursorMode == GLFW_CURSOR_DISABLED;
-    int count = pending_count;
-    memcpy(events, input, sizeof(TouchEvent) * count);
-    pending_count = 0;
-    pthread_mutex_unlock(&input_lock);
+    int count = cheemsTakeInput(events, game_window && game_window->cursorMode == GLFW_CURSOR_DISABLED);
 
     for (int i = 0; i < count && game_window; i++) {
         TouchEvent e = events[i];

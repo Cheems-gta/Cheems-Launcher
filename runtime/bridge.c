@@ -185,6 +185,19 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
     return 0;
 }
 
+#include "series26.h"
+// Resolve the same video driver for vanilla and modded instances.
+static bool matches_id(const char *path, const char *const ids[]) {
+    const char *base = strrchr(path, '/');
+    if (!base) return false;
+    base++;
+    for (; *ids; ++ids) {
+        size_t size = strlen(*ids);
+        if (!strncmp(base, *ids, size) && (!base[size] || !strcmp(base + size,"-fabric"))) return true;
+    }
+    return false;
+}
+
 static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpath,
                     jobjectArray arguments, const char *game_log, const char *working_directory, bool entry_check,
                     const GameStartup *startup) {
@@ -247,7 +260,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         if (game_option == NULL) return -33;
         snprintf(game_option, bytes, "%s%s", prefix, game_classpath);
     }
-    JavaVMOption options[32] = {
+    JavaVMOption options[48] = {
         {user_home, NULL}, {java_tmp, NULL}, {home, NULL}, {game_option ? game_option : probe_classpath, NULL},
         {library_path, NULL}, {gl_library, NULL}, {glfw_library, NULL}, {jna_path, NULL},
         {audio_path, NULL}, {"-Djava.awt.headless=true", NULL},
@@ -275,11 +288,29 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         options[option_count++].optionString = libraries;
         #include "forge-options.h"
     }
+    char lwjgl_name[PATH_MAX + 64], fabric_version[256];
+    bool sdl = matches_id(working, sdl_ids);
+    if (sdl || matches_id(working, glfw_vulkan_ids))
+        options[option_count++].optionString = "-Dorg.lwjgl.vulkan.libname=libvulkan.so.1";
+    if (sdl) {
+        snprintf(lwjgl_name,sizeof(lwjgl_name),"-Dorg.lwjgl.libname=%s/graphics/libcheemslwjgl.so",root);
+        options[option_count++].optionString = lwjgl_name;
+    }
+    // Ornithe's Fabric metadata explicitly requests the historical game ID.
+    const char *instance = strrchr(working, '/');
+    if (startup->loader == 1 && instance) {
+        instance++;
+        size_t len = strlen(instance);
+        if (len > 8 && len < 129 && !strcmp(instance+len-8,"-ornithe")) {
+            snprintf(fabric_version, sizeof(fabric_version), "-Dfabric.gameVersion=%.*s", (int)len-8, instance);
+            options[option_count++].optionString = fabric_version;
+        }
+    }
     // The modern rendering pipeline streams uniform data. Use the LWJGL
     // fallback instead of exposing persistent mappings through GLES.
     if (startup->modern && !startup->mesa) {
         options[option_count++].optionString =
-            "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access";
+            "-Dorg.lwjgl.opengl.extensionFilter=GL_ARB_buffer_storage,GL_ARB_direct_state_access,GL_ARB_vertex_attrib_binding";
     }
     if (startup->loader == 2) {
         options[option_count++].optionString = "-XX:+UnlockDiagnosticVMOptions";
@@ -405,14 +436,29 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 startup.width = target.width;
                 startup.height = target.height;
                 attach(&target);
+                typedef int (*ReadInput)(CheemsEvent *, int);
+                typedef void (*AttachSDL)(const CheemsGlfwSurface *, ReadInput);
+                AttachSDL attach_sdl = NULL;
+                bool sdl = working_directory && matches_id(working_directory, sdl_ids);
+                if (sdl) {
+                    char library[1024];
+                    snprintf(library,sizeof(library),"%s/graphics/libSDL3.so",root);
+                    setenv("SDL_VIDEO_DRIVER", "cheems", 1);
+                    void *handle = dlopen(library,RTLD_NOW|RTLD_LOCAL);
+                    ReadInput input = (ReadInput)dlsym(glfw,"cheemsTakeInput");
+                    if (handle && input) attach_sdl = (AttachSDL)dlsym(handle,"cheemsAttachSDL");
+                    if (attach_sdl) attach_sdl(&target,input);
+                }
                 atomic_store(&presented, 0);
                 // Window initialization briefly made the context current on this
                 // thread. A loader may create GLFW on another render thread.
-                if (startup.loader > 0 && !bind_surface(&window, false)) {
+                if (sdl && !attach_sdl) { result = -41; }
+                else if (startup.loader > 0 && !bind_surface(&window, false)) {
                     result = -40;
                 } else {
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
                 }
+                if (attach_sdl) attach_sdl(NULL,NULL);
                 attach(NULL);
             }
             if (glfw != NULL) dlclose(glfw);

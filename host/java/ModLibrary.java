@@ -25,12 +25,13 @@ final class ModLibrary {
         if (!supportsGame(game) || loader == null) return -1;
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
-        if (loader.equals("fabric") && (SnapshotFabric.supports(game) || game.equals("26.1") || game.equals("26.1.1") || game.equals("26.1.2"))) return 1;
+        if (loader.equals("fabric") && (SnapshotFabric.supports(game) || GameProfiles.profile(game).equals("java25"))) return 1;
         if (revision.isEmpty() && loader.equals("forge") && game.equals("1.12.2")) return 159;
         if (loader.equals("liteloader")) return switch (game) {
             case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
             default -> -1;
         };
+        if (loader.equals("ornithe") && OrnithePins.supports(game)) return 1;
         if (loader.equals("ornithe")) return switch (game) {
             case "1.13", "1.13.1", "1.11.1", "1.10.1", "1.9.1", "1.9.2", "1.9.3" -> 1;
             default -> -1;

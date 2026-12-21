@@ -16,6 +16,11 @@ public class ModLibraryCheck {
         }
         assert ModLibrary.entry("b1.7.3","fabric")==-1;
         assert ModLibrary.entry("24w14fake","fabric")==-1;
+        for(String id : List.of("26.2","26.3","26.4","26.4.1","26.3-snapshot-4")) {
+            assert ModLibrary.entry(id,"fabric")==1;
+            assert ModLibrary.entry(id,"forge")==-1;
+        }
+        for(String id : List.of("1.6.4","1.7.2")) assert ModLibrary.entry(id,"ornithe")==1;
         Path root = Files.createTempDirectory("cheems-mod-check");
         Path cache = Files.createDirectories(root.resolve("mod-cache"));
         Path source = cache.resolve("Test.jar");

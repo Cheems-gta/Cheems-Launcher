@@ -1,7 +1,7 @@
 name: Cheems version picker coverage
 on:
   push:
-    branches: [runtime-autonomy, cheems-39-18-catalog]
+    branches: [runtime-autonomy, cheems-39-19-loaders]
     paths: ['audit/version_matrix_test.dart', '.github/workflows/version-matrix.yml']
   workflow_dispatch:
 permissions:

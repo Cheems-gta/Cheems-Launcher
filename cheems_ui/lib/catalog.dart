@@ -62,6 +62,7 @@ const baselineVersions = [
 // Mojang release manifests, pinned by SHA-1. Catalogue presence is not a runtime guarantee.
 const cachedVersions = [
   ...baselineVersions,
+  GameVersion('26.4.1', 'release', '2026-12-17T14:36:40+00:00', url: 'https://piston-meta.mojang.com/v1/packages/2e78ccd27d8b41f8450ba452a9d47689ee544578/26.4.1.json', sha1: '2e78ccd27d8b41f8450ba452a9d47689ee544578'),
   GameVersion('26.4', 'release', '2026-12-08T09:55:40+00:00',
     url: 'https://piston-meta.mojang.com/v1/packages/faa9deba72f57f642c728de085bfbc83f7cbf159/26.4.json', sha1: 'faa9deba72f57f642c728de085bfbc83f7cbf159'),
   GameVersion('26.3', 'release', '2026-09-15T11:23:02+00:00',
@@ -260,8 +261,6 @@ final standaloneVersions = Set<String>.unmodifiable([
 
 String? runtimeGap(String game) {
   if (standaloneVersions.contains(game)) return null;
-  if (game == '26.3' || game == '26.4') return '尚缺 SDL 窗口与图形适配';
-  if (game == '26.2') return '尚缺新版图形组件';
   if (game.startsWith('26.')) return '新版图形接口待适配';
   return '早期资源和启动参数待适配';
 }
@@ -310,10 +309,10 @@ const liteVersions = {
 };
 Map<String,String> loadersFor(String game) =>
     !standaloneVersions.contains(game) ? {} :
-    unobfuscatedFabric.contains(game) || snapshotMappings.containsKey(game)
+    java25Games.contains(game) || snapshotMappings.containsKey(game)
         ? {'fabric':'Fabric 0.20.1'} :
-    byVersionId[game]?.kind != 'release' || java25Games.contains(game) ? {} :
     ornitheMappings.containsKey(game) ? {'ornithe':'Ornithe 0.16.14'} :
+    byVersionId[game]?.kind != 'release' ? {} :
     (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
       if (legacyMappings.containsKey(game)) 'legacyfabric':'Legacy Fabric 0.16.14',
       if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',
@@ -380,7 +379,7 @@ Future<Catalog> fetchCatalog() async {
 List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
-  if (unobfuscatedFabric.contains(game) || snapshotMappings.containsKey(game)) return const ['0.20.1','0.20.0','0.19.5'];
+  if (java25Games.contains(game) || snapshotMappings.containsKey(game)) return const ['0.20.1','0.20.0','0.19.5'];
   if (loader=='legacyfabric' || loader=='ornithe') return const ['0.16.14','0.18.4'];
   return [
     base.split(' ').last,

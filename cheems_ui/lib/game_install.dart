@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'series26.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -104,7 +105,9 @@ class AndroidGamePlan {
         throw FormatException('Missing portable artifact: $name');
       }
       final key = name.split(':').take(2).join(':');
-      final portable = compatibilityGames.contains(json['id'])
+      final portable = early26.contains(json['id']) && key.startsWith('org.lwjgl:')
+          ? early26Libraries[key] ?? artifact
+          : compatibilityGames.contains(json['id'])
           ? compatibilityLibraries[key == 'net.java.dev.jna:platform' ? 'net.java.dev.jna:jna-platform' : key] ?? artifact
           : artifact;
       final path = 'libraries/${portable['path'] as String}';

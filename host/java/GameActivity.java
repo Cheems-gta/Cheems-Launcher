@@ -246,6 +246,7 @@ public final class GameActivity extends Activity {
                 finishNormally();
             } else {
                 String detail = switch (outcome) {
+                    case -41 -> "SDL 窗口组件初始化失败";
                     case -40 -> "无法将图形窗口交给游戏渲染线程";
                     case -16 -> "Java 客户端启动异常，请检查加载器与模组版本";
                     case -39 -> "旧版字体组件加载失败，请检查运行包";

@@ -312,7 +312,7 @@ public final class CheemsActivity extends FlutterActivity {
         }
         String cp = String.join(":", jars);
         if (early) {
-            if ("trial".equals(call.argument("mode")) || entry != 0)
+            if ("trial".equals(call.argument("mode")) || (entry != 0 && !(profile.equals("historicalMain") && loader.equals("ornithe") && entry == 1)))
                 throw new LaunchFailure("远古版本不支持当前启动方式");
             arguments = new java.util.ArrayList<>(arguments);
             // Old clients predate the current account protocol. No credentials
@@ -365,13 +365,13 @@ public final class CheemsActivity extends FlutterActivity {
             case "wrapper" -> -1;
             case "classic" -> -2;
             case "ruby" -> -3;
-            case "historicalMain" -> -4;
+            case "historicalMain" -> entry == 1 ? 1 : -4;
             default -> entry;
         });
         // Vulkan is optional. The existing compatibility setting always selects MobileGlues.
         File[] shaderEngines = new File(instance,"mods").listFiles(f ->
                 f.getName().matches("(?i)(iris|oculus|sodium|embeddium|rubidium|optifine)[-_].*[.]jar"));
-        boolean preferMesa = version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
+        boolean preferMesa = (major == 25 && version.startsWith("26.") && !version.startsWith("26.1")) || version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
         extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
                 getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
         extras.putBoolean("fixedFunction", early || profile.equals("fixed") || profile.equals("lwjgl2"));

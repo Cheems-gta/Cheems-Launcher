@@ -1,4 +1,5 @@
 import 'package:cheems_launcher/snapshot_fabric.dart';
+import 'package:cheems_launcher/ornithe_pins.dart';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/component_icon.dart';
 import 'package:cheems_launcher/component_picker.dart';
@@ -48,7 +49,7 @@ void main() {
   testWidgets('release without a loader keeps three tabs and no invented engine', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
-    await page.open(t,byVersionId['1.7.2']!);
+    await page.open(t,byVersionId['1.5.2']!);
     await page.tap(t,'Mod');
     expect(find.text('浏览 Mod'),findsOneWidget);
     await page.tap(t,'光影');
@@ -254,8 +255,19 @@ void main() {
       expect(plan.jars.length, bundled ? 2 : 3, reason: id);
     }
     expect(c.plan('1.12.2','legacyfabric').mods,contains('Legacy Fabric API'));
-    expect(loadersFor('26.2'),isEmpty);
-    expect(loadersFor('1.7.2'),isEmpty);
+    expect(java25Games,hasLength(78));
+    for (final id in java25Games) {
+      expect(loadersFor(id).keys,['fabric']);
+      expect(loaderLibraries(id,'fabric').any((f)=>f.$1.contains('intermediary')),isFalse);
+      if (byVersionId[id]!.kind=='release') {
+        final profile=c.plan(id,'fabric');
+        expect(profile.engineFiles.map(componentFile),contains(startsWith('iris-')));
+        expect(profile.engineFiles.map(componentFile),contains(startsWith('sodium-')));
+        expect(profile.packs,contains('BSL'));
+      }
+    }
+    expect(extraOrnithe,hasLength(319));
+    expect(loadersFor('1.7.2').keys,['ornithe']);
   });
 
   testWidgets('OptiFine offers the publisher page and local import without fetching a JAR', (t) async {
@@ -311,7 +323,8 @@ void main() {
     var count=0;
     for(final v in allVersions.where((v)=>v.kind!='release')) {
       final id=v.id;
-      final matched=pins.contains(id);
+      final matched=pins.contains(id)||java25Games.contains(id);
+      if(extraOrnithe.containsKey(id)) {expect(loadersFor(id).keys,['ornithe']);continue;}
       expect(loadersFor(id).keys,matched?['fabric']:<String>[],reason:id);
       final plan=data.plan(id,'fabric');
       if (plan.options.containsKey(fabricApi)) {
@@ -326,9 +339,9 @@ void main() {
       final files=loaderLibraries(id,'fabric');
       expect(files.any((f)=>f.$1.endsWith('fabric-loader-0.20.1.jar')),isTrue);
       expect(files.where((f)=>f.$1.contains('intermediary')).map((f)=>f.$1),
-        snapshotUnobfuscated.contains(id)?<String>[]:['net/fabricmc/intermediary/$id/intermediary-$id.jar']);
+        java25Games.contains(id)?<String>[]:['net/fabricmc/intermediary/$id/intermediary-$id.jar']);
     }
-    expect(count,297);
+    expect(count,351);
     expect(loadersFor('24w14fake'),isEmpty);
   });
 
