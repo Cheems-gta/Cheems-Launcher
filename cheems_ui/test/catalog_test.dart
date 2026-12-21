@@ -173,7 +173,8 @@ void main() {
     ))));
     expect(find.text('游戏下载 (105)'),findsOneWidget);
     expect(find.widgetWithText(ListTile,'26.4.1'),findsOneWidget);
-    expect(find.textContaining('仅下载'), findsWidgets);
+    expect(find.textContaining('仅下载'), findsNothing);
+    expect(find.textContaining('Fabric'),findsWidgets);
     await t.enterText(find.byType(TextField),'1.20.1');
     await t.pumpAndSettle();
     expect(find.widgetWithText(ListTile,'1.20.1'),findsOneWidget);

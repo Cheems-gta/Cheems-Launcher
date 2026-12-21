@@ -324,8 +324,7 @@ void main() {
     for(final v in allVersions.where((v)=>v.kind!='release')) {
       final id=v.id;
       final matched=pins.contains(id)||java25Games.contains(id);
-      if(extraOrnithe.containsKey(id)) {expect(loadersFor(id).keys,['ornithe']);continue;}
-      expect(loadersFor(id).keys,matched?['fabric']:<String>[],reason:id);
+      expect(loadersFor(id).keys,[if(matched) 'fabric', if(extraOrnithe.containsKey(id)) 'ornithe'],reason:id);
       final plan=data.plan(id,'fabric');
       if (plan.options.containsKey(fabricApi)) {
         count++;

@@ -310,7 +310,7 @@ const liteVersions = {
 Map<String,String> loadersFor(String game) =>
     !standaloneVersions.contains(game) ? {} :
     java25Games.contains(game) || snapshotMappings.containsKey(game)
-        ? {'fabric':'Fabric 0.20.1'} :
+        ? {'fabric':'Fabric 0.20.1', if(ornitheMappings.containsKey(game)) 'ornithe':'Ornithe 0.16.14'} :
     ornitheMappings.containsKey(game) ? {'ornithe':'Ornithe 0.16.14'} :
     byVersionId[game]?.kind != 'release' ? {} :
     (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
@@ -379,7 +379,7 @@ Future<Catalog> fetchCatalog() async {
 List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
-  if (java25Games.contains(game) || snapshotMappings.containsKey(game)) return const ['0.20.1','0.20.0','0.19.5'];
+  if (loader=='fabric' && (java25Games.contains(game) || snapshotMappings.containsKey(game))) return const ['0.20.1','0.20.0','0.19.5'];
   if (loader=='legacyfabric' || loader=='ornithe') return const ['0.16.14','0.18.4'];
   return [
     base.split(' ').last,
