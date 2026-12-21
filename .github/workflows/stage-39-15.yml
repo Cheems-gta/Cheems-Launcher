@@ -1,0 +1,50 @@
+name: Stage the verified Cheems 39.15 preview
+on:
+  push:
+    branches: [cheems-39-15-check]
+    paths: ['.github/workflows/stage-39-15.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[stage-39-15]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=e0690d20189a166cc8c0d2d9a330583e1dcf7c52
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50709881090" --jq 'select(.conclusion=="success" and .head_branch=="cheems-39-15-viewport") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17399349859/zip" > verified.zip
+          echo '84b0375b5f8663dbbe6c185d9eabc2563d553973cef23463b0e02f513aafb17e  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39.15-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.15.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.15.json
+          echo "1dbfcc6d74f3127595b75be5086205322b4ef390d4dfda2e1c1136689609796c  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1419'" badging.txt
+      - name: Stage matching package, checksums and source in the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=cheems-autonomy-39.15
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/490600997" --jq 'select(.draft and .prerelease and .target_commitish=="e0690d20189a166cc8c0d2d9a330583e1dcf7c52")|.tag_name')" = "$tag"
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" Cheems-Launcher-cheems.39.15.apk SHA256SUMS checked/cheems.39.15-source.tar.gz
