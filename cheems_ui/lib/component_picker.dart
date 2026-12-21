@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'optifine.dart';
+import 'standalone_shader.dart';
 
 import 'catalog.dart';
 import 'component_icon.dart';
@@ -95,10 +96,11 @@ class ComponentPicker extends StatelessWidget {
   final InstallTab tab;
   final ValueChanged<InstallTab> onTab;
   final void Function(String,String) onLoader;
+  final void Function(XFile) onStandalone;
   final VoidCallback onChange;
   const ComponentPicker({super.key,required this.plan,required this.catalog,
     required this.disabled,required this.revision,required this.tab,
-    required this.onTab,required this.onLoader,required this.onChange});
+    required this.onTab,required this.onLoader,required this.onChange,required this.onStandalone});
 
   Future<int?> pick(BuildContext context,String art,String title,List<String> options,int current) {
     return showDialog<int>(context:context,builder:(dialog)=>SimpleDialog(
@@ -130,17 +132,24 @@ class ComponentPicker extends StatelessWidget {
   }
 
   Future<void> importOptiFine(BuildContext context) async {
-    final files=optiFineFiles[plan.game]!;
-    final forge=revision.isEmpty?loaderVersions(plan.game,'forge').first:revision;
+    final independent=shaderInstallers[plan.game];
+    final files=optiFineFiles[plan.game]??const <String,String>{};
+    final forge=independent!=null?'':revision.isEmpty?loaderVersions(plan.game,'forge').first:revision;
     final accept=await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
       title:Text('OptiFine · ${plan.game}'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
         crossAxisAlignment:CrossAxisAlignment.start,children:[
+          if(independent!=null) ...[
+            const Text('独立光影实例，不加载其他 Mod。原版和现有 Mod 实例会保留。'),
+            const Text('从 OptiFine 官网下载以下文件，再点「选择 JAR」。'),
+            SelectableText(independent.$1),
+          ] else ...[
           Text('当前选择 Forge $forge。请从官网获取对应 JAR，以下为官网标注的测试版本。'),
           for(final item in files.entries) ListTile(contentPadding:EdgeInsets.zero,
             title:Text(item.key),subtitle:Text(item.value)),
           if(!files.values.contains('Forge $forge')) const Text('当前 Forge 与官网测试版本不同，兼容性未确认。'),
           const Text('请先停用 Oculus、Rubidium 和 Embeddium。只导入可信来源的文件。'),
+          ],
         ])),
       actions:[
         TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('取消')),
@@ -157,6 +166,11 @@ class ComponentPicker extends StatelessWidget {
       }
       final file=await openFile(acceptedTypeGroups:[const XTypeGroup(label:'OptiFine',extensions:['jar'],mimeTypes:['*/*'])]);
       if(file==null || !context.mounted) return;
+      if(independent!=null) {
+        if(await file.length()!=independent.$2) throw FormatException('请选择 ${independent.$1}');
+        if(context.mounted) onStandalone(file);
+        return;
+      }
       plan.chooseOptiFine(file);
       onChange();
     } catch(e) {
@@ -236,10 +250,10 @@ class ComponentPicker extends StatelessWidget {
     } else if(showMods && plan.mods.isEmpty) {
       content.add(heading('前置 Mod',ids.isEmpty ? '$game 暂无可用加载器，可以浏览模组' : active.isEmpty
           ? '先选加载器，再选需要的模组'
-          : active=='ornithe' ? '请选择支持 Ornithe Gen 1 的模组' : '此组合没有预设前置，可浏览其他模组'));
+          : plan.independent ? '安装 Mod 需切换实例，独立光影将不随之启动' : active=='ornithe' ? '请选择支持 Ornithe Gen 1 的模组' : '此组合没有预设前置，可浏览其他模组'));
       content.add(grid([
         for(final id in ids)
-          if(active.isEmpty || catalog.plan(game,id).mods.isNotEmpty)
+          if(active.isEmpty || plan.independent || catalog.plan(game,id).mods.isNotEmpty)
             tile(id,'选择 ${modLoaders[id]}','选择版本',()=>loader(context,id)),
       ],compact));
     } else if(showMods) {
@@ -256,7 +270,8 @@ class ComponentPicker extends StatelessWidget {
       }
     } else {
       final automatic=plan.engineFiles.isNotEmpty;
-      final manual=plan.supportsOptiFine;
+      final standalone=shaderInstallers.containsKey(game);
+      final manual=plan.supportsOptiFine || standalone;
       final engine=plan.engineName;
       final choices=<String,List<String>>{};
       for(final id in ids) {
@@ -265,10 +280,14 @@ class ComponentPicker extends StatelessWidget {
         if(other.supportsOptiFine) (choices['OptiFine']??=[]).add(id);
       }
       void select(bool enable,String? name) {plan.selectShader(enable,name);onChange();}
-      void clear() => select(false,null);
-      final selected=plan.optiFine!=null || plan.engine || plan.pack!=null;
+      void clear() {
+        select(false,null);
+        if (plan.independent) onLoader('','');
+      }
+      final selected=plan.independent || plan.optiFine!=null || plan.engine || plan.pack!=null;
       content.add(heading('光影与图形组件',automatic
           ? '选择光影包会一起安装 $engine 和所需依赖'
+          : standalone ? '独立光影与 Mod 分开启动'
           : manual ? '从官网导入 OptiFine，再选光影包'
           : choices.isEmpty ? '此版本暂未接入光影引擎'
           : active.isEmpty ? '选择引擎，再选支持它的加载器版本' : '${modLoaders[active]} $game 暂无自动安装方案'));
@@ -278,17 +297,17 @@ class ComponentPicker extends StatelessWidget {
           tile(engine,engine,plan.pack==null?'只装光影引擎，不添加光影包':'已选光影包 · ${plan.pack}',
             ()=>select(true,null),selected:plan.engine),
         if(manual)
-          tile('OptiFine','OptiFine',plan.optiFine?.name??'导入官网 JAR',()=>importOptiFine(context),
-            selected:plan.optiFine!=null,remove:plan.optiFine==null?null:clear),
+          tile('OptiFine','OptiFine',plan.optiFine?.name??(plan.independent?'独立光影 · 更换文件':standalone?'独立光影 · 导入官网 JAR':'导入官网 JAR'),()=>importOptiFine(context),
+            selected:plan.independent || plan.optiFine!=null,remove:plan.optiFine==null?null:clear),
         for(final item in choices.entries)
             if((!automatic || item.key!=engine) && (item.key!='OptiFine'||!manual))
               tile(item.key,item.key,'适用 ${item.value.map((id)=>modLoaders[id]).join(" / ")}',
                 ()=>chooseEnginePlatform(context,item.key,item.value)),
       ],compact));
       content.add(SizedBox(height:compact?9:16));
-      final canActivate=automatic || plan.optiFine!=null;
+      final canActivate=automatic || plan.independent || plan.optiFine!=null;
       content.add(heading('光影包',plan.packs.isEmpty
-          ? choices.isEmpty?'可浏览光影包，安装引擎后才能启用':'选择支持的加载器后查看可用光影包'
+          ? standalone?'导入独立光影引擎后可选光影包':choices.isEmpty?'可浏览光影包，安装引擎后才能启用':'选择支持的加载器后查看可用光影包'
           : canActivate?'选一个，安装后自动启用':'仅保存光影包，需安装引擎才能启用'));
       if(plan.packs.isNotEmpty) {
         void choosePack(String? name) {
@@ -304,7 +323,7 @@ class ComponentPicker extends StatelessWidget {
         ],compact));
       } else if(plan.optiFine!=null || automatic) {
         content.add(const Text('可在「管理光影」导入光影包。'));
-      } else if(choices.isEmpty && active.isEmpty) {
+      } else if(!standalone && choices.isEmpty && active.isEmpty) {
         content.add(grid([
           for(final id in ids)
             if(catalog.plan(game,id).packs.isNotEmpty)

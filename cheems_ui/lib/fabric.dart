@@ -19,7 +19,7 @@ import 'loader_support.dart';
       (game == '1.21.1' && prefs.getBool('cheems.1.21.1.fabric') == true ? 'fabric' : '');
   final paused = key.startsWith('off:');
   final parts = (paused ? key.substring(4) : key).split('@');
-  if (parts.length > 2 || !loadersFor(game).containsKey(parts.first)) return empty;
+  if (parts.length > 2 || !launchTargets(game).containsKey(parts.first)) return empty;
   if (parts.length == 2 && !loaderVersions(game, parts.first).contains(parts.last)) return empty;
   return (loader: parts.first, revision: parts.length == 2 ? parts.last : '', enabled: !paused);
 }
@@ -40,7 +40,7 @@ Future<bool> saveLoader(SharedPreferences prefs, String game, String loader, {St
   if (choice.isNotEmpty && !loaderVersions(game,loader).contains(choice)) {
     throw const LaunchPlanFailure('没有对应的加载器版本');
   }
-  if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !loadersFor(game).containsKey(loader))) {
+  if (!standaloneVersions.contains(game) || (loader.isNotEmpty && !launchTargets(game).containsKey(loader))) {
     throw const LaunchPlanFailure('不支持此游戏实例');
   }
   String encode(String id, String build) => build.isEmpty ? id : '$id@$build';
@@ -294,6 +294,7 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
 // Requests deliberately reject redirects. The old maven.legacyfabric.net
 // address redirects to this repository, including the /legacyfabric prefix.
 Uri loaderLibraryUri(String path) {
+  if (path.startsWith('net/minecraft/launchwrapper/')) return Uri.https('libraries.minecraft.net','/$path');
   if (path.startsWith('net/ornithemc/')) {
     return Uri.https('maven.ornithemc.net', '/releases/$path');
   }
@@ -309,7 +310,10 @@ Uri loaderLibraryUri(String path) {
 Future<List<String>> prepareLoader(String game, String loader, Directory root,
     http.Client client, void Function(String) progress, {String revision = ''}) async {
   if (loader == "liteloader" || loader == "forge" || loader == "neoforge") return prepareForge(game,loader,root,client,progress,revision:revision);
-  final libraries = await versionLibraries(game, loader, revision);
+  final libraries = loader=='optifine' && launchTargets(game).containsKey(loader) && revision.isEmpty
+      ? const <Library>[('net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar',32999,
+          '57f402b626d16cc2705bf2a37add7adbb074f0ca3b3102fa6e23aa303dae682f')]
+      : await versionLibraries(game, loader, revision);
   final title = loaderLabel(game,loader,revision);
   final classpath = <String>[];
   for (final (path, size, hash) in libraries) {

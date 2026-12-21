@@ -15,7 +15,7 @@ GameVersion? savedHomeVersion(SharedPreferences prefs, Set<String> installed) {
 typedef SavedWorld = ({String source, String name, Directory folder, bool archived});
 
 String instanceName(String game, String loader) {
-  if (!byVersionId.containsKey(game) || (loader.isNotEmpty && !modLoaders.containsKey(loader))) {
+  if (!byVersionId.containsKey(game) || (loader.isNotEmpty && !modLoaders.containsKey(loader) && loader!='optifine')) {
     throw const FormatException('无效的游戏实例');
   }
   return loader.isEmpty ? game : '$game-$loader';
@@ -57,7 +57,7 @@ class VersionStorage {
   static const savePaths = ['saves', '.minecraft/saves'];
   Future<void> uninstall(String game, SharedPreferences prefs) async {
     await _idle();
-    final ids = [for (final loader in ['', ...modLoaders.keys]) instanceName(game,loader)];
+    final ids = [for (final loader in ['', ...modLoaders.keys, 'optifine']) instanceName(game,loader)];
     final version = await _directory('versions/$game');
     if (version == null) throw const FileSystemException('该版本已不存在');
     final targets = <Directory>[];

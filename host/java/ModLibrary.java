@@ -25,6 +25,13 @@ final class ModLibrary {
         if (!supportsGame(game) || loader == null) return -1;
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
+        if (loader.equals("optifine")) return switch (game) {
+            case "1.16.5", "1.16.4", "1.16.3", "1.16.2", "1.16.1", "1.15.2" -> 161;
+            case "1.14.4", "1.14.3", "1.14.2", "1.13.2", "1.13.1", "1.13" -> 161;
+            case "1.12.1", "1.12", "1.11.2", "1.11", "1.10.2", "1.10" -> 161;
+            case "1.9.4", "1.9.2", "1.9", "1.8.9", "1.8.8", "1.8" -> 161;
+            default -> -1;
+        };
         if (loader.equals("fabric") && (SnapshotFabric.supports(game) || GameProfiles.profile(game).equals("java25"))) return 1;
         if (revision.isEmpty() && loader.equals("forge") && game.equals("1.12.2")) return 159;
         if (loader.equals("liteloader")) return switch (game) {

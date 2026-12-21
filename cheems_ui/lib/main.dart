@@ -353,9 +353,12 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
 
   Future<void> chooseLoader(GameVersion game) async {
+    final installedShader=launchTargets(game.id).containsKey('optifine') &&
+        await File('${(await getApplicationSupportDirectory()).path}/instances/${game.id}-optifine/cheems-shaders/installer.jar').exists();
+    if(!mounted) return;
     final choice = await showDialog<String>(context:context,builder:(dialog)=>SimpleDialog(
       title:Text('${game.id} 启动实例'), children:[
-        for (final entry in {'':'原版 · 不加载 Mod 和光影', for (final id in loadersFor(game.id).keys) id: loaderLabel(game.id, id, id == preferred ? revision : '')}.entries)
+        for (final entry in {'':'原版 · 不加载 Mod 和光影', for (final id in launchTargets(game.id).keys) if (id!='optifine' || installedShader) id: loaderLabel(game.id, id, id == preferred ? revision : '')}.entries)
           SimpleDialogOption(onPressed:()=>Navigator.pop(dialog,entry.key),
             child:Text(entry.value)),
         const Padding(padding:EdgeInsets.symmetric(horizontal:24,vertical:8),child:Text(

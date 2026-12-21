@@ -38,7 +38,7 @@ void main() {
         await page.open(t,game);
         final picker = t.widget<ComponentPicker>(find.byType(ComponentPicker));
         expect(picker.plan.loader, isEmpty);
-        final expected = <String>{};
+        final expected = <String>{if (launchTargets(id).containsKey('optifine')) 'OptiFine'};
         for (final idLoader in loaders.keys) {
           final plan = picker.catalog.plan(id, idLoader);
           if (plan.engineFiles.isNotEmpty) expected.add(plan.engineName);

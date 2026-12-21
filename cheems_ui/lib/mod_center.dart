@@ -13,7 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'mod_loaders.dart';
 import 'shader_manager.dart';
 import 'fabric.dart';
-import 'catalog.dart' show standaloneVersions, loadersFor, byVersionId;
+import 'catalog.dart' show standaloneVersions, loadersFor, launchTargets, byVersionId;
 import 'game_launch_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
@@ -61,7 +61,7 @@ bool canStoreShaderArchive(String game) =>
 // Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
 Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
   final archive = loader=='vanilla' && loadersFor(game).isEmpty && canStoreShaderArchive(game);
-  if (!archive && !loadersFor(game).containsKey(loader)) {
+  if (!archive && !launchTargets(game).containsKey(loader)) {
     throw const FormatException('游戏版本或加载器无效');
   }
   final name = modrinthFileName(zip.uri.pathSegments.last, extension: '.zip');
@@ -210,7 +210,7 @@ class _ModCenterState extends State<ModCenter> {
       loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : loadersFor(game).keys.first;
       return;
     }
-    loader = widget.initialLoader;
+    loader = widget.initialLoader=='optifine' && section!=CatalogSection.shaders ? '' : widget.initialLoader;
     unawaited(search());
   }
 
@@ -450,7 +450,7 @@ class _ModCenterState extends State<ModCenter> {
           else Padding(padding: const EdgeInsets.symmetric(horizontal:24),
             child:Text(game=='1.12.2' ? '使用 OptiFine 请选择 Forge。保存 ZIP 不会自动安装引擎。'
                 : '光影包需要适配的引擎。仅保存 ZIP，不会切换加载器。')),
-          for (final entry in loadersFor(game).entries)
+          for (final entry in launchTargets(game).entries)
             SimpleDialogOption(onPressed: () => Navigator.pop(ctx, entry.key),
               child: Text(entry.value + (entry.key == active ? ' · 当前实例' : ''))),
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx),child: const Text('取消')),

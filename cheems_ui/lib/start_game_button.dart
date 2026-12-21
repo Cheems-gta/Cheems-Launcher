@@ -1,4 +1,5 @@
 import 'forge.dart';
+import 'standalone_shader.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +46,10 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   final prefs = await SharedPreferences.getInstance();
   final loader = activeLoader(prefs, version.id);
   final revision = activeRevision(prefs, version.id);
+  if (loader=='optifine') {
+    try { await verifyShaderInstaller(await getApplicationSupportDirectory(),version.id); }
+    on FormatException catch(e) { throw LaunchPlanFailure(e.message); }
+  }
   final jars = <String>[];
   if (loader.isNotEmpty) {
     final client = http.Client();

@@ -4,7 +4,7 @@ from pathlib import Path
 out=Path(sys.argv[1])
 classes=out/'bootstrap'
 classes.mkdir(exist_ok=True)
-subprocess.run(['javac','-d',classes,'runtime/ForgeClient.java'],check=True)
+subprocess.run(['javac','-d',classes,'runtime/ForgeClient.java','runtime/StandaloneShaders.java'],check=True)
 with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar, (out/'forge-options.h').open('w') as header:
     for p in classes.rglob('*.class'): jar.write(p,p.relative_to(classes))
     for loader_id, version in enumerate(json.loads(Path('runtime/installers.json').read_text()),3):

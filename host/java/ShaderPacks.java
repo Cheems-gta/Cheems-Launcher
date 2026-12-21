@@ -84,7 +84,8 @@ final class ShaderPacks {
     static Object handle(File instance,String loader,String method,String name) throws IOException {
         File folder=child(instance,"shaderpacks");
         File config=child(instance,"config");
-        boolean opti=loader.equals("forge") && provider(instance,"optifine");
+        boolean standalone=loader.equals("optifine");
+        boolean opti=standalone || (loader.equals("forge") && provider(instance,"optifine"));
         boolean oculus=loader.equals("forge") || (loader.equals("neoforge") && instance.getName().equals("1.20.1-neoforge"));
         String engine=opti?"optifine":oculus?"oculus":"iris";
         if (opti) config=instance;
@@ -97,6 +98,9 @@ final class ShaderPacks {
         boolean enabled=opti || Boolean.parseBoolean(values.getProperty("enableShaders","true"));
         String active=enabled ? values.getProperty("shaderPack","") : "";
         if (opti && (active.equals("OFF") || active.equals("(internal)"))) active="";
+        boolean available=standalone
+            ? child(child(instance,"cheems-shaders"),"installer.jar").isFile()
+            : !loader.equals("vanilla") && provider(instance,engine);
         if (method.equals("shaders")) {
             var state=new HashMap<String,Object>();
             String[] files=folder.list((f,n)->n.toLowerCase(Locale.ROOT).endsWith(".zip") && new File(f,n).isFile());
@@ -105,7 +109,7 @@ final class ShaderPacks {
             state.put("files",Arrays.asList(files));
             state.put("active",active);
             state.put("engine",opti?"OptiFine":oculus?"Oculus":"Iris");
-            state.put("provider",!loader.equals("vanilla") && provider(instance,engine));
+            state.put("provider",available);
             return state;
         }
         if (name==null || name.length()>184 || (!name.isEmpty() && !name.toLowerCase(Locale.ROOT).endsWith(".zip")))
@@ -119,7 +123,7 @@ final class ShaderPacks {
                 return true;
             }
             validate(pack);
-            if (!provider(instance,engine)) throw new IOException("请先启用 "+engine+" 及其依赖");
+            if (!available) throw new IOException("请先启用 "+engine+" 及其依赖");
         }
         if (!method.equals("selectShader")) throw new IOException("操作无效");
         if (!opti) values.setProperty("enableShaders",String.valueOf(!name.isEmpty()));

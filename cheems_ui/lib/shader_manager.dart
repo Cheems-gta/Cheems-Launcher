@@ -34,7 +34,7 @@ class _ShaderManagerState extends State<ShaderManager> {
 
   @override void initState(){
     super.initState();
-    loader=loadersFor(game).containsKey(widget.initial)?widget.initial:loadersFor(game).keys.firstOrNull??'vanilla';
+    loader=launchTargets(game).containsKey(widget.initial)?widget.initial:launchTargets(game).keys.firstOrNull??'vanilla';
     run(()async=>null);
   }
 
@@ -61,7 +61,7 @@ class _ShaderManagerState extends State<ShaderManager> {
 
   Future<String?> select(String name) async {
     await _channel.invokeMethod<bool>('selectShader',args(name));
-    return name.isEmpty?'光影已关闭，文件保留。':'已选择 $name。下次启动 $game / ${loadersFor(game)[loader]} 生效。';
+    return name.isEmpty?'光影已关闭，文件保留。':'已选择 $name。下次启动 $game / ${launchTargets(game)[loader]} 生效。';
   }
 
   Future<String?> importZip() async {
@@ -115,12 +115,13 @@ class _ShaderManagerState extends State<ShaderManager> {
   @override Widget build(BuildContext context)=>PopScope(canPop:!busy,child:Scaffold(
     appBar:AppBar(title:Text('管理光影 · $game')),
     body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
-      Wrap(spacing:8,children:[for(final e in loadersFor(game).entries)
+      Wrap(spacing:8,children:[for(final e in launchTargets(game).entries)
         ChoiceChip(label:Text(e.value),selected:e.key==loader,onSelected:busy?null:(_)=>run(()async{
           loader=e.key;provider=false;active='';files=[];recipe=[];return null;}))]),
       const SizedBox(height:10),
       if(loader=='forge') const Text('OptiFine 可在「本地 Mod → 导入 JAR」手动安装。请核对官方标注的 Forge 版本，并先停用 Oculus 及其渲染依赖。'),
-      if(!provider&&recipe.isEmpty) Text(game=='1.12.2' && loader!='forge'
+      if(!provider&&recipe.isEmpty) Text(loader=='optifine' ? '在「版本 → 光影」选择 OptiFine，导入官网 JAR。'
+          : game=='1.12.2' && loader!='forge'
           ? '如需 OptiFine，请选择 Forge 实例。'
           : '此组合暂无自动安装方案。可先保存光影 ZIP，安装兼容引擎后才能启用。')
       else Text(provider?'已检测到 $engine · ${active.isEmpty?"光影关闭":"已选择 $active"}':
@@ -129,9 +130,9 @@ class _ShaderManagerState extends State<ShaderManager> {
         if(!provider&&recipe.isNotEmpty) FilledButton(onPressed:busy?null:()=>run(install),child:Text('安装 $engine 和依赖')),
         OutlinedButton(onPressed:busy?null:()=>run(importZip),child:const Text('导入光影 ZIP')),
         OutlinedButton(onPressed:busy||active.isEmpty?null:()=>run(()=>select('')),child:const Text('关闭光影')),
-        if(loader!='vanilla') TextButton(onPressed:busy?null:()=>run(()async{
+        if(loader!='vanilla' && (loader!='optifine' || provider)) TextButton(onPressed:busy?null:()=>run(()async{
           if(!await saveLoader(await SharedPreferences.getInstance(),game,loader)) throw const FormatException('保存失败');
-          return '已将 $game 设置为 ${loadersFor(game)[loader]}，首次启动需联网准备加载器。';
+          return '已将 $game 设置为 ${launchTargets(game)[loader]}，首次启动需联网准备加载器。';
         }),child:const Text('设为启动实例')),
       ]),
       if(busy) const LinearProgressIndicator(),

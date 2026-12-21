@@ -266,7 +266,11 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
           if(!downloading && !loading && plan!=null && value!=null)
             Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),
-              onLoader:choose,onChange:edit)),
+              onLoader:choose,onChange:edit,onStandalone:(file) {
+                final target=drafts.putIfAbsent('optifine',()=>components!.plan(game,'optifine'));
+                target.chooseOptiFine(file);
+                choose('optifine','');
+              })),
           if(downloading) Expanded(child:Center(child:SingleChildScrollView(child:Padding(
             padding:const EdgeInsets.symmetric(horizontal:30,vertical:8),
             child:Column(mainAxisSize:MainAxisSize.min,children:[

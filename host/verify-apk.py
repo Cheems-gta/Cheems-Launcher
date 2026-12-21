@@ -81,6 +81,7 @@ with ZipFile(argv[1]) as apk:
                 assert 'graphics/libzink_dri.so' in runtime.namelist()
                 assert b'Java_win_cheems_independent_GameControls_isGrabbed' in runtime.read('graphics/libglfw.so')
                 with ZipFile(BytesIO(runtime.read('cheems-bootstrap.jar'))) as boot:
+                    assert 'win/cheems/bootstrap/StandaloneShaders.class' in boot.namelist()
                     assert 'win/cheems/bootstrap/ForgeClient.class' in boot.namelist()
                     assert {n[:-11] for n in boot.namelist() if n.endswith('.properties')} == profiles
                     for key in profiles:

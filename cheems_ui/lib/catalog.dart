@@ -1,5 +1,6 @@
 import 'snapshot_fabric.dart';
 import 'loader_revisions.dart';
+import 'standalone_shader.dart';
 import 'loader_support.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -307,6 +308,12 @@ const liteVersions = {
   '1.9':'1.9-SNAPSHOT',
   '1.9.4':'1.9.4',
 };
+// Standalone OptiFine has its own instance, never an eligible Mod import target.
+Map<String,String> launchTargets(String game) => {
+  ...loadersFor(game),
+  if(shaderInstallers.containsKey(game)) 'optifine':'OptiFine · 独立光影',
+};
+
 Map<String,String> loadersFor(String game) =>
     !standaloneVersions.contains(game) ? {} :
     java25Games.contains(game) || snapshotMappings.containsKey(game)
@@ -396,7 +403,7 @@ List<String> loaderVersions(String game, String loader) {
 }
 
 String loaderLabel(String game, String loader, String revision) {
-  final base = loadersFor(game)[loader];
+  final base = launchTargets(game)[loader];
   if (base == null) return '原版';
   return revision.isEmpty ? base : '${base.substring(0, base.lastIndexOf(' '))} $revision';
 }

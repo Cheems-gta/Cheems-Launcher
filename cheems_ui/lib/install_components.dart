@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
 import 'optifine.dart';
+import 'standalone_shader.dart';
 import 'shader_releases.dart';
 
 import 'mod_center.dart' show saveShaderPack;
@@ -55,9 +56,10 @@ class ComponentPlan {
   final List<ModJson> engineFiles;
   final selected = <String, ModJson>{};
   XFile? optiFine;
-  bool get supportsOptiFine => loader=='forge' && optiFineFiles.containsKey(game);
+  bool get independent => loader=='optifine' && shaderInstallers.containsKey(game);
+  bool get supportsOptiFine => independent || loader=='forge' && optiFineFiles.containsKey(game);
   void chooseOptiFine(XFile file) {
-    if(!supportsOptiFine || !optiFineFiles[game]!.containsKey(file.name)) {
+    if(!supportsOptiFine || (!independent && !optiFineFiles[game]!.containsKey(file.name))) {
       throw FormatException('请选择官网提供的 $game 版 OptiFine JAR');
     }
     optiFine=file;
@@ -119,11 +121,16 @@ class ComponentPlan {
   }
 
   Future<void> install(Directory root, ModrinthClient client, void Function(String) report) async {
+    if (independent) {
+      if (engine || selected.isNotEmpty) throw const FormatException('独立光影实例不加载 Mod');
+      report('校验独立光影引擎');
+      await verifyShaderInstaller(root,game,input:optiFine);
+    }
     if (!pending) return;
     final args = {'game':game, 'loader':loader};
     final existing = await _channel.invokeListMethod<String>('list', {'game':game}) ?? [];
     final targets = jars;
-    final local = optiFine;
+    final local = independent ? null : optiFine;
     if(local!=null && (!supportsOptiFine || engine ||
         !optiFineFiles[game]!.containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
 
@@ -169,7 +176,7 @@ class ComponentPlan {
     } finally {
       try {await stage?.delete(recursive:true);} on FileSystemException { /* Cache cleanup may be retried. */ }
     }
-    if (zip != null && (engine || local!=null)) {
+    if (zip != null && (engine || local!=null || independent)) {
       await _channel.invokeMethod<bool>('selectShader', {...args, 'name':zip.uri.pathSegments.last});
     }
   }

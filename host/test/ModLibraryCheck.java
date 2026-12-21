@@ -113,6 +113,23 @@ public class ModLibraryCheck {
         try(var zip=new ZipOutputStream(Files.newOutputStream(pack))){
             zip.putNextEntry(new ZipEntry("shaders/test.fsh")); zip.write(1);
         }
+        assert ModLibrary.entry("1.13","optifine")==161;
+        assert ModLibrary.entry("1.13","optifine","unlisted")==-1;
+        assert ModLibrary.entry("26.4.1","optifine")==-1;
+        var standalone=root.resolve("instances/1.13-optifine");
+        var optiArgs=Map.<String,Object>of("game","1.13","loader","optifine","name","sun.zip");
+        Files.createDirectories(standalone.resolve("shaderpacks"));
+        Files.copy(pack,standalone.resolve("shaderpacks/sun.zip"));
+        try {
+            ModLibrary.handle(root.toFile(),"selectShader",optiArgs);
+            throw new AssertionError("Missing provider");
+        } catch(java.io.IOException expected) {assert expected.getMessage().contains("OptiFine");}
+        Files.createDirectories(standalone.resolve("cheems-shaders"));
+        Files.createFile(standalone.resolve("cheems-shaders/installer.jar"));
+        assert ModLibrary.handle(root.toFile(),"selectShader",optiArgs).equals(true);
+        assert Files.readString(standalone.resolve("optionsshaders.txt")).contains("shaderPack=sun.zip");
+        assert !Files.exists(root.resolve("instances/1.13/optionsshaders.txt"));
+        assert !Files.exists(root.resolve("instances/1.13-ornithe/optionsshaders.txt"));
         var shader=Map.<String,Object>of("game","1.21.1","loader","fabric","name","sun.zip");
         var config=root.resolve("instances/1.21.1-fabric/config/iris.properties");
         Files.createDirectories(config.getParent());

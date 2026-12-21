@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/standalone_shader.dart';
 import 'package:cheems_launcher/snapshot_fabric.dart';
 import 'package:cheems_launcher/ornithe_pins.dart';
 import 'package:cheems_launcher/catalog.dart';
@@ -42,6 +43,9 @@ void main() {
     await page.tap(t,'光影');
     expect(find.text('BSL'),findsOneWidget);
     expect(find.text('Iris'),findsNothing);
+    await page.tap(t,'OptiFine');
+    expect(find.text('OptiFine_1.13_HD_U_E4.jar'),findsOneWidget);
+    await page.tap(t,'取消');
     expect(find.text('下载光影包'),findsOneWidget);
     expect(t.takeException(),isNull);
   });
@@ -361,6 +365,23 @@ void main() {
       expect(find.text('下载光影包'),findsOneWidget);
       expect(find.text('Iris'),findsNothing);
       expect(t.takeException(),isNull);
+    }
+  });
+  test('standalone shader engines never become Mod targets', () async {
+    final c=await ComponentCatalog.read();
+    final prefs=await SharedPreferences.getInstance();
+    expect(shaderInstallers.length,24);
+    for(final id in shaderInstallers.keys) {
+      expect(launchTargets(id),contains('optifine'));
+      expect(loadersFor(id),isNot(contains('optifine')));
+      final engine=c.plan(id,'optifine');
+      expect(engine.mods,isEmpty);
+      expect(engine.supportsOptiFine,isTrue);
+      expect(engine.packs,contains('BSL'));
+      await saveLoader(prefs,id,'optifine');
+      expect(activeLoader(prefs,id),'optifine');
+      await saveLoader(prefs,id,'');
+      expect(activeLoader(prefs,id),'');
     }
   });
 }

@@ -142,6 +142,7 @@ static jint invoke_client(JNIEnv *hotspot, JNIEnv *android, jobjectArray argumen
     const char *main_type = (startup->loader == -1 || startup->loader == 159 || startup->loader == 160) ? "win/cheems/bootstrap/LegacyClient"
                           : startup->loader == -2 ? "com/mojang/minecraft/RubyDung"
                           : startup->loader == -3 ? "com/mojang/rubydung/RubyDung"
+                          : startup->loader == 161 ? "win/cheems/bootstrap/StandaloneShaders"
                           : startup->loader >= 3 ? "win/cheems/bootstrap/ForgeClient"
                           : startup->loader == 2 ? "org/quiltmc/loader/impl/launch/knot/KnotClient"
                           : startup->loader == 1 ? "net/fabricmc/loader/impl/launch/knot/KnotClient" : "net/minecraft/client/main/Main";
@@ -283,7 +284,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         snprintf(pack_module, sizeof(pack_module), "--patch-module=java.base=%s/legacy-pack.jar", root);
         options[option_count++].optionString = pack_module;
         options[option_count++].optionString = "-Djava.security.manager=allow";
-    } else if (startup->loader >= 3 && startup->loader != 160) {
+    } else if (startup->loader >= 3 && startup->loader < 159) {
         snprintf(libraries, sizeof(libraries), "-DlibraryDirectory=%s/../../libraries", working);
         options[option_count++].optionString = libraries;
         #include "forge-options.h"

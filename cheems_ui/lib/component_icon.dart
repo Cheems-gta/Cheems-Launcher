@@ -17,7 +17,7 @@ class ComponentIcon extends StatelessWidget {
       'liteloader' => (Icons.flight_outlined,0xffa77c2f,0xffffefd3),
       'ornithe' => (Icons.flutter_dash,0xff295965,0xffd9efee),
       'legacyfabric' => (Icons.layers_outlined,0xff775735,0xffffebd3),
-      'OptiFine' => (Icons.hd_outlined,0xffa83734,0xffffe5e4),
+      'OptiFine' || 'optifine' => (Icons.hd_outlined,0xffa83734,0xffffe5e4),
       'Iris' => (Icons.filter_vintage_rounded,0xff6956b8,0xffe9e4ff),
       'Oculus' => (Icons.visibility_rounded,0xff286db0,0xffddecff),
       'Sodium' => (Icons.speed_rounded,0xff247740,0xffdef5d6),
