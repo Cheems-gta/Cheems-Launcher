@@ -13,26 +13,41 @@ function range(value, size) {
   return first <= last ? [first, last] : null;
 }
 
-async function load(env, file, index) {
+async function load(env, file, index, type) {
   const key = file.sha256 + '/' + index;
-  const existing = await env.APK.get(key, {type:'arrayBuffer', cacheTtl:3600});
+  const existing = await env.APK.get(key, {type, cacheTtl:86400});
   if (existing) return existing;
   // STAGING_ONLY
   throw new Error('Missing release block ' + index);
 }
 
-async function stream(env, file, start, end, writer) {
+// Clients ask for one block at a time. Forward KV bytes immediately, including
+// the shorter last block. FixedLengthStream still enforces the advertised length.
+async function stream(env, file, start, end, writable) {
   try {
-    for (let index = Math.floor(start/block); index <= Math.floor(end/block); index++) {
-      const data = await load(env, file, index);
+    const last = Math.floor(end / block);
+    for (let index = Math.floor(start / block); index <= last; index++) {
       const base = index * block;
-      if (data.byteLength !== Math.min(block, file.size - base)) throw new Error('Incomplete release block');
-      await writer.write(new Uint8Array(data).subarray(Math.max(0,start-base), end+1-base));
+      const size = Math.min(block, file.size - base);
+      const offset = Math.max(0, start - base);
+      const limit = Math.min(size, end + 1 - base);
+      const complete = !offset && limit === size;
+      const data = await load(env, file, index, complete ? 'stream' : 'arrayBuffer');
+      if (complete && typeof data.pipeTo === 'function') {
+        await data.pipeTo(writable, {preventClose:index !== last});
+        if (index === last) return;
+      } else {
+        // Non-aligned resumes and first reads during a verified staged import.
+        if (data.byteLength !== size) throw new Error('Incomplete release block');
+        const writer = writable.getWriter();
+        try { await writer.write(new Uint8Array(data, offset, limit - offset)); }
+        finally { writer.releaseLock(); }
+      }
     }
-    await writer.close();
+    await writable.close();
   } catch (error) {
     console.error(JSON.stringify({event:'stream_failed', version:file.version, start, message:error.message}));
-    await writer.abort(error).catch(()=>{});
+    await writable.abort(error).catch(()=>{});
   }
 }
 
@@ -66,7 +81,7 @@ export default {
     const init={status:header ? 206 : 200,headers};
     if (head) return new Response(null,init);
     const {readable,writable}=new FixedLengthStream(end-start+1);
-    ctx.waitUntil(stream(env,file,start,end,writable.getWriter()));
+    ctx.waitUntil(stream(env,file,start,end,writable));
     return new Response(readable,init);
   }
 };
