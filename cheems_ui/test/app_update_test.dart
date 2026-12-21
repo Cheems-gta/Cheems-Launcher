@@ -113,6 +113,50 @@ void main(){
     expect(await item.valid(target),true);
   });
 
+  test('speed excludes already saved bytes and resets after a dropped connection',(){
+    final rate=TransferSpeed();
+    const saved=220*1024*1024;
+    expect(rate.sample(saved,0),'');
+    expect(rate.sample(saved+1024,499),'');
+    expect(rate.sample(saved+2048,500),contains('4.0 KiB/s'));
+    rate.reset();
+    expect(rate.sample(saved+2048,8000),'');
+    expect(rate.sample(saved+2048+1048576,9000),contains('1.0 MiB/s'));
+  });
+
+  test('repeated breaks with forward progress recover within the same range',()async{
+    final target=await cache();
+    const step=1024*1024;
+    final bytes=List<int>.filled(step*5,71);
+    final update=AndroidUpdate.parse(jsonEncode({...packet,'size':bytes.length,
+        'sha256':sha256.convert(bytes).toString()}));
+    final starts=<int>[];
+    await update.download(target,(a,b)async{
+      starts.add(a);
+      return (range:'bytes $a-$b/${bytes.length}',length:b-a+1,
+          data:Stream.value(bytes.sublist(a,a+step)));
+    },(_){},retryDelay:Duration.zero);
+    expect(starts,[0,step,2*step,3*step,4*step]);
+    expect(await update.valid(target),isTrue);
+  });
+
+  test('slow data updates the UI inside a single percentage point',()async{
+    final target=await cache();
+    final bytes=List<int>.filled(10000,7);
+    final update=AndroidUpdate.parse(jsonEncode({...packet,'size':bytes.length,
+        'sha256':sha256.convert(bytes).toString()}));
+    Stream<List<int>> slow() async* {
+      yield bytes.sublist(0,1);
+      await Future<void>.delayed(const Duration(milliseconds:550));
+      yield bytes.sublist(1,3);
+      yield bytes.sublist(3);
+    }
+    final progress=<double>[];
+    await update.download(target,(a,b)async=>(range:'bytes $a-$b/${bytes.length}',
+        length:bytes.length,data:slow()),progress.add);
+    expect(progress,contains(3/10000));
+  });
+
   test('invalid ranges, modified bytes and excess data cannot replace a cached APK',() async {
     final target=await cache();
     await target.writeAsBytes([8,9]);

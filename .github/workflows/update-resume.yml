@@ -1,0 +1,24 @@
+name: Cheems update resume regression
+on:
+  push:
+    branches: [cheems-update-resume-3914]
+    paths: ['cheems_ui/lib/app_update.dart', 'cheems_ui/test/app_update_test.dart', '.github/workflows/update-resume.yml']
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - working-directory: cheems_ui
+        run: |
+          flutter pub get
+          flutter test --reporter expanded test/app_update_test.dart

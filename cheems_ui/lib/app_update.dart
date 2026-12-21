@@ -59,6 +59,10 @@ class AndroidUpdate {
       }
       if (await part.exists() && await part.length()>size) await part.delete();
       int retries=0;
+      // Count stalled attempts, not connections that made substantial progress.
+      // Leave retries bounded even for a server that sends a byte then drops.
+      int checkpoint=await savedBytes(apk);
+      final refresh=Stopwatch()..start();
       int last=-1;
       while (true) {
         if (cancelled?.call()==true) return;
@@ -84,13 +88,22 @@ class AndroidUpdate {
               await out.writeFrom(chunk);
               offset+=chunk.length;
               final percent=offset*100~/size;
-              if (last!=percent) {last=percent; progress(offset/size);}
+              if (last!=percent || refresh.elapsedMilliseconds>=500) {
+                last=percent;
+                refresh.reset();
+                progress(offset/size);
+              }
             }
           } finally {await out.close();}
           if (offset!=end+1) throw const HttpException('下载连接提前中断');
+          checkpoint=offset;
           retries=0;
         } catch(e) {
           if(cancelled?.call()==true) return;
+          if (offset-checkpoint >= 1024*1024) {
+            checkpoint=offset;
+            retries=0;
+          }
           if (!(e is HttpException || e is SocketException || e is TimeoutException) ||
               retries>=3) rethrow;
           retries++;
@@ -187,7 +200,7 @@ class ReleaseTransport {
         await discard(res);
         throw const HttpException('直连文件范围不匹配');
       }
-      yield* volumeBytes(res, 0, end - first + 1);
+      yield* volumeBytes(res.timeout(const Duration(seconds:12)), 0, end - first + 1);
       first = end + 1;
     }
   }
@@ -206,7 +219,7 @@ class ReleaseTransport {
       await discard(res);
       throw const HttpException('Gitee 分卷不可用');
     }
-    yield* volumeBytes(res, partial ? 0 : offset, expected);
+    yield* volumeBytes(res.timeout(const Duration(seconds:12)), partial ? 0 : offset, expected);
   }
 
   Stream<List<int>> _stream(int first, int last) async* {
@@ -345,6 +358,31 @@ class UpdatePage extends StatefulWidget {
   State<UpdatePage> createState()=>_UpdatePageState();
 }
 
+// Count only bytes received during this session. A resumed file may already
+// contain hundreds of MiB before the first network response arrives.
+class TransferSpeed {
+  int? _bytes;
+  int _ms=0;
+  String _label='';
+  void reset() { _bytes=null; _label=''; }
+  String sample(int bytes, int ms) {
+    if (_bytes==null || bytes<_bytes! || ms<_ms) {
+      _ms=ms;
+      _bytes=bytes;
+      return _label='';
+    }
+    final elapsed=ms-_ms;
+    if (elapsed>=500) {
+      final kib=(bytes-_bytes!)*1000/elapsed/1024;
+      _label=kib>=1024 ? ' · ${(kib/1024).toStringAsFixed(1)} MiB/s'
+          : ' · ${kib.toStringAsFixed(1)} KiB/s';
+      _ms=ms;
+      _bytes=bytes;
+    }
+    return _label;
+  }
+}
+
 class _UpdatePageState extends State<UpdatePage> {
   final client=HttpClient();
   bool busy=false;
@@ -391,12 +429,17 @@ class _UpdatePageState extends State<UpdatePage> {
           setState((){status='正在下载 ${next.version}';progress=0;});
           var route = 'Cheems';
           final transport = ReleaseTransport(next, client, (name) { route = name; });
+          final speed=TransferSpeed();
+          final clock=Stopwatch()..start();
           await next.download(cache,transport.fetch,(value){
+            final received=(value*next.size).round();
+            final rate=speed.sample(received,clock.elapsedMilliseconds);
             if(mounted) setState((){
-              status='$route · 正在下载 ${next.version} · ${(value*next.size/1048576).toStringAsFixed(1)} / ${(next.size/1048576).toStringAsFixed(1)} MiB';
+              status='$route · 正在下载 ${next.version} · ${(received/1048576).toStringAsFixed(2)} / ${(next.size/1048576).toStringAsFixed(2)} MiB$rate';
               progress=value;
             });
           },cancelled:()=>!mounted,retrying:(attempt){
+            speed.reset();
             if(mounted)setState(()=>status='连接中断，正在续传（$attempt/3）');
           });
         }
