@@ -230,10 +230,11 @@ class ComponentPicker extends StatelessWidget {
       ],compact));
       if(ids.isEmpty) {
         content.add(heading(runtimeGap(game)==null?'原版 · 兼容测试':'仅下载游戏文件',
-          runtimeGap(game)??'此版本暂未接入 Mod 加载器'));
+          runtimeGap(game)??(historicalGames.contains(game)
+              ? '早期版本使用独立的资源目录，仅测试原版单人游戏。' : '此版本暂未接入 Mod 加载器')));
       }
     } else if(showMods && plan.mods.isEmpty) {
-      content.add(heading('前置 Mod',active.isEmpty
+      content.add(heading('前置 Mod',ids.isEmpty ? '$game 暂无可用加载器，可以浏览模组' : active.isEmpty
           ? '先选加载器，再选需要的模组'
           : active=='ornithe' ? '请选择支持 Ornithe Gen 1 的模组' : '此组合没有预设前置，可浏览其他模组'));
       content.add(grid([
@@ -279,16 +280,15 @@ class ComponentPicker extends StatelessWidget {
         if(manual)
           tile('OptiFine','OptiFine',plan.optiFine?.name??'导入官网 JAR',()=>importOptiFine(context),
             selected:plan.optiFine!=null,remove:plan.optiFine==null?null:clear),
-        if(!automatic)
-          for(final item in choices.entries)
-            if(item.key!='OptiFine'||!manual)
+        for(final item in choices.entries)
+            if((!automatic || item.key!=engine) && (item.key!='OptiFine'||!manual))
               tile(item.key,item.key,'适用 ${item.value.map((id)=>modLoaders[id]).join(" / ")}',
                 ()=>chooseEnginePlatform(context,item.key,item.value)),
       ],compact));
       content.add(SizedBox(height:compact?9:16));
       final canActivate=automatic || plan.optiFine!=null;
       content.add(heading('光影包',plan.packs.isEmpty
-          ? ids.isEmpty?'可浏览和下载，原版无法启用光影':'选择支持的加载器后查看可用光影包'
+          ? choices.isEmpty?'可浏览光影包，安装引擎后才能启用':'选择支持的加载器后查看可用光影包'
           : canActivate?'选一个，安装后自动启用':'仅保存光影包，需安装引擎才能启用'));
       if(plan.packs.isNotEmpty) {
         void choosePack(String? name) {
@@ -317,7 +317,7 @@ class ComponentPicker extends StatelessWidget {
       }
     }
     if(showMods || tab==InstallTab.shaders) {
-      content.add(Padding(padding:const EdgeInsets.only(top:8),
+      content.insert(1,Padding(padding:const EdgeInsets.only(bottom:8),
         child:VersionDownloads(game,active,disabled:disabled,mods:showMods,shaders:!showMods)));
     }
     final body=ListView(key:ValueKey(tab),

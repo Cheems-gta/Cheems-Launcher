@@ -54,9 +54,13 @@ enum CatalogSection {
   final String? extension;
 }
 
+bool canStoreShaderArchive(String game) =>
+    (standaloneVersions.contains(game) || byVersionId[game]?.kind=='release') &&
+    RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,127}$').hasMatch(game);
+
 // Keep the original ZIP intact. Iris reads shaderpacks under the game's working directory.
 Future<void> saveShaderPack(Directory root, String game, String loader, File zip) async {
-  final archive = loader=='vanilla' && loadersFor(game).isEmpty && byVersionId[game]?.kind=='release';
+  final archive = loader=='vanilla' && loadersFor(game).isEmpty && canStoreShaderArchive(game);
   if (!archive && !loadersFor(game).containsKey(loader)) {
     throw const FormatException('游戏版本或加载器无效');
   }
@@ -200,36 +204,14 @@ class _ModCenterState extends State<ModCenter> {
       '1.16.5',
       '1.12.2',
       '1.7.10',
-      for (final v in byVersionId.values) if(v.kind=='release') v.id,
+      ...byVersionId.keys,
     }.toList();
     if (widget.localOnly) {
       loader = loadersFor(game).isEmpty ? '' : loadersFor(game).containsKey(widget.initialLoader) ? widget.initialLoader : loadersFor(game).keys.first;
       return;
     }
     loader = widget.initialLoader;
-    unawaited(fetchGameOptions());
     unawaited(search());
-  }
-
-  Future<void> fetchGameOptions() async {
-    try {
-      final data =
-          await client.jsonGet(modrinthApi('/tag/game_version')) as List;
-      if (!mounted) return;
-      setState(
-        () => gameOptions = {
-          game,
-          for (final item in data)
-            if (item is Map &&
-                item['version'] is String &&
-                item['version_type'] == 'release')
-              item['version'] as String,
-          ...gameOptions,
-        }.toList(),
-      );
-    } catch (_) {
-      // Keep the bundled game choices while offline.
-    }
   }
 
   @override
@@ -449,7 +431,7 @@ class _ModCenterState extends State<ModCenter> {
 
   Future<void> installShader(ModJson version) async {
     if (installing) return;
-    if (loadersFor(game).isEmpty && byVersionId[game]?.kind!='release') {
+    if (loadersFor(game).isEmpty && !canStoreShaderArchive(game)) {
       setState(() => message = '当前启动器尚不支持 $game，请切换游戏版本。');
       return;
     }
@@ -674,7 +656,7 @@ class _ModCenterState extends State<ModCenter> {
   }
 
   Future<void> manageShaders() async {
-    if (loadersFor(game).isEmpty && byVersionId[game]?.kind!='release') {
+    if (loadersFor(game).isEmpty && !canStoreShaderArchive(game)) {
       setState(() => message='请先选择支持的游戏版本');
       return;
     }
@@ -782,9 +764,46 @@ class _ModCenterState extends State<ModCenter> {
     }
   }
 
+  Future<String?> selectGame(BuildContext sheet, String current) {
+    var matches = gameOptions;
+    return showDialog<String>(
+      context: sheet,
+      builder: (dialog) => Dialog(
+        insetPadding: const EdgeInsets.all(12),
+        child: StatefulBuilder(builder: (_, refresh) => SizedBox(
+          width: 420,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search), hintText: '搜索版本号或快照'),
+              onChanged: (input) {
+                final id = input.trim().toLowerCase();
+                refresh(() {
+                  matches = gameOptions.where((v)=>v.toLowerCase().contains(id)).toList();
+                });
+              },
+            ),
+            if (matches.isEmpty) const Padding(
+              padding: EdgeInsets.all(12), child: Text('没有匹配的版本')),
+            Flexible(child: ListView.builder(
+              itemCount: matches.length,
+              itemBuilder: (_, index) {
+                final id = matches[index];
+                return ListTile(
+                  title: Text(id), selected: current == id,
+                  onTap: ()=>Navigator.pop(dialog, id),
+                );
+              },
+            )),
+          ]),
+        )),
+      ),
+    );
+  }
+
   Future<void> filters() async {
     var nextGame = game;
-    var nextLoader = loader;
+    var nextLoader = loadersFor(game).containsKey(loader) ? loader : '';
     final applied = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
@@ -799,26 +818,31 @@ class _ModCenterState extends State<ModCenter> {
               children: [
                 Text('筛选下载', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: nextGame,
-                  decoration: const InputDecoration(labelText: 'Minecraft 版本'),
-                  menuMaxHeight: 280,
-                  items: [
-                    for (final version in gameOptions)
-                      DropdownMenuItem(value: version, child: Text(version)),
-                  ],
-                  onChanged: (version) {
-                    if (version != null) refresh(() => nextGame = version);
-                  },
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Minecraft 版本'),
+                  trailing: TextButton.icon(
+                    icon: const Icon(Icons.search),
+                    label: Text(nextGame),
+                    onPressed: () async {
+                      final version = await selectGame(sheet, nextGame);
+                      if (version == null || !context.mounted) return;
+                      refresh(() {
+                        nextGame = version;
+                        if (!loadersFor(version).containsKey(nextLoader)) nextLoader = '';
+                      });
+                    },
+                  ),
                 ),
                 if (section != CatalogSection.shaders && section != CatalogSection.worlds)
                   DropdownButtonFormField<String>(
+                    key: ValueKey(nextGame),
                     initialValue: nextLoader,
                     decoration: const InputDecoration(labelText: '加载器'),
                     menuMaxHeight: 280,
                     items: [
                       const DropdownMenuItem(value: '', child: Text('任何适用加载器')),
-                      for (final entry in modLoaders.entries)
+                      for (final entry in modLoaders.entries.where((e)=>loadersFor(nextGame).containsKey(e.key)))
                         DropdownMenuItem(
                           value: entry.key,
                           child: Text(entry.value),

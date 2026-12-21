@@ -9,6 +9,13 @@ import java.util.zip.ZipOutputStream;
 
 public class ModLibraryCheck {
     public static void main(String[] args) throws Exception {
+        for (String id : List.of("24w14a","24w14potato","26w14a")) {
+            assert ModLibrary.entry(id,"fabric")==1 : id;
+            assert ModLibrary.entry(id,"forge")==-1;
+            assert ModLibrary.entry(id,"fabric","unknown")==-1;
+        }
+        assert ModLibrary.entry("b1.7.3","fabric")==-1;
+        assert ModLibrary.entry("24w14fake","fabric")==-1;
         Path root = Files.createTempDirectory("cheems-mod-check");
         Path cache = Files.createDirectories(root.resolve("mod-cache"));
         Path source = cache.resolve("Test.jar");

@@ -1,3 +1,4 @@
+import 'snapshot_fabric.dart';
 import 'loader_revisions.dart';
 import 'loader_support.dart';
 import 'dart:convert';
@@ -308,9 +309,10 @@ const liteVersions = {
   '1.9.4':'1.9.4',
 };
 Map<String,String> loadersFor(String game) =>
-    !standaloneVersions.contains(game) || byVersionId[game]?.kind != 'release' ? {} :
-    unobfuscatedFabric.contains(game) ? {'fabric':'Fabric 0.20.1'} :
-    java25Games.contains(game) ? {} :
+    !standaloneVersions.contains(game) ? {} :
+    unobfuscatedFabric.contains(game) || snapshotMappings.containsKey(game)
+        ? {'fabric':'Fabric 0.20.1'} :
+    byVersionId[game]?.kind != 'release' || java25Games.contains(game) ? {} :
     ornitheMappings.containsKey(game) ? {'ornithe':'Ornithe 0.16.14'} :
     (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
       if (legacyMappings.containsKey(game)) 'legacyfabric':'Legacy Fabric 0.16.14',
@@ -378,7 +380,7 @@ Future<Catalog> fetchCatalog() async {
 List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
-  if (unobfuscatedFabric.contains(game)) return const ['0.20.1','0.20.0','0.19.5'];
+  if (unobfuscatedFabric.contains(game) || snapshotMappings.containsKey(game)) return const ['0.20.1','0.20.0','0.19.5'];
   if (loader=='legacyfabric' || loader=='ornithe') return const ['0.16.14','0.18.4'];
   return [
     base.split(' ').last,

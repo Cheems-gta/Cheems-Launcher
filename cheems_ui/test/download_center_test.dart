@@ -160,6 +160,30 @@ void main() {
       expect(find.text('Mod 0'), findsOneWidget);
     },
   );
+  testWidgets('searching all bundled game IDs clears incompatible filters', (t) async {
+    final requests=<Uri>[];
+    final client=MockClient((request) async {
+      requests.add(request.url);
+      return http.Response('{"hits":[],"total_hits":0}',200);
+    });
+    await t.pumpWidget(MaterialApp(home:ModCenter(
+      gameVersion:'1.21.1',initialLoader:'forge',httpClient:client)));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.tune));
+    await t.pumpAndSettle();
+    await t.tap(find.text('1.21.1').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.descendant(of:find.byType(Dialog),matching:find.byType(TextField)),'24w14a');
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ListTile,'24w14a'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('应用筛选'));
+    await t.pumpAndSettle();
+    final facets=requests.lastWhere((uri)=>uri.path=='/v2/search').queryParameters['facets'];
+    expect(facets,contains('versions:24w14a'));
+    expect(facets,isNot(contains('categories:forge')));
+  });
+
   testWidgets(
     'search keeps Sodium visible on Forge and finds ProjectE on CurseForge',
     (tester) async {

@@ -25,7 +25,7 @@ final class ModLibrary {
         if (!supportsGame(game) || loader == null) return -1;
         if (revision == null) revision = "";
         if (!revision.isEmpty() && !loader.equals("forge") && !loader.equals("neoforge")) return -1;
-        if (loader.equals("fabric") && (game.equals("26.1") || game.equals("26.1.1") || game.equals("26.1.2"))) return 1;
+        if (loader.equals("fabric") && (SnapshotFabric.supports(game) || game.equals("26.1") || game.equals("26.1.1") || game.equals("26.1.2"))) return 1;
         if (revision.isEmpty() && loader.equals("forge") && game.equals("1.12.2")) return 159;
         if (loader.equals("liteloader")) return switch (game) {
             case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
@@ -226,7 +226,7 @@ final class ModLibrary {
         File base = new File(root, "mod-library/" + game);
         if (method.equals("shaders") || method.equals("selectShader") || method.equals("removeShader")) {
             String loader = segment((String) arguments.get("loader"));
-            if (loader.equals("vanilla") && game.matches("[0-9]+(?:[.][0-9]+){1,2}")) {
+            if (loader.equals("vanilla") && (supportsGame(game) || game.matches("[0-9]+(?:[.][0-9]+){1,2}"))) {
                 if (method.equals("selectShader")) throw new IOException("原版没有光影引擎");
                 File instance = new File(root.getCanonicalFile(),"instances/"+game);
                 if (!instance.equals(instance.getCanonicalFile())) throw new IOException("无效的光影目录");

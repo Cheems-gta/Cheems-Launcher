@@ -1,3 +1,4 @@
+import 'package:cheems_launcher/snapshot_fabric.dart';
 import 'package:cheems_launcher/catalog.dart';
 import 'package:cheems_launcher/component_icon.dart';
 import 'package:cheems_launcher/component_picker.dart';
@@ -295,5 +296,52 @@ void main() {
     expect(find.text('Fabric API'),findsOneWidget);
     expect(find.text('BSL'),findsNothing);
     expect(t.takeException(),isNull);
+  });
+  test('snapshot pins require exact matches across the catalogue', () async {
+    final data = await ComponentCatalog.read();
+    final pins = {...snapshotMappings.keys, ...snapshotUnobfuscated};
+    expect(pins,hasLength(402));
+    var count=0;
+    for(final v in allVersions.where((v)=>v.kind!='release')) {
+      final id=v.id;
+      final matched=pins.contains(id);
+      expect(loadersFor(id).keys,matched?['fabric']:<String>[],reason:id);
+      final plan=data.plan(id,'fabric');
+      if (plan.options.containsKey(fabricApi)) {
+        count++;
+        expect(matched,isTrue,reason:id);
+        for(final item in plan.options[fabricApi]!) {
+          expect(item['project_id'],'P7dR8mSH');
+          expect(item['file']['hashes']['sha512'],matches(RegExp(r'^[a-f0-9]{128}$')));
+        }
+      }
+      if(!matched) continue;
+      final files=loaderLibraries(id,'fabric');
+      expect(files.any((f)=>f.$1.endsWith('fabric-loader-0.20.1.jar')),isTrue);
+      expect(files.where((f)=>f.$1.contains('intermediary')).map((f)=>f.$1),
+        snapshotUnobfuscated.contains(id)?<String>[]:['net/fabricmc/intermediary/$id/intermediary-$id.jar']);
+    }
+    expect(count,297);
+    expect(loadersFor('24w14fake'),isEmpty);
+  });
+
+  testWidgets('weekly and April builds keep both downloads and exact API choices', (t) async {
+    await t.binding.setSurfaceSize(const Size(800,364));
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    for (final id in ['24w14a','24w14potato','b1.7.3']) {
+      await page.open(t,byVersionId[id]!);
+      final supported = id!='b1.7.3';
+      if (supported) {
+        await page.tap(t,'Fabric');
+        await page.tap(t,'0.20.1 · 默认');
+      }
+      await page.tap(t,'Mod');
+      expect(find.text('浏览 Mod'),findsOneWidget);
+      expect(find.text(fabricApi),supported?findsOneWidget:findsNothing);
+      await page.tap(t,'光影');
+      expect(find.text('下载光影包'),findsOneWidget);
+      expect(find.text('Iris'),findsNothing);
+      expect(t.takeException(),isNull);
+    }
   });
 }

@@ -24,17 +24,20 @@ class ComponentCatalog {
   static Future<ComponentCatalog> read() async {
     Future<Map> readMap(String file) async =>
         jsonDecode(await rootBundle.loadString('assets/forge/$file.json')) as Map;
-    return ComponentCatalog(await readMap('components'), await readMap('shaders'));
+    return ComponentCatalog({
+      ...await readMap('components'),
+      ...await readMap('snapshot-components'),
+    }, await readMap('shaders'));
   }
 
   ComponentPlan plan(String game, String loader) {
     final key = '$game-$loader';
     final options = Map.of((items[key] as Map?) ?? const {});
     // Offer ZIP downloads independently of a bundled engine. Never infer engine support from a pack.
-    if(loader.isNotEmpty && !shaders.keys.any((k)=>k.toString().startsWith('$game-'))) {
+    if(loader.isNotEmpty) {
       for(final name in packNames) {
         final candidate = items['1.21.1-fabric']?[name] as List?;
-        if(candidate!=null && candidate.isNotEmpty && packGames[candidate.first['id']]?.contains(game)==true) {
+        if(!options.containsKey(name) && candidate!=null && candidate.isNotEmpty && packGames[candidate.first['id']]?.contains(game)==true) {
           options[name]=[candidate.first];
         }
       }

@@ -1,6 +1,7 @@
+import 'snapshot_fabric.dart';
 // Verified against meta.fabricmc.net and maven.legacyfabric.net.
 // New unobfuscated clients use Knot without an intermediary mapping.
-const unobfuscatedFabric = {'26.1','26.1.1','26.1.2'};
+const unobfuscatedFabric = {...snapshotUnobfuscated,'26.1','26.1.1','26.1.2'};
 const newFabricLibraries = [
   ('org/ow2/asm/asm/9.10.1/asm-9.10.1.jar', 126151, 'ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb'),
   ('org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar', 35140, 'dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc'),

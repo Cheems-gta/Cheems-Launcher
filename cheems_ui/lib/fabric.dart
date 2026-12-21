@@ -1,3 +1,4 @@
+import 'snapshot_fabric.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'forge.dart';
@@ -110,6 +111,7 @@ const quiltLibraries = <Library>[
 ];
 
 const intermediary = <String,Library>{
+  ...snapshotMappings,
   '1.18.2': ('net/fabricmc/intermediary/1.18.2/intermediary-1.18.2.jar', 481558, 'c81ff5f544881baa84eb5b04720805bb9fed40494715688fc881655cdf4b352e'),
   '1.18.1': ('net/fabricmc/intermediary/1.18.1/intermediary-1.18.1.jar', 473455, '290af99ea3d9d2c1cd0dfeb3620f521b7de655bcd2474ca1b13bdafdd513dfe5'),
   '1.18': ('net/fabricmc/intermediary/1.18/intermediary-1.18.jar', 473381, 'd25ddef8d9bccd87857e8f59897d42097a9b4cc04cba126c2c0125df36fe4ac2'),
@@ -257,6 +259,7 @@ List<Library> loaderLibraries(String game, String loader) {
     throw const LaunchPlanFailure('不支持此版本与加载器组合');
   }
   if (unobfuscatedFabric.contains(game)) return newFabricLibraries;
+  if (snapshotMappings.containsKey(game)) return [...newFabricLibraries,intermediary[game]!];
   return [
     if (loader == 'quilt') ...[...quiltLibraries, hashed[game]!]
     else if(modernFabric(game)) ...currentFabricLibraries else ...fabricLibraries,
