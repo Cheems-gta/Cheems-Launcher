@@ -1,0 +1,110 @@
+name: Cheems 39.16 verified Android update
+on:
+  push:
+    branches: [cheems-39-15-check]
+    paths: ['.github/workflows/preview-39-16.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'Cheems-gta/Cheems-Launcher' && contains(github.event.head_commit.message, '[preview-39-16]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            audit/signing
+            updates
+      - uses: actions/checkout@v4
+        with:
+          ref: 3e33b6682910bbecf685d73b5dd685bef427757f
+          path: device
+          sparse-checkout: host
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 94e25b97c0758c57c3bdb030f0af5bcaf386b6fa
+          path: game
+          sparse-checkout: cheems_ui
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - name: Prepare isolated Android picker test
+        working-directory: game/cheems_ui
+        run: |
+          flutter pub get
+          dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1
+      - name: Check build provenance and reconstruct the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=94e25b97c0758c57c3bdb030f0af5bcaf386b6fa
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50711505986" --jq 'select(.conclusion=="success" and .head_branch=="cheems-39-15-viewport") | .head_sha')" = "$commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17400872022/zip" > verified.zip
+          echo 'c2d2bea03dfb2eb7b0f7eed8575f1d9adada34256a8a04be578598de75e961f2  verified.zip' | sha256sum -c -
+          unzip -q verified.zip -d checked
+          (cd checked && sha256sum -c SHA256SUMS)
+          gzip -dc checked/cheems.39.16-source.tar.gz > source.tar
+          test "$(git get-tar-commit-id < source.tar)" = "$commit"
+          apk=Cheems-Launcher-cheems.39.16.apk
+          python3 audit/signing/prepare.py apply "checked/$apk" "$apk" audit/signing/39.16.json
+          echo "7a4a9b8a76b1269d4658e373c52374f552f7b0152423be8aea780d82c72ffaaa  $apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools_dir/apksigner" verify --verbose --print-certs "$apk" > certificate.txt
+          grep -F 'certificate SHA-256 digest: ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab' certificate.txt
+          "$tools_dir/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='win.cheems.launcher.autonomous.stable' versionCode='1420'" badging.txt
+      - name: Prepare release installation checks on a disposable Android device
+        run: |
+          sudo chmod a+rw /dev/kvm
+          curl --proto '=https' -fsSL --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.14/Cheems-Launcher-cheems.39.14.apk' -o previous.apk
+          echo '2c3b2e4830ae26e561d089de51886c6dac1329123cc6bdefa64ce74c7fc3eaa2  previous.apk' | sha256sum -c -
+          cat > install-check.sh <<'CHECK'
+          set -euo pipefail
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          apk=Cheems-Launcher-cheems.39.16.apk
+          pkg=win.cheems.launcher.autonomous.stable
+          start_launcher() {
+            adb shell dumpsys package "$pkg" > installed.txt
+            grep -F "versionCode=1420 " installed.txt
+            adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity" |grep -F "Status: ok"
+            sleep 8
+            test -n "$(adb shell pidof "$pkg" |tr -d '\r')"
+            adb shell uiautomator dump /sdcard/start.xml
+            adb shell cat /sdcard/start.xml > start.xml
+            grep -qE '同意并继续|开启你的世界|用户协议' start.xml
+          }
+          adb install "$apk"
+          start_launcher
+          adb uninstall "$pkg"
+          adb install previous.apk
+          adb install -r "$apk"
+          start_launcher
+          echo "Verified clean and in-place installs of the signed release"
+          adb uninstall "$pkg"
+          cp "$apk" device/
+          cd device
+          MODE=import COLLISION_TEST=true bash host/independent-test.sh
+          CHECK
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 12288M
+          script: bash install-check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-picker
+          path: device/evidence/
+          retention-days: 7
