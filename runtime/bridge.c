@@ -56,7 +56,7 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_loaderFrames(
 
 static bool swap_surface(void *handle) {
     bool ok = cheems_window_swap(handle);
-    if (ok && atomic_load_explicit(&presented, memory_order_relaxed) < 2)
+    if (ok && atomic_load_explicit(&presented, memory_order_relaxed) < 8)
         atomic_fetch_add_explicit(&presented, 1, memory_order_relaxed);
     return ok;
 }
@@ -266,6 +266,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     }
     char pack_module[PATH_MAX + 64];
     if (startup->loader == 159) {
+        options[option_count++].optionString = "-Dcheems.syncLegacyDisplay=true";
         snprintf(pack_module, sizeof(pack_module), "--patch-module=java.base=%s/legacy-pack.jar", root);
         options[option_count++].optionString = pack_module;
         options[option_count++].optionString = "-Djava.security.manager=allow";
@@ -367,6 +368,19 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
             target_height = (view_height * 2 + 2) / 3;
             record_stage(env, &startup, 3);
             ready = cheems_window_open(&window, native_window, renderer, target_width, target_height);
+        }
+        // Android may negotiate a different buffer geometry than the one
+        // requested above. Use the same drawable pixels for LWJGL, GLFW and touch.
+        if (ready && startup.loader == 159) {
+            PFNEGLQUERYSURFACEPROC query = dlsym(window.renderer, "eglQuerySurface");
+            EGLint width, height;
+            if (query && query(window.display, window.surface, EGL_WIDTH, &width) &&
+                query(window.display, window.surface, EGL_HEIGHT, &height) && width > 0 && height > 0) {
+                target_width = width;
+                target_height = height;
+            }
+            __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer",
+                "Forge view=%dx%d EGL=%dx%d", view_width, view_height, target_width, target_height);
         }
         if (ready && startup.fixed_gl) {
             char fixed[1024];

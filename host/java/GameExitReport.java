@@ -16,8 +16,6 @@ import java.io.DataOutputStream;
 import java.io.FileOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.nio.charset.StandardCharsets;
 
 public final class GameExitReport {
     private GameExitReport() {}
@@ -36,8 +34,15 @@ public final class GameExitReport {
     }
 
     public static void show(Activity activity, String report, Runnable close) {
+        int cause = report.indexOf("\n游戏日志线索");
+        if (cause < 0) cause = report.indexOf("\n异常类型");
+        String summary = cause >= 0 ? report.substring(cause + 1) :
+                report.contains("退出类型 1，状态 255") ?
+                "游戏已退出，本次日志中没有识别到具体原因。状态 255 只是退出码。" :
+                report;
         var dialog = new AlertDialog.Builder(activity).setTitle("Minecraft 启动中断")
-                .setMessage(report)
+                .setMessage(summary)
+                .setNegativeButton("查看详情", null)
                 .setNeutralButton("复制诊断", (window, which) -> {
                     ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
                     if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Cheems 启动诊断", report));
@@ -45,7 +50,15 @@ public final class GameExitReport {
                 })
                 .setPositiveButton("关闭", (window, which) -> { if (close != null) close.run(); });
         if (close != null) dialog.setOnCancelListener(window -> close.run());
-        dialog.show();
+        var shown = dialog.show();
+        var details = shown.getButton(AlertDialog.BUTTON_NEGATIVE);
+        details.setVisibility(summary.equals(report) ? android.view.View.GONE : android.view.View.VISIBLE);
+        details.setOnClickListener(v -> {
+            boolean expanded = !v.isSelected();
+            v.setSelected(expanded);
+            shown.setMessage(expanded ? report : summary);
+            details.setText(expanded ? "收起详情" : "查看详情");
+        });
     }
 
     public static String stage(int value) {
@@ -94,41 +107,7 @@ public final class GameExitReport {
     }
 
     public static String logHint(File gameDirectory, long startedAt) {
-        if (startedAt <= 0) return "";
-        File directory = new File(gameDirectory,"crash-reports");
-        try {
-            File root=gameDirectory.getCanonicalFile();
-            File newest=null;
-            if (directory.getCanonicalFile().equals(new File(root,"crash-reports"))) {
-                File[] reports=directory.listFiles((d,n)->n.startsWith("crash-") && n.endsWith(".txt"));
-                if (reports!=null) for (File candidate:reports) {
-                    if (candidate.lastModified()>=startedAt && candidate.lastModified()<=System.currentTimeMillis()+2000L &&
-                            (newest==null || candidate.lastModified()>newest.lastModified()) && candidate.isFile() &&
-                            candidate.getCanonicalFile().equals(new File(root,"crash-reports/"+candidate.getName()))) newest=candidate;
-                }
-            }
-            if (newest!=null) {
-                String report=readHint(newest,true);
-                if (!report.isEmpty()) return report;
-            }
-        } catch(IOException | SecurityException ignored) { /* Fall back to the instance log. */ }
-        File log = new File(gameDirectory, "logs/latest.log");
-        if (!log.isFile() || log.lastModified() < startedAt) return "";
-        return readHint(log,false);
-    }
-
-    private static String readHint(File log, boolean fromStart) {
-        try (var stream = new RandomAccessFile(log, "r")) {
-            long end = stream.length();
-            long start = fromStart ? 0 : Math.max(0, end - 65536);
-            stream.seek(start);
-            byte[] tail = new byte[(int)Math.min(65536L,end - start)];
-            stream.readFully(tail);
-            GameCrashAnalysis cause = GameCrashAnalysis.fromLog(new String(tail, StandardCharsets.UTF_8));
-            return cause == null ? "" : cause.report();
-        } catch (IOException unavailable) {
-            return "";
-        }
+        return LaunchLog.hint(gameDirectory, startedAt);
     }
 
     private static final String MISSING_TRACE = "\n系统未提供可读取的原生调用栈";

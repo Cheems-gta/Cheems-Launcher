@@ -25,6 +25,9 @@ fetch https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.
 fetch https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar libs/jsr305.jar 766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7
 fetch https://libraries.minecraft.net/net/minecraft/launchwrapper/1.5/launchwrapper-1.5.jar libs/launchwrapper.jar c9fa09f5815f1d8ce5b7d59a53168b9a1b0ab9663e43b2440311391df7a78d52
 fetch https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar libs/asm-all.jar 165b583b0b548405dd97019666f94a86ee1d1e3af227ae4dc82c6e27d6885bb1
+# Cheems: keep the initial legacy window in sync before the first poll.
+# The patched source is included alongside the original license in lwjglx.jar.
+python3 runtime/sync-display.py "$dir/src/src/main/java/org/lwjgl/opengl/Display.java"
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java runtime/InvalidActivityException.java runtime/Booleans.java runtime/ForgeRegistryTweaker.java
 java -m jdk.compiler/com.sun.tools.javac.Main -classpath "$dir/libs/asm-all.jar" -d "$dir/classes" runtime/LegacyClient.java runtime/LiteLogging.java

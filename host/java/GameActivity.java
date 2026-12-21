@@ -19,7 +19,7 @@ public final class GameActivity extends Activity {
     private boolean completed;
     private volatile int stage;
     private volatile boolean bridgeLoaded;
-    private android.widget.TextView loading;
+    private android.view.View loading;
     private android.app.AlertDialog stopDialog;
     private static native int loaderFrames();
     private long startedAt;
@@ -96,6 +96,37 @@ public final class GameActivity extends Activity {
         setContentView(layer);
     }
 
+    private void showForgeStart(FrameLayout layer, SurfaceView game, String layout) {
+        long begin = android.os.SystemClock.elapsedRealtime();
+        Runnable reveal = () -> {
+            if (loading == null || completed || isDestroyed() || isFinishing() ||
+                    !bridgeLoaded || loaderFrames() < 2) return;
+            hideLoader();
+            controls = new GameControls(this, layer, game, layout, workingDirectory);
+        };
+        ForgeStartView panel = new ForgeStartView(this, this::checkLoader, reveal);
+        loading = panel;
+        layer.addView(panel, new FrameLayout.LayoutParams(-1,-1));
+        panel.post(new Runnable() {
+            @Override public void run() {
+                if (isDestroyed() || isFinishing() || completed || loading != panel) return;
+                int frames = bridgeLoaded ? loaderFrames() : 0;
+                // GLFW initialization and the static logo can each present a buffer.
+                // Leave a manual path to early dialogs even before normal rendering.
+                if (frames >= 8) { reveal.run(); return; }
+                long elapsed = (android.os.SystemClock.elapsedRealtime() - begin) / 1000;
+                String task = switch (stage) {
+                    case 0, 1 -> "准备游戏窗口";
+                    case 2, 3 -> "初始化图形";
+                    case 5, 6 -> frames >= 2 ? "等待游戏刷新画面" : "正在启动 Forge";
+                    default -> GameExitReport.stage(stage);
+                };
+                panel.update(task, elapsed, frames >= 2);
+                panel.postDelayed(this, 180);
+            }
+        });
+    }
+
     private void showLoader(FrameLayout layer, SurfaceView game, String layout, int loader) {
         long begin = android.os.SystemClock.elapsedRealtime();
         String id = new File(workingDirectory).getName();
@@ -142,12 +173,12 @@ public final class GameActivity extends Activity {
         if (loading == null || completed || (stopDialog != null && stopDialog.isShowing())) return;
         String hint = GameExitReport.logHint(new File(workingDirectory), startedAt);
         stopDialog = new android.app.AlertDialog.Builder(this)
-            .setTitle("游戏尚未显示画面")
+            .setTitle("启动详情")
             .setMessage(GameExitReport.stage(stage) + " · Java 堆上限 " + heapMiB + " MiB" + hint
                 + "\n可继续等待，或返回后在设置中切换图形兼容模式。")
             .setNegativeButton("继续等待", null)
             .setPositiveButton("停止并返回", (dialog, which) -> {
-                if (loading != null && (!bridgeLoaded || loaderFrames() < 2)) finishNormally();
+                if (loading != null && (!bridgeLoaded || loaderFrames() < (loading instanceof ForgeStartView ? 8 : 2))) finishNormally();
             }).show();
     }
 
@@ -161,7 +192,8 @@ public final class GameActivity extends Activity {
         File directory = runtimeFolder(getFilesDir(), javaMajor);
         boolean modern = getIntent().getBooleanExtra("modernGraphics", false);
         int loader = getIntent().getIntExtra("loader", 0);
-        if (loader > 0) showLoader(layer, game, layout, loader);
+        if (loader == 159) showForgeStart(layer, game, layout);
+        else if (loader > 0) showLoader(layer, game, layout, loader);
         new Thread(() -> {
             int result;
             recordStage(1);
