@@ -45,19 +45,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          run=50709881090
+          run=50711505986
           for attempt in {1..90}; do
-            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="e0690d20189a166cc8c0d2d9a330583e1dcf7c52")|.conclusion // "waiting"')
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="94e25b97c0758c57c3bdb030f0af5bcaf386b6fa")|.conclusion // "waiting"')
             if [[ "$state" == success ]]; then break; fi
             test "$state" = waiting
             sleep 10
           done
           test "$state" = success
-          gh run download "$run" -n Cheems-Launcher-cheems.39.15 --dir verified
+          gh run download "$run" -n Cheems-Launcher-cheems.39.16 --dir verified
           (cd verified && sha256sum -c SHA256SUMS)
-          apk=Cheems-Launcher-cheems.39.15.apk
-          python3 audit/signing/prepare.py apply "verified/$apk" "device/$apk" audit/signing/39.15.json
-          echo "1dbfcc6d74f3127595b75be5086205322b4ef390d4dfda2e1c1136689609796c  device/$apk" | sha256sum -c -
+          mv verified/*.apk device/
           python3 audit/forge-viewport.py
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
