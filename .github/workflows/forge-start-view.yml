@@ -1,0 +1,29 @@
+name: Android 37 launcher view test
+on:
+  push:
+    branches: [cheems-39-15-check]
+    paths: ['.github/workflows/forge-start-view.yml', 'audit/check-start-view.sh']
+permissions:
+  contents: read
+jobs:
+  view:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo chmod a+rw /dev/kvm
+          bash audit/check-start-view.sh build
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          script: bash audit/check-start-view.sh test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-view
+          path: view-test/*.png
