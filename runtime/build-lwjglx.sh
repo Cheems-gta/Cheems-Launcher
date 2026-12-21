@@ -29,7 +29,7 @@ fetch https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar li
 # The patched source is included alongside the original license in lwjglx.jar.
 python3 runtime/sync-display.py "$dir/src/src/main/java/org/lwjgl/opengl/Display.java"
 find "$dir/src/src/main/java" -name '*.java' > "$dir/sources"
-java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java runtime/InvalidActivityException.java runtime/Booleans.java runtime/ForgeRegistryTweaker.java
+java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$(find "$dir/libs" -name '*.jar' | paste -sd:)" -d "$dir/classes" @"$dir/sources" runtime/AndroidWindowTweaker.java runtime/InvalidActivityException.java runtime/Booleans.java runtime/ForgeRegistryTweaker.java runtime/LegacyEnums.java
 java -m jdk.compiler/com.sun.tools.javac.Main -classpath "$dir/libs/asm-all.jar" -d "$dir/classes" runtime/LegacyClient.java runtime/LiteLogging.java
 # Retain the original license and per-file notices with the sources.
 java -m jdk.jartool/sun.tools.jar.Main --create --file "$dir/lwjglx.jar" -C "$dir/classes" . -C "$dir/src" LICENSE -C "$dir/src" src/main/java

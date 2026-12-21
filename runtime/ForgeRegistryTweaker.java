@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.*;
 /**
  * Only used by the pinned Forge 14.23.5.2860 profile. Its object registry
  * calls a private Java 8 reflection helper which disappeared in Java 9.
- * Redirect only the two calls in ObjectHolderRef at class load time.
+ * Adapt ObjectHolderRef and the separate EnumHelper at class load time.
  */
 public final class ForgeRegistryTweaker implements ITweaker {
     public void acceptOptions(List<String> args, File game, File assets, String profile) {}
@@ -25,7 +25,9 @@ public final class ForgeRegistryTweaker implements ITweaker {
     public static final class Adapter implements IClassTransformer {
         private static final String HOLDER = "net.minecraftforge.registries.ObjectHolderRef";
         public byte[] transform(String name, String mapped, byte[] bytes) {
-            if (bytes == null || !HOLDER.equals(name)) return bytes;
+            if (bytes == null) return null;
+            if (LegacyEnums.TARGET.equals(name)) return LegacyEnums.adapt(bytes);
+            if (!HOLDER.equals(name)) return bytes;
             ClassNode type = new ClassNode();
             new ClassReader(bytes).accept(type, 0);
             int calls = 0;
@@ -64,9 +66,13 @@ public final class ForgeRegistryTweaker implements ITweaker {
         }
         // A registry entry can be a final static object. Use the runtime's
         // static field base and offset, never an assumed field layout.
+        sun.misc.Unsafe access = memory();
+        access.putObjectVolatile(access.staticFieldBase(field), access.staticFieldOffset(field), value);
+    }
+
+    static sun.misc.Unsafe memory() throws ReflectiveOperationException {
         Field singleton = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         singleton.setAccessible(true);
-        sun.misc.Unsafe access = (sun.misc.Unsafe)singleton.get(null);
-        access.putObjectVolatile(access.staticFieldBase(field), access.staticFieldOffset(field), value);
+        return (sun.misc.Unsafe)singleton.get(null);
     }
 }
