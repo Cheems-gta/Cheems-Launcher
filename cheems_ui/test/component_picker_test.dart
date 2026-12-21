@@ -189,7 +189,14 @@ void main() {
     await page.tap(t,'15.0.166+forge');
     await page.tap(t,'光影');
     expect(find.text('Cloth Config'),findsNothing);
-    expect(find.text('BSL'),findsNothing);
+    expect(find.text('BSL'),findsOneWidget);
+    expect(find.text('仅下载 ZIP'),findsNWidgets(2));
+    await page.tap(t,'BSL');
+    final zipOnly=t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan;
+    expect(zipOnly.pack,'BSL');
+    expect(zipOnly.engine,isFalse);
+    expect(zipOnly.optiFine,isNull);
+    await page.tap(t,'不添加光影');
     expect(find.text('OptiFine'),findsOneWidget);
     expect(find.text('从官网导入 OptiFine，再选光影包'),findsOneWidget);
     await page.tap(t,'Iris');

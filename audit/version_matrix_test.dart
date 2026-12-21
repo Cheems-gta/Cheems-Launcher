@@ -24,6 +24,13 @@ void main() {
       if (loaders.isEmpty) {
         await page.open(t,game);
         expect(find.text('下载游戏'),findsOneWidget);
+        await page.tap(t,'Mod');
+        expect(find.text('浏览 Mod'),findsOneWidget);
+        await page.tap(t,'光影');
+        expect(find.text('下载光影包'),findsOneWidget);
+        for (final engine in ['Iris','Oculus','OptiFine']) {
+          expect(find.widgetWithText(ComponentTile,engine),findsNothing);
+        }
         expect(find.text('开始游戏'),runtimeGap(id)==null ? findsOneWidget : findsNothing);
       } else {
         // First visit, before selecting any platform, used to show one
@@ -58,7 +65,7 @@ void main() {
         await page.tap(t,'Mod');
         expect(find.text('前置 Mod'), findsOneWidget);
         expect(find.text('BSL'), findsNothing);
-        if (loader == 'fabric' && !compatibilityGames.contains(id)) expect(plan.mods, contains(fabricApi));
+        if (loader == 'fabric' && game.kind=='release' && !compatibilityGames.contains(id)) expect(plan.mods, contains(fabricApi));
         for (final name in plan.mods) {
           expect(find.widgetWithText(ComponentTile,name),findsOneWidget);
         }
@@ -77,7 +84,11 @@ void main() {
           expect(find.widgetWithText(ComponentTile,name),findsNothing);
         }
         if (plan.engineFiles.isEmpty) {
-          if (!compatibilityGames.contains(id)) expect(find.text('Iris'),findsOneWidget);
+          if (game.kind=='release' && !compatibilityGames.contains(id)) expect(find.text('Iris'),findsOneWidget);
+          if (game.kind=='snapshot') {
+            expect(find.text('Iris'),findsNothing);
+            expect(find.text('下载光影包'),findsOneWidget);
+          }
           expect(find.text('BSL'),plan.packs.contains('BSL')?findsOneWidget:findsNothing);
         } else {
           expect(find.widgetWithText(ComponentTile,plan.engineName),findsOneWidget);

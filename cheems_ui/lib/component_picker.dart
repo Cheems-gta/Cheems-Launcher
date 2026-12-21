@@ -317,11 +317,12 @@ class ComponentPicker extends StatelessWidget {
       }
     }
     if(showMods || tab==InstallTab.shaders) {
-      content.insert(1,Padding(padding:const EdgeInsets.only(bottom:8),
+      content.insert((showMods ? plan.mods.isEmpty : plan.packs.isEmpty) ? 1 : content.length,Padding(padding:const EdgeInsets.symmetric(vertical:4),
         child:VersionDownloads(game,active,disabled:disabled,mods:showMods,shaders:!showMods)));
     }
-    final body=ListView(key:ValueKey(tab),
-      padding:EdgeInsets.symmetric(vertical:compact?4:14,horizontal:compact?10:20),children:content);
+    final body=SingleChildScrollView(key:ValueKey((game,active,tab)),
+      padding:EdgeInsets.symmetric(vertical:compact?4:14,horizontal:compact?10:20),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:content));
     if(horizontal) return Column(children:[
       Row(children:[for(final item in InstallTab.navigation) Expanded(child:category(item,true))]),
       Expanded(child:body)]);
