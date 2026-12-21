@@ -45,15 +45,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          run=50711505986
+          run=50712871079
           for attempt in {1..90}; do
-            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="94e25b97c0758c57c3bdb030f0af5bcaf386b6fa")|.conclusion // "waiting"')
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="e2cc2319a8590562b674a7d5c8ae4858a072bf6f")|.conclusion // "waiting"')
             if [[ "$state" == success ]]; then break; fi
             test "$state" = waiting
             sleep 10
           done
           test "$state" = success
-          gh run download "$run" -n Cheems-Launcher-cheems.39.16 --dir verified
+          gh run download "$run" -n Cheems-Launcher-cheems.39.17 --dir verified
           (cd verified && sha256sum -c SHA256SUMS)
           mv verified/*.apk device/
           python3 audit/forge-viewport.py
