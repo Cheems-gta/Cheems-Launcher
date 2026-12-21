@@ -24,10 +24,12 @@ public final class ForgeRegistryTweaker implements ITweaker {
     }
     public static final class Adapter implements IClassTransformer {
         private static final String HOLDER = "net.minecraftforge.registries.ObjectHolderRef";
+        private static final String CAPABILITIES = "net.minecraftforge.common.capabilities.CapabilityManager$2";
         public byte[] transform(String name, String mapped, byte[] bytes) {
             if (bytes == null) return null;
             if (LegacyEnums.TARGET.equals(name)) return LegacyEnums.adapt(bytes);
-            if (!HOLDER.equals(name)) return bytes;
+            boolean inject = CAPABILITIES.equals(name);
+            if (!inject && !HOLDER.equals(name)) return bytes;
             ClassNode type = new ClassNode();
             new ClassReader(bytes).accept(type, 0);
             int calls = 0;
@@ -36,13 +38,24 @@ public final class ForgeRegistryTweaker implements ITweaker {
                 for (AbstractInsnNode i : method.instructions.toArray()) {
                     if (i.getOpcode() != Opcodes.INVOKESTATIC) continue;
                     MethodInsnNode call = (MethodInsnNode)i;
+                    // Forge 2860's field callback also used EnumHelper's removed
+                    // Java 8 accessor. Retain its discovery, annotations and timing.
+                    if (inject) {
+                        if (!call.owner.equals("net/minecraftforge/common/util/EnumHelper") ||
+                            !call.name.equals("setFailsafeFieldValue") ||
+                            !call.desc.equals("(Ljava/lang/reflect/Field;Ljava/lang/Object;Ljava/lang/Object;)V")) continue;
+                        call.owner = "win/cheems/bootstrap/ForgeRegistryTweaker";
+                        call.name = "setField";
+                        calls++;
+                        continue;
+                    }
                     if (!call.owner.equals(HOLDER.replace('.','/')+"$FinalFieldHelper")) continue;
                     if (!call.name.equals("makeWritable") && !call.name.equals("setField")) continue;
                     call.owner = "win/cheems/bootstrap/ForgeRegistryTweaker";
                     calls++;
                 }
             }
-            if (calls != 2) throw new IllegalStateException("Unknown Forge registry format");
+            if (calls != (inject ? 1 : 2)) throw new IllegalStateException("Unknown Forge registry format");
             ClassWriter output = new ClassWriter(0);
             type.accept(output);
             return output.toByteArray();

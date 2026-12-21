@@ -2,11 +2,20 @@ package win.cheems.bootstrap;
 import java.nio.file.*;
 import java.util.jar.*;
 public class TestEnum {
+    private static Device attached;
     enum Device { EARTH(4); final int size; Device(int n){size=n;} }
     public static void main(String[] args) throws Throwable {
         try (JarFile jar=new JarFile(args[0])) {
             byte[] bytes=jar.getInputStream(jar.getJarEntry("net/minecraftforge/common/util/EnumHelper.class")).readAllBytes();
             Files.write(Path.of(args[1]),LegacyEnums.adapt(bytes));
+            String callback = "net.minecraftforge.common.capabilities.CapabilityManager$2";
+            byte[] original=jar.getInputStream(jar.getJarEntry(callback.replace('.','/')+".class")).readAllBytes();
+            var adapter = new ForgeRegistryTweaker.Adapter();
+            byte[] adapted = adapter.transform(callback, callback, original);
+            assert !java.util.Arrays.equals(original, adapted);
+            assert original == adapter.transform("unrelated", "unrelated", original);
+            ForgeRegistryTweaker.setField(TestEnum.class.getDeclaredField("attached"),null,Device.EARTH);
+            assert attached==Device.EARTH;
         }
         assert Device.valueOf("EARTH")==Device.EARTH;
         var value=(Device)LegacyEnums.makeEnum(Device.class,"NEW",1,new Class[]{int.class},new Object[]{8});
