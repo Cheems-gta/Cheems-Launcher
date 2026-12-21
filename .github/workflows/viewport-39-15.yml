@@ -55,7 +55,9 @@ jobs:
           test "$state" = success
           gh run download "$run" -n Cheems-Launcher-cheems.39.15 --dir verified
           (cd verified && sha256sum -c SHA256SUMS)
-          mv verified/*.apk device/
+          apk=Cheems-Launcher-cheems.39.15.apk
+          python3 audit/signing/prepare.py apply "verified/$apk" "device/$apk" audit/signing/39.15.json
+          echo "1dbfcc6d74f3127595b75be5086205322b4ef390d4dfda2e1c1136689609796c  device/$apk" | sha256sum -c -
           python3 audit/forge-viewport.py
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2

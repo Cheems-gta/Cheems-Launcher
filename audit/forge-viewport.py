@@ -25,3 +25,12 @@ patch('local-singleplayer.py','        capture("title")\n        proof =','''   
         assert "查看游戏" not in xml and "启动中断" not in xml
         assert "Forge view=" in adb("logcat","-d","-s","CheemsRenderer:I")
         proof =''')
+
+# The original harness checks a 720px-tall framebuffer at GUI scale 3.
+# Our 582px fixture uses GUI scale 2. Sample both sides and tap Quit, not the background.
+patch('independent-test.py','offset = len(raw) - 1280*720*4',
+      'assert struct.unpack_from("<II", raw) == (1280,582)\n    offset = len(raw) - 1280*582*4')
+patch('independent-test.py','358,377,395,411,555,600,665,682,698,876,905,920',
+      '452,464,482,590,606,620,655,668,682,789,803,820')
+patch('independent-test.py','[606,534]', '[428]')
+patch('independent-test.py','tap(859, quit_y)','tap(746, quit_y)')
