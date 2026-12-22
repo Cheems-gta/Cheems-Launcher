@@ -11,13 +11,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {game: '26.1', profile: fabric}
-          - {game: '26.1.1', profile: iris}
+          - {game: '26.3', profile: vanilla}
+          - {game: '26.4', profile: fabric}
+          - {game: '26.4.1', profile: iris}
+          - {game: '26.4.1', profile: vanilla}
     env:
       MODE: ${{ matrix.game }}
       PROFILE: ${{ matrix.profile }}
-      BUILD_RUN: '50998144424'
-      BUILD_SHA: 'd0f673a6664d979ebf94a36c1ab8faf50409e349'
+      BUILD_RUN: '51000530970'
+      BUILD_SHA: 'd15173c712343948f10ccf3ba654e831fd10fd7f'
     runs-on: ubuntu-latest
     timeout-minutes: 39
     steps:
@@ -58,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in {1..48}; do
+          for i in {1..62}; do
             state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN --jq '[.head_sha, .conclusion // "running"] | join(" ")')
             if [[ "$state" == "$BUILD_SHA success" ]]; then exit 0; fi
             [[ "$state" == "$BUILD_SHA running" ]] || exit 1
