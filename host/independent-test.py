@@ -8,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 
 def adb(*args):
-    return subprocess.run(["adb", "shell", *args], capture_output=True, timeout=90 if os.environ.get("MODE")=="arm" else 30, text=True).stdout.strip()
+    return subprocess.run(["adb", "shell", *[a.replace(" ", "\\ ") if a.startswith("/data/") else a for a in args]], capture_output=True, timeout=90 if os.environ.get("MODE")=="arm" else 30, text=True).stdout.strip()
 
 def capture(name):
     output = Path("evidence") / mode
