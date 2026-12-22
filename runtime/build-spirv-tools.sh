@@ -4,14 +4,15 @@
 set -euo pipefail
 dir=$1 abi=$2 ndk=$3
 src="$dir/spirv-tools"
-headers=ad9184e76a66b1001c29db9b0a3e87f646c64de0
-curl --proto '=https' -fsSL --retry 3 https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/refs/tags/v2026.2 -o "$dir/spirv-tools.tgz"
-echo "b4390652e64ab188eede9d556cf183b3c1c4be44d4fcd104b0d4af3bea2712d1  $dir/spirv-tools.tgz" | sha256sum -c -
+# Pin the revision used by Mojang LWJGL 3.4.3 so SPIR-V operand enums agree.
+headers=29981f65241605e08b0ede4cfeb999fe3b723c6a
+curl --proto '=https' -fsSL --retry 3 https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/b707790a898e44038547df54580022fc1cf89c3d -o "$dir/spirv-tools.tgz"
+echo "05d8af89737bde57571c48dbd36714c9f520a69623e14de72c3be6b600e277d6  $dir/spirv-tools.tgz" | sha256sum -c -
 mkdir -p "$src/external/spirv-headers"
 tar xf "$dir/spirv-tools.tgz" --strip-components=1 -C "$src"
 grep -q "'spirv_headers_revision': '$headers'" "$src/DEPS"
 curl --proto '=https' -fsSL --retry 3 "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/$headers" -o "$dir/spirv-headers.tgz"
-echo "b5b7eba62453eb8c6f6a5fbf7155b71cde693bafe9cd5f03b79ed8c714816afe  $dir/spirv-headers.tgz" | sha256sum -c -
+echo "232899f1ad4104fb5bc377b94596c7621575eee62ad9a9e8f929b63a7dd8a7ad  $dir/spirv-headers.tgz" | sha256sum -c -
 tar xf "$dir/spirv-headers.tgz" --strip-components=1 -C "$src/external/spirv-headers"
 cmake -S "$src" -B "$dir/spirv-build" \
     -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
