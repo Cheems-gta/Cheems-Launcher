@@ -9,7 +9,10 @@
 
 static CheemsGlfwSurface surface;
 static int (*drain)(CheemsEvent *, int);
-static SDL_Window *owner;
+// RenderPearl creates a temporary GL window, then moves the context to
+// the game window before destroying the first one. Both have the same
+// underlying Android Surface. Only the foreground window gets input.
+static SDL_Window *owner, *background;
 static bool relative, held;
 static int interval;
 extern void SDLCALL SDL_SetMainReady(void);
@@ -23,7 +26,8 @@ SDL_DECLSPEC void cheemsAttachSDL(const CheemsGlfwSurface *target, int (*readEve
     } else {
         SDL_zero(surface);
         drain = NULL;
-        owner = NULL;
+        owner = background = NULL;
+        held = relative = false;
     }
 }
 
@@ -45,14 +49,23 @@ static bool init_video(SDL_VideoDevice *device)
     return SDL_AddBasicVideoDisplay(&mode) != 0;
 }
 static void destroy_device(SDL_VideoDevice *device) { SDL_free(device); }
-static void close_video(SDL_VideoDevice *device) { owner = NULL; }
+static void close_video(SDL_VideoDevice *device)
+{
+    owner = background = NULL;
+    held = relative = false;
+}
+static bool attached(SDL_Window *window)
+{
+    return surface.window && window && (window == owner || window == background);
+}
 static void resize_window(SDL_VideoDevice *device, SDL_Window *window)
 {
     SDL_SendWindowEvent(window, SDL_EVENT_WINDOW_RESIZED, surface.width, surface.height);
 }
 static bool create_window(SDL_VideoDevice *device, SDL_Window *window, SDL_PropertiesID props)
 {
-    if (owner) return SDL_SetError("Cheems already has a window");
+    if (!surface.window || background) return SDL_SetError("No free Cheems Surface window slot");
+    background = owner;
     owner = window;
     window->w = surface.width;
     window->h = surface.height;
@@ -61,6 +74,11 @@ static bool create_window(SDL_VideoDevice *device, SDL_Window *window, SDL_Prope
 }
 static void show_window(SDL_VideoDevice *device, SDL_Window *window)
 {
+    if (!attached(window)) return;
+    if (window != owner) {
+        background = owner;
+        owner = window;
+    }
     SDL_SetKeyboardFocus(window);
     SDL_SetMouseFocus(window);
 }
@@ -68,7 +86,10 @@ static void destroy_window(SDL_VideoDevice *device, SDL_Window *window)
 {
     if (window == owner) {
         held = relative = false;
-        owner = NULL;
+        owner = background;
+        background = NULL;
+    } else if (window == background) {
+        background = NULL;
     }
 }
 
@@ -80,17 +101,17 @@ static SDL_FunctionPointer get_gl(SDL_VideoDevice *device, const char *proc)
 }
 static bool bind_gl(SDL_VideoDevice *device, SDL_Window *window, SDL_GLContext context)
 {
-    if (context && window != owner) return false;
+    if (!surface.window || (context && (!attached(window) || context != (SDL_GLContext)surface.window))) return false;
     return surface.bind(surface.window, context != NULL);
 }
 static SDL_GLContext create_gl(SDL_VideoDevice *device, SDL_Window *window)
 {
-    if (window != owner || !surface.bind(surface.window, true)) return NULL;
+    if (!attached(window) || !surface.bind(surface.window, true)) return NULL;
     return (SDL_GLContext)surface.window;
 }
 static bool release_gl(SDL_VideoDevice *device, SDL_GLContext context)
 {
-    return surface.bind(surface.window, false);
+    return !surface.window || surface.bind(surface.window, false);
 }
 static bool set_interval(SDL_VideoDevice *device, int value)
 {
