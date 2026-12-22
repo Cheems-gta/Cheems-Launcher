@@ -30,7 +30,7 @@ curl -fsSL --retry 3 "$src/modules/lwjgl/core/src/generated/c/org_lwjgl_system_J
 echo "c80e02db34404f4d4a9d38bbf34e6b3ffe59dce62b2a6f08e4fe10b1bf953199  $dir/lwjgl-jni.c" | sha256sum -c -
 curl -fsSL --retry 3 "$src/LICENSE.md" -o "$dir/lwjgl-license.md"
 echo "4c2f770897d0cfda4d9a65bb4d6d6983dccfd57d4c7eb74ea5ded0762cbc0e75  $dir/lwjgl-license.md" | sha256sum -c -
-printf '%s\n' '#include <jni.h>' '#include <stdint.h>' '#define UNUSED_PARAMS(a,b) (void)(a); (void)(b);' > "$dir/common_tools.h"
+printf '%s\n' '#include <jni.h>' '#include <stdint.h>' '#define EXTERN_C_ENTER' '#define EXTERN_C_EXIT' '#define UNUSED_PARAMS(a,b) (void)(a); (void)(b);' > "$dir/common_tools.h"
 compiler=$(find "$ndk/toolchains/llvm/prebuilt" -name "${triple}26-clang" -print -quit)
 "$compiler" -std=gnu11 -shared -fPIC -O1 -Wl,-z,max-page-size=16384 \
     "$dir/lwjgl-jni.c" runtime/lwjgl-memory.c -L"$dir/graphics" \

@@ -123,7 +123,7 @@ final class ShaderPacks {
                 return true;
             }
             validate(pack);
-            if (!available) throw new IOException("请先启用 "+engine+" 及其依赖");
+            if (!available) throw new IOException(standalone ? "请先导入对应版本的 OptiFine 安装包" : "请先启用 "+engine+" 及其依赖");
         }
         if (!method.equals("selectShader")) throw new IOException("操作无效");
         if (!opti) values.setProperty("enableShaders",String.valueOf(!name.isEmpty()));
