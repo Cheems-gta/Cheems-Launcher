@@ -210,6 +210,8 @@ for test_case in ${MODE//_/ }; do
     if [[ "$test_case" == tree || "$test_case" == content || "$test_case" == import ]]; then
       timeout 15s adb logcat -d -s AndroidRuntime:E flutter:E DocumentsProvider:E | tail -40 | cut -c1-230 || true
     fi
+    timeout 12s adb shell "cat $base/files/instances/*/frame-probe.log" > "evidence/$test_case/frames.txt" || true
+    grep -A16 -E '^sample (1|6) (main|Render thread) ' "evidence/$test_case/frames.txt" || true
     echo "Failed Android check $test_case"
     failed=1
   fi
