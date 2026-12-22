@@ -1,6 +1,6 @@
 import 'snapshot_fabric.dart';
 import 'loader_revisions.dart';
-import 'standalone_shader.dart';
+import 'shader_pins.dart';
 import 'loader_support.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;

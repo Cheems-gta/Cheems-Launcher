@@ -34,9 +34,15 @@ def modrinth(item, kind):
     source = urlsplit(file['url'])
     assert source.scheme == 'https' and source.netloc == 'cdn.modrinth.com'
     # Earlier Modrinth links used a human-readable version in the URL.
-    slug = {'rR8ZrdCw':'1.19-1.2.5a', 'w6asrex4':'0.6.1'}.get(item['id'], item['id'])
+    slug = {
+        'rR8ZrdCw': '1.19-1.2.5a', 'w6asrex4': '0.6.1',
+        '6YGRDUVT': 'mc1.18-0.40-alpha5', 'Hw3w5BnI': 'mc1.18-1.1.3',
+        'I6p5WO3q': '1.18.x/v1.2.0',
+    }.get(item['id'], item['id'])
     assert source.path.startswith('/data/' + item['project_id'] + '/versions/'), source
-    assert unquote(source.path.split('/')[4]) in (slug,item.get('version')), source
+    version_path, remote_name = source.path.split('/versions/', 1)[1].rsplit('/', 1)
+    assert unquote(version_path) in (slug, item.get('version')), source
+    assert unquote(remote_name) == file['filename'].replace('%2B', '+'), source
     name = file['filename']
     assert '/' not in name and '\\' not in name and name.endswith('.zip' if kind == 'pack' else '.jar')
     register(file['url'], file['size'], 'sha512', file['hashes']['sha512'], kind)
