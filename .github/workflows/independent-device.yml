@@ -11,13 +11,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {game: '26.1.2', profile: fabric}
+          - {game: '26.2', profile: fabric}
           - {game: '26.3', profile: vanilla}
-          - {game: '26.4.1', profile: fabric}
+          - {game: '26.4', profile: fabric}
+          - {game: '26.4.1', profile: iris}
+          - {game: '26.4.1', profile: vanilla}
     env:
       MODE: ${{ matrix.game }}
       PROFILE: ${{ matrix.profile }}
-      BUILD_RUN: '50997896603'
-      BUILD_SHA: '1e8e5f8392ce33678fdb87befd585dc4a56e3255'
+      BUILD_RUN: '50998144424'
+      BUILD_SHA: 'd0f673a6664d979ebf94a36c1ab8faf50409e349'
     runs-on: ubuntu-latest
     timeout-minutes: 39
     steps:
