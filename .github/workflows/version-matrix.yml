@@ -22,5 +22,6 @@ jobs:
       - working-directory: cheems_ui
         run: |
           flutter pub get
+          dart compile kernel tool/stage_demo.dart -o "$RUNNER_TEMP/stage_demo.dill"
           cp ../audit/version_matrix_test.dart test/
           flutter test --reporter expanded test/version_matrix_test.dart

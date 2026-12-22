@@ -18,6 +18,7 @@ with ZipFile(argv[1]) as apk:
             assert runtime.read("graphics/libc++_shared.so")[:4] == b"\x7fELF"
             for library in ("libSDL3.so", "libcheemslwjgl.so", "libshaderc.so", "libspirv-cross-c-shared.so"):
                 assert runtime.read("graphics/" + library)[:4] == b"\x7fELF"
+            assert b"spvc_context_create" in runtime.read("graphics/libspirv-cross-c-shared.so")
             assert b"Java_org_lwjgl_system_MemoryUtil_ngetPageSize" in runtime.read("graphics/libcheemslwjgl.so")
             assert b'JAVA_VERSION="25' in runtime.read("jre/release")
             assert 'graphics/liblwjgl.so' in runtime.namelist()
