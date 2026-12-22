@@ -1,30 +1,35 @@
-name: Independent Cheems on Android 37
+name: Cheems 39.19 Android 37 menu and renderer checks
 on:
   push:
-    branches: [autonomy-device]
+    branches: [cheems-39-19-device]
 permissions:
   actions: read
   contents: read
 jobs:
   launch:
-    if: "!contains(github.event.head_commit.message, '[renderer-lab]') && !contains(github.event.head_commit.message, '[public-update]')"
     strategy:
       fail-fast: false
-      max-parallel: 20
       matrix:
-        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[sdl40]') && '["26.3","26.4"]' || contains(github.event.head_commit.message, '[graphics40]') && '["1.12.2","1.21.1","1.21.11","26.1","26.1.1","26.1.2","26.2"]' || contains(github.event.head_commit.message, '[litereleases]') && '["picklite.1.8", "picklite.1.9", "picklite.1.9.4", "picklite.1.10", "picklite.1.11", "picklite.1.12", "picklite.1.12.1"]' || contains(github.event.head_commit.message, '[logs395]') && '["tree","content","import","pickforge12","picklite12","picklite8","picklite10","picklite11","picklegacy12"]' || contains(github.event.head_commit.message, '[scoped395]') && '["tree","content","import","pickforge12","picklite12","picklite8","picklegacy12","shader"]' || contains(github.event.head_commit.message, '[media395]') && '["tree","content","import","pickforge12","picklite12","picklite8","picklegacy12"]' || contains(github.event.head_commit.message, '[import395]') && '["import","pickforge12","picklite12","picklite8","picklegacy12"]' || contains(github.event.head_commit.message, '[sprint394]') && '["sprint"]' || contains(github.event.head_commit.message, '[touch394]') && '["keyboard","sprint"]' || contains(github.event.head_commit.message, '[rows393]') && '["row6","row7","row8","row9","row10","row11","newcatalog"]' || contains(github.event.head_commit.message, '[signed391]') && '["picknew","picknewiris","pickiris170","picklegacy7"]' || contains(github.event.head_commit.message, '[diag39]') && '["pickiris170","picknew","picknewiris"]' || contains(github.event.head_commit.message, '[all39]') && '["pickiris170","pickiris171","pickiris180","pickiris181","pickiris260","pickiris261","pickrender","pickrenderforge","picklegacy7","picklegacy8","picklegacy12","picklegacy13","pickoldiris","pickiris18","picknew","picknewiris","pickopti","pickshader","pickoculus","pickneoforge","pickquilt"]' || contains(github.event.head_commit.message, '[more39]') && '["pickiris170","pickiris171","pickiris180","pickiris181","pickiris260","pickiris261","pickrender","pickrenderforge"]' || contains(github.event.head_commit.message, '[compat39]') && '["picklegacy7","picklegacy8","picklegacy12","picklegacy13","pickoldiris","pickiris18","picknew","picknewiris","pickopti","pickshader","pickoculus","pickneoforge","pickquilt"]' || contains(github.event.head_commit.message, '[public-loaders]') && '["pickremove","pickoculus"]' || contains(github.event.head_commit.message, '[split]') && '["pickneoforge","pickbarefabric","pickbareforge","pickquilt","pickremove","pickshader","modsettings","pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[clean-loaders]') && '["pickdefaultneo","pickdefaultforge"]' || contains(github.event.head_commit.message, '[loader-worlds]') && '["pickbarefabric","pickquilt","pickbareforge","pickneoforge"]' || contains(github.event.head_commit.message, '[empty]') && '["pickneoforge","pickbareforge","pickbarefabric","pickquilt","pickmodneo","pickremove","pickdefaultneo","pickvanilla","modsettings"]' || contains(github.event.head_commit.message, '[catalog]') && '["modsettings","newcatalog"]' || contains(github.event.head_commit.message, '[cross]') && '["cross","repeat"]' || contains(github.event.head_commit.message, '[font]') && '["b1.7.3","a1.2.6","1.0","historicdownload","storage","layout","pickvanilla","24w14potato","1.12.2","cross","repeat","pickfabric"]' || contains(github.event.head_commit.message, '[upgrade]') && '["upgrade","storage","layout","pickvanilla","pickfabric","pickpause","a1.2.6","b1.7.3","1.12.2","24w14a","24w14potato"]' || contains(github.event.head_commit.message, '[management]') && '["storage","a1.2.6","b1.7.3","1.0","pickvanilla"]' || contains(github.event.head_commit.message, '[legacy-window]') && '["b1.7.3","a1.2.6","1.0","historicdownload"]' || contains(github.event.head_commit.message, '[old-download]') && '["historicdownload"]' || contains(github.event.head_commit.message, '[historic]') && '["archive","layout","b1.7.3","a1.2.6","1.0","1.12.2","1.8.9","15w14a","20w14infinite","24w14potato","24w14a","26w14a","26.1.2","pickvanilla","pickfabric","pickpause","1.14.4","1.19.2","1.21.7"]' || contains(github.event.head_commit.message, '[older]') && '["1.13_1.14_1.15_1.16", "1.13.1_1.14.1_1.15.1_1.16.1", "1.13.2_1.14.2_1.15.2_1.16.2", "1.14.3_1.16.3_1.17_1.18", "1.14.4_1.16.4_1.17.1_1.18.1", "1.16.5_1.18.2", "26.1.2","26.1.1","26.1"]' || contains(github.event.head_commit.message, '[all-games]') && '["1.19_1.20_1.21", "1.19.1_1.20.1_1.21.2", "1.19.2_1.20.2_1.21.3", "1.19.3_1.20.3_1.21.4", "1.19.4_1.20.4_1.21.5", "1.20.5_1.20.6", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]' || contains(github.event.head_commit.message, '[pause]') && '["pickpause"]' || contains(github.event.head_commit.message, '[layout]') && '["layout"]' || '["archive","layout","pickfabric","pickquilt","pickforge","pickneoforge","pickvanilla","pickold","pickshader","pickpause"]') }}
+        include:
+          - {game: '26.2', profile: vanilla}
+          - {game: '26.3', profile: vanilla}
+          - {game: '26.4.1', profile: vanilla}
+          - {game: '26.4', profile: fabric}
+          - {game: '26.4.1', profile: iris}
     env:
-      MODE: ${{ matrix.mode }}
-      LOADER_WORLDS: ${{ contains(github.event.head_commit.message, '[loader-worlds]') }}
-      BUILD_RUN: ${{ contains(github.event.head_commit.message, '[sdl40]') && '50081202415' || '50079168900' }}
-      TEST_APK: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'Cheems-sdl-test-only' || 'Cheems-Launcher-cheems.39.10' }}
-    runs-on: ${{ matrix.mode == 'arm' && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: 48
+      MODE: ${{ matrix.game }}
+      PROFILE: ${{ matrix.profile }}
+      BUILD_RUN: '50951478701'
+      BUILD_SHA: '6767204972dd27bdeb1810c5515358ef123a2b51'
+    runs-on: ubuntu-latest
+    timeout-minutes: 39
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ contains(github.event.head_commit.message, '[sdl40]') && 'f005a0bda8180a59ba366fbfef794f2ac536fde2' || '8cac0bc47cb5db3364d88eb20d60411b88960a72' }}
+          ref: ${{ env.BUILD_SHA }}
           path: app
           sparse-checkout: cheems_ui
           persist-credentials: false
@@ -32,93 +37,41 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
-          architecture: ${{ matrix.mode == 'arm' && 'arm64' || 'x64' }}
           cache: true
-      - name: Stage verified game files for offline cases only
+      - name: Prepare official game and dependency files
         working-directory: app/cheems_ui
         run: |
-          if [[ "$MODE" == row* || "$MODE" == newcatalog || "$MODE" == modsettings || "$MODE" == upgrade || "$MODE" == storage || "$MODE" == historicdownload || "$MODE" == archive || "$MODE" == layout || "$MODE" == download || "$MODE" == fresh || "$MODE" == pickfabric || "$MODE" == pickdefault* ]]; then exit 0; fi
           flutter pub get
-          versions=1.21.1
-          if [[ "$MODE" == picklite.* ]]; then versions=${MODE#picklite.}; fi
-          if [[ "$MODE" == pickforge12 || "$MODE" == picklite12 ]]; then versions=1.12.2; fi
-          if [[ "$MODE" == picklite8 ]]; then versions=1.8.9; fi
-          if [[ "$MODE" == picklite10 ]]; then versions=1.10.2; fi
-          if [[ "$MODE" == picklite11 ]]; then versions=1.11.2; fi
-          if [[ "$MODE" == pickiris170 ]]; then versions=1.17; fi
-          if [[ "$MODE" == pickiris171 ]]; then versions=1.17.1; fi
-          if [[ "$MODE" == pickiris180 ]]; then versions=1.18; fi
-          if [[ "$MODE" == pickiris181 ]]; then versions=1.18.1; fi
-          if [[ "$MODE" == pickiris260 ]]; then versions=26.1; fi
-          if [[ "$MODE" == pickiris261 ]]; then versions=26.1.1; fi
-          if [[ "$MODE" == pickrender ]]; then versions=1.21.1; fi
-          if [[ "$MODE" == pickrenderforge ]]; then versions=1.20.1; fi
-
-          if [[ "$MODE" == picklegacy7 ]]; then versions=1.7.10; fi
-          if [[ "$MODE" == picklegacy8 ]]; then versions=1.8.9; fi
-          if [[ "$MODE" == picklegacy12 ]]; then versions=1.12.2; fi
-          if [[ "$MODE" == picklegacy13 ]]; then versions=1.13.2; fi
-          if [[ "$MODE" == pickoldiris ]]; then versions=1.16.5; fi
-          if [[ "$MODE" == pickiris18 ]]; then versions=1.18.2; fi
-          if [[ "$MODE" == picknew ]]; then versions=26.1.2; fi
-          if [[ "$MODE" == picknewiris ]]; then versions=26.1.2; fi
-          if [[ "$MODE" == pickopti ]]; then versions=1.21.1; fi
-
-          if [[ "$MODE" == cross ]]; then versions="1.21 1.21.1"; fi
-          if [[ "$MODE" == forge || "$MODE" == oculus || "$MODE" == pickoculus ]]; then versions=1.20.1; fi
-          if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then versions=1.19.2; fi
-          if [[ "$MODE" == pickold ]]; then versions="1.19.2 1.21.1"; fi
-          if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* ]]; then versions=${MODE//_/ }; fi
-          for version in $versions; do
-            for attempt in 1 2 3; do
-              if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$version"; then break; fi
-              if [[ "$attempt" == 3 ]]; then exit 1; fi
-              sleep 3
-            done
+          # Keep CLI fixture staging independent of the Flutter platform channel.
+          if grep -q "import 'standalone_shader.dart';" lib/catalog.dart; then
+            sed -n '/^const shaderInstallers/,/^};/p' lib/standalone_shader.dart > lib/shader_pins.dart
+            sed -i 's/standalone_shader.dart/shader_pins.dart/' lib/catalog.dart
+          fi
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$MODE"; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 3
           done
-      - name: Verify signed APK
+          if [[ "$PROFILE" != vanilla ]]; then python3 ../../host/stage-profile.py; fi
+      - name: Check build identity and await tested APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "${{ contains(github.event.head_commit.message, '[signed391]') }}" == true ]]; then
-            apk=Cheems-Launcher-cheems.39.1.apk
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.1/$apk" -o "$apk"
-            echo "2d9de6626815fe51404d19e7417f445dcab4a3c3a9d9904fc70e365c34b95234  $apk" | sha256sum -c -
-            exit 0
-          fi
-          if [[ "${{ contains(github.event.head_commit.message, '[public-loaders]') }}" == true ]]; then
-            apk=Cheems-Launcher-cheems.38.2.apk
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-38.2/$apk" -o "$apk"
-            echo "1a2f982735a1265d66f39e824bd672507af5b83166b3cab6f7f16339f3fa6b32  $apk" | sha256sum -c -
-            exit 0
-          fi
-          for i in {1..65}; do
-            if gh run download "$BUILD_RUN" -n "$TEST_APK" -D "$RUNNER_TEMP/download-$i"; then break; fi
-            if [[ $(gh run view "$BUILD_RUN" --json conclusion --jq .conclusion) == failure ]]; then exit 1; fi
-            sleep 15
+          for i in {1..48}; do
+            state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN --jq '[.head_sha, .conclusion // "running"] | join(" ")')
+            if [[ "$state" == "$BUILD_SHA success" ]]; then exit 0; fi
+            [[ "$state" == "$BUILD_SHA running" ]] || exit 1
+            sleep 20
           done
-          cp "$RUNNER_TEMP/download-$i/"{*.apk,SHA256SUMS} .
-          if [[ "$MODE" == arm ]]; then shasum -a 256 -c SHA256SUMS; else sha256sum -c SHA256SUMS; fi
-          if [[ "$MODE" == upgrade ]]; then bash host/upgrade-fixture.sh; fi
-      - if: matrix.mode == 'arm'
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-          COPYFILE_DISABLE: "1"
+          exit 1
+      - uses: actions/download-artifact@v4
         with:
-          api-level: '37.0'
-          arch: arm64-v8a
-          target: google_apis
-          ram-size: 4096M
-          disk-size: 12288M
-          emulator-boot-timeout: 900
-          emulator-options: -accel off -no-snapshot -no-window -no-boot-anim -noaudio -gpu swiftshader_indirect -camera-back none
-          script: bash host/independent-test.sh
-      - if: matrix.mode != 'arm'
-        run: sudo chmod a+rw /dev/kvm
-      - if: matrix.mode != 'arm'
-        uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: ${{ matrix.mode == '1.21.11' && 10 || 36 }}
+          name: Cheems-Launcher-cheems.39.19
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+      - run: sha256sum -c SHA256SUMS && sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 19
         with:
           api-level: '37.0'
           arch: x86_64
@@ -126,18 +79,14 @@ jobs:
           ram-size: 6144M
           disk-size: 12288M
           script: bash host/independent-test.sh
-      - name: Verify visible buttons in captured vanilla menus
-        if: always() && (startsWith(matrix.mode, '1.') || startsWith(matrix.mode, '26.'))
+      - name: Check visible main menu
+        if: always() && hashFiles('evidence/**') != ''
         run: |
           command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
-          failed=0
-          for game in ${MODE//_/ }; do
-            python3 host/check-title.py "$game" || failed=1
-          done
-          exit "$failed"
+          python3 host/check-title.py "$MODE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cheems3910-${{ matrix.mode }}
+          name: cheems3919-${{ matrix.game }}-${{ matrix.profile }}
           path: evidence/
           if-no-files-found: ignore

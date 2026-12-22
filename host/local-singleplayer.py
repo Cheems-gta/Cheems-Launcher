@@ -283,6 +283,16 @@ try:
             xml=wait_ui(ui["version"]+" · 已安装")
             assert "开始游戏" in xml
             capture("selected")
+            if os.environ['PROFILE'] in ('fabric','iris'):
+                assert click("加载本地 Mod")
+                wait_ui(mode+" 启动实例")
+                assert click("Fabric 0.")
+                wait_ui("Fabric 0.")
+                capture("selected-fabric")
+                instance += "-fabric"
+                log=instance+"/logs/latest.log"
+                for func in ("wait_for","quit_game"):
+                    ui[func].__globals__["log"]=log
             if mode.startswith(tuple("1."+str(i)+"." for i in range(14,22))):
                 assert "原版 · 切换加载器" in xml
                 capture("home-selected")
@@ -402,6 +412,13 @@ try:
     elif (mode[0].isdigit() or mode.startswith(("b1.","a1."))):
         pid=start_local(True)
         capture("title")
+        if os.environ["PROFILE"] in ("fabric","iris"):
+            proof=adb("cat",log).lower()
+            assert "fabric loader 0.20.1" in proof and "fabric-api " in proof
+            print("Verified Fabric and Fabric API",flush=True)
+            if os.environ["PROFILE"] == "iris":
+                assert "cheemstest.zip" in proof and "sodium " in proof
+                print("Verified Iris test pack log and Sodium",flush=True)
         print("Version check",mode,"display captured for visual review",flush=True)
         if mode == "1.12.2":
             # Use the visible options row. One tap only, no blind retries.
