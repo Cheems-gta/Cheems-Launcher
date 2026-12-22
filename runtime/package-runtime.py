@@ -13,6 +13,11 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
     if target.name.endswith('-25.zip'):
         bundle.write(root / 'lwjgl-license.md', 'licenses/lwjgl3-3.4.3/LICENSE.md')
         bundle.write(root / 'SDL-release-3.4.2/LICENSE.txt', 'licenses/SDL3/LICENSE.txt')
+        bundle.write(root / "spirv-tools/LICENSE", "licenses/SPIRV-Tools/LICENSE")
+        headers = root / "spirv-tools/external/spirv-headers"
+        bundle.write(headers / "LICENSE", "licenses/SPIRV-Headers/LICENSE")
+        for notice in sorted((headers / "LICENSES").glob("*.txt")):
+            bundle.write(notice, "licenses/SPIRV-Headers/LICENSES/" + notice.name)
     if not target.name.endswith('-25.zip'):
         bundle.write(root / 'lwjglx.jar', 'lwjglx.jar')
         bundle.write(root / 'legacy-pack.jar', 'legacy-pack.jar')

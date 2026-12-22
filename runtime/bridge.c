@@ -292,7 +292,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         options[option_count++].optionString = libraries;
         #include "forge-options.h"
     }
-    char lwjgl_name[PATH_MAX + 64], spvc_name[PATH_MAX + 64], fabric_version[256];
+    char lwjgl_name[PATH_MAX + 64], spvc_name[PATH_MAX + 64], spv_name[PATH_MAX + 96], fabric_version[256];
     bool sdl = matches_id(working, sdl_ids);
     if (sdl || matches_id(working, glfw_vulkan_ids))
         options[option_count++].optionString = "-Dorg.lwjgl.vulkan.libname=libvulkan.so.1";
@@ -303,6 +303,9 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         // distribution ships the C API under its upstream shared SONAME.
         snprintf(spvc_name,sizeof(spvc_name),"-Dorg.lwjgl.spvc.libname=%s/graphics/libspirv-cross-c-shared.so",root);
         options[option_count++].optionString = spvc_name;
+        // Use the standalone validator. Shader compilation and optimization stay with shaderc.
+        snprintf(spv_name,sizeof(spv_name),"-Dorg.lwjgl.shaderc.spirv_tools.libname=%s/graphics/libSPIRV-Tools-shared.so",root);
+        options[option_count++].optionString = spv_name;
     }
     // Ornithe's Fabric metadata explicitly requests the historical game ID.
     const char *instance = strrchr(working, '/');

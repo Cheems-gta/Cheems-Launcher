@@ -23,6 +23,7 @@ for component in liblwjgl.so liblwjgl_opengl.so liblwjgl_stb.so liblwjgl_tinyfd.
 done
 
 bash runtime/build-sdl.sh "$dir" "$abi" "$ndk"
+bash runtime/build-spirv-tools.sh "$dir" "$abi" "$ndk"
 # Keep the 3.4.1 GLFW library intact. New SDL clients use the matching JNI
 # call signatures, with the base library supplying the unchanged entrypoints.
 src=https://raw.githubusercontent.com/LWJGL/lwjgl3/3.4.3
