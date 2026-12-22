@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.parse import quote
 from zipfile import ZipFile
 import hashlib, io, json, re, sys, time
 
@@ -22,7 +23,7 @@ meta='https://meta.fabricmc.net/v2/versions/'
 games={row['version'] for row in json.loads(get(meta+'game'))}
 profiles={key:set(re.findall("'([^']+)'",s)) for key,s in re.findall(r'const (\w+)Profiles = <String>\{([^}]+)\}',src)}
 available=set(re.findall(r"GameVersion\('([^']+)','snapshot'",src)) & games
-targets=sorted(v for v in available & set().union(*(profiles[k] for k in ['regular','modern','fixed','bindings','java25'])) if re.fullmatch('[A-Za-z0-9][A-Za-z0-9+_.-]{0,127}',v))
+targets=sorted(v for v in available & set().union(*(profiles[k] for k in ['regular','modern','fixed','bindings','java25'])) if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9+_.-]{0,127}|1[.]14(?:[.][12])? Pre-Release [1-5]|3D Shareware v1[.]34',v))
 
 def verify(v):
     try:
@@ -33,7 +34,16 @@ def verify(v):
                 raise ValueError('unexpected unobfuscated profile')
             return v,None
         path=f'net/fabricmc/intermediary/{v}/intermediary-{v}.jar'
-        raw=get('https://maven.fabricmc.net/'+path)
+        # Mojang and Fabric use literal spaces in twelve historical IDs.
+        # Encode only the network path. Preserve the exact ID in classpaths.
+        if ' ' in v:
+            profile=json.loads(get(meta+'loader/'+quote(v, safe='')+'/0.20.1/profile/json'))
+            deps={lib['name'] for lib in profile['libraries']}
+            if (profile['inheritsFrom']!=v or not profile['mainClass'].endswith('.KnotClient')
+                    or 'net.fabricmc:intermediary:'+v not in deps
+                    or 'net.fabricmc:fabric-loader:0.20.1' not in deps):
+                raise ValueError('historical ID mismatch')
+        raw=get('https://maven.fabricmc.net/'+quote(path,safe='/+'))
         with ZipFile(io.BytesIO(raw)) as jar:
             entry=jar.getinfo('mappings/mappings.tiny')
             if entry.file_size>32*1024**2: raise ValueError('oversize mapping')
@@ -47,7 +57,9 @@ def verify(v):
 print(len(targets),'candidate profiles',flush=True)
 with ThreadPoolExecutor(6) as pool:
     rows=dict(row for row in pool.map(verify,targets) if row)
-if not rows or len(rows)<len(targets)*.90: sys.exit('incomplete network audit')
+existing=set(re.findall(r"^  '([^']+)'",Path('cheems_ui/lib/snapshot_fabric.dart').read_text(),re.M))
+if not rows or len(rows)<len(targets)*.90 or not existing.issubset(rows):
+    sys.exit('incomplete network audit, keeping previous pins')
 dart=['// Exact game IDs verified by audit/fabric-snapshot-pins.py.',
       'const snapshotMappings = <String,(String,int,String)>{']
 dart += [f"  '{v}': {item}," for v,item in rows.items() if item]

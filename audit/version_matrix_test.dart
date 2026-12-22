@@ -17,6 +17,9 @@ void main() {
     testWidgets('${game.id} categories, revision and vanilla isolation', (t) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      if (game.id.contains(' ') && game.kind=='snapshot') {
+        expect(loadersFor(game.id), contains('fabric'), reason:game.id);
+      }
       await t.binding.setSurfaceSize(const Size(818, 372));
       addTearDown(() => t.binding.setSurfaceSize(null));
       final id = game.id;

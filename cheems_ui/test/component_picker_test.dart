@@ -323,7 +323,7 @@ void main() {
   test('snapshot pins require exact matches across the catalogue', () async {
     final data = await ComponentCatalog.read();
     final pins = {...snapshotMappings.keys, ...snapshotUnobfuscated};
-    expect(pins,hasLength(402));
+    expect(pins,hasLength(470));
     var count=0;
     for(final v in allVersions.where((v)=>v.kind!='release')) {
       final id=v.id;
@@ -346,6 +346,23 @@ void main() {
     }
     expect(count,351);
     expect(loadersFor('24w14fake'),isEmpty);
+  });
+
+  test('historical Fabric IDs use spaces on disk and a single URL encoding', () {
+    final ids = snapshotMappings.keys.where((id)=>id.contains(' '));
+    expect(ids,hasLength(12));
+    expect(ids,containsAll(['3D Shareware v1.34','1.14 Pre-Release 5']));
+    for(final id in ids) {
+      expect(loadersFor(id),contains('fabric'));
+      final path=loaderLibraries(id,'fabric').last.$1;
+      expect(path,'net/fabricmc/intermediary/$id/intermediary-$id.jar');
+      final url=loaderLibraryUri(path);
+      expect(url.host,'maven.fabricmc.net');
+      expect(url.pathSegments.join('/'),path);
+      expect(url.toString(),contains('%20'));
+      expect(url.toString(),isNot(contains('%2520')));
+    }
+    expect(loadersFor('3D Shareware v1.34/..'),isEmpty);
   });
 
   testWidgets('weekly and April builds keep both downloads and exact API choices', (t) async {
