@@ -199,6 +199,9 @@ for test_case in ${MODE//_/ }; do
       adb shell "tail -200 $base/files/instances/*/cheems-legacy.log" | grep -E 'Exception|Error|Caused by:|at (net.minecraft|org.lwjgl|java[.])' | head -35 || true
     fi
     if [[ "$test_case" == pick* || "$test_case" == 26.* ]]; then
+      timeout 10s adb shell "tail -35 $base/files/instances/*/logs/latest.log" | grep -E '^\[.*(INFO|ERROR|WARN)\]' | cut -c1-190 || true
+      timeout 12s adb shell "tail -120 $base/files/cheems-runtime-*/mg201/latest.log" | cut -c1-185 | tail -16 || true
+      timeout 12s adb logcat -d | grep -iE 'zink:|mesa:|libegl.*warn|EGL_BAD_MATCH|gles.*(error|invalid)|GL_INVALID|glsl.*(error|fail)' | cut -c1-170 | tail -20 || true
       timeout 10s adb shell "head -60 $base/files/instances/*/crash-reports/crash*.txt" | grep -E '^(java|org.lwjgl|net.fabricmc)|Caused by|^Description|[[:space:]]at (org.lwjgl|net.minecraft|com.mojang)' | cut -c1-240 | head -27 || true
       timeout 10s adb logcat -d | grep -E 'UnsatisfiedLinkError|NoSuch(Method|Field)Error|java.lang.ExceptionInInitializerError' | cut -c1-220 | tail -16 || true
       timeout 15s adb shell "head -60 $base/files/instances/*/crash-reports/crash*.txt" | grep -Ei 'description:|Error|Exception|caused by|^\s+at ' | cut -c1-220 | head -42 || true

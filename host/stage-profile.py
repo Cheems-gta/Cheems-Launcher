@@ -15,7 +15,7 @@ for name,size,digest in pins:
 dest=root/'instances'/game
 jars=[json.loads(Path('assets/forge/components.json').read_text())[game]['Fabric API'][0]]
 if os.environ['PROFILE']=='iris':
-    jars+=json.loads(Path('assets/forge/shaders.json').read_text())[game]
+    jars=json.loads(Path('assets/forge/shaders.json').read_text())[game]
     (dest/"shaderpacks").mkdir(parents=True,exist_ok=True)
     subprocess.run(['python3','../../host/test-shader.py',str(dest/'shaderpacks'/'CheemsTest.zip')],check=True)
     (dest/'config').mkdir(exist_ok=True,parents=True)

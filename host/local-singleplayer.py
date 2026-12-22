@@ -61,7 +61,16 @@ def start_local(first):
         time.sleep(32)
         assert ui["same_process"](pid)
         return pid
-    wait_for(pid,"Created:",600 if mode=="arm" else 180)
+    if mode.startswith("26."):
+        # New clients can omit the old atlas log marker. Always check actual pixels.
+        for n in range(42):
+            time.sleep(3)
+            assert ui["same_process"](pid), "Lost game process before menu"
+            if n in (5, 16, 32): capture("render-"+str(n))
+            if n>=5 and len(buttons([374,390,431,480,507,602,678,791,829,876,898]))>=3:
+                break
+    else:
+        wait_for(pid,"Created:",600 if mode=="arm" else 180)
     time.sleep(19)
     assert ui["same_process"](pid)
     if mode=="fabric":

@@ -11,12 +11,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {game: '26.1.2', profile: fabric}
+          - {game: '26.2', profile: vanilla}
+          - {game: '26.3', profile: vanilla}
+          - {game: '26.4', profile: fabric}
+          - {game: '26.4.1', profile: iris}
           - {game: '26.4.1', profile: vanilla}
     env:
       MODE: ${{ matrix.game }}
       PROFILE: ${{ matrix.profile }}
-      BUILD_RUN: '50951478701'
-      BUILD_SHA: '6767204972dd27bdeb1810c5515358ef123a2b51'
+      BUILD_RUN: '50954059982'
+      BUILD_SHA: '7987d822fbf96878c04c5556279ab891c5b2f242'
     runs-on: ubuntu-latest
     timeout-minutes: 39
     steps:
@@ -38,11 +43,6 @@ jobs:
         working-directory: app/cheems_ui
         run: |
           flutter pub get
-          # Keep CLI fixture staging independent of the Flutter platform channel.
-          if grep -q "import 'standalone_shader.dart';" lib/catalog.dart; then
-            sed -n '/^const shaderInstallers/,/^};/p' lib/standalone_shader.dart > lib/shader_pins.dart
-            sed -i 's/standalone_shader.dart/shader_pins.dart/' lib/catalog.dart
-          fi
           for attempt in 1 2 3; do
             if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$MODE"; then break; fi
             if [[ "$attempt" == 3 ]]; then exit 1; fi
@@ -78,6 +78,7 @@ jobs:
       - name: Check visible main menu
         if: always() && hashFiles('evidence/**') != ''
         run: |
+          if ! test -s "evidence/$MODE/title.png"; then echo "No menu capture"; exit 1; fi
           command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
           python3 host/check-title.py "$MODE"
       - uses: actions/upload-artifact@v4
