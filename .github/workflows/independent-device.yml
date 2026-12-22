@@ -11,14 +11,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {game: '1.13', profile: ornithe}
-          - {game: '1.12.2', profile: legacyfabric}
-          - {game: '1.14 Pre-Release 5', profile: fabric}
+          - {game: '26.3', profile: vanilla}
+          - {game: '26.4.1', profile: fabric}
     env:
       MODE: ${{ matrix.game }}
       PROFILE: ${{ matrix.profile }}
-      BUILD_RUN: '50969183438'
-      BUILD_SHA: '104b29e11a294fe7d7e9d034b753014ed07a095f'
+      BUILD_RUN: '50997896603'
+      BUILD_SHA: '1e8e5f8392ce33678fdb87befd585dc4a56e3255'
     runs-on: ubuntu-latest
     timeout-minutes: 39
     steps:
@@ -45,7 +44,16 @@ jobs:
             if [[ "$attempt" == 3 ]]; then exit 1; fi
             sleep 3
           done
-          python3 ../../host/stage-historical.py
+          if [[ "$PROFILE" != vanilla ]]; then python3 ../../host/stage-profile.py; fi
+      - name: Stage ordinary Fabric diagnostic mod for disposable devices
+        if: matrix.profile != 'vanilla'
+        run: |
+          work="$RUNNER_TEMP/probe"
+          mkdir -p "$work"
+          jarfile="$RUNNER_TEMP/data/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar"
+          javac --release 17 -proc:none -cp "$jarfile" -d "$work" host/FrameProbe.java
+          echo '{"schemaVersion":1,"id":"cheems_frame_probe","version":"1.0.0","environment":"client","entrypoints":{"preLaunch":["win.cheems.test.FrameProbe"]}}' > "$work/fabric.mod.json"
+          jar cf "$RUNNER_TEMP/data/instances/$MODE-fabric/mods/cheems-test.jar" -C "$work" .
       - name: Check build identity and await tested APK
         env:
           GH_TOKEN: ${{ github.token }}
