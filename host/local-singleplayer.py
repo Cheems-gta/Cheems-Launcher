@@ -56,6 +56,13 @@ def start_local(first):
             assert ui["same_process"](pid), "historical client terminated"
             if i in (3,7,11): capture("display-"+str(i))
         return pid
+    if os.environ["PROFILE"] in ("ornithe","legacyfabric","fabric") and not mode.startswith('26.'):
+        for i in range(30):
+            time.sleep(4)
+            assert ui["same_process"](pid)
+            if i in (4,10,18): capture("legacy-"+str(i))
+            if i>7 and len(buttons([365,380,390,412,470,538,726,820,860,900]))>=3:break
+        return pid
     wait_for(pid,"Setting user: Builder",540 if mode.startswith("pick") or mode in ("arm","forge","forge19","neo") else 150)
     if mode.startswith(("picklegacy","picklite","pickforge12")):
         time.sleep(32)
@@ -287,18 +294,20 @@ try:
             tap(44,169)
             wait_ui("已安装 (")
             capture("versions")
-            enter_text(ui["version"])
+            if " " not in mode: enter_text(ui["version"])
             assert click(ui["version"])
             xml=wait_ui(ui["version"]+" · 已安装")
             assert "开始游戏" in xml
             capture("selected")
-            if os.environ['PROFILE'] in ('fabric','iris'):
+            profile=os.environ['PROFILE']
+            if profile in ('fabric','ornithe','legacyfabric'):
+                choice={"ornithe":"Ornithe 0.","legacyfabric":"Legacy Fabric 0.","fabric":"Fabric 0."}[profile]
                 assert click("加载本地 Mod")
                 wait_ui(mode+" 启动实例")
-                assert click("Fabric 0.")
-                wait_ui("Fabric 0.")
+                assert click(choice)
+                wait_ui(choice)
                 capture("selected-fabric")
-                instance += "-fabric"
+                instance += "-"+profile
                 log=instance+"/logs/latest.log"
                 for func in ("wait_for","quit_game"):
                     ui[func].__globals__["log"]=log
@@ -421,13 +430,9 @@ try:
     elif (mode[0].isdigit() or mode.startswith(("b1.","a1."))):
         pid=start_local(True)
         capture("title")
-        if os.environ["PROFILE"] in ("fabric","iris"):
-            proof=adb("cat",log).lower()
-            assert "fabric loader 0.20.1" in proof and "fabric-api " in proof
-            print("Verified Fabric and Fabric API",flush=True)
-            if os.environ["PROFILE"] == "iris":
-                assert "cheemstest.zip" in proof and "sodium " in proof
-                print("Verified Iris test pack log and Sodium",flush=True)
+        proof=adb("cat",log).lower()
+        print("Loader lines",[s[:150] for s in proof.splitlines() if "fabric loader" in s][:2],flush=True)
+        assert "fabric loader" in proof
         print("Version check",mode,"display captured for visual review",flush=True)
         if mode == "1.12.2":
             # Use the visible options row. One tap only, no blind retries.
@@ -438,7 +443,10 @@ try:
             then=time.monotonic()
             tap(470,606)
             for probe in range(10):
-                if not any(abs(y-354)<12 for y in buttons(xs)):break
+                # Both screens have a button at y=350. Require Done to appear
+                # at the bottom and the old options/quit pair to disappear.
+                current=buttons(xs)
+                if any(abs(y-655)<12 for y in current) and not any(abs(y-606)<12 for y in current):break
                 time.sleep(.35)
             else: raise AssertionError("Options did not open with one tap")
             print("Options visual response upper bound including adb capture",time.monotonic()-then,flush=True)
