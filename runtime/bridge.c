@@ -1,5 +1,6 @@
 #include "window.h"
 #include "glfw-surface.h"
+#include "renderer-lookup.h"
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -82,7 +83,9 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
 // LWJGL on Linux obtains OpenGL entry points via GLX. The Android window
 // remains EGL-owned. Keep the function pointer valid until HotSpot exits.
 static PFNEGLGETPROCADDRESSPROC mesa_proc;
+static void *scoped_renderer;
 void (*glXGetProcAddress(const char *name))(void) {
+    if (scoped_renderer) return cheems_renderer_proc(scoped_renderer, name);
     return mesa_proc ? mesa_proc(name) : NULL;
 }
 
@@ -216,7 +219,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/%s", root,
              startup->fixed_gl ? "libgl4es.so" : startup->modern ? "libmg201.so" : "libmobileglues.so");
-    if (startup->mesa)
+    if (startup->mesa || scoped_renderer)
         snprintf(gl_library,sizeof(gl_library),"-Dorg.lwjgl.opengl.libname=%s/libcheemsprobe.so",root);
     snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
     snprintf(jna_path, sizeof(jna_path), "-Djna.boot.library.path=%s/graphics", root);
@@ -461,7 +464,20 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 else if (startup.loader > 0 && !bind_surface(&window, false)) {
                     result = -40;
                 } else {
+                    const char *instance = working_directory ? strrchr(working_directory, '/') : NULL;
+                    // Limit this MobileGlues path to 26.x. Existing Mesa, legacy
+                    // and explicit compatibility selections keep their driver.
+                    if (instance && !strncmp(instance, "/26.", 4) && startup.modern &&
+                            !startup.mesa && !startup.fixed_gl && !startup.compatibility) {
+                        scoped_renderer = window.renderer;
+                        void *lookup = dlsym(scoped_renderer, "glGenTextures");
+                        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
+                                "scoped GL frontend, texture entry %s",
+                                !lookup ? "missing" : lookup == dlsym(RTLD_DEFAULT, "glGenTextures")
+                                    ? "shared" : "renderer-local");
+                    }
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                    scoped_renderer = NULL;
                 }
                 if (attach_sdl) attach_sdl(NULL,NULL);
                 attach(NULL);
