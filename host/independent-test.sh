@@ -65,7 +65,7 @@ if [[ "$MODE" == forge19 || "$MODE" == pickold ]]; then version=1.19.2; fi
 
 if [[ "$MODE" == [12]* || "$MODE" == [ab][01].* ]]; then version=$MODE; fi
 if [[ "$MODE" == cross ]]; then version="1.21_1.21.1"; fi
-for release in "$version"; do
+for release in ${version//_/ }; do
   mkdir -p "$RUNNER_TEMP/data/instances/$release"
   if [[ "$MODE" == fresh ]]; then continue; fi
   printf "onboardAccessibility:false\n" > "$RUNNER_TEMP/data/instances/$release/options.txt"
@@ -167,7 +167,7 @@ if [[ "$MODE" == local || "$MODE" == world || "$MODE" == import ]]; then
   adb shell settings get global airplane_mode_on
 fi
 failed=0
-for test_case in "$MODE"; do
+for test_case in ${MODE//_/ }; do
   echo "Begin Android check $test_case"
   adb shell am force-stop "$pkg"
   adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
@@ -210,7 +210,7 @@ for test_case in "$MODE"; do
     if [[ "$test_case" == tree || "$test_case" == content || "$test_case" == import ]]; then
       timeout 15s adb logcat -d -s AndroidRuntime:E flutter:E DocumentsProvider:E | tail -40 | cut -c1-230 || true
     fi
-    timeout 12s adb shell "tail -80 $base/files/instances/*/logs/latest.log" > "evidence/$test_case/frames.txt" || true
+    timeout 12s adb shell "cat $base/files/instances/*/frame-probe.log" > "evidence/$test_case/frames.txt" || true
     grep -A16 -E '^sample (1|6) (main|Render thread) ' "evidence/$test_case/frames.txt" || true
     echo "Failed Android check $test_case"
     failed=1
