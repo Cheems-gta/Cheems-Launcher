@@ -1,0 +1,54 @@
+name: Cheems public update from 39.14 to 39.19
+on:
+  push:
+    branches: [cheems-39-19-e2e]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    strategy:
+      fail-fast: false
+      matrix:
+        offline: ['0', '1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate public APK and public update metadata
+        run: |
+          set -euo pipefail
+          sudo chmod a+rw /dev/kvm
+          curl -fsSL --proto '=https' --retry 2 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.14/Cheems-Launcher-cheems.39.14.apk' -o previous.apk
+          echo '2c3b2e4830ae26e561d089de51886c6dac1329123cc6bdefa64ce74c7fc3eaa2  previous.apk' |sha256sum -c -
+          curl -fsS --proto '=https' https://updates.cheems.win/android.json | jq -e '.code==1423 and .sha256=="68dee19843a95f9589b27e30eee000506e3b077ab68bfbe0475226f7a287d903"'
+          cat > check.sh <<'SCRIPT'
+          set -euo pipefail
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          pkg=win.cheems.launcher.autonomous.stable
+          mkdir -p evidence
+          adb shell wm size 1280x720
+          adb shell wm density 160
+          adb install previous.apk
+          adb shell dumpsys package "$pkg" > before.txt
+          grep -F 'versionCode=1418 ' before.txt
+          adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
+          MODE=upgrade OFFLINE_START=${{ matrix.offline }} python3 -u host/update-ui.py
+          adb shell dumpsys package "$pkg" > after.txt
+          grep -F 'versionCode=1423 ' after.txt
+          SCRIPT
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8192M
+          script: bash check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-39.19-offline-${{ matrix.offline }}
+          path: evidence/
+          if-no-files-found: ignore
