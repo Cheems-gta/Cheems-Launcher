@@ -38,7 +38,7 @@ void main(){
     await t.pumpAndSettle();
     await t.tap(find.text('确定'));
     await t.pumpAndSettle();
-    await t.drag(stick,const Offset(118,0));
+    await t.timedDrag(stick,const Offset(118,0),const Duration(milliseconds:500));
     await t.pumpAndSettle();
     await t.tap(find.text('保存*'));
     await t.pumpAndSettle();
