@@ -1,3 +1,4 @@
+import 'optimization.dart';
 import 'error_history.dart';
 import 'app_update.dart';
 import 'version_actions.dart';
@@ -488,6 +489,9 @@ class _LauncherHomeState extends State<LauncherHome> {
     ListTile(leading:const Icon(Icons.extension_outlined),title:const Text('管理与卸载 Mod'),
       subtitle:const Text('按游戏版本启用、停用或卸载单个 Mod'),
       trailing:const Icon(Icons.chevron_right),onTap:manageInstalledMods),
+    ListTile(leading:const Icon(Icons.speed_rounded),title:const Text('性能优化'),
+      subtitle:const Text('1.21.1 Fabric · 可选组件'),trailing:const Icon(Icons.chevron_right),
+      onTap:launching?null:()=>manageOptimization(context,selected?.id??'',loader,revision)),
     ListTile(leading:const Icon(Icons.history_rounded),title:const Text('报错记录'),
       subtitle:const Text('仅在本机保留最近 20 条游戏启动与退出错误'),
       trailing:const Icon(Icons.chevron_right),onTap:() => Navigator.push(context,

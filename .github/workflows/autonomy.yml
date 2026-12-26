@@ -54,7 +54,7 @@ jobs:
         working-directory: cheems_ui
         run: |
           flutter pub get
-          flutter test --reporter expanded test/{error_history,app_update,version_storage,historical_assets,autonomy,download_center,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads,version_details,component_picker,shader_metadata,knot_profiles}_test.dart
+          flutter test --reporter expanded test/{error_history,app_update,version_storage,historical_assets,autonomy,download_center,launcher_scenery,microsoft_auth,game_launch_plan,game_install,launch_preflight,mod_center,control_runtime_layout,control_layout,catalog,downloads,version_details,component_picker,shader_metadata,optimization,knot_profiles}_test.dart
       - name: Compile native bridges and standalone Android app
         env:
           CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}

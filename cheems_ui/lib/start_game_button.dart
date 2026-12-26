@@ -1,3 +1,4 @@
+import 'optimization.dart';
 import 'forge.dart';
 import 'launcher_scenery.dart';
 import 'standalone_shader.dart';
@@ -82,9 +83,13 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
       throw const LaunchPlanFailure('档案已变更，请重新开始游戏。');
     }
   }
+  final optional=await optimizationFiles(await getApplicationSupportDirectory(),prefs,
+      version.id,loader,revision,plan.javaMajor);
+  if(!active()) return;
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
+    if(optional.isNotEmpty) 'optimizationFiles':optional,
     'scenery': sceneryId(prefs.getString(sceneryKey)),
     'touchSprint': controls.any((c)=>c.id=='sprint' && c.mode=='key' && c.action=='CTRL'),
     if (loader == 'forge' || loader == 'neoforge')

@@ -345,6 +345,23 @@ public final class CheemsActivity extends FlutterActivity {
                 if (splash.createNewFile()) Files.write(splash.toPath(), "enabled=false\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }
         } else if (entry >= 3) cp = new File(GameActivity.runtimeFolder(root), "cheems-bootstrap.jar").getAbsolutePath() + ":" + cp;
+        List<String> optional = call.argument("optimizationFiles");
+        if (optional != null && !optional.isEmpty() && optional.size()<=2 &&
+                instanceId.equals("1.21.1-fabric") && major==21 && !arguments.contains("--fabric.addMods")) {
+            File[] existing = new File(instance,"mods").listFiles();
+            boolean eligible = existing!=null && existing.length==0;
+            for (String path : optional) {
+                File file = new File(path);
+                eligible &= file.isFile() && file.equals(file.getCanonicalFile()) && !path.contains(":")
+                        && path.startsWith(new File(root,"mod-cache/library").getAbsolutePath()+"/")
+                        && path.endsWith(".jar");
+            }
+            if (eligible) {
+                arguments = new java.util.ArrayList<>(arguments);
+                arguments.add("--fabric.addMods");
+                arguments.add(String.join(File.pathSeparator, optional));
+            }
+        }
         var plan = new GameHandoff.Plan(cp, arguments.toArray(new String[0]), option);
         long remaining = expires.longValue() - System.currentTimeMillis();
         Bundle extras = new Bundle();
