@@ -1,0 +1,34 @@
+[
+  {
+    "code": 1413,
+    "version": "cheems.39.9",
+    "size": 308370072,
+    "sha256": "9576753cd5e192b81266c3dee3a3dcb93ecbcf1a7c5047dd7a394670e39270bf"
+  },
+  {
+    "code": 1414,
+    "version": "cheems.39.10",
+    "size": 308386456,
+    "sha256": "157748b2e9de9570918b73eec48a696e30096797185ac5e378dbd37491e96da3"
+  },
+  {
+    "code": 1418,
+    "version": "cheems.39.14",
+    "size": 308386456,
+    "sha256": "2c3b2e4830ae26e561d089de51886c6dac1329123cc6bdefa64ce74c7fc3eaa2"
+  },
+  {
+    "version": "cheems.39.19",
+    "code": 1423,
+    "size": 349965057,
+    "sha256": "68dee19843a95f9589b27e30eee000506e3b077ab68bfbe0475226f7a287d903",
+    "assets": true
+  },
+  {
+    "version": "cheems.39.20",
+    "code": 1424,
+    "size": 349965057,
+    "sha256": "b2665df18ac8018160f5b0277790e9bb616182b6edd362f9a98f22698e1f52a1",
+    "assets": true
+  }
+]
