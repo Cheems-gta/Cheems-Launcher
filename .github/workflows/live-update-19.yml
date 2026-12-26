@@ -22,7 +22,19 @@ jobs:
           sudo chmod a+rw /dev/kvm
           curl -fsSL --proto '=https' --retry 2 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.14/Cheems-Launcher-cheems.39.14.apk' -o previous.apk
           echo '2c3b2e4830ae26e561d089de51886c6dac1329123cc6bdefa64ce74c7fc3eaa2  previous.apk' |sha256sum -c -
-          curl -fsS --proto '=https' https://updates.cheems.win/android.json | jq -e '.code==1423 and .sha256=="68dee19843a95f9589b27e30eee000506e3b077ab68bfbe0475226f7a287d903"'
+          # Diagnose the endpoint independently. Still exercise the app's own HTTPS request.
+          curl -sS -D headers.txt --proto '=https' --max-time 25 https://updates.cheems.win/android.json -o feed.txt || true
+          grep -iE '^HTTP|^(server|cf-ray|cf-mitigated|content-type|cache-control|date):' headers.txt || true
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          text = Path('feed.txt').read_text(errors='replace') if Path('feed.txt').exists() else ''
+          if text.strip().startswith('{'):
+              data = json.loads(text)
+              print('public feed', data.get('version'), data.get('sha256'))
+          else:
+              print('response title',re.findall(r'<title>([^<>]{1,130})</title>',text,re.I), 'code',re.findall(r'error code: (\d+)',text,re.I))
+          PY
           cat > check.sh <<'SCRIPT'
           set -euo pipefail
           test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
