@@ -17,3 +17,9 @@
 - [更新清单 bd83bd5](https://github.com/Cheems-gta/Cheems-Launcher/commit/bd83bd5) 已生效。直连下载和 GitHub 下载均与签名包的 SHA-256 一致，直连的 21 段续传校验通过。
 
 本次没有在实体手机上测试。相册自选图片、其他版本或加载器、第三方 Mod、长时间游玩和重复启动稳定性还需另外验证。
+
+## 从 39.14 更新
+
+[应用内更新测试 f2c7f64](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/51870069745) 同时覆盖首页自动提示、断网后重新联网并手动检查。两个 Android 37 模拟器都从已发布的 39.14 下载 39.20，完成系统安装并再次打开首页。安装后的版本号为 1424。
+
+Gitee 的更新清单仍返回 404。GitHub 测试机用命令行单独请求直连清单时收到 Cloudflare 的 403 验证页，模拟器内两次应用请求都通过了。尚未验证用户手机所在网络。
