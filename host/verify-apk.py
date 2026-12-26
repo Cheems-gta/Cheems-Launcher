@@ -56,7 +56,14 @@ with ZipFile(argv[1]) as apk:
     assert "Legacy Fabric API" in components["1.12.2-legacyfabric"]
     assert {"1.16.5-fabric","1.18.2-quilt","26.1.2-fabric"} <= set(shaders)
     dex = b''.join(apk.read(name) for name in apk.namelist() if re.fullmatch(r'classes\d*\.dex', name))
-    for cls in ('AppUpdate','GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
+    for name in ('TouchController-LGPL-3','TouchController.md','proxy-client-sources.zip','proxy-client-android-sources.zip'):
+        assert 'assets/notices/'+name in paths, name
+    for cls in ('LauncherProxyClient','android/TouchControllerLayout'):
+        assert f'Ltop/fifthlight/touchcontroller/proxy/client/{cls};'.encode() in dex,cls
+    for name in ('neoculus.json','optimization.json'):
+        assert json.loads(apk.read(prefix+name)),name
+    print('Verified official TouchController core, Android layout, notices, sources and component pins')
+    for cls in ('TouchSession','BackendPlan','AppUpdate','GameControls','GameActivity','GameHandoff','RuntimeStore','CheemsActivity','GameExitReport','NativeCrashTrace','LaunchArguments'):
         assert f'Lwin/cheems/independent/{cls};'.encode() in dex, cls
     for cls in ('Arguments','CompatibilityRule','RuledArgument','StringArgument'):
         assert f'Lorg/jackhuang/hmcl/game/{cls};'.encode() in dex, cls
