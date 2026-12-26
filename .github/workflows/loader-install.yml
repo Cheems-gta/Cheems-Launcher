@@ -1,0 +1,29 @@
+name: Cheems 39.22 exact client dependency installation
+on:
+  push:
+    branches: [cheems-39-22-install]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Install exact release dependencies into disposable instances
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          flutter test --reporter expanded test/live_loader_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: loader-verification
+          path: cheems_ui/live-results.json
