@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.ImageButton;
@@ -31,6 +32,8 @@ final class GameControls {
     private final FrameLayout overlay;
     private float lastX, lastY;
     private int pointer = -1;
+    private final MenuSwipe menuSwipe;
+    private final Runnable holdMenu = this::holdMenu;
     private Stick stick;
     private AlertDialog keyboard;
     private ImageButton menuToggle;
@@ -42,6 +45,7 @@ final class GameControls {
             if (!overlay.isAttachedToWindow() || activity.isFinishing() || activity.isDestroyed()) return;
             boolean current = isGrabbed();
             if (current != grabbed) {
+                if (current) cancelSwipe();
                 grabbed = current;
                 // Opening the bag from gameplay keeps the classic action keys.
                 // Other menus still need an unobstructed touch surface.
@@ -65,6 +69,8 @@ final class GameControls {
         this.options = new java.io.File(directory, "options.txt");
         this.activity = activity;
         this.overlay = overlay;
+        menuSwipe = activity.getIntent().getBooleanExtra("legacyListSwipes", false)
+                ? new MenuSwipe(ViewConfiguration.get(activity).getScaledTouchSlop(), GameControls::send) : null;
         game.setOnTouchListener((view, event) -> look(event));
         overlay.setMotionEventSplittingEnabled(true);
         overlay.post(() -> {
@@ -108,6 +114,7 @@ final class GameControls {
     }
 
     void detach() {
+        cancelSwipe();
         overlay.removeCallbacks(updateMode);
     }
 
@@ -268,13 +275,48 @@ final class GameControls {
         place(view, x, y, size);
     }
 
+    private void holdMenu() {
+        if (isGrabbed()) cancelSwipe();
+        else menuSwipe.hold();
+    }
+
+    private void cancelSwipe() {
+        overlay.removeCallbacks(holdMenu);
+        if (menuSwipe != null && menuSwipe.active()) {
+            menuSwipe.cancel();
+            pointer = -1;
+        }
+    }
+
     private boolean look(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            cancelSwipe();
             pointer = event.getPointerId(0);
             lastX = event.getX();
             lastY = event.getY();
-            send(MENU_DOWN, 0, lastX, lastY);
+            if (menuSwipe != null && !menuExpanded && !isGrabbed()) {
+                menuSwipe.down(lastX, lastY, overlay.getHeight());
+                overlay.postDelayed(holdMenu, ViewConfiguration.getLongPressTimeout());
+            } else {
+                send(MENU_DOWN, 0, lastX, lastY);
+            }
+        } else if (menuSwipe != null && menuSwipe.active()) {
+            int index = event.findPointerIndex(pointer);
+            if (action == MotionEvent.ACTION_CANCEL || index < 0 || isGrabbed()) {
+                cancelSwipe();
+            } else if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP ||
+                    (action == MotionEvent.ACTION_POINTER_UP && event.getActionIndex() == index)) {
+                for (int i = 0; i < event.getHistorySize(); i++)
+                    menuSwipe.move(event.getHistoricalX(index, i), event.getHistoricalY(index, i));
+                if (action == MotionEvent.ACTION_MOVE) {
+                    menuSwipe.move(event.getX(index), event.getY(index));
+                } else {
+                    overlay.removeCallbacks(holdMenu);
+                    menuSwipe.up(event.getX(index), event.getY(index));
+                    pointer = -1;
+                }
+            }
         } else if (action == MotionEvent.ACTION_MOVE) {
             int index = event.findPointerIndex(pointer);
             if (index < 0) return true;
@@ -292,6 +334,7 @@ final class GameControls {
     }
 
     void release() {
+        cancelSwipe();
         inventoryUntil = 0;
         heldSlot=-1;
         pointer = -1;

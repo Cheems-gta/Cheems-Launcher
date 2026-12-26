@@ -362,6 +362,7 @@ public final class CheemsActivity extends FlutterActivity {
         extras.putString("scenery", call.argument("scenery"));
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
+        extras.putBoolean("legacyListSwipes", "1.12.2".equals(version));
         // Negative values are reserved for allowlisted historical entry points.
         extras.putInt("loader", switch (profile) {
             case "wrapper" -> -1;

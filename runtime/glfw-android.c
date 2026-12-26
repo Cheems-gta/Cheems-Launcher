@@ -221,7 +221,8 @@ void cheemsGlfwPollInput(void) {
                     _glfwInputChar(game_window, (unsigned int)e.code, 0, GLFW_TRUE);
                 break;
             case 7:
-                _glfwInputScroll(game_window, 0, e.x);
+                // A queued list swipe must never switch a hotbar slot after the menu closes.
+                if (!grabbed || e.code == 0) _glfwInputScroll(game_window, 0, e.x);
                 break;
             case 6:
                 glfwSetWindowShouldClose((GLFWwindow *)game_window, GLFW_TRUE);
