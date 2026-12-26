@@ -1,0 +1,49 @@
+name: Android 37 official TouchController client contract
+on:
+  push:
+    branches: [cheems-39-23-touch-test]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          set -eu
+          sudo chmod a+rw /dev/kvm
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d |sort -V|tail -1)
+          sdk=$(find "$ANDROID_HOME/platforms" -name android.jar|sort -V|tail -1)
+          export PATH="$tools:$PATH"
+          bash host/touch-libs.sh stage
+          curl -fsSL --retry 3 https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar -o stage/libs/kotlin.jar
+          mkdir classes dex
+          javac --release 17 -cp "$sdk:stage/libs/*" -d classes host/java/TouchSession.java audit/touch/Probe.java
+          jar cf driver.jar -C classes .
+          d8 --lib "$sdk" --min-api 26 --output dex driver.jar stage/libs/*.jar
+          echo '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="win.cheems.probe"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/><application><activity android:exported="true" android:name="win.cheems.independent.Probe"/></application></manifest>' >AndroidManifest.xml
+          aapt2 link -I "$sdk" --manifest AndroidManifest.xml -o raw.apk
+          zip -jq raw.apk dex/*.dex
+          keytool -genkeypair -keystore test.p12 -storepass android -alias test -keyalg RSA -dname CN=Probe
+          apksigner sign --ks test.p12 --ks-pass pass:android --out probe.apk raw.apk
+          cat > run.sh <<'SCRIPT'
+          set -eu
+          adb install probe.apk
+          adb shell am start -W win.cheems.probe/win.cheems.independent.Probe
+          sleep 18
+          adb logcat -d -s CheemsProbe AndroidRuntime | tee result
+          grep -F 'PASS 12' result
+          SCRIPT
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          script: bash run.sh
