@@ -125,7 +125,7 @@ class ModrinthClient {
             final matched = await jsonGet(
               modrinthApi('/version/${modrinthSegment(versionId)}'),
             ) as ModJson;
-            if (projectId != null && matched['project_id'] != projectId) {
+            if (matched['id'] != versionId || (projectId != null && matched['project_id'] != projectId)) {
               throw const FormatException('依赖项目标识与文件不符');
             }
             await visit(matched);
@@ -136,6 +136,7 @@ class ModrinthClient {
             ) as List;
             final choices = data.cast<ModJson>().where(
               (v) =>
+                  v['project_id']==projectId &&
                   isCompatibleModVersion(v, game, targetLoader) &&
                   primaryModFile(v) != null,
             );
@@ -155,6 +156,20 @@ class ModrinthClient {
     }
 
     await visit(root);
+    // Only after required dependencies have been resolved is the full set known.
+    for (final item in resolved.values) {
+      for (final rule in (item['dependencies'] as List? ?? const []).cast<ModJson>()) {
+        if (rule['dependency_type']!='incompatible') continue;
+        final project=rule['project_id'], version=rule['version_id'];
+        if (project==null && version==null) continue;
+        for (final other in resolved.values) {
+          if ((project==null || other['project_id']==project) &&
+              (version==null || other['id']==version)) {
+            throw FormatException('发行文件冲突（${item["project_id"]} 与 ${other["project_id"]}），已停止安装');
+          }
+        }
+      }
+    }
     return resolved.values.toList();
   }
 

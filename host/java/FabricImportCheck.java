@@ -15,6 +15,8 @@ final class FabricImportCheck {
     private static final Pattern TEST = Pattern.compile("(>=|<=|>|<|=)?(" + NUMBER + ")([.][xX*]|-)?");
     private final Set<String> available = new HashSet<>(Arrays.asList("java","minecraft","fabricloader"));
     private final Map<String,String> ids = new HashMap<>();
+    private final Map<String, Set<String>> breaks = new HashMap<>();
+    private final Set<String> added = new HashSet<>();
     private boolean complete = true;
     private int nestedBudget = 64 * 1024 * 1024;
 
@@ -34,6 +36,15 @@ final class FabricImportCheck {
         List<JSONObject> declarations = new ArrayList<>();
         for (File file : incoming) declarations.add(check.index(file, true));
         for (JSONObject mod : declarations) check.checkDependencies(mod, game);
+        // Check both directions and only reject conflicts introduced by this transaction.
+        for (var rule : check.breaks.entrySet()) {
+            String source=rule.getKey();
+            for (String target : rule.getValue()) {
+                if (!source.equals(target) && check.ids.containsKey(target) &&
+                        (check.added.contains(source) || check.added.contains(target)))
+                    throw new IOException("Mod 冲突（" + source + " 与 " + target + "），本次未安装");
+            }
+        }
     }
 
     private JSONObject index(File file, boolean incoming) throws IOException {
@@ -46,6 +57,18 @@ final class FabricImportCheck {
             String previous = ID.matcher(id).matches() ? ids.putIfAbsent(id,file.getName()) : null;
             if (previous != null && incoming)
                 throw new IOException("重复的 Mod ID（" + id + "）\n" + previous + " 与 " + file.getName() + " 只能启用一个，请先停用旧版。");
+            if (!"server".equals(mod.optString("environment")) && ID.matcher(id).matches()) {
+                if (incoming) added.add(id);
+                JSONObject rules=mod.optJSONObject("breaks");
+                if (rules != null) {
+                    for (Iterator<?> keys=rules.keys();keys.hasNext();) {
+                        String other=(String)keys.next();
+                        // "conflicts" is advisory. Do not infer a match for an unknown range.
+                        if (ID.matcher(other).matches() && "*".equals(rules.opt(other)))
+                            breaks.computeIfAbsent(id,unused -> new HashSet<>()).add(other);
+                    }
+                }
+            }
             provide(mod);
             JSONArray nested = mod.optJSONArray("jars");
             if (nested != null) for (int i = 0; i < nested.length(); i++) {
@@ -112,6 +135,13 @@ final class FabricImportCheck {
         if (deps == null || "server".equals(mod.optString("environment"))) return;
         if (!permits(deps.opt("minecraft"), game))
             throw new IOException("Mod 声明的游戏版本与 " + game + " 不符，本次未安装");
+        String major="java25".equals(GameProfiles.profile(game)) ? "25" : "21";
+        Object javaRequirement=deps.opt("java");
+        // Only the major version is established here, not the patch level.
+        if (javaRequirement instanceof String range &&
+                range.trim().matches("(?:(?:>=|<=|>|<|=)?[0-9]{1,3}\\s*)+") &&
+                !permits(range, major))
+            throw new IOException("Mod 要求 Java " + range + "，当前为 Java " + major + "，本次未安装");
         if (!complete) return;
         for (Iterator<?> keys = deps.keys(); keys.hasNext();) {
             String id = (String)keys.next();
