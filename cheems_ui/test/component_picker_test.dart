@@ -17,7 +17,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('1.12.2 Forge exposes local OptiFine and separate shader packs', (t) async {
+  testWidgets('1.12.2 Forge exposes local OptiFine without shader packs', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     await page.open(t,byVersionId['1.12.2']!);
@@ -27,8 +27,8 @@ void main() {
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.12.2_HD_U_G5.jar'),findsOneWidget);
     await page.tap(t,'取消');
-    expect(find.text('BSL'),findsOneWidget);
-    expect(find.text('Complementary Reimagined'),findsOneWidget);
+    expect(find.text('BSL'),findsNothing);
+    expect(find.text('Complementary Reimagined'),findsNothing);
     expect(t.takeException(),isNull);
   });
 
@@ -38,15 +38,15 @@ void main() {
     await page.open(t,byVersionId['1.13']!);
     await page.tap(t,'Ornithe');
     await page.tap(t,'0.16.14 · 默认');
-    await page.tap(t,'Mod');
-    expect(find.text('浏览 Mod'),findsOneWidget);
+    await page.tap(t,'前置 Mod');
+    expect(find.text('浏览 Mod'),findsNothing);
     await page.tap(t,'光影');
-    expect(find.text('BSL'),findsOneWidget);
+    expect(find.text('BSL'),findsNothing);
     expect(find.text('Iris'),findsNothing);
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.13_HD_U_E4.jar'),findsOneWidget);
     await page.tap(t,'取消');
-    expect(find.text('下载光影包'),findsOneWidget);
+    expect(find.text('下载光影包'),findsNothing);
     expect(t.takeException(),isNull);
   });
 
@@ -54,10 +54,10 @@ void main() {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     await page.open(t,byVersionId['1.5.2']!);
-    await page.tap(t,'Mod');
-    expect(find.text('浏览 Mod'),findsOneWidget);
+    await page.tap(t,'前置 Mod');
+    expect(find.text('浏览 Mod'),findsNothing);
     await page.tap(t,'光影');
-    expect(find.text('下载光影包'),findsOneWidget);
+    expect(find.text('下载光影包'),findsNothing);
     expect(find.text('Iris'),findsNothing);
     expect(find.text('此版本暂未接入光影引擎'),findsOneWidget);
     expect(t.takeException(),isNull);
@@ -143,28 +143,29 @@ void main() {
     expect(catalog.plan('1.21.1','').jars,isEmpty);
   });
 
-  testWidgets('select non-default loader, API and pack at game download', (t) async {
+  testWidgets('select non-default loader, API and engine at game download', (t) async {
     await t.binding.setSurfaceSize(const Size(780,360));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
     await page.tap(t,'Fabric');
     expect(find.text('0.16.14 · 默认'),findsOneWidget);
     await page.tap(t,'0.20.1');
-    await page.tap(t,'Mod');
+    await page.tap(t,'前置 Mod');
     expect(find.text('BSL'),findsNothing);
     await page.tap(t,'Fabric API');
     await page.tap(t,'0.116.5+1.21.1');
     await page.tap(t,'光影');
     expect(find.text('Fabric API'),findsNothing);
-    await t.ensureVisible(find.widgetWithText(ComponentTile, 'BSL'));
+    await t.ensureVisible(find.widgetWithText(ComponentTile, 'Iris'));
     await t.pumpAndSettle();
-    expect(find.text('BSL').hitTestable(), findsOneWidget);
-    await page.tap(t,'BSL');
-    await page.tap(t,'Mod');
+    expect(find.text('Iris').hitTestable(), findsOneWidget);
+    await page.tap(t,'Iris');
+    await page.tap(t,'前置 Mod');
     expect(find.text('0.116.5+1.21.1'),findsOneWidget);
     await t.tap(find.textContaining('安装清单'));
     await t.pumpAndSettle();
-    expect(find.textContaining('BSL_v'), findsOneWidget);
+    expect(find.textContaining('BSL_v'), findsNothing);
+    expect(find.textContaining('iris-'), findsWidgets);
     expect(find.textContaining('fabric-api-0.116.5'), findsOneWidget);
     await page.tap(t,'返回');
     await page.tap(t,'下载游戏');
@@ -174,7 +175,7 @@ void main() {
     await page.open(t,runtimeVersion,installed:true);
     expect(find.text('Fabric 0.20.1'),findsOneWidget);
     await page.tap(t,'原版');
-    expect(find.text('前置 Mod'),findsNothing);
+    expect(find.text('前置 Mod'),findsOneWidget);
     expect(find.text('BSL'),findsNothing);
     expect(t.takeException(),isNull);
   });
@@ -187,31 +188,31 @@ void main() {
     expect(find.text('NeoForge').hitTestable(),findsOneWidget);
     await page.tap(t,'Forge');
     await page.tap(t,'52.1.20 · 默认');
-    await page.tap(t,'Mod');
+    await page.tap(t,'前置 Mod');
     expect(find.text('Cloth Config'),findsOneWidget);
     expect(find.text('光影包'),findsNothing);
     await page.tap(t,'Cloth Config');
     await page.tap(t,'15.0.166+forge');
     await page.tap(t,'光影');
     expect(find.text('Cloth Config'),findsNothing);
-    expect(find.text('BSL'),findsOneWidget);
-    expect(find.text('仅下载 ZIP'),findsNWidgets(2));
-    await page.tap(t,'BSL');
+    expect(find.text('BSL'),findsNothing);
+    expect(find.text('仅下载 ZIP'),findsNothing);
+
     final zipOnly=t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan;
-    expect(zipOnly.pack,'BSL');
+    expect(zipOnly.pack,isNull);
     expect(zipOnly.engine,isFalse);
     expect(zipOnly.optiFine,isNull);
     await page.tap(t,'不添加光影');
     expect(find.text('OptiFine'),findsOneWidget);
-    expect(find.text('从官网导入 OptiFine，再选光影包'),findsOneWidget);
-    await page.tap(t,'Iris');
-    await page.tap(t,'Fabric');
-    await page.tap(t,'0.16.14 · 默认');
-    expect(find.text('BSL'),findsOneWidget);
+
+    expect(find.text('Iris'),findsNothing);
+
+
+    expect(find.text('BSL'),findsNothing);
     await page.tap(t,'加载器');
     await page.tap(t,'Forge');
     await page.tap(t,'52.1.20 · 默认');
-    await page.tap(t,'Mod');
+    await page.tap(t,'前置 Mod');
     expect(find.text('15.0.166+forge'),findsOneWidget);
     await t.tap(find.byTooltip('取消选择Cloth Config'));
     await t.pumpAndSettle();
@@ -228,7 +229,7 @@ void main() {
     await page.tap(t,'Iris');
     await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
-    await page.tap(t,'BSL');
+    await page.tap(t,'Iris');
     await page.tap(t,'加载器');
     await page.tap(t,'原版');
     await page.tap(t,'安装清单');
@@ -288,7 +289,7 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
-  testWidgets('classic three tabs use two columns and keep engines beside packs', (t) async {
+  testWidgets('classic three tabs use two columns and exclude packs and install engines only', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
@@ -307,14 +308,14 @@ void main() {
     await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
     expect(find.text('Iris'),findsOneWidget);
-    expect(find.text('BSL'),findsOneWidget);
-    await page.tap(t,'BSL');
-    expect(find.text('已选光影包 · BSL'),findsOneWidget);
+    expect(find.text('BSL'),findsNothing);
+    await page.tap(t,'Iris');
+    expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.engine,isTrue);
     await page.tap(t,'不添加光影');
     expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.pending,isFalse);
     await page.tap(t,'加载器');
     expect(find.text('Fabric'),findsOneWidget);
-    await page.tap(t,'Mod');
+    await page.tap(t,'前置 Mod');
     expect(find.text('Fabric API'),findsOneWidget);
     expect(find.text('BSL'),findsNothing);
     expect(t.takeException(),isNull);
@@ -364,7 +365,7 @@ void main() {
     expect(loadersFor('3D Shareware v1.34/..'),isEmpty);
   });
 
-  testWidgets('weekly and April builds keep both downloads and exact API choices', (t) async {
+  testWidgets('weekly and April builds hide resource links and exact API choices', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     for (final id in ['24w14a','24w14potato','b1.7.3']) {
@@ -374,11 +375,11 @@ void main() {
         await page.tap(t,'Fabric');
         await page.tap(t,'0.20.1 · 默认');
       }
-      await page.tap(t,'Mod');
-      expect(find.text('浏览 Mod'),findsOneWidget);
+      await page.tap(t,'前置 Mod');
+      expect(find.text('浏览 Mod'),findsNothing);
       expect(find.text(fabricApi),supported?findsOneWidget:findsNothing);
       await page.tap(t,'光影');
-      expect(find.text('下载光影包'),findsOneWidget);
+      expect(find.text('下载光影包'),findsNothing);
       expect(find.text('Iris'),findsNothing);
       expect(t.takeException(),isNull);
     }
