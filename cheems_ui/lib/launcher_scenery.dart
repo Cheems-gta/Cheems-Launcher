@@ -1,6 +1,37 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const sceneryKey = 'launcher_scenery';
+const sceneryPresets = [('meadow','开阔草原'),('coast','蔚蓝海岸'),('sunrise','暖阳山谷')];
+
+String sceneryId(String? value) => switch (value) {
+  'coast' || 'sunrise' || 'custom' => value!,
+  _ => 'meadow',
+};
+
+class LauncherAppearance {
+  final String scenery;
+  final String? wallpaperPath;
+  const LauncherAppearance(this.scenery, [this.wallpaperPath]);
+
+  static Future<LauncherAppearance> load() async {
+    String id = 'meadow';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      id = sceneryId(prefs.getString(sceneryKey));
+      final root = await getApplicationSupportDirectory();
+      final file = File('${root.path}/launcher-wallpaper.img');
+      if (await file.exists()) return LauncherAppearance(id, file.path);
+    } catch (_) {
+      // The bundled presets are available even if the photo directory is not.
+    }
+    return LauncherAppearance(id == 'custom' ? 'meadow' : id);
+  }
+}
+
 
 /// Bounded backdrop blur: each panel filters only its own clipped area.
 class GlassPanel extends StatelessWidget {
@@ -35,7 +66,7 @@ class LauncherScenery extends StatelessWidget {
       'sunrise' => 'sunrise',
       _ => 'meadow',
     };
-    final fallback = Image.asset('assets/scenery/$preset.webp', fit: BoxFit.cover,
+    final fallback = Image.asset('assets/scenery/$preset.webp', key: ValueKey(preset), fit: BoxFit.cover,
       width: double.infinity, height: double.infinity,
       errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xffc5ddc4)),
     );

@@ -25,7 +25,9 @@ with ZipFile(argv[1]) as apk:
             assert b"Java_org_lwjgl_system_MemoryUtil_ngetPageSize" in runtime.read("graphics/libcheemslwjgl.so")
             assert b'JAVA_VERSION="25' in runtime.read("jre/release")
             assert 'graphics/liblwjgl.so' in runtime.namelist()
-    assert "assets/flutter_assets/assets/scenery/meadow.webp" in paths
+    for preset in ("meadow", "coast", "sunrise"):
+        name = f"assets/flutter_assets/assets/scenery/{preset}.webp"
+        assert name in paths and apk.read(name)[8:12] == b"WEBP", name
     for name in paths:
         if name.startswith("classes") and name.endswith(".dex"):
             dex = apk.read(name)

@@ -20,6 +20,7 @@ public final class GameActivity extends Activity {
     private volatile int stage;
     private volatile boolean bridgeLoaded;
     private android.view.View loading;
+    private LaunchBackdrop backdrop;
     private android.app.AlertDialog stopDialog;
     private static native int loaderFrames();
     private long startedAt;
@@ -79,6 +80,8 @@ public final class GameActivity extends Activity {
         FrameLayout layer = new FrameLayout(this);
         SurfaceView game = new SurfaceView(this);
         layer.addView(game);
+        backdrop = new LaunchBackdrop(this, extras.getString("scenery"));
+        layer.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
         game.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override public void surfaceCreated(SurfaceHolder holder) { }
 
@@ -161,7 +164,14 @@ public final class GameActivity extends Activity {
         });
     }
 
+    private void hideBackdrop() {
+        if (backdrop == null) return;
+        if (backdrop.getParent() instanceof FrameLayout parent) parent.removeView(backdrop);
+        backdrop = null;
+    }
+
     private void hideLoader() {
+        hideBackdrop();
         if (stopDialog != null) { stopDialog.dismiss(); stopDialog = null; }
         if (loading != null) {
             if (loading.getParent() instanceof FrameLayout parent) parent.removeView(loading);
@@ -194,6 +204,18 @@ public final class GameActivity extends Activity {
         int loader = getIntent().getIntExtra("loader", 0);
         if (loader == 159) showForgeStart(layer, game, layout);
         else if (loader > 0) showLoader(layer, game, layout, loader);
+        else {
+            // Vanilla has no status panel. Never wait indefinitely for frame data.
+            long deadline = android.os.SystemClock.elapsedRealtime() + 12000;
+            layer.post(new Runnable() {
+                @Override public void run() {
+                    if (backdrop == null || completed || isDestroyed() || isFinishing()) return;
+                    if ((bridgeLoaded && loaderFrames() > 0) || android.os.SystemClock.elapsedRealtime() >= deadline) {
+                        hideBackdrop();
+                    } else layer.postDelayed(this, 60);
+                }
+            });
+        }
         new Thread(() -> {
             int result;
             recordStage(1);

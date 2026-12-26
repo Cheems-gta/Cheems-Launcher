@@ -38,10 +38,11 @@ Future<void> main() async {
       ));
     }
   }
-  runApp(const CheemsApp());
+  runApp(CheemsApp(appearance: await LauncherAppearance.load()));
 }
 class CheemsApp extends StatelessWidget {
-  const CheemsApp({super.key});
+  final LauncherAppearance appearance;
+  const CheemsApp({super.key, this.appearance = const LauncherAppearance('meadow')});
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: standaloneAppName, debugShowCheckedModeBanner: false,
@@ -50,10 +51,11 @@ class CheemsApp extends StatelessWidget {
       scaffoldBackgroundColor: const Color(0xfff5f9f7),
       cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.all(4)),
       appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0)),
-    home: const FirstRun(child: LauncherHome()));
+    home: FirstRun(appearance: appearance, child: LauncherHome(appearance: appearance)));
 }
 class LauncherHome extends StatefulWidget {
-  const LauncherHome({super.key});
+  final LauncherAppearance appearance;
+  const LauncherHome({super.key, this.appearance = const LauncherAppearance('meadow')});
   @override
   State<LauncherHome> createState() => _LauncherHomeState();
 }
@@ -64,8 +66,8 @@ class _LauncherHomeState extends State<LauncherHome> {
   Catalog? catalog;
   bool loading = true;
   OfflineGameProfile? offlineGameProfile;
-  String scenery = 'meadow';
-  String? wallpaperPath;
+  late String scenery = widget.appearance.scenery;
+  late String? wallpaperPath = widget.appearance.wallpaperPath;
   bool pickingWallpaper = false;
   bool signingIn = false;
   String loader = '', preferred = '', revision = '';
@@ -111,27 +113,23 @@ class _LauncherHomeState extends State<LauncherHome> {
     }
   }
   @override
-  void initState() { super.initState(); restoreAppearance(); refresh(); refreshInstalled(); }
-  Future<void> restoreAppearance() async {
+  void initState() { super.initState(); restoreProfile(); refresh(); refreshInstalled(); }
+  Future<void> restoreProfile() async {
     try {
-      final p = await SharedPreferences.getInstance();
-      final theme = p.getString('launcher_scenery') ?? 'meadow';
-      final root = await getApplicationSupportDirectory();
-      final file = File('${root.path}/launcher-wallpaper.img');
-      final exists = await file.exists();
-      if (!mounted) return;
-      setState(() {
-        offlineGameProfile = BrowserSignIn.offlineProfile(p);
-        wallpaperPath = exists ? file.path : null;
-        scenery = ['meadow','coast','sunrise'].contains(theme) || (theme == 'custom' && exists) ? theme : 'meadow';
-      });
+      final profile = BrowserSignIn.offlineProfile(await SharedPreferences.getInstance());
+      if (mounted) setState(() => offlineGameProfile = profile);
     } catch (_) {}
   }
   Future<void> changeScenery(String value) async {
-    if (pickingWallpaper) return;
+    if (pickingWallpaper || value == scenery) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() => scenery = value);
-    try { await (await SharedPreferences.getInstance()).setString('launcher_scenery', value); }
-    catch (_) { if (mounted) notify('背景设置无法保存'); }
+    try {
+      if (!await prefs.setString(sceneryKey, value)) throw StateError('scenery');
+    } catch (_) {
+      if (mounted && scenery == value) notify('背景设置无法保存');
+    }
   }
   void notify(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -153,7 +151,7 @@ class _LauncherHomeState extends State<LauncherHome> {
         await pending.rename(destination.path);
       } finally { if (await pending.exists()) await pending.delete(); }
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('launcher_scenery','custom');
+      if (!await prefs.setString(sceneryKey,'custom')) throw StateError('scenery');
       if (mounted) setState(() { wallpaperPath = destination.path; scenery = 'custom'; });
     } catch (_) { if (mounted) notify('无法导入图片，请尝试 JPG 或 PNG'); }
     finally { if (mounted) setState(() => pickingWallpaper = false); }
@@ -497,7 +495,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
     Wrap(spacing:8,runSpacing:6,children:[
-      for(final option in const [('meadow','开阔草原'),('coast','蔚蓝海岸'),('sunrise','暖阳山谷')])
+      for(final option in sceneryPresets)
         ChoiceChip(label:Text(option.$2),selected:scenery==option.$1,onSelected:pickingWallpaper?null:(_)=>changeScenery(option.$1)),
       if(wallpaperPath!=null)ChoiceChip(label:const Text('我的图片'),selected:scenery=='custom',onSelected:pickingWallpaper?null:(_)=>changeScenery('custom')),
       OutlinedButton.icon(onPressed:pickingWallpaper?null:pickWallpaper,icon:const Icon(Icons.add_photo_alternate_outlined),label:Text(pickingWallpaper?'正在导入':'从相册选择')),

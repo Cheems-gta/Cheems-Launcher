@@ -10,16 +10,11 @@ import android.widget.*;
 final class ForgeStartView extends FrameLayout {
     private final TextView status;
     private final Button reveal;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path ridge = new Path();
     private final float density;
 
     ForgeStartView(Activity activity, Runnable inspect, Runnable showGame) {
         super(activity);
         density = getResources().getDisplayMetrics().density;
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xffb9dfdc, 0xfff8f4d8, 0xffb1d4ac}));
-        setWillNotDraw(false);
         setClickable(true);
         var scroll = new ScrollView(activity);
         scroll.setFillViewport(true);
@@ -88,24 +83,5 @@ final class ForgeStartView extends FrameLayout {
         if (!value.contentEquals(status.getText())) status.setText(value);
         reveal.setEnabled(available);
         reveal.setAlpha(available ? 1f : .45f);
-    }
-    private void hill(Canvas c,int color,float top,float peak,float end) {
-        float w=getWidth(), h=getHeight();
-        ridge.reset();
-        ridge.moveTo(0,h);
-        ridge.lineTo(0,h*top);
-        ridge.cubicTo(w*.24f,h*peak,w*.55f,h*1.04f,w,h*end);
-        ridge.lineTo(w,h);
-        ridge.close();
-        paint.setColor(color);
-        c.drawPath(ridge,paint);
-    }
-    @Override protected void onDraw(Canvas c) {
-        super.onDraw(c);
-        paint.setColor(0xbffff9d6);
-        c.drawCircle(getWidth()*.84f,getHeight()*.23f,getHeight()*.094f,paint);
-        hill(c,0xff9cbe9f,.60f,.20f,.41f);
-        hill(c,0xff659c80,.58f,.86f,.51f);
-        hill(c,0xff315f53,.87f,.61f,.75f);
     }
 }

@@ -1,4 +1,5 @@
 import 'forge.dart';
+import 'launcher_scenery.dart';
 import 'standalone_shader.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -82,6 +83,7 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   progress('正在启动 Minecraft');
   await channel.invokeMethod<void>('launch', {
     'version': version.id,
+    'scenery': sceneryId(prefs.getString(sceneryKey)),
     'touchSprint': controls.any((c)=>c.id=='sprint' && c.mode=='key' && c.action=='CTRL'),
     if (loader == 'forge' || loader == 'neoforge')
       'forgeRevision': revision == loaderVersions(version.id,loader).first ? '' : revision,

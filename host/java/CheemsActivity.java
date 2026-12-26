@@ -358,6 +358,8 @@ public final class CheemsActivity extends FlutterActivity {
             }
         }
         extras.putString("controlLayout", layout);
+        // Only pass an ID to the separate game process, never file paths or pixels.
+        extras.putString("scenery", call.argument("scenery"));
         extras.putString("workingDirectory", instance.getPath());
         extras.putString("gameVersion", instanceId);
         // Negative values are reserved for allowlisted historical entry points.

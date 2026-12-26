@@ -30,7 +30,8 @@ void showPolicy(BuildContext context, bool isPrivacy) {
 
 class FirstRun extends StatefulWidget {
   final Widget child;
-  const FirstRun({super.key, required this.child});
+  final LauncherAppearance appearance;
+  const FirstRun({super.key, required this.child, this.appearance = const LauncherAppearance('meadow')});
   @override
   State<FirstRun> createState() => _FirstRunState();
 }
@@ -66,7 +67,7 @@ class _FirstRunState extends State<FirstRun> {
   Widget build(BuildContext context) {
     if (accepted == true) return widget.child;
     return Scaffold(body: Stack(fit: StackFit.expand, children: [
-      const LauncherScenery(scenery: 'meadow'),
+      LauncherScenery(scenery: widget.appearance.scenery, wallpaperPath: widget.appearance.wallpaperPath),
       SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(14),
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 610),
           child: GlassPanel(opacity: .91, radius: 22, child: Padding(
