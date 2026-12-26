@@ -1,0 +1,57 @@
+{
+  "1.21.1-neoforge": [
+    {
+      "id": "J7b96IEd",
+      "project_id": "sk9rgfiA",
+      "file": {
+        "filename": "embeddium-1.0.15+mc1.21.1.jar",
+        "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/J7b96IEd/embeddium-1.0.15%2Bmc1.21.1.jar",
+        "size": 1048745,
+        "hashes": {
+          "sha512": "d073cf52dcf2aeec3ac9f746d4571c7b4b1ad746fa11d4bcc5a21a264ae3119ac6d341d08cc9a70042cf0ddffc3b3ef3329ed30217035d4551c9d6788b6dc1e6",
+          "sha1": "56063839172a000d079272794bad366f2ad4cbbd"
+        }
+      },
+      "game_versions": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "4ZqxOvjD",
+          "file_name": null,
+          "dependency_type": "incompatible"
+        },
+        {
+          "version_id": null,
+          "project_id": "S1tndFDa",
+          "file_name": null,
+          "dependency_type": "incompatible"
+        }
+      ]
+    },
+    {
+      "id": "ZMibIRkN",
+      "project_id": "ndV543Q3",
+      "file": {
+        "filename": "neoculus-mc1.21.1-1.8.7.jar",
+        "url": "https://cdn.modrinth.com/data/ndV543Q3/versions/ZMibIRkN/neoculus-mc1.21.1-1.8.7.jar",
+        "size": 2799219,
+        "hashes": {
+          "sha1": "561550dd5a4ca05bb31b90e50bc7194c263065ff",
+          "sha512": "cbb4c580ad0ad43b8dfd22cfdbff8fbef8712e6503a9783eed3049b6a54966624a75568a60ecc8a3e2014ac3c4399f08cebc96cfcd9e03684b349ad4dc5cf181"
+        }
+      },
+      "game_versions": [
+        "1.21.1"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "dependencies": []
+    }
+  ]
+}

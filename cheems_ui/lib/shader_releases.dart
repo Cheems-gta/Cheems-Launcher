@@ -46,3 +46,23 @@ bool acceptsShaderRecipe(String game, String loader, List files, Map metadata) {
   }
   return true;
 }
+
+// The upstream NeoForge TOML requires Embeddium even though the release API
+// advertises no required projects. Only this verified pair has been reviewed.
+bool validNeoPair(List files) {
+  if(files.length!=2) return false;
+  final expected = <String,(String,String)>{
+    'sk9rgfiA': ('J7b96IEd','d073cf52dcf2aeec3ac9f746d4571c7b4b1ad746fa11d4bcc5a21a264ae3119ac6d341d08cc9a70042cf0ddffc3b3ef3329ed30217035d4551c9d6788b6dc1e6'),
+    'ndV543Q3': ('ZMibIRkN','cbb4c580ad0ad43b8dfd22cfdbff8fbef8712e6503a9783eed3049b6a54966624a75568a60ecc8a3e2014ac3c4399f08cebc96cfcd9e03684b349ad4dc5cf181'),
+  };
+  for(final entry in files){
+    if(entry is! ModJson || entry['file'] is! Map ||
+        entry['game_versions'] is! List || entry['loaders'] is! List ||
+        !isCompatibleModVersion(entry,'1.21.1','neoforge')) return false;
+    final actual=expected.remove(entry['project_id']);
+    final hashes=entry['file']['hashes'];
+    if(actual==null || actual.$1!=entry['id'] || hashes is! Map ||
+        hashes['sha512']!=actual.$2) return false;
+  }
+  return expected.isEmpty;
+}

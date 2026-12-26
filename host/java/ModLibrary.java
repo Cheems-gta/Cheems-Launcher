@@ -348,7 +348,7 @@ final class ModLibrary {
                 }
             }
             ModIdentityCheck.validate(destination, game, loader, added);
-            if (loader.equals("forge") || game.equals("1.17")) ShaderPacks.checkProviders(destination.getParentFile());
+            if (loader.equals("forge") || loader.equals("neoforge") || game.equals("1.17")) ShaderPacks.checkProviders(destination.getParentFile());
             return added.size();
         } catch (Exception failure) {
             for (File file : added) Files.deleteIfExists(file.toPath());

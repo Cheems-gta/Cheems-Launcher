@@ -7,6 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('NeoForge uses one engine and its matching renderer',()async {
+    final catalog=await ComponentCatalog.read();
+    final p=catalog.plan('1.21.1','neoforge');
+    expect(validNeoPair(p.neoFiles.take(1).toList()),isFalse);
+    expect(catalog.plan('1.21.1','fabric').neoFiles,isEmpty);
+    expect(catalog.plan('1.21.2','neoforge').neoFiles,isEmpty);
+    p.chooseNeo();
+    expect(p.engineName,'NeOculus');
+    expect(p.jars.map((e)=>e['id']),['J7b96IEd','ZMibIRkN']);
+    p.selectShader(true,null);
+    expect(p.engineName,'Iris');
+    expect(p.jars.any((e)=>e['id']=='ZMibIRkN'),isFalse);
+    p.selectShader(false,null);
+    expect(p.jars,isEmpty);
+  });
+
   test('publisher rules are enforced without dropping packs or other loaders', () async {
     final raw = jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
     final c = await ComponentCatalog.read();

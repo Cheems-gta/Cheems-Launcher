@@ -19,8 +19,8 @@ String componentVersion(ModJson item) => (item['version'] as String?) ??
     componentFile(item).replaceFirst(RegExp(r'\.(jar|zip)$'), '');
 
 class ComponentCatalog {
-  final Map items, shaders;
-  ComponentCatalog(this.items, this.shaders);
+  final Map items, shaders, alternatives;
+  ComponentCatalog(this.items, this.shaders, [this.alternatives=const {}]);
 
   static Future<ComponentCatalog> read() async {
     Future<Map> readMap(String file) async =>
@@ -33,10 +33,13 @@ class ComponentCatalog {
       return parts.length != 2 || files is! List ||
           !acceptsShaderRecipe(parts[0], parts[1], files, metadata);
     });
+    final alternatives=await readMap('neoculus');
+    alternatives.removeWhere((key,files)=>key!='1.21.1-neoforge' ||
+        files is! List || !validNeoPair(files));
     return ComponentCatalog({
       ...await readMap('components'),
       ...await readMap('snapshot-components'),
-    }, recipes);
+    }, recipes, alternatives);
   }
 
   ComponentPlan plan(String game, String loader) {
@@ -53,7 +56,8 @@ class ComponentCatalog {
     }
     return ComponentPlan(game, loader, {
       for (final e in options.entries) e.key as String: (e.value as List).cast<ModJson>(),
-    }, ((shaders[key] as List?) ?? const []).cast<ModJson>());
+    }, ((shaders[key] as List?) ?? const []).cast<ModJson>(),
+       ((alternatives[key] as List?) ?? const []).cast<ModJson>());
   }
 }
 
@@ -61,7 +65,14 @@ class ComponentCatalog {
 class ComponentPlan {
   final String game, loader;
   final Map<String,List<ModJson>> options;
-  final List<ModJson> engineFiles;
+  final List<ModJson> _defaults, neoFiles;
+  bool neoSelected=false;
+  List<ModJson> get engineFiles => neoSelected ? neoFiles : _defaults;
+  void chooseNeo() {
+    if (neoFiles.isEmpty) throw const FormatException('无匹配的 NeOculus 发行');
+    selectShader(true,null);
+    neoSelected=true;
+  }
   final selected = <String, ModJson>{};
   XFile? optiFine;
   bool get independent => loader=='optifine' && shaderInstallers.containsKey(game);
@@ -70,12 +81,14 @@ class ComponentPlan {
     if(!supportsOptiFine || (!independent && !optiFineFiles[game]!.containsKey(file.name))) {
       throw FormatException('请选择官网提供的 $game 版 OptiFine JAR');
     }
+    neoSelected=false;
     optiFine=file;
     engine=false;
     if(engineFiles.isNotEmpty) pack=null;
   }
 
   void selectShader(bool enabled,String? name) {
+    neoSelected=false;
     optiFine=null;
     engine=enabled;
     pack=name;
@@ -83,9 +96,10 @@ class ComponentPlan {
 
   bool engine = false;
   String? pack;
-  ComponentPlan(this.game, this.loader, this.options, this.engineFiles);
+  ComponentPlan(this.game, this.loader, this.options, this._defaults,[this.neoFiles=const []]);
 
-  String get engineName => engineFiles.any((i) =>
+  String get engineName => neoSelected ? 'NeOculus' : defaultEngineName;
+  String get defaultEngineName => _defaults.any((i) =>
       componentFile(i).toLowerCase().startsWith('oculus-')) ? 'Oculus' : 'Iris';
   Iterable<String> get mods => options.keys.where((k) => !packNames.contains(k));
   Iterable<String> get packs => packNames.where(options.containsKey);

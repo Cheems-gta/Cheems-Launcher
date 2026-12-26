@@ -246,7 +246,7 @@ class ComponentPicker extends StatelessWidget {
       final automatic=plan.engineFiles.isNotEmpty;
       final standalone=(active.isEmpty || plan.independent) && shaderInstallers.containsKey(game);
       final manual=plan.supportsOptiFine || standalone;
-      final engine=plan.engineName;
+      final engine=plan.defaultEngineName;
       final choices=<String,List<String>>{};
       if(active.isEmpty) for(final id in ids) {
         final other=catalog.plan(game,id);
@@ -267,7 +267,10 @@ class ComponentPicker extends StatelessWidget {
         tile('不添加光影','不添加光影','保留已有设置',clear,selected:!selected),
         if(automatic)
           tile(engine,engine,'自动安装所需依赖',
-            ()=>select(true,null),selected:plan.engine),
+            ()=>select(true,null),selected:plan.engine && !plan.neoSelected),
+        if(plan.neoFiles.isNotEmpty)
+          tile('NeOculus','NeOculus','含 Embeddium · 与 Iris 二选一',
+            (){plan.chooseNeo();onChange();},selected:plan.neoSelected),
         if(manual)
           tile('OptiFine','OptiFine',plan.optiFine?.name??(plan.independent?'独立光影 · 更换文件':standalone?'独立光影 · 导入官网 JAR':'导入官网 JAR'),()=>importOptiFine(context),
             selected:plan.independent || plan.optiFine!=null,remove:plan.optiFine==null?null:clear),

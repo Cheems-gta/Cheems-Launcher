@@ -52,6 +52,12 @@ final class ShaderPacks {
     static final String BUNDLED_CONFLICT = "1.17 的 Iris 已内置 Sodium，请在管理 Mod 中停用单独安装的 Sodium。";
 
     static void checkProviders(File instance) throws IOException {
+        if (instance.getName().equals("1.21.1-neoforge")) {
+            if (provider(instance,"sodium") && provider(instance,"embeddium"))
+                throw new IOException("Sodium 与 Embeddium 不能同时启用");
+            if (provider(instance,"oculus") && !provider(instance,"embeddium"))
+                throw new IOException("NeOculus 需要 Embeddium，请先启用前置组件");
+        }
         if (hasBundledConflict(instance)) throw new IOException(BUNDLED_CONFLICT);
         if (provider(instance,"optifine") && (provider(instance,"oculus") ||
                 provider(instance,"embeddium") || provider(instance,"rubidium")))
@@ -86,7 +92,8 @@ final class ShaderPacks {
         File config=child(instance,"config");
         boolean standalone=loader.equals("optifine");
         boolean opti=standalone || (loader.equals("forge") && provider(instance,"optifine"));
-        boolean oculus=loader.equals("forge") || (loader.equals("neoforge") && instance.getName().equals("1.20.1-neoforge"));
+        boolean neo=loader.equals("neoforge") && instance.getName().equals("1.21.1-neoforge") && provider(instance,"oculus");
+        boolean oculus=neo || loader.equals("forge") || (loader.equals("neoforge") && instance.getName().equals("1.20.1-neoforge"));
         String engine=opti?"optifine":oculus?"oculus":"iris";
         if (opti) config=instance;
         File settings=child(config,opti?"optionsshaders.txt":engine+".properties");
@@ -108,7 +115,7 @@ final class ShaderPacks {
             Arrays.sort(files);
             state.put("files",Arrays.asList(files));
             state.put("active",active);
-            state.put("engine",opti?"OptiFine":oculus?"Oculus":"Iris");
+            state.put("engine",opti?"OptiFine":neo?"NeOculus":oculus?"Oculus":"Iris");
             state.put("provider",available);
             return state;
         }

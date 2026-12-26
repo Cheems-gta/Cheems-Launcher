@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "sodium",
+    "project": "Sodium",
+    "license": "LicenseRef-Polyform-Shield-1.0.0",
+    "id": "AANobbMI",
+    "listed": 167,
+    "latest": "mc26.4-0.9.4-fabric",
+    "url": "https://modrinth.com/mod/sodium",
+    "upstream": "https://github.com/CaffeineMC/sodium"
+  },
+  {
+    "slug": "embeddium",
+    "project": "Embeddium",
+    "license": "LGPL-3.0-only",
+    "id": "sk9rgfiA",
+    "listed": 236,
+    "latest": "1.0.15+mc1.21.1",
+    "url": "https://modrinth.com/mod/embeddium",
+    "upstream": "https://github.com/FiniteReality/embeddium"
+  },
+  {
+    "slug": "lithium",
+    "project": "Lithium",
+    "license": "LGPL-3.0-only",
+    "id": "gvQqBUqZ",
+    "listed": 167,
+    "latest": "mc26.4-0.27.1-neoforge",
+    "url": "https://modrinth.com/mod/lithium",
+    "upstream": "https://github.com/caffeinemc/lithium-fabric"
+  },
+  {
+    "slug": "ferrite-core",
+    "project": "FerriteCore",
+    "license": "MIT",
+    "id": "uXXizFIs",
+    "listed": 55,
+    "latest": "9.0.0-fabric",
+    "url": "https://modrinth.com/mod/ferrite-core",
+    "upstream": "https://github.com/malte0811/FerriteCore"
+  },
+  {
+    "slug": "modernfix",
+    "project": "ModernFix",
+    "license": "LGPL-3.0-only",
+    "id": "nmDcB62a",
+    "listed": 671,
+    "latest": "5.29.1+mc26.1.2",
+    "url": "https://modrinth.com/mod/modernfix",
+    "upstream": "https://github.com/embeddedt/ModernFix"
+  },
+  {
+    "slug": "immediatelyfast",
+    "project": "ImmediatelyFast",
+    "license": "LGPL-3.0-or-later",
+    "id": "5ZwdcRci",
+    "listed": 473,
+    "latest": "1.18.1+26.4.1-neoforge",
+    "url": "https://modrinth.com/mod/immediatelyfast",
+    "upstream": "https://github.com/RaphiMC/ImmediatelyFast"
+  },
+  {
+    "slug": "entityculling",
+    "project": "Entity Culling",
+    "license": "LicenseRef-tr7zw-Protective-License",
+    "id": "NNAgCjsB",
+    "listed": 989,
+    "latest": "1.12.3",
+    "url": "https://modrinth.com/mod/entityculling",
+    "upstream": "https://github.com/tr7zw/EntityCulling"
+  },
+  {
+    "slug": "dynamic-fps",
+    "project": "Dynamic FPS",
+    "license": "MIT",
+    "id": "LQ3K71Q1",
+    "listed": 816,
+    "latest": "3.11.12",
+    "url": "https://modrinth.com/mod/dynamic-fps",
+    "upstream": "https://go.lostluma.net/dynamic-fps-source"
+  },
+  {
+    "slug": "c2me-fabric",
+    "project": "Concurrent Chunk Management Engine (Fabric)",
+    "license": "LGPL-3.0-only",
+    "id": "VSNURh3q",
+    "listed": 10,
+    "latest": "0.3.6.0.0",
+    "url": "https://modrinth.com/mod/c2me-fabric",
+    "upstream": "https://github.com/RelativityMC/C2ME-fabric"
+  },
+  {
+    "slug": "spark",
+    "project": "spark",
+    "license": "GPL-3.0-only",
+    "id": "l6YH9Als",
+    "listed": 120,
+    "latest": "1.10.203-neoforge",
+    "url": "https://modrinth.com/mod/spark",
+    "upstream": "https://github.com/lucko/spark"
+  },
+  {
+    "slug": "angelica",
+    "project": "Angelica",
+    "license": "LicenseRef-Multiple---Primarily-LGPLv3",
+    "id": "XN5jnYB4",
+    "listed": 231,
+    "latest": "2.2.61",
+    "url": "https://modrinth.com/mod/angelica",
+    "upstream": "https://github.com/GTNewHorizons/Angelica"
+  },
+  {
+    "slug": "vintagefix",
+    "project": "VintageFix",
+    "license": "LGPL-3.0-or-later",
+    "id": "e6vNsbAm",
+    "listed": 34,
+    "latest": "0.7.2",
+    "url": "https://modrinth.com/mod/vintagefix",
+    "upstream": "https://github.com/embeddedt/VintageFix"
+  },
+  {
+    "slug": "nothirium",
+    "project": "Nothirium",
+    "license": "LicenseRef-All-Rights-Reserved",
+    "id": "IhV0znaZ",
+    "listed": 3,
+    "latest": "1.12.2-0.4.9-beta",
+    "url": "https://modrinth.com/mod/nothirium",
+    "upstream": "https://github.com/Meldexun/Nothirium"
+  },
+  {
+    "slug": "foamfix",
+    "project": "FoamFix",
+    "license": "LicenseRef-Custom",
+    "id": "jupr7Bf5",
+    "listed": 5,
+    "latest": "0.6.3a",
+    "url": "https://modrinth.com/mod/foamfix",
+    "upstream": "https://github.com/asiekierka/FoamFix"
+  },
+  {
+    "slug": "ai-improvements",
+    "project": "AI Improvements: Performance Tuning",
+    "license": "LicenseRef-All-Rights-Reserved",
+    "id": "DSVgwcji",
+    "listed": 16,
+    "latest": "0.5.5",
+    "url": "https://modrinth.com/mod/ai-improvements",
+    "upstream": "https://github.com/BuiltBrokenModding/AI-Improvements"
+  },
+  {
+    "slug": "connector",
+    "project": "Sinytra Connector",
+    "license": "MIT",
+    "id": "u58R1TMW",
+    "listed": 0,
+    "latest": null,
+    "url": "https://modrinth.com/mod/connector",
+    "upstream": "https://github.com/Sinytra/Connector"
+  },
+  {
+    "slug": "forgified-fabric-api",
+    "project": "Forgified Fabric API",
+    "license": "Apache-2.0",
+    "id": "Aqlf1Shp",
+    "listed": 140,
+    "latest": "0.161.0+26.2+4.0.2",
+    "url": "https://modrinth.com/mod/forgified-fabric-api",
+    "upstream": "https://github.com/Sinytra/ForgifiedFabricAPI"
+  },
+  {
+    "slug": "architectury-api",
+    "project": "Architectury API",
+    "license": "LGPL-3.0-only",
+    "id": "lhGA9TYQ",
+    "listed": 415,
+    "latest": "23.3.6+neoforge",
+    "url": "https://modrinth.com/mod/architectury-api",
+    "upstream": "https://github.com/architectury/architectury"
+  },
+  {
+    "slug": "neoculus",
+    "project": "NeOculus",
+    "license": "LGPL-3.0-only",
+    "id": "ndV543Q3",
+    "listed": 9,
+    "latest": "1.8.7",
+    "url": "https://modrinth.com/mod/neoculus",
+    "upstream": "https://github.com/Yuqi154/NeOculus"
+  },
+  {
+    "slug": "touchcontroller",
+    "project": "TouchController",
+    "license": "LGPL-3.0-or-later",
+    "id": "U7KwGAnT",
+    "listed": 0,
+    "latest": null,
+    "url": "https://modrinth.com/mod/touchcontroller",
+    "upstream": "https://github.com/TouchController/TouchController/tree/master/touchcontroller"
+  }
+]

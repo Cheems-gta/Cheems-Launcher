@@ -19,6 +19,7 @@ class ComponentIcon extends StatelessWidget {
       'legacyfabric' => (Icons.layers_outlined,0xff775735,0xffffebd3),
       'OptiFine' || 'optifine' => (Icons.hd_outlined,0xffa83734,0xffffe5e4),
       'Iris' => (Icons.filter_vintage_rounded,0xff6956b8,0xffe9e4ff),
+      'NeOculus' => (Icons.visibility_rounded,0xff624299,0xffefe6ff),
       'Oculus' => (Icons.visibility_rounded,0xff286db0,0xffddecff),
       'Sodium' => (Icons.speed_rounded,0xff247740,0xffdef5d6),
       _ => null,
