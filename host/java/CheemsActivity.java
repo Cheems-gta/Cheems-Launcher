@@ -372,13 +372,13 @@ public final class CheemsActivity extends FlutterActivity {
             case "historicalMain" -> entry == 1 ? 1 : -4;
             default -> entry;
         });
-        // Vulkan is optional. The existing compatibility setting always selects MobileGlues.
-        File[] shaderEngines = new File(instance,"mods").listFiles(f ->
-                f.getName().matches("(?i)(iris|oculus|sodium|embeddium|rubidium|optifine)[-_].*[.]jar"));
-        boolean preferMesa = (major == 25 && version.startsWith("26.") && !version.startsWith("26.1")) || version.matches("1[.]21[.]([6-9]|1[01])") || (shaderEngines!=null && shaderEngines.length>0);
-        extras.putBoolean("mesa", preferMesa && android.os.Build.VERSION.SDK_INT >= 29 &&
-                getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
-        extras.putBoolean("fixedFunction", early || profile.equals("fixed") || profile.equals("lwjgl2"));
+        BackendPlan backend = new BackendPlan(instance, version, loader, major,
+                early || profile.equals("fixed") || profile.equals("lwjgl2"),
+                Boolean.TRUE.equals(call.argument("compatibilityGraphics")),
+                android.os.Build.VERSION.SDK_INT >= 29 &&
+                    getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
+        extras.putBoolean("mesa", backend.mesa());
+        extras.putBoolean("fixedFunction", backend.fixedFunction());
         extras.putInt("javaMajor", major);
         extras.putBoolean("modernGraphics", major == 25 || profile.equals("modern") || version.matches("1[.]21[.]([5-9]|1[01])"));
         boolean compatibility = Boolean.TRUE.equals(call.argument("compatibilityGraphics"));

@@ -38,10 +38,13 @@ final class ModIdentityCheck {
         }
     }
 
-    private static Set<String> identities(File file,String loader,String game) {
+    static Set<String> identities(File file,String loader,String game) {
         Set<String> found = new HashSet<>();
         try (ZipFile archive = new ZipFile(file)) {
             switch (loader) {
+                case "fabric":
+                    add(found,new JSONObject(read(archive,"fabric.mod.json")),"id");
+                    break;
                 case "quilt": {
                     if (archive.getEntry("quilt.mod.json") != null) {
                         JSONObject root = new JSONObject(read(archive,"quilt.mod.json"));
