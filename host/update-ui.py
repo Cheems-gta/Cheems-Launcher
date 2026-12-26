@@ -24,12 +24,12 @@ def open_updates():
         time.sleep(4)
         assert click("检查更新")
     else:
-        wait_ui("更新 39.19", 70)
+        wait_ui("更新 39.20", 70)
         capture("home-available")
-        assert click("更新 39.19")
+        assert click("更新 39.20")
     wait_ui("启动器更新")
 def version():
-    return 'versionCode=1423 ' in adb('dumpsys','package',pkg)
+    return 'versionCode=1424 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
     if os.getenv('OFFLINE_START') == '1':
@@ -38,7 +38,7 @@ try:
         assert adb("cmd","connectivity","airplane-mode") == "enabled"
     assert click("同意并继续")
     open_updates()
-    assert "39.19" in wait_ui("下载并更新",70)
+    assert "39.20" in wait_ui("下载并更新",70)
     capture("available")
     assert click("下载并更新")
     for i in range(155):

@@ -1,7 +1,7 @@
-name: Cheems public update from 39.14 to 39.19
+name: Cheems public update from 39.14 to 39.20
 on:
   push:
-    branches: [cheems-39-19-e2e]
+    branches: [cheems-39-20-e2e]
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
           adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
           MODE=upgrade OFFLINE_START=${{ matrix.offline }} python3 -u host/update-ui.py
           adb shell dumpsys package "$pkg" > after.txt
-          grep -F 'versionCode=1423 ' after.txt
+          grep -F 'versionCode=1424 ' after.txt
           SCRIPT
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -61,6 +61,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: update-39.19-offline-${{ matrix.offline }}
+          name: update-39.20-offline-${{ matrix.offline }}
           path: evidence/
           if-no-files-found: ignore
