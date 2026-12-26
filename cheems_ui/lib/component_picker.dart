@@ -5,6 +5,7 @@ import 'optifine.dart';
 import 'standalone_shader.dart';
 
 import 'catalog.dart';
+import 'historical_profile.dart';
 import 'component_icon.dart';
 import 'install_components.dart';
 import 'mod_loaders.dart';
@@ -239,6 +240,7 @@ class ComponentPicker extends StatelessWidget {
         for(final id in ids)
           tile(id,modLoaders[id]!,active==id
             ? '${revision.isEmpty?loaderVersions(game,id).first:revision} · 点击更换版本'
+            : newKnotTarget(game,id) ? '已核对发行 · 安卓实机待测'
             : '${descriptions[id]} · ${loaderVersions(game,id).length} 个版本',
             ()=>loader(context,id),selected:active==id),
       ],compact));

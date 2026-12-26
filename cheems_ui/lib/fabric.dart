@@ -1,3 +1,4 @@
+import 'verified_quilt.dart';
 import 'snapshot_fabric.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'game_launch_plan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'catalog.dart';
 import 'loader_support.dart';
+import 'historical_profile.dart';
 
 // Keep the switch and remembered revision atomic in the same per-game preference.
 // A paused loader must never contribute a classpath or revision to a vanilla launch.
@@ -258,7 +260,9 @@ List<Library> loaderLibraries(String game, String loader) {
   if (!loadersFor(game).containsKey(loader) || !loaders.containsKey(loader)) {
     throw const LaunchPlanFailure('不支持此版本与加载器组合');
   }
-  if (java25Games.contains(game)) return newFabricLibraries;
+  if (java25Games.contains(game)) {
+    return loader=='quilt' ? quiltLibraries25[quiltProfiles25[game]!.first]! : newFabricLibraries;
+  }
   if (snapshotMappings.containsKey(game)) return [...newFabricLibraries,intermediary[game]!];
   return [
     if (loader == 'quilt') ...[...quiltLibraries, hashed[game]!]
@@ -278,6 +282,7 @@ Future<List<Library>> versionLibraries(String game, String loader, String revisi
   if (!loaders.containsKey(loader) || !loaderVersions(game, loader).contains(revision)) {
     throw const LaunchPlanFailure('未适配的加载器版本');
   }
+  if (loader=='quilt' && quiltProfiles25.containsKey(game)) return quiltLibraries25[revision]!;
   if (revision == loaderVersions(game, loader).first) return loaderLibraries(game, loader);
   if (loader == 'fabric' && revision == '0.18.4') {
     return [...currentFabricLibraries, intermediary[game]!];
@@ -316,12 +321,26 @@ Future<List<String>> prepareLoader(String game, String loader, Directory root,
       : await versionLibraries(game, loader, revision);
   final title = loaderLabel(game,loader,revision);
   final classpath = <String>[];
+  var needsProfileCheck = newKnotTarget(game,loader);
   for (final (path, size, hash) in libraries) {
     progress('校验 $title ${classpath.length + 1}/${libraries.length}');
     final file = File('${root.path}/libraries/$path');
     Future<bool> verified(File f) async => await f.exists() && await f.length() == size &&
         (await sha256.bind(f.openRead()).first).toString() == hash;
     if (!await verified(file)) {
+      // Never contact a metadata service when the complete instance is cached.
+      if (needsProfileCheck) {
+        progress('核对 $game 的 $title 发行与依赖');
+        try {
+          await checkKnotProfile(client,game,loader,revision.isEmpty
+              ? loaderVersions(game,loader).first : revision,libraries.map((lib)=>lib.$1));
+          needsProfileCheck=false;
+        } on FormatException catch (error) {
+          throw LaunchPlanFailure('$title 发行校验失败，${error.message}。未安装新组件。');
+        } on Exception {
+          throw LaunchPlanFailure('暂时无法核实 $title 发行信息，请稍后重试。');
+        }
+      }
       await file.parent.create(recursive:true);
       final stage = await file.parent.createTemp('.loader-');
       try {

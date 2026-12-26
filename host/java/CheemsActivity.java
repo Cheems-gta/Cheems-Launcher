@@ -312,7 +312,8 @@ public final class CheemsActivity extends FlutterActivity {
         }
         String cp = String.join(":", jars);
         if (early) {
-            if ("trial".equals(call.argument("mode")) || (entry != 0 && !(profile.equals("historicalMain") && loader.equals("ornithe") && entry == 1)))
+            if ("trial".equals(call.argument("mode")) || (entry != 0 && !(profile.equals("historicalMain") && entry == 1 &&
+                    (loader.equals("ornithe") || loader.equals("legacyfabric") && VerifiedLegacy.supports(version,loader)))))
                 throw new LaunchFailure("远古版本不支持当前启动方式");
             arguments = new java.util.ArrayList<>(arguments);
             // Old clients predate the current account protocol. No credentials

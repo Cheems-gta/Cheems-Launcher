@@ -1,3 +1,4 @@
+import 'verified_quilt.dart';
 import 'snapshot_fabric.dart';
 import 'loader_revisions.dart';
 import 'shader_pins.dart';
@@ -314,25 +315,35 @@ Map<String,String> launchTargets(String game) => {
   if(shaderInstallers.containsKey(game)) 'optifine':'OptiFine · 独立光影',
 };
 
-Map<String,String> loadersFor(String game) =>
-    !standaloneVersions.contains(game) ? {} :
-    java25Games.contains(game) || snapshotMappings.containsKey(game)
-        ? {'fabric':'Fabric 0.20.1', if(ornitheMappings.containsKey(game)) 'ornithe':'Ornithe 0.16.14'} :
-    ornitheMappings.containsKey(game) ? {'ornithe':'Ornithe 0.16.14'} :
-    byVersionId[game]?.kind != 'release' ? {} :
-    (legacyMappings.containsKey(game) || liteVersions.containsKey(game)) ? {
-      if (legacyMappings.containsKey(game)) 'legacyfabric':'Legacy Fabric 0.16.14',
+Map<String,String> loadersFor(String game) {
+  if (!standaloneVersions.contains(game)) return {};
+  final release = byVersionId[game]?.kind == 'release';
+  // These are independent client namespaces. A Calamus mapping must not
+  // shadow Forge, ordinary Fabric, LiteLoader, or the Legacy Fabric mapping.
+  return {
+    if (java25Games.contains(game) || snapshotMappings.containsKey(game))
+      'fabric':'Fabric 0.20.1'
+    else if (release) ...{
+      if (compatibilityGames.contains(game)) ...{
+        if (olderFabric.contains(game)) 'fabric':loaders['fabric']!,
+        if (olderQuilt.contains(game)) 'quilt':loaders['quilt']!,
+      } else ...{
+        ...loaders,
+        if (modernFabric(game)) 'fabric':'Fabric 0.18.4',
+        ...?forgeLoaders[game],
+      },
+      if (legacyMappings.containsKey(game) && !historicalMainProfiles.contains(game))
+        'legacyfabric':'Legacy Fabric 0.16.14',
       if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',
       if (liteVersions.containsKey(game)) 'liteloader':'LiteLoader ${liteVersions[game]}',
-    } :
-    compatibilityGames.contains(game) ? {
-      if (olderFabric.contains(game)) 'fabric': loaders['fabric']!,
-      if (olderQuilt.contains(game)) 'quilt': loaders['quilt']!,
-    } : {
-  ...loaders,
-  if(modernFabric(game)) 'fabric':'Fabric 0.18.4',
-  ...?forgeLoaders[game],
-};
+    },
+    if (quiltProfiles25.containsKey(game))
+      'quilt':'Quilt ${quiltProfiles25[game]!.first}',
+    if (ornitheMappings.containsKey(game)) 'ornithe':'Ornithe 0.16.14',
+    if (release && historicalMainProfiles.contains(game) && legacyMappings.containsKey(game))
+      'legacyfabric':'Legacy Fabric 0.16.14',
+  };
+}
 
 // Some GLES drivers produce a broken title screen with the 1.21.6+ GUI pipeline.
 const graphicsPreview = <String>{'1.21.6','1.21.7','1.21.8','1.21.9','1.21.10','1.21.11'};
@@ -386,6 +397,7 @@ Future<Catalog> fetchCatalog() async {
 List<String> loaderVersions(String game, String loader) {
   final base = loadersFor(game)[loader];
   if (base == null) return const [];
+  if (loader=='quilt' && quiltProfiles25.containsKey(game)) return quiltProfiles25[game]!;
   if (loader=='fabric' && (java25Games.contains(game) || snapshotMappings.containsKey(game))) return const ['0.20.1','0.20.0','0.19.5'];
   if (loader=='legacyfabric' || loader=='ornithe') return const ['0.16.14','0.18.4'];
   return [

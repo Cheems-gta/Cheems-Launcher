@@ -38,6 +38,8 @@ final class ModLibrary {
             case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
             default -> -1;
         };
+        if (loader.equals("quilt") && QuiltProfiles25.supports(game) && GameProfiles.profile(game).equals("java25")) return 2;
+        if (VerifiedLegacy.supports(game,loader)) return 1;
         if (loader.equals("ornithe") && OrnithePins.supports(game)) return 1;
         if (loader.equals("ornithe")) return switch (game) {
             case "1.13", "1.13.1", "1.11.1", "1.10.1", "1.9.1", "1.9.2", "1.9.3" -> 1;

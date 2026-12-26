@@ -20,7 +20,14 @@ public class ModLibraryCheck {
             assert ModLibrary.entry(id,"fabric")==1;
             assert ModLibrary.entry(id,"forge")==-1;
         }
-        for(String id : List.of("1.6.4","1.7.2")) assert ModLibrary.entry(id,"ornithe")==1;
+        for (String id : List.of("1.6.4","1.7.2","1.12.2","1.13.2")) {
+            assert ModLibrary.entry(id,"ornithe")==1;
+            assert ModLibrary.entry(id,"legacyfabric")==1;
+        }
+        assert ModLibrary.entry("1.14.4","ornithe")==1;
+        assert ModLibrary.entry("1.7.7","ornithe")==-1;
+        assert ModLibrary.entry("1.5.2","legacyfabric")==-1;
+        assert ModLibrary.entry("1.13","legacyfabric")==-1;
         Path root = Files.createTempDirectory("cheems-mod-check");
         Path cache = Files.createDirectories(root.resolve("mod-cache"));
         Path source = cache.resolve("Test.jar");
@@ -59,7 +66,9 @@ public class ModLibraryCheck {
             assert ShaderPacks.hasBundledConflict(mods.getParent().toFile());
         }
         assert ModLibrary.entry("26.1.2","fabric")==1;
-        assert ModLibrary.entry("26.1.2","quilt")==-1;
+        for (String game:List.of("26.1","26.1.1","26.1.2","26.2","26.3","26.4","26.4.1"))
+            assert ModLibrary.entry(game,"quilt")==2;
+        assert ModLibrary.entry("26.3-snapshot-4","quilt")==-1;
         assert ModLibrary.entry("1.12.2","legacyfabric")==1;
         assert ModLibrary.entry("1.12.2","fabric")==-1;
         for(String game:List.of("1.12.2","26.1.2")) {

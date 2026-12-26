@@ -118,9 +118,9 @@ void main() {
   test('all advertised mappings have verified library pins', () {
     expect(standaloneVersions.length,936);
     expect(cachedVersions.map((v)=>v.id).toSet().length,105);
-    expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader']);
-    expect(loadersFor('1.13.2').keys,['legacyfabric']);
-    expect(loadersFor('1.14.3').keys,['fabric']);
+    expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader','ornithe']);
+    expect(loadersFor('1.13.2').keys,['legacyfabric','ornithe']);
+    expect(loadersFor('1.14.3').keys,['fabric','ornithe']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt']);
     expect(runtimeGap('1.0'),isNull);
     expect(runtimeGap('26.3'),isNull);
@@ -130,8 +130,8 @@ void main() {
       for (final loader in loaders.keys.where(loadersFor(v.id).containsKey)) {
         final libs = loaderLibraries(v.id,loader);
         if (java25Games.contains(v.id)) {
-          expect(libs.length,7);
-          expect(libs.last.$1,endsWith('/fabric-loader-0.20.1.jar'));
+          expect(libs.length,loader=='quilt'?9:7);
+          expect(libs.last.$1,endsWith('/$loader-loader-${loaderVersions(v.id,loader).first}.jar'));
         } else {
           expect(libs.length,loader == 'fabric' ? 8 : 11);
           expect(libs.last.$1,endsWith('/intermediary-${v.id}.jar'));

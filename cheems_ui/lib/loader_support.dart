@@ -1,4 +1,5 @@
 import 'ornithe_pins.dart';
+import 'verified_legacy.dart';
 // Verified against meta.fabricmc.net and maven.legacyfabric.net.
 // New unobfuscated clients use Knot without an intermediary mapping.
 const newFabricLibraries = [
@@ -12,6 +13,7 @@ const newFabricLibraries = [
 ];
 
 const legacyMappings = {
+  ...legacyfabricAdditions,
   '1.13.2': ('net/legacyfabric/intermediary/1.13.2/intermediary-1.13.2.jar', 259407, 'dc0bbb600093c29c6b602bac4c3339694ada86557c777977039ca2bedbe079ad'),
   '1.12.2': ('net/legacyfabric/intermediary/1.12.2/intermediary-1.12.2.jar', 198260, 'f980d52f1ba8be6803c76a5582a86b46052432ba213d485e22e3dd6eed8506df'),
   '1.11.2': ('net/legacyfabric/intermediary/1.11.2/intermediary-1.11.2.jar', 182570, '5ad859e145d0a1736573464f94b5cd79a0f8847d31b460fa064d1bdfd67b2d31'),
@@ -41,6 +43,7 @@ const legacyMappings = {
 // Verified upstream Fabric loader profiles and mapping JAR hashes, see audit/check-ornithe.py.
 const ornitheMappings = {
   ...extraOrnithe,
+  ...ornitheAdditions,
   '1.13': ('net/ornithemc/calamus-intermediary/1.13/calamus-intermediary-1.13.jar', 348452, 'a98a31182e6413e2d56689ceb7d636a09422db1cfda7c6d100de6a52e7e33da7'),
   '1.11.1': ('net/ornithemc/calamus-intermediary/1.11.1/calamus-intermediary-1.11.1.jar', 247991, 'fc32d69b8625fce8f55373f1e53ba8157189b6e7494f64b8c4293029ae33f139'),
   '1.9.1': ('net/ornithemc/calamus-intermediary/1.9.1/calamus-intermediary-1.9.1.jar', 236737, '7d97e1f57d60bc34f8ee6b56affb1a66d454a7cd470a1fbaf88c40fab36e33b0'),
