@@ -32,7 +32,7 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
-  testWidgets('1.13 uses Ornithe and ZIP storage without claiming Iris', (t) async {
+  testWidgets('1.13 separates Ornithe and standalone OptiFine without claiming Iris', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     await page.open(t,byVersionId['1.13']!);
@@ -43,6 +43,10 @@ void main() {
     await page.tap(t,'光影');
     expect(find.text('BSL'),findsNothing);
     expect(find.text('Iris'),findsNothing);
+    expect(find.text('OptiFine'),findsNothing);
+    await page.tap(t,'加载器');
+    await page.tap(t,'原版');
+    await page.tap(t,'光影');
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.13_HD_U_E4.jar'),findsOneWidget);
     await page.tap(t,'取消');

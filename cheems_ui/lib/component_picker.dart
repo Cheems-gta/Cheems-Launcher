@@ -113,7 +113,7 @@ class ComponentPicker extends StatelessWidget {
   }
 
   Future<void> importOptiFine(BuildContext context) async {
-    final independent=shaderInstallers[plan.game];
+    final independent=plan.loader=='forge' ? null : shaderInstallers[plan.game];
     final files=optiFineFiles[plan.game]??const <String,String>{};
     final forge=independent!=null?'':revision.isEmpty?loaderVersions(plan.game,'forge').first:revision;
     final accept=await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
@@ -260,7 +260,8 @@ class ComponentPicker extends StatelessWidget {
       }
       final selected=plan.independent || plan.optiFine!=null || plan.engine || plan.pack!=null;
       if (!automatic && !manual && choices.isEmpty) {
-        content.add(const Padding(padding:EdgeInsets.only(bottom:8),child:Text('此版本暂未接入光影引擎')));
+        content.add(Padding(padding:const EdgeInsets.only(bottom:8),child:Text(
+          shaderInstallers.containsKey(game)?'此组合不支持独立光影，请先选择原版':'此版本暂未接入光影引擎')));
       }
       content.add(grid([
         tile('不添加光影','不添加光影','保留已有设置',clear,selected:!selected),
