@@ -1,0 +1,146 @@
+[
+  {
+    "repo": "HMCL-dev/HMCL",
+    "license": "GPL-3.0",
+    "release": "v3.17.3",
+    "source": "https://github.com/HMCL-dev/HMCL/releases/tag/v3.17.3",
+    "archived": false,
+    "date": "2026-11-27T13:36:21Z",
+    "sha": "3d690064adae4a08cc3ab4131531eb19d71fc857"
+  },
+  {
+    "repo": "FCL-Team/FoldCraftLauncher",
+    "license": "GPL-3.0",
+    "release": "1.3.5.4",
+    "source": "https://github.com/FCL-Team/FoldCraftLauncher/releases/tag/1.3.5.4",
+    "archived": false,
+    "date": "2026-12-22T02:38:17Z",
+    "sha": "b39b64cbad0b07b91aad204378d80b35c1014edc"
+  },
+  {
+    "repo": "ZalithLauncher/ZalithLauncher2",
+    "license": "GPL-3.0",
+    "release": "2.9.3",
+    "source": "https://github.com/ZalithLauncher/ZalithLauncher2/releases/tag/2.9.3",
+    "archived": false,
+    "date": "2026-12-12T11:51:50Z",
+    "sha": "be191e5d7c318ce0d8bb99ece44e6d91d7dadd79"
+  },
+  {
+    "repo": "PrismLauncher/PrismLauncher",
+    "license": "GPL-3.0",
+    "release": "12.0.0",
+    "source": "https://github.com/PrismLauncher/PrismLauncher/releases/tag/12.0.0",
+    "archived": false,
+    "date": "2026-12-01T10:26:30Z",
+    "sha": "40dc36e340238f6966c5f343d2ecd05712079fbc"
+  },
+  {
+    "repo": "Hydrogen-Peroxide/PCL-Symbio-Edition",
+    "license": "GPL-3.0",
+    "release": "v2.18.1",
+    "source": "https://github.com/Hydrogen-Peroxide/PCL-Symbio-Edition/releases/tag/v2.18.1",
+    "archived": false,
+    "date": "2026-12-24T13:25:34Z",
+    "sha": "ccc496c009e22cdc91584aa16ce2bff92978c496"
+  },
+  {
+    "repo": "AngelAuraMC/Amethyst-Android",
+    "license": "LGPL-3.0",
+    "release": "1.1.7",
+    "source": "https://github.com/AngelAuraMC/Amethyst-Android/releases/tag/1.1.7",
+    "archived": false,
+    "date": "2026-07-31T03:09:40Z",
+    "sha": "9423d6054115767b56de7ed0b83ed18fc1eba3c2"
+  },
+  {
+    "repo": "PojavLauncherTeam/PojavLauncher",
+    "license": "LGPL-3.0",
+    "release": "gladiolus",
+    "source": "https://github.com/PojavLauncherTeam/PojavLauncher/releases/tag/gladiolus",
+    "archived": true,
+    "date": "2025-01-17T05:47:13Z",
+    "sha": "b12ad048157b3aa255d078c235dd4571e1900309"
+  },
+  {
+    "repo": "AngelAuraMC/angelauramc-openjdk-build",
+    "license": null,
+    "release": "download",
+    "source": "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/tag/download",
+    "archived": false,
+    "date": "2026-04-02T13:42:24Z",
+    "sha": "f03a5a05d76394bc3e91317e9ff4b8c21e5cb802"
+  },
+  {
+    "repo": "TouchController/TouchController",
+    "license": "LGPL-3.0",
+    "release": "touchcontroller-0.3.2",
+    "source": "https://github.com/TouchController/TouchController/releases/tag/touchcontroller-0.3.2",
+    "archived": false,
+    "date": "2026-12-19T18:34:56Z",
+    "sha": "90b1507962c63e90897898d73714c3b555292d7a"
+  },
+  {
+    "repo": "BZLZHH/NG-GL4ES",
+    "license": "MIT",
+    "release": "R0.4.5",
+    "source": "https://github.com/BZLZHH/NG-GL4ES/releases/tag/R0.4.5",
+    "archived": true,
+    "date": "2026-04-17T04:12:52Z",
+    "sha": "6e153a1622a8d9ef903f7975aafbef2453571bab"
+  },
+  {
+    "repo": "FCL-Team/NG-GL4ES",
+    "license": "MIT",
+    "release": null,
+    "source": "https://github.com/FCL-Team/NG-GL4ES",
+    "archived": false,
+    "date": null,
+    "sha": "472f55e549e2bc76c87454905db52661c3cf57a9"
+  },
+  {
+    "repo": "MobileGL-Dev/MobileGlues-release",
+    "license": null,
+    "release": "V2.0.1.1",
+    "source": "https://github.com/MobileGL-Dev/MobileGlues-release/releases/tag/V2.0.1.1",
+    "archived": false,
+    "date": "2026-12-05T02:05:36Z",
+    "sha": "a787f9deccf4f11bd491383f6d6feaad26ac0d86"
+  },
+  {
+    "repo": "burningtnt/Terracotta",
+    "license": "AGPL-3.0",
+    "release": "v0.4.2",
+    "source": "https://github.com/burningtnt/Terracotta/releases/tag/v0.4.2",
+    "archived": false,
+    "date": "2026-02-09T14:22:33Z",
+    "sha": "694980b02c9ef3c4511f830e6554e3f12b42aef1"
+  },
+  {
+    "repo": "EasyTier/EasyTier",
+    "license": "LGPL-3.0",
+    "release": "v2.7.2",
+    "source": "https://github.com/EasyTier/EasyTier/releases/tag/v2.7.2",
+    "archived": false,
+    "date": "2026-12-23T13:17:56Z",
+    "sha": "f7186de73ef4fbd63f1c0b778fbd56919977058a"
+  },
+  {
+    "repo": "Round-Studio/BedrockBoot",
+    "license": "GPL-3.0",
+    "release": "v2.1.11.102",
+    "source": "https://github.com/Round-Studio/BedrockBoot/releases/tag/v2.1.11.102",
+    "archived": false,
+    "date": "2026-12-20T14:41:28Z",
+    "sha": "298cb8d86ff456e5768467cad216c07ef5a0700a"
+  },
+  {
+    "repo": "Round-Studio/BedrockLauncher.Core",
+    "license": "GPL-3.0",
+    "release": null,
+    "source": "https://github.com/Round-Studio/BedrockLauncher.Core",
+    "archived": false,
+    "date": null,
+    "sha": "5e7a7b2c9fe9ebfaa19036be9ae4f0e043fa534b"
+  }
+]
