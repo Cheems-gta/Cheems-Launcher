@@ -15,13 +15,25 @@ function range(value, size) {
 
 async function load(env, file, index, type) {
   const key = file.sha256 + '/' + index;
+  if (file.assets) {
+    // Private static binding, no client redirect and no origin fetch.
+    const url = 'https://updates.cheems.win/signed/' + key + '.bin';
+    const response = await env.BIN.fetch(new Request(url, {redirect:'manual'}));
+    const length = response.headers.get('Content-Length');
+    if (response.status !== 200 || !response.body ||
+        (length !== null && Number(length) !== Math.min(block, file.size - index * block))) {
+      await response.body?.cancel();
+      throw new Error('Unavailable asset block ' + index);
+    }
+    return type === 'stream' ? response.body : response.arrayBuffer();
+  }
   const existing = await env.APK.get(key, {type, cacheTtl:86400});
   if (existing) return existing;
   // STAGING_ONLY
   throw new Error('Missing release block ' + index);
 }
 
-// Clients ask for one block at a time. Forward KV bytes immediately, including
+// Clients ask for one block at a time. Forward complete blocks immediately, including
 // the shorter last block. FixedLengthStream still enforces the advertised length.
 async function stream(env, file, start, end, writable) {
   try {

@@ -32,3 +32,12 @@ python3 updates/service/render.py --current cheems.39.5 --stage cheems.39.6 old.
 - 在 KV 的 `sync/gitee-v1` 检查版本、状态和重试时间，状态为 verified 表示对应版本已完成自动发布检查。仍需在实际网络和手机上验证连通性。重新发布前要核对剩余额度和旧版保留情况。
 - GitHub 上的 `Cheems Gitee update mirror` 只作手动备份。不要让两个发布器同时写入同一仓库。若确需手动切换，先停用定时任务，再配置受保护的 Actions 密钥。建议只保留一个活动令牌。
 - 本地模拟测试使用 `node --test updates/service/gitee-cron.test.mjs` 和 `python3 -B updates/service/test_gitee.py`。准备分卷使用 `python3 updates/service/gitee_release.py updates/android.json signed.apk 新目录`。
+
+## 39.19 起的分块静态文件
+
+39.19 保留旧包的 KV 读取路径，新增静态资源绑定 BIN。使用 39.19-catalogue.json 中的版本、字节数及完整摘要。带 assets 的版本从 Workers Static Assets 读取。每次部署都要提交仍在使用的静态文件清单。旧的纯 KV 部署脚本不适用于含静态文件的版本。
+
+1. 核对签名和源码。将每个静态版本的 APK 放在同一目录，用 static-release.py 传入目录清单文件、APK 目录、输出目录以及 --current 旧版本。生成的 assets.json 使用按 SHA-256 命名的 16 MiB 分块，文件标识为每块 SHA-256 的前 32 个十六进制字符。
+2. 按 [Cloudflare 静态资源直传流程](https://developers.cloudflare.com/workers/static-assets/direct-upload/) 注册清单并上传要求的块。保留 APK 的 KV 绑定及原有设置，增加 BIN 静态资源绑定，开启 run_worker_first。完成验证前保持旧的 --current，新旧 APK 地址都必须可读。临时上传凭据不得写入仓库。
+3. 按 verify.py 核对每一块，再核对整包、跨块续传、416、旧包及无重定向。最后仅修改 current，保留已上传资源。核对线上清单后同步 updates/android.json。回滚时保持旧包可用。
+4. 运行 node --test updates/service/*.test.mjs 和 python3 -B updates/service/test_gitee.py。Gitee 需要独立的仓库写入权限，直连上线不代表镜像生效。
