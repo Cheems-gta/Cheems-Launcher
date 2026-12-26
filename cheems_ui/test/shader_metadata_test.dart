@@ -1,0 +1,51 @@
+import 'dart:convert';
+import 'package:cheems_launcher/install_components.dart';
+import 'package:cheems_launcher/shader_releases.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('publisher rules are enforced without dropping packs or other loaders', () async {
+    final raw = jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
+    final c = await ComponentCatalog.read();
+    expect(raw.keys.toSet().difference(c.shaders.keys.toSet()), {
+      '1.17-quilt', '1.18-quilt', '1.18.1-quilt', '1.19.1-forge',
+    });
+    for (final id in ['1.17', '1.18', '1.18.1']) {
+      expect(c.plan(id, 'fabric').engineFiles, isNotEmpty);
+      expect(c.plan(id, 'quilt').engineFiles, isEmpty);
+      expect(c.plan(id, 'quilt').packs, contains('BSL'));
+    }
+    expect(c.plan('1.19.1', 'forge').supportsOptiFine, isTrue);
+    expect(c.plan('1.19', 'forge').engineFiles.map((f) => f['id']),
+        unorderedEquals(['Ti8TJ58B', 'w6asrex4']));
+    expect(c.plan('1.21.1', 'quilt').engineFiles, isNotEmpty);
+  });
+
+  test('engine and dependencies must all match the selected instance', () async {
+    final c = await ComponentCatalog.read();
+    final pins = c.plan('1.19', 'forge').engineFiles;
+    final metadata = jsonDecode(
+        await rootBundle.loadString('assets/forge/shader-metadata.json')) as Map;
+    bool accepted(List files) => acceptsShaderRecipe('1.19', 'forge', files, metadata);
+    expect(accepted(pins), isTrue);
+    expect(accepted([pins.first]), isFalse);
+    expect(accepted([...pins, pins.last]), isFalse);
+    expect(acceptsShaderRecipe('1.19.1', 'forge', pins, metadata), isFalse);
+    expect(acceptsShaderRecipe('1.19', 'neoforge', pins, metadata), isFalse);
+    final rule = metadata['Ti8TJ58B']['dependencies'][0] as Map;
+    rule['dependency_type'] = 'incompatible';
+    expect(accepted(pins), isFalse);
+    rule['dependency_type'] = 'required';
+    rule['version_id'] = '6YKudvQ5';
+    expect(accepted(pins), isFalse);
+    rule['version_id'] = null;
+    expect(accepted(pins), isTrue);
+    metadata['w6asrex4']['sha512'] = 'changed';
+    expect(accepted(pins), isFalse);
+    metadata.remove('w6asrex4');
+    expect(accepted(pins), isFalse);
+  });
+}

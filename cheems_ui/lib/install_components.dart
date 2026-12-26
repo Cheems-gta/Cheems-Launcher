@@ -25,10 +25,18 @@ class ComponentCatalog {
   static Future<ComponentCatalog> read() async {
     Future<Map> readMap(String file) async =>
         jsonDecode(await rootBundle.loadString('assets/forge/$file.json')) as Map;
+    final recipes = await readMap('shaders');
+    final metadata = await readMap('shader-metadata');
+    // Only filter new automatic installs. Never rewrite local files or instances.
+    recipes.removeWhere((key, files) {
+      final parts = (key as String).split('-');
+      return parts.length != 2 || files is! List ||
+          !acceptsShaderRecipe(parts[0], parts[1], files, metadata);
+    });
     return ComponentCatalog({
       ...await readMap('components'),
       ...await readMap('snapshot-components'),
-    }, await readMap('shaders'));
+    }, recipes);
   }
 
   ComponentPlan plan(String game, String loader) {

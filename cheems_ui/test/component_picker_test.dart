@@ -247,11 +247,10 @@ void main() {
       final bundled = id == '1.17';
       expect(plan.engineFiles.length, bundled ? 2 : 3, reason: id);
       if (bundled) {
-        for (final loader in ['fabric', 'quilt']) {
-          expect(c.plan(id, loader).engineFiles.map(componentFile), unorderedEquals([
-            'fabric-api-0.36.0+1.17.jar', 'iris-mc1.17-1.1.1.jar',
-          ]));
-        }
+        expect(plan.engineFiles.map(componentFile), unorderedEquals([
+          'fabric-api-0.36.0+1.17.jar', 'iris-mc1.17-1.1.1.jar',
+        ]));
+        expect(c.plan(id, 'quilt').engineFiles, isEmpty);
       }
       expect(plan.packs,contains('BSL'));
       expect(plan.mods,contains('Fabric API'));
@@ -261,7 +260,7 @@ void main() {
     expect(c.plan('1.12.2','legacyfabric').mods,contains('Legacy Fabric API'));
     expect(java25Games,hasLength(78));
     for (final id in java25Games) {
-      expect(loadersFor(id).keys,['fabric']);
+      expect(loadersFor(id).keys, byVersionId[id]!.kind=='release' ? ['fabric','quilt'] : ['fabric']);
       expect(loaderLibraries(id,'fabric').any((f)=>f.$1.contains('intermediary')),isFalse);
       if (byVersionId[id]!.kind=='release') {
         final profile=c.plan(id,'fabric');
@@ -271,7 +270,7 @@ void main() {
       }
     }
     expect(extraOrnithe,hasLength(319));
-    expect(loadersFor('1.7.2').keys,['ornithe']);
+    expect(loadersFor('1.7.2').keys,['ornithe','legacyfabric']);
   });
 
   testWidgets('OptiFine offers the publisher page and local import without fetching a JAR', (t) async {

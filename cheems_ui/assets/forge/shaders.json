@@ -29,15 +29,16 @@
  ],
  "1.19-forge": [
   {
-   "id": "rR8ZrdCw",
+   "id": "Ti8TJ58B",
    "project_id": "GchcoXML",
+   "version": "1.2.5",
    "file": {
-    "filename": "oculus-mc1.19-1.2.5a.jar",
-    "size": 1863196,
-    "url": "https://cdn.modrinth.com/data/GchcoXML/versions/1.19-1.2.5a/oculus-mc1.19-1.2.5a.jar",
+    "filename": "oculus-mc1.19-1.2.5.jar",
+    "size": 1878486,
+    "url": "https://cdn.modrinth.com/data/GchcoXML/versions/1.2.5/oculus-mc1.19-1.2.5.jar",
     "hashes": {
-     "sha512": "cdba35b699c72381ec55985e0a8ba1d868c5088324707d18ed39279d2fa763fda0387e3286053fa120464f7ee9b2c11148d4ae76e9d3163aa195d0e033e31d2b",
-     "sha1": "5bb93041a33c523c43adbde15d1b5b1a6d7d3e6b"
+     "sha512": "169963ddd3dffab251e2d7ff69dfd701eb01d474ca43fdf6b32a81fb6adfae9a05dea9919f8004b313a39757c5553bc660b6f29052cbda0d13888f832a9f0297",
+     "sha1": "f223393f847cadc4f48faa1244222438ad8b357e"
     }
    }
   },
