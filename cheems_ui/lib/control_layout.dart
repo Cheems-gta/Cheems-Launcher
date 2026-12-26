@@ -1,5 +1,40 @@
 import 'dart:convert';
 
+const layoutDocumentKey = 'cheems_controls_v4';
+class StickSettings {
+  final double x, y, size;
+  const StickSettings([this.x=.17,this.y=.73,this.size=1]);
+  StickSettings move(double dx, double dy)=>StickSettings(unit(x+dx),unit(y+dy),size);
+  Map<String,double> toJson()=>{'x':x,'y':y,'size':size};
+  factory StickSettings.fromJson(Map data)=>StickSettings(
+    unit((data['x'] as num).toDouble()), unit((data['y'] as num).toDouble()),
+    (data['size'] as num).clamp(.6,1.6).toDouble());
+}
+
+class LayoutDocument {
+  final List<VirtualControl> controls;
+  final StickSettings stick;
+  const LayoutDocument(this.controls,[this.stick=const StickSettings()]);
+  String encode({bool runtime=false})=>jsonEncode({
+    'format':'cheems-4','stick':stick.toJson(),
+    'buttons':jsonDecode(runtime?encodeRuntimeLayout(controls):encodeLayout(controls)),
+  });
+  factory LayoutDocument.read(String source) {
+    final doc=jsonDecode(source);
+    if(doc is! Map || doc['format']!='cheems-4' || doc['buttons'] is! List ||
+       (doc['buttons'] as List).length>48) throw const FormatException('布局格式不正确');
+    final buttons=decodeLayout(jsonEncode(doc['buttons']));
+    final ids=<String>{};
+    for(final c in buttons) {
+      if(!ids.add(c.id) || c.id.isEmpty || c.label.length>48 ||
+         (c.mode=='key' && !supportedControlAction(c.action))) {
+        throw const FormatException('布局中存在重复或不支持的按键');
+      }
+    }
+    return LayoutDocument(buttons,StickSettings.fromJson(doc['stick'] as Map));
+  }
+}
+
 const controlStorageKey = 'virtual_controls_v3';
 const previousControlStorageKey = 'virtual_controls_v2';
 const legacyControlStorageKey = 'virtual_controls_v1';
@@ -55,17 +90,21 @@ double unit(double n) => n.clamp(0.0, 1.0).toDouble();
 class VirtualControl {
   final String id, label, action, mode;
   final double x, y, size;
+  final double? buttonWidth;
+  final double opacity;
+  double get width => buttonWidth ?? size;
   final Map<String,int>? fclStyle;
   const VirtualControl({required this.id, required this.label, required this.action,
-    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.fclStyle});
-  VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size}) =>
+    this.mode = 'key', this.x = 0.5, this.y = 0.5, this.size = 1, this.buttonWidth, this.opacity=1, this.fclStyle});
+  VirtualControl copyWith({String? label, String? action, String? mode, double? x, double? y, double? size, double? width, double? opacity}) =>
     VirtualControl(id: id, label: label ?? this.label, action: action ?? this.action,
-      mode: mode ?? this.mode, fclStyle:fclStyle, x: unit(x ?? this.x), y: unit(y ?? this.y),
+      mode: mode ?? this.mode, buttonWidth:(width??buttonWidth)?.clamp(.65,3).toDouble(), opacity:(opacity??this.opacity).clamp(.15,1).toDouble(), fclStyle:fclStyle, x: unit(x ?? this.x), y: unit(y ?? this.y),
       size: (size ?? this.size).clamp(0.65, 1.6).toDouble());
-  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
+  Map<String, dynamic> toJson() => {'id': id, 'label': label, 'action': action, 'mode': mode, 'x': x, 'y': y, 'size': size, if(buttonWidth!=null)'width':width, if(opacity!=1)'opacity':opacity, if(fclStyle!=null)'fclStyle':normalizeFclButtonStyle(fclStyle)};
   factory VirtualControl.fromJson(Map<String, dynamic> j) => VirtualControl(
     id: j['id'] as String, label: j['label'] as String, action: j['action'] as String,
     mode: j['mode'] == 'text' ? 'text' : 'key',
+    buttonWidth:(j['width'] as num?)?.clamp(.65,3).toDouble(), opacity:(j['opacity'] as num? ?? 1).clamp(.15,1).toDouble(),
     fclStyle:j['fclStyle']==null?null:normalizeFclButtonStyle(j['fclStyle']),
     x: unit((j['x'] as num).toDouble()), y: unit((j['y'] as num).toDouble()),
     size: (j['size'] as num).toDouble().clamp(0.65, 1.6).toDouble());
@@ -228,7 +267,7 @@ const _fclKeys = <int,String>{
       final label = button['text']?.toString() ?? key;
       controls.add(VirtualControl(id:'fcl-${controls.length}', label:label.length > 48 ? key : label, action:key,
         fclStyle:styles[button['style']] ?? defaultFclButtonStyle)
-        .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, size:h/(.15*height)));
+        .copyWith(x:(x*(width-w)+w/2)/width, y:(y*(height-h)+h/2)/height, width:w/(.15*height), size:h/(.15*height)));
     }
   }
   if (controls.isEmpty) throw const FormatException('此布局没有可导入的普通按键或组合键');

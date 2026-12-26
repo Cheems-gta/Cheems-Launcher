@@ -377,6 +377,7 @@ public final class CheemsActivity extends FlutterActivity {
                 Boolean.TRUE.equals(call.argument("compatibilityGraphics")),
                 android.os.Build.VERSION.SDK_INT >= 29 &&
                     getPackageManager().hasSystemFeature("android.hardware.vulkan.version",0x00401000));
+        extras.putBoolean("touchController", backend.has("touchcontroller"));
         extras.putBoolean("mesa", backend.mesa());
         extras.putBoolean("fixedFunction", backend.fixedFunction());
         extras.putInt("javaMajor", major);

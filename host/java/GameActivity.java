@@ -15,6 +15,47 @@ public final class GameActivity extends Activity {
     static final String HANDOFF = "win.cheems.independent.GAME_HANDOFF";
     private GameHandoff.Plan pending;
     private GameControls controls;
+    private FrameLayout localControls;
+    private SurfaceView viewport;
+    private TouchSession touch;
+    private boolean externalInput, acceptingGesture;
+    private void attachControls(FrameLayout layer, SurfaceView game, String layout) {
+        if (controls != null || completed) return;
+        localControls = new FrameLayout(this);
+        layer.addView(localControls,new FrameLayout.LayoutParams(-1,-1));
+        controls = new GameControls(this, localControls, game, layout, workingDirectory);
+        localControls.setVisibility(externalInput ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+    }
+
+    private void resetInput() {
+        acceptingGesture = false;
+        if (touch != null) touch.reset();
+        if (controls != null) controls.release();
+    }
+
+    private void inputMode(boolean external) {
+        if (completed || isDestroyed() || isFinishing() || external == externalInput) return;
+        resetInput();
+        externalInput = external;
+        if (localControls != null)
+            localControls.setVisibility(external ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) acceptingGesture = hasWindowFocus();
+        if (!acceptingGesture) return true;
+        if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL)
+            acceptingGesture = false;
+        if (externalInput && touch != null && controls != null && !completed)
+            return touch.dispatch(event,viewport);
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focus) {
+        if (!focus) resetInput();
+        super.onWindowFocusChanged(focus);
+    }
     private boolean started;
     private boolean completed;
     private volatile int stage;
@@ -78,7 +119,7 @@ public final class GameActivity extends Activity {
         heapMiB = extras.getInt("heapMiB", 768);
         compatibilityGraphics = extras.getBoolean("compatibilityGraphics");
         FrameLayout layer = new FrameLayout(this);
-        SurfaceView game = new SurfaceView(this);
+        SurfaceView game = viewport = new SurfaceView(this);
         layer.addView(game);
         backdrop = new LaunchBackdrop(this, extras.getString("scenery"));
         layer.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
@@ -93,6 +134,7 @@ public final class GameActivity extends Activity {
             }
 
             @Override public void surfaceDestroyed(SurfaceHolder holder) {
+                resetInput();
                 if (bridgeLoaded && !completed) GameControls.send(6, 0, 0, 0);
             }
         });
@@ -105,7 +147,7 @@ public final class GameActivity extends Activity {
             if (loading == null || completed || isDestroyed() || isFinishing() ||
                     !bridgeLoaded || loaderFrames() < 2) return;
             hideLoader();
-            controls = new GameControls(this, layer, game, layout, workingDirectory);
+            attachControls(layer,game,layout);
         };
         ForgeStartView panel = new ForgeStartView(this, this::checkLoader, reveal);
         loading = panel;
@@ -149,7 +191,7 @@ public final class GameActivity extends Activity {
                 // GLFW may swap a single blank buffer when creating a window.
                 if (bridgeLoaded && loaderFrames() >= 2) {
                     hideLoader();
-                    controls = new GameControls(GameActivity.this, layer, game, layout, workingDirectory);
+                    attachControls(layer,game,layout);
                     return;
                 }
                 long seconds = (android.os.SystemClock.elapsedRealtime() - begin) / 1000;
@@ -196,6 +238,9 @@ public final class GameActivity extends Activity {
                            SurfaceView game, String layout) {
         started = true;
         this.workingDirectory = workingDirectory;
+        // Set the Android socket before HotSpot snapshots the environment.
+        if (getIntent().getBooleanExtra("touchController",false))
+            touch = TouchSession.start(this, this::inputMode);
         GameHandoff.Plan plan = pending;
         pending = null;
         javaMajor = getIntent().getIntExtra("javaMajor",21);
@@ -239,7 +284,7 @@ public final class GameActivity extends Activity {
                 System.load(new File(directory, "libcheemsprobe.so").getAbsolutePath());
                 bridgeLoaded = true;
                 if (loader <= 0) runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) controls = new GameControls(this, layer, game, layout, workingDirectory);
+                    if (!isFinishing() && !isDestroyed()) attachControls(layer,game,layout);
                 });
                 if (!surface.isValid()) {
                     complete(-17);
@@ -262,6 +307,8 @@ public final class GameActivity extends Activity {
         runOnUiThread(() -> {
             if (completed) return;
             completed = true;
+            resetInput();
+            if (touch != null) touch.close();
             hideLoader();
             if (isFinishing() || isDestroyed()) return;
             if (outcome == 0) {
@@ -315,12 +362,14 @@ public final class GameActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        if (controls != null) controls.release();
+        resetInput();
         super.onPause();
     }
 
     @Override protected void onDestroy() {
         hideLoader();
+        resetInput();
+        if (touch != null) touch.close();
         if (controls != null) controls.detach();
         super.onDestroy();
         // HotSpot runs once in this private process. Relaunches get a fresh process.

@@ -16,6 +16,7 @@ cp host/hmcl/*.java "$main/java/org/jackhuang/hmcl/game/"
 cp host/hmcl/LICENSE "$main/assets/notices/HMCL-LICENSE"
 cp host/hmcl/README.md "$main/assets/notices/HMCL.md"
 cp LICENSE "$main/assets/notices/Cheems-LICENSE"
+bash host/touch-libs.sh "$project/android/app"
 cp host/notices/* "$main/assets/notices/"
 cp host/cheems_mark.xml "$main/res/drawable/cheems_mark.xml"
 python3 - "$project" <<'PY'
@@ -26,7 +27,7 @@ s = app.read_text().replace("minSdk = flutter.minSdkVersion", "minSdk = 26").rep
     'applicationId = "win.cheems.standalone"', 'applicationId = "win.cheems.launcher.autonomous.stable"')
 assert 'applicationId = "win.cheems.launcher.autonomous.stable"' in s
 assert 'minSdk = 26' in s
-s += '\ndependencies { implementation("com.google.protobuf:protobuf-javalite:4.33.5") }\n'
+s += '\ndependencies { implementation("com.google.protobuf:protobuf-javalite:4.33.5"); implementation(files("libs/client.jar","libs/client-android.jar")); implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.20") }\n'
 s += """
 android {
     buildTypes.getByName("release") {
@@ -34,7 +35,7 @@ android {
     }
 }
 """
-(app.parent/"cheems.pro").write_text("-keep class org.jackhuang.hmcl.game.** { *; }\n-keep class win.cheems.independent.** { *; }\n")
+(app.parent/"cheems.pro").write_text("-keep class top.fifthlight.touchcontroller.proxy.** { *; }\n-keep class org.jackhuang.hmcl.game.** { *; }\n-keep class win.cheems.independent.** { *; }\n")
 app.write_text(s)
 PY
 ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"

@@ -25,7 +25,8 @@ final class GameControls {
     private static native long frameSize();
     private Hotbar bar = new Hotbar();
     private final java.io.File options;
-    private int heldSlot = -1;
+    private int heldSlot = -1, slotPointer = -1;
+    private final java.util.Map<TextView,Integer> owners = new java.util.HashMap<>();
     static native void send(int kind, int code, float x, float y);
     private static final int KEY = 0, BUTTON = 1, ABSOLUTE = 2, RELATIVE = 3, RESET = 4, MENU_RELEASE = 5, MENU_DOWN = 8, CHARACTER = 9;
     private final Activity activity;
@@ -54,7 +55,7 @@ final class GameControls {
                 if (menuExpanded) {
                     stick.stop();
                     for (var binding : gameplay.entrySet())
-                        if (binding.getKey().isPressed()) releaseButton(binding.getKey(), binding.getValue());
+                        if (owners.containsKey(binding.getKey())) releaseButton(binding.getKey(), binding.getValue());
                 }
                 applyVisibility();
             }
@@ -76,19 +77,28 @@ final class GameControls {
         overlay.post(() -> {
             if (activity.isDestroyed()) return;
             int unit = Math.round(Math.min(overlay.getHeight() * .11f, overlay.getWidth() * .072f));
+            float sx=.17f, sy=.73f, scale=1;
             try {
-                org.json.JSONArray controls = new org.json.JSONArray(layout);
+                org.json.JSONObject doc = layout.startsWith("{") ? new org.json.JSONObject(layout) : null;
+                org.json.JSONArray controls = doc==null ? new org.json.JSONArray(layout) : doc.getJSONArray("buttons");
+                if (doc!=null) {
+                    org.json.JSONObject saved = doc.getJSONObject("stick");
+                    sx = (float)saved.getDouble("x");
+                    sy = (float)saved.getDouble("y");
+                    scale = (float)saved.getDouble("size");
+                }
                 for (int i = 0; i < controls.length(); i++) {
                     org.json.JSONObject item = controls.getJSONObject(i);
                     key(item.getString("label"), item.getString("action").split("[+]"),
                             (float)item.getDouble("x"), (float)item.getDouble("y"),
-                            Math.round(unit * (float)item.getDouble("size")));
+                            Math.round(unit * (float)item.optDouble("width",item.getDouble("size"))),
+                            Math.round(unit * (float)item.getDouble("size")), (float)item.optDouble("opacity",1));
                 }
             } catch (org.json.JSONException invalid) {
                 android.widget.Toast.makeText(activity, "按键布局无法读取，请回设置重置", 1).show();
             }
             stick = new Stick();
-            place(stick, .17f, .73f, Math.round(Math.min(overlay.getHeight() * .32f, overlay.getWidth() * .18f)));
+            place(stick, sx, sy, Math.round(scale*Math.min(overlay.getHeight() * .32f, overlay.getWidth() * .18f)));
             // Split touch dispatch keeps the stick and camera active during a slot gesture.
             View hotbar = new View(activity);
             hotbar.setOnTouchListener(this::selectSlot);
@@ -120,16 +130,19 @@ final class GameControls {
 
     private boolean selectSlot(View view, MotionEvent event) {
         int action=event.getActionMasked();
-        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
-            heldSlot=-1;
+        if (ends(event,slotPointer)) {
+            slotPointer = heldSlot = -1;
             return true;
         }
         if (!grabbed || !isGrabbed()) return false;
         if (action!=MotionEvent.ACTION_DOWN && action!=MotionEvent.ACTION_MOVE) return true;
+        int index = action==MotionEvent.ACTION_DOWN ? 0 : event.findPointerIndex(slotPointer);
+        if (index<0) return true;
         long size=frameSize();
-        int key=bar.key((int)(size>>>32),(int)size,view.getWidth(),view.getHeight(),event.getX(),event.getY());
+        int key=bar.key((int)(size>>>32),(int)size,view.getWidth(),view.getHeight(),event.getX(index),event.getY(index));
         if (action==MotionEvent.ACTION_DOWN) heldSlot=-1;
         if (key<0) return action!=MotionEvent.ACTION_DOWN;
+        slotPointer = event.getPointerId(index);
         if (heldSlot!=key) {
             send(KEY,key,1,0);
             send(KEY,key,0,0);
@@ -138,8 +151,14 @@ final class GameControls {
         return true;
     }
 
+    private static boolean ends(MotionEvent event, int owner) {
+        int action=event.getActionMasked();
+        return action==MotionEvent.ACTION_CANCEL || action==MotionEvent.ACTION_UP ||
+            (action==MotionEvent.ACTION_POINTER_UP && event.getPointerId(event.getActionIndex())==owner);
+    }
+
     private void applyVisibility() {
-        heldSlot=-1;
+        slotPointer = heldSlot = -1;
         if (grabbed) {
             new Thread(() -> {
                 Hotbar settings = Hotbar.read(options);
@@ -153,7 +172,7 @@ final class GameControls {
         // the newly opened inventory or interrupt a menu pointer gesture.
         for (var entry : gameplay.entrySet()) {
             TextView view = entry.getKey();
-            if (!show && view.isPressed()) releaseButton(view, entry.getValue());
+            if (!show && owners.containsKey(view)) releaseButton(view, entry.getValue());
             view.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
         }
         if (!show) stick.stop();
@@ -161,8 +180,12 @@ final class GameControls {
     }
 
     private void place(View view, float x, float y, int size) {
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size);
-        params.leftMargin = Math.max(0, Math.min(overlay.getWidth()-size, Math.round(x * overlay.getWidth()) - size/2));
+        place(view,x,y,size,size);
+    }
+
+    private void place(View view,float x,float y,int width,int size) {
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, size);
+        params.leftMargin = Math.max(0, Math.min(overlay.getWidth()-width, Math.round(x * overlay.getWidth()) - width/2));
         params.topMargin = Math.max(0, Math.min(overlay.getHeight()-size, Math.round(y * overlay.getHeight()) - size/2));
         overlay.addView(view, params);
     }
@@ -243,13 +266,15 @@ final class GameControls {
     }
 
     private void releaseButton(TextView view, String[] keys) {
+        if (owners.remove(view)==null) return;
         for (int i = keys.length - 1; i >= 0; i--) changeBinding(keys[i], false);
         view.setPressed(false);
         ((GradientDrawable) view.getBackground()).setColor(0xb827574e);
     }
 
-    private void key(String label, String[] keys, float x, float y, int size) {
+    private void key(String label, String[] keys, float x, float y, int width, int size, float opacity) {
         TextView view = styledButton(label, size);
+        view.setAlpha(opacity);
         buttons.add(view);
         if (keys.length == 1 && keys[0].equals("KEYBOARD")) {
             view.setOnClickListener(v -> openKeyboard());
@@ -260,19 +285,20 @@ final class GameControls {
             }
             view.setOnTouchListener((v, event) -> {
                 int action = event.getActionMasked();
-                if (action == MotionEvent.ACTION_DOWN && !v.isPressed()) {
+                if (action == MotionEvent.ACTION_DOWN && !owners.containsKey(view)) {
+                    owners.put(view,event.getPointerId(0));
                     if (grabbed && keys.length == 1 && keys[0].equals("E"))
                         inventoryUntil = SystemClock.uptimeMillis() + 1000;
                     v.setPressed(true);
                     ((GradientDrawable) v.getBackground()).setColor(0xeb538575);
                     for (String key : keys) changeBinding(key, true);
-                } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
-                    if (v.isPressed()) releaseButton(view, keys);
+                } else if (ends(event,owners.getOrDefault(view,-1))) {
+                    releaseButton(view, keys);
                 }
                 return true;
             });
         }
-        place(view, x, y, size);
+        place(view, x, y, width, size);
     }
 
     private void holdMenu() {
@@ -339,11 +365,14 @@ final class GameControls {
         heldSlot=-1;
         pointer = -1;
         pressed.clear();
+        owners.clear();
+        slotPointer=-1;
         for (TextView button : buttons) {
             button.setPressed(false);
             ((GradientDrawable) button.getBackground()).setColor(0xb827574e);
         }
         if (stick != null) {
+            stick.owner=-1;
             java.util.Arrays.fill(stick.down, false);
             stick.x = stick.y = 0;
             stick.invalidate();
@@ -353,13 +382,15 @@ final class GameControls {
 
     private final class Stick extends View {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final int[] keys = {65, 68, 87, 83};
+        final String[] keys = {"A","D","W","S"};
+        int owner=-1;
         final boolean[] down = new boolean[4];
         float x, y;
         Stick() { super(activity); setContentDescription("移动摇杆"); }
         void stop() {
+            owner=-1;
             for (int i = 0; i < keys.length; i++) {
-                if (down[i]) send(KEY, keys[i], 0, 0);
+                if (down[i]) changeBinding(keys[i],false);
                 down[i] = false;
             }
             x = y = 0;
@@ -368,18 +399,21 @@ final class GameControls {
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (getVisibility() != View.VISIBLE) return false;
             float radius = getWidth() / 2f;
-            if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                x = y = 0;
+            if (e.getActionMasked()==MotionEvent.ACTION_DOWN) owner=e.getPointerId(0);
+            int iOwner=e.findPointerIndex(owner);
+            if (ends(e,owner) || iOwner<0 || radius<=0) {
+                stop();
+                return true;
             } else {
-                x = (e.getX() - radius) / radius;
-                y = (e.getY() - radius) / radius;
+                x = (e.getX(iOwner) - radius) / radius;
+                y = (e.getY(iOwner) - radius) / radius;
                 float scale = Math.max(1, (float)Math.hypot(x,y));
                 x /= scale;
                 y /= scale;
             }
             boolean[] active = {x < -.25f, x > .25f, y < -.25f, y > .25f};
             for (int i = 0; i < keys.length; i++) {
-                if (active[i] != down[i]) send(KEY, keys[i], active[i] ? 1 : 0, 0);
+                if (active[i] != down[i]) changeBinding(keys[i],active[i]);
                 down[i] = active[i];
             }
             invalidate();

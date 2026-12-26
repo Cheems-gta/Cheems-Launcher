@@ -64,9 +64,11 @@ Future<void> launchMinecraft(GameVersion version, bool Function() active,
   } else {
     jars.addAll(plan.portableClasspath);
   }
-  final controls = loadControlLayout(prefs.getString(previousControlStorageKey),
+  final stored=prefs.getString(layoutDocumentKey);
+  final doc=stored==null?null:LayoutDocument.read(stored);
+  final controls = doc?.controls ?? loadControlLayout(prefs.getString(previousControlStorageKey),
       prefs.getString(legacyControlStorageKey), saved:prefs.getString(controlStorageKey));
-  final layout = encodeRuntimeLayout(controls);
+  final layout = doc?.encode(runtime:true) ?? encodeRuntimeLayout(controls);
   if (!active()) return;
   final session = BrowserSignIn.session;
   if (offlineProfile == null && session == null) {
