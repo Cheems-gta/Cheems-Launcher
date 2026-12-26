@@ -1,0 +1,69 @@
+name: Cheems Android 37 Forge 1.12.2 language drag
+on:
+  push:
+    branches: [cheems-39-21-langtest]
+    paths: ['.github/workflows/language-drag.yml', 'audit/scroll-viewport.py', 'audit/language_drag.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  forge:
+    timeout-minutes: 36
+    runs-on: ubuntu-latest
+    env:
+      MODE: pickforge12
+      IC2_TEST: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
+          sparse-checkout: host
+          path: device
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Prepare Minecraft 1.12.2
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.12.2; then exit 0; fi
+          done
+          exit 1
+      - name: Match tested package to the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          run=51868128393
+          for attempt in {1..90}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="2a71e02cc8cd1ef57b371b58b562dfc1b3117edd")|.conclusion // "waiting"')
+            if [[ "$state" == success ]]; then break; fi
+            test "$state" = waiting
+            sleep 10
+          done
+          test "$state" = success
+          gh run download "$run" -n Cheems-Launcher-cheems.39.20 --dir verified
+          (cd verified && sha256sum -c SHA256SUMS)
+          mv verified/*.apk device/
+          python3 audit/scroll-viewport.py
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device && bash host/independent-test.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-language
+          path: device/evidence/**/*.png
