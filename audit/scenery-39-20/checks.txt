@@ -1,0 +1,12 @@
+meadow theme-home {'meadow': 1.52, 'coast': 16.0, 'sunrise': 21.68}
+meadow theme-restart {'meadow': 1.52, 'coast': 16.0, 'sunrise': 21.68}
+meadow launch-1 {'meadow': 0.19, 'coast': 13.87, 'sunrise': 18.39}
+meadow launch-3 {'meadow': 0.19, 'coast': 13.87, 'sunrise': 18.39}
+coast theme-home {'meadow': 16.04, 'coast': 1.5, 'sunrise': 29.78}
+coast theme-restart {'meadow': 16.04, 'coast': 1.5, 'sunrise': 29.78}
+coast launch-1 {'meadow': 13.93, 'coast': 0.19, 'sunrise': 24.44}
+coast launch-3 {'meadow': 13.93, 'coast': 0.19, 'sunrise': 24.44}
+sunrise theme-home {'meadow': 21.44, 'coast': 29.5, 'sunrise': 1.64}
+sunrise theme-restart {'meadow': 21.44, 'coast': 29.5, 'sunrise': 1.64}
+sunrise launch-1 {'meadow': 18.43, 'coast': 24.43, 'sunrise': 0.16}
+sunrise launch-3 {'meadow': 18.43, 'coast': 24.43, 'sunrise': 0.16}
