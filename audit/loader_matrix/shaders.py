@@ -132,22 +132,61 @@ def optifine_evidence(games, fetch):
         return dict(pair for pair in pool.map(inspect, sorted(files.items())) if pair)
 
 
+# Only the author's first post. The forum contains unrelated user replies,
+# advertising redirects, installer links and version ranges. Do not follow any.
+KARYONIX = ("https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/"
+            "minecraft-mods/1286604-shaders-mod-updated-by-karyonix")
+
+
+def shadersmod_evidence(games, fetch):
+    html = fetch(KARYONIX).decode()
+    post = html.partition('data-index="1"')[2].partition('data-index="2"')[0]
+    header, body_marker, body = post.partition('id="forum-post-body-1"')
+    if (not body_marker or 'data-author-id="7736116"' not in header or
+            'data-id="25214091"' not in header or 'href="/members/karyonix"' not in header):
+        return {}
+    lines = re.sub(r"<[^>]+>", "", body.partition("<blockquote")[0]).splitlines()
+    heading = re.compile(
+        r"^-? *(?:GLSL )?Shaders ?Mod (?:\(updated by karyonix\) )?"
+        r"v(\d+\.\d+\.\d+(?: beta\d+)?)"
+        r"( Non-Forge Edition| Forge Edition)?( Installer)? for Minecraft "
+        r"(\d+\.\d+(?:\.\d+)?)( installer)? \((?:updated )?\d{4}-\d{2}-\d{2}\)",
+        re.IGNORECASE)
+    result = {}
+    for line in lines:
+        item = heading.match(line.strip())
+        if not item:
+            continue
+        tag, edition, before, game, after = item.groups()
+        key = (game, "ShadersMod")
+        if game not in games or key in result:
+            continue
+        forge = (edition or "").strip().lower() == "forge edition"
+        platform = "forge" if forge else ("installer" if before or after else "待核对")
+        result[key] = [{
+            "release": "v" + tag + (edition or ""), "source": KARYONIX,
+            "platform": platform, "dependencies": ["Forge / FML"] if forge else [],
+            "note": "karyonix 原帖的精确版本发行记录。历史下载、依赖与 Android 兼容性待核对",
+        }]
+    return result
+
+
 def collect(rows, fetch):
     results = {}
-    for loader in [*PROJECTS, "OptiFine"]:
+    for loader in [*PROJECTS, "OptiFine", "ShadersMod"]:
         games = {row["mc"] for row in rows if row["loader"] == loader}
         if not games:
             continue
         try:
-            if loader == "OptiFine":
+            if loader == "ShadersMod":
+                results.update(shadersmod_evidence(games, fetch))
+            elif loader == "OptiFine":
                 results.update(optifine_evidence(games, fetch))
             else:
                 results.update(modrinth_evidence(games, loader, fetch))
         except (ValueError, KeyError, TypeError, OSError):
             # Invalid or missing publisher data never promotes a candidate.
             continue
-    # Legacy ShadersMod has no verified machine-readable list of official files.
-    # Never infer it from OptiFine's Karyonix attribution or matching filenames.
     return results
 
 
