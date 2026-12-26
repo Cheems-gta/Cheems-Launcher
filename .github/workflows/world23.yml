@@ -1,0 +1,69 @@
+name: Cheems Android 37 1.21.1 offline world and save
+on:
+  push:
+    branches: [cheems-39-23-world]
+    paths: ['.github/workflows/world23.yml', 'audit/first_world.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  vanilla:
+    timeout-minutes: 36
+    runs-on: ubuntu-latest
+    env:
+      MODE: local
+      IC2_TEST: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
+          sparse-checkout: host
+          path: device
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Prepare Minecraft 1.21.1
+        working-directory: cheems_ui
+        run: |
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1; then exit 0; fi
+          done
+          exit 1
+      - name: Match tested package to the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          run=51975499542
+          for attempt in {1..90}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.head_sha=="645b7e20d1aa75dcc2605929458ee54aa0c94305")|.conclusion // "waiting"')
+            if [[ "$state" == success ]]; then break; fi
+            test "$state" = waiting
+            sleep 10
+          done
+          test "$state" = success
+          gh run download "$run" -n Cheems-Launcher-cheems.39.23 --dir verified
+          (cd verified && sha256sum -c SHA256SUMS)
+          mv verified/*.apk device/
+          python3 audit/first_world.py
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device && bash host/independent-test.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-proof
+          path: device/evidence/**/*.png
