@@ -118,3 +118,41 @@ jobs:
           python3 host/check-android-manifest.py output/merged-manifest.xml
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
+      - uses: actions/checkout@v4
+        if: contains(github.event.head_commit.message, '[emulator]')
+        with:
+          ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
+          sparse-checkout: host
+          path: device
+          persist-credentials: false
+      - name: Stage the official 1.8.9 base client and the local candidate
+        if: contains(github.event.head_commit.message, '[emulator]')
+        run: |
+          set -eu
+          cp output/*.apk device/
+          python3 audit/forge_emulator.py
+          sudo chmod a+rw /dev/kvm
+          cd cheems_ui
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.8.9; then exit 0; fi
+          done
+          exit 1
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: contains(github.event.head_commit.message, '[emulator]')
+        env:
+          MODE: pickforge12
+          IC2_TEST: "false"
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device && bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(github.event.head_commit.message, '[emulator]')
+        with:
+          name: forge-189-test
+          path: device/evidence/**/*.png
+          retention-days: 7
