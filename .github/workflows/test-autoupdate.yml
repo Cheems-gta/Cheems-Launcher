@@ -25,8 +25,8 @@ jobs:
       - name: Check identical updater source and build disposable test app
         run: |
           set -euo pipefail
-          git fetch --depth=1 origin 966d328c721237a72ed2c60fb9b5c6a22127791d
-          git diff --exit-code 966d328c721237a72ed2c60fb9b5c6a22127791d HEAD -- cheems_ui/lib/
+          # Match 966d328c721237a72ed2c60fb9b5c6a22127791d cheems_ui/lib tree
+          test "$(git rev-parse HEAD:cheems_ui/lib)" = '8d4e6637f70424eb164810acb2db0327de4dd9aa'
           sudo chmod a+rw /dev/kvm
           flutter create --platforms=android --org win.cheems --project-name routecheck --no-pub route
           cp -r cheems_ui/{lib,assets} route/
