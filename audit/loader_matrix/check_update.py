@@ -9,11 +9,9 @@ for line in Path(__file__).with_name("stable-update.sha256").read_text().splitli
     if path == "host/java/CheemsActivity.java":
         data = data.replace(b'entry==159 ? ModLibrary.forgeTweaker(version)',
                             b'entry==159 ? "net.minecraftforge.fml.common.launcher.FMLTweaker"')
-        data = data.replace(b'''                if ("1.12.2".equals(version)) {
-                    arguments.add("--tweakClass");
-                    arguments.add("win.cheems.bootstrap.ForgeRegistryTweaker");
-                }''', b'''                arguments.add("--tweakClass");
-                arguments.add("win.cheems.bootstrap.ForgeRegistryTweaker");''')
+        data = data.replace(b'''                arguments.add("1.12.2".equals(version) ? "win.cheems.bootstrap.ForgeRegistryTweaker"
+                        : "win.cheems.bootstrap.EarlyRegistryTweaker");''',
+                            b'                arguments.add("win.cheems.bootstrap.ForgeRegistryTweaker");')
     if hashlib.sha256(data).hexdigest() != digest:
         raise SystemExit("39.25 update baseline changed: "+path)
     print("Unchanged updater:",path)
