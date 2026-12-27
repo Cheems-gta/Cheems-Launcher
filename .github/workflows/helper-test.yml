@@ -1,0 +1,52 @@
+name: Gitee public upgrade via Android installer
+on:
+  push:
+    branches: [cheems-helper-verify]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        drop: [0,1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gitee-helper
+          run-id: 52040263429
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          python3 updates/helper/reconstruct.py
+          sudo chmod a+rw /dev/kvm
+          curl -fsSL --proto '=https' --retry 3 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.23/Cheems-Launcher-cheems.39.23.apk' -o old.apk
+          echo 'ad276f236c503a9e04b2fb61fd3309db0074b90a945dc1fc2d642ec24e7e4277  old.apk'|sha256sum -c -
+          cat > check.sh <<'CHECK'
+          set -eu
+          test "$(adb shell getprop ro.kernel.qemu|tr -d '\r')" = 1
+          adb install old.apk
+          adb install signed-test.apk
+          adb shell dumpsys package win.cheems.launcher.autonomous.stable|grep -F 'versionCode=1427 '
+          DROP=${{ matrix.drop }} python3 -u updates/helper/test-install.py
+          adb shell dumpsys package win.cheems.launcher.autonomous.stable|grep -F 'versionCode=1428 '
+          CHECK
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8192M
+          script: bash check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-${{ matrix.drop }}
+          path: proof/
+          if-no-files-found: ignore
