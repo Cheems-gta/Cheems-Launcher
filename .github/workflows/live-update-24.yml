@@ -1,7 +1,7 @@
-name: Cheems public update from 39.23 to 39.24
+name: Resume public 39.23 download after network loss
 on:
   push:
-    branches: [cheems-39-24-e2e]
+    branches: [cheems-39-24-resume]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        offline: ['0', '1']
+        offline: ['0']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +50,19 @@ jobs:
           adb shell dumpsys package "$pkg" > after.txt
           grep -F 'versionCode=1428 ' after.txt
           SCRIPT
+      - name: Wait for public legacy-safe Gitee manifest and verify both feeds
+        run: |
+          set -eu
+          for _ in {1..48}; do
+            if curl -fsSL --max-time 15 https://gitee.com/Cheemsvery/cheems-updates/raw/master/android.json -o gitee.json &&
+              curl -fsSL --max-time 15 https://updates.cheems.win/android.json -o cheems.json &&
+              jq -es '.[0] == .[1] and .[0].code==1428 and .[0].giteePartSize==null and .[0].sha256=="ca3179c74dd6989faf69b2b245599d61a87df8a9bda252d8dff30238d2c3d0ba"' gitee.json cheems.json; then
+                cat gitee.json
+                exit 0
+            fi
+            sleep 10
+          done
+          exit 1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: '37.0'

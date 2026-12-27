@@ -41,10 +41,35 @@ try:
     assert "39.24" in wait_ui("下载并更新",70)
     capture("available")
     assert click("下载并更新")
+    dropped=False
+    manual=False
     for i in range(155):
         time.sleep(2)
         page=xml()
         if i in (0,1,8,30,74):capture("downloading-"+str(i))
+        assert '未经验证的地址' not in page and 'Gitee ·' not in page, 'legacy route rejection'
+        amount=re.search(r'([0-9.]+) / 334[.]12 MiB',page)
+        if amount and not dropped and 1<float(amount[1])<325 and "Cheems ·" in page:
+            print("Interrupting download at",amount[0],flush=True)
+            capture('before-offline')
+            adb("cmd","connectivity","airplane-mode","enable")
+            time.sleep(8)
+            assert adb("cmd","connectivity","airplane-mode") == "enabled"
+            capture('offline')
+            adb("cmd","connectivity","airplane-mode","disable")
+            dropped=True
+            for _ in range(40):
+                if "VALIDATED" in adb("dumpsys","connectivity"):break
+                time.sleep(1)
+            time.sleep(3)
+            continue
+        if dropped and '继续下载' in page and not manual:
+            assert click('继续下载')
+            manual=True
+            continue
+        if dropped and amount:
+            print("After network recovery",amount[0],flush=True)
+            capture('recovered')
         if 'com.android.settings' in page or 'packageinstaller' in page or '继续安装' in page:break
         if any(msg in page for msg in ("重试","校验未通过","无法打开")):
             raise AssertionError('Update download or signature verification failed')
@@ -73,6 +98,7 @@ try:
                     tap((x+r)//2,(y+b)//2)
                     break
         time.sleep(3)
+    assert dropped, 'network loss not exercised'
     assert version(),'system did not complete update'
     adb("am","force-stop",pkg)
     adb("am","start","-W","-n",pkg+"/win.cheems.independent.CheemsActivity")
