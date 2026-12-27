@@ -55,12 +55,6 @@ class SyncTests(unittest.TestCase):
              patch.object(sync,'public_file',lambda *a,**kw:BytesIO(json.dumps(self.manifest()).encode())):
             sync.sync(self.feed,self.apk,self.output)
 
-    def test_1428_advertises_only_direct_after_verification(self):
-        self.feed.update(code=1428, version='cheems.39.24')
-        self.run_sync()
-        self.assertIn('verify', self.events)
-        self.assertEqual(self.manifest(), self.feed)
-
     def test_numbered_attachment(self):
         from unittest.mock import MagicMock
         name='Cheems-Launcher-cheems.39.23.apk.001'

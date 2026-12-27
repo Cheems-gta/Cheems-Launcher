@@ -156,9 +156,6 @@ def sync(manifest, apk, out):
                 if attempt==2:
                     raise
                 time.sleep(5)
-    # Match gitee-cron.mjs. Updaters before 1428 reject Gitee's attachment hop.
-    if data['code'] == 1428 and version == 'cheems.39.24':
-        data.pop('giteePartSize', None)
     publish_feed(data, branch, prev)
     for _ in range(5):
         with public_file('/raw/'+branch+'/android.json',manifest=True) as response:

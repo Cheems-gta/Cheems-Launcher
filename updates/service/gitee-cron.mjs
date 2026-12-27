@@ -118,13 +118,6 @@ function verifiedReadback(receipt, feed, release, files) {
   });
 }
 
-// Clients upgrading to 1428 reject Gitee's /attach_files/ hop. Keep the
-// discovery feed but request the pinned HTTPS origin in 16 MiB ranges.
-// Starting with 1428 the client can follow that hop for later updates.
-function directOnly(feed) {
-  return feed.code===1428 && feed.version==='cheems.39.24';
-}
-
 async function run(env, feed) {
   const project = await apiJson('');
   check(project.private === false && project.full_name.toLowerCase() === repo.toLowerCase(), 'private_repo');
@@ -140,11 +133,7 @@ async function run(env, feed) {
   const old = JSON.parse(atob(previous.content));
   validate(old);
   check(old.code < feed.code || matches(old,feed),'stale_or_conflicting');
-  if (directOnly(feed)) {
-    if (!matches(old,feed) || old.giteePartSize !== undefined) {
-      await publish(env,feed,branch,previous);
-    }
-  } else if (!matches(old,feed) || old.giteePartSize !== partSize) {
+  if (!matches(old,feed) || old.giteePartSize !== partSize) {
     let release = await apiJson('/releases/tags/'+feed.version,{},true);
     if (!release) {
       release = await apiJson('/releases',form(env,{tag_name:feed.version,name:'Cheems Launcher '+feed.version,
@@ -182,7 +171,7 @@ async function run(env, feed) {
     await publish(env,{...feed,giteePartSize:partSize},branch,previous);
   }
   const actual = await (await readPublic('/raw/'+branch+'/android.json',true)).json();
-  check(matches(actual,feed) && actual.giteePartSize===(directOnly(feed) ? undefined : partSize),'manifest_pending');
+  check(matches(actual,feed) && actual.giteePartSize===partSize,'manifest_pending');
 }
 
 export default {
@@ -202,11 +191,7 @@ export async function sync(env) {
   const old = await env.STATE.get(stateKey,'json');
   // Retry a rejected intermediate URL once after updating the redirect policy.
   const retryRedirect = old?.status === 'redirect_host' && !old.attachmentPath;
-  if (old?.sha256 === sha256) {
-    const verified = old.status === 'verified';
-    if (verified && Boolean(old.directOnly) === directOnly(feed)) return old.status;
-    if (!verified && !retryRedirect && old.next > Date.now()) return old.status;
-  }
+  if (old?.sha256 === sha256 && (old.status==='verified' || (!retryRedirect && old.next > Date.now()))) return old.status;
   let status;
   try {
     await run(env,feed);
@@ -217,7 +202,7 @@ export async function sync(env) {
   }
   const failures = status === 'verified' ? 0 : (old?.sha256===sha256 ? old.failures || 0 : 0)+1;
   const next = Date.now()+Math.min(360,5*2**Math.min(failures-1,7))*60000;
-  await env.STATE.put(stateKey,JSON.stringify({sha256,version,status,failures,next,attachmentPath:true,directOnly:directOnly(feed)}));
+  await env.STATE.put(stateKey,JSON.stringify({sha256,version,status,failures,next,attachmentPath:true}));
   console.log(JSON.stringify({version,status}));
   return status;
 }
