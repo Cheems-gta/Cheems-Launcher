@@ -1,7 +1,7 @@
-name: Cheems public update from 39.22 to 39.23
+name: Cheems public update from 39.23 to 39.24
 on:
   push:
-    branches: [cheems-39-23-e2e]
+    branches: [cheems-39-24-e2e]
 permissions:
   contents: read
 jobs:
@@ -20,8 +20,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo chmod a+rw /dev/kvm
-          curl -fsSL --proto '=https' --retry 2 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.22/Cheems-Launcher-cheems.39.22.apk' -o previous.apk
-          echo '7c8043efa49ddf768c743b65c2b6a7af96d0664b70cfa40bfd1d45dcfcb0e8eb  previous.apk' |sha256sum -c -
+          curl -fsSL --proto '=https' --retry 2 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.23/Cheems-Launcher-cheems.39.23.apk' -o previous.apk
+          echo 'ad276f236c503a9e04b2fb61fd3309db0074b90a945dc1fc2d642ec24e7e4277  previous.apk' |sha256sum -c -
           # Diagnose the endpoint independently. Still exercise the app's own HTTPS request.
           curl -sS -D headers.txt --proto '=https' --max-time 25 https://updates.cheems.win/android.json -o feed.txt || true
           grep -iE '^HTTP|^(server|cf-ray|cf-mitigated|content-type|cache-control|date):' headers.txt || true
@@ -44,11 +44,11 @@ jobs:
           adb shell wm density 160
           adb install previous.apk
           adb shell dumpsys package "$pkg" > before.txt
-          grep -F 'versionCode=1426 ' before.txt
+          grep -F 'versionCode=1427 ' before.txt
           adb shell am start -W -n "$pkg/win.cheems.independent.CheemsActivity"
           MODE=upgrade OFFLINE_START=${{ matrix.offline }} python3 -u host/update-ui.py
           adb shell dumpsys package "$pkg" > after.txt
-          grep -F 'versionCode=1427 ' after.txt
+          grep -F 'versionCode=1428 ' after.txt
           SCRIPT
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -61,6 +61,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: update-39.23-offline-${{ matrix.offline }}
+          name: update-39.24-offline-${{ matrix.offline }}
           path: evidence/
           if-no-files-found: ignore

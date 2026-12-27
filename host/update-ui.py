@@ -1,4 +1,4 @@
-"""End-to-end update from public build 1426 via the public feed on a clean emulator only."""
+"""End-to-end update from public build 1427 via the public feed on a clean emulator only."""
 from pathlib import Path
 import os,re,runpy,time,xml.etree.ElementTree as ET
 ui = runpy.run_path(str(Path(__file__).with_name('independent-test.py')))
@@ -24,12 +24,12 @@ def open_updates():
         time.sleep(4)
         assert click("检查更新")
     else:
-        wait_ui("更新 39.23", 70)
+        wait_ui("更新 39.24", 70)
         capture("home-available")
-        assert click("更新 39.23")
+        assert click("更新 39.24")
     wait_ui("启动器更新")
 def version():
-    return 'versionCode=1427 ' in adb('dumpsys','package',pkg)
+    return 'versionCode=1428 ' in adb('dumpsys','package',pkg)
 try:
     wait_ui("同意并继续")
     if os.getenv('OFFLINE_START') == '1':
@@ -38,7 +38,7 @@ try:
         assert adb("cmd","connectivity","airplane-mode") == "enabled"
     assert click("同意并继续")
     open_updates()
-    assert "39.23" in wait_ui("下载并更新",70)
+    assert "39.24" in wait_ui("下载并更新",70)
     capture("available")
     assert click("下载并更新")
     for i in range(155):
