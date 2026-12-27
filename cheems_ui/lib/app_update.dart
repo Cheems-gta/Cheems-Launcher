@@ -297,7 +297,12 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
       final update = await widget.check(client).timeout(const Duration(seconds: 14));
       if (!mounted) return;
       setState(() => next = update);
-      if (update == null || !onHome || offered == update.code || manualOpens != manualBefore) return;
+      if (update == null || offered == update.code || manualOpens != manualBefore) return;
+      if (!onHome) {
+        // A response arriving while Android is paused should not consume the next check.
+        lastCheck = null;
+        return;
+      }
       final unmetered = await _channel.invokeMethod<bool>('unmeteredUpdate');
       if (unmetered == null || !onHome || manualOpens != manualBefore) return;
       if (await _channel.invokeMethod<bool>('gameRunning') != false ||
