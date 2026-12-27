@@ -113,6 +113,13 @@ public class ModLibraryCheck {
         assert ModLibrary.forgeTweaker("1.7.10").startsWith("cpw.mods.fml.");
         assert ModLibrary.forgeTweaker("1.8.9").startsWith("net.minecraftforge.fml.");
         assert ModLibrary.entry("1.8.8","forge")==-1;
+        assert ModLibrary.entry("1.13.2","forge")==165;
+        assert ModLibrary.entry("1.13.2","forge","25.0.222")==167;
+        assert ModLibrary.entry("1.13.2","fabric")==-1;
+        assert ModLibrary.entry("1.13.1","forge")==-1;
+        assert ModLibrary.entry("1.16.5","forge")==164;
+        assert ModLibrary.entry("1.16.5","forge","36.2.41")==166;
+        assert ModLibrary.entry("1.16.5","forge","25.0.222")==-1;
         assert ModLibrary.entry("1.18.2","forge")==162;
         assert ModLibrary.entry("1.18.2","forge","40.3.11")==163;
         assert ModLibrary.entry("1.18.1","forge")==-1;

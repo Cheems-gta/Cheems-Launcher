@@ -630,5 +630,21 @@
  "1.18.2-forge-40.3.11": [
   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.3.11/forge-1.18.2-40.3.11-installer.jar",
   "5650f19cf1fba03146a821daa577eb058684722195b2d2a6c6fde57fbf157988"
+ ],
+ "1.16.5-forge": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.42/forge-1.16.5-36.2.42-installer.jar",
+  "dfa90c681f30be2406548b6429bccb68d95af4f64ab19b8c58f6128fd50ff857"
+ ],
+ "1.13.2-forge": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.13.2-25.0.223/forge-1.13.2-25.0.223-installer.jar",
+  "d46cb326e7dc32695084090c8169bb57f32f1c23b801ddb35a336f252e381191"
+ ],
+ "1.16.5-forge-36.2.41": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.41/forge-1.16.5-36.2.41-installer.jar",
+  "13e85b147ab0f84e807a0b7d403da8e78218a1856ca401941bbd79ba37aff0c9"
+ ],
+ "1.13.2-forge-25.0.222": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.13.2-25.0.222/forge-1.13.2-25.0.222-installer.jar",
+  "3e02f0c699b9e757f6df5338ed4daeab40c6bfaf0915e486f82385c55081fb44"
  ]
 }

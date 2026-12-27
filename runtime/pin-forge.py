@@ -27,7 +27,15 @@ for key,(url,digest) in pins.items():
     if not cached.exists(): urllib.request.urlretrieve(url,cached)
     data=cached.read_bytes()
     assert hashlib.sha1(data).hexdigest() in url
-    mapping=json.loads(data)['downloads']['client_mappings']
+    embedded_loader = not neo and game in ('1.13.2','1.16.5')
+    game_info=json.loads(data)
+    assert game_info['id']==game
+    if embedded_loader:
+        assert game_info['javaVersion']['majorVersion']==8
+        assert v['inheritsFrom']==game and v['mainClass']=='cpw.mods.modlauncher.Launcher'
+        assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game
+    else:
+        mapping=game_info['downloads']['client_mappings']
     values={k:path(x['client'][1:-1]) for k,x in a['data'].items() if x['client'].startswith('[')}
     values.update(BINPATCH=installer+'.lzma',MINECRAFT_JAR=f'../versions/{game}/{game}.jar')
     def resolve(x):
@@ -39,15 +47,30 @@ for key,(url,digest) in pins.items():
     for proc in a['processors']:
         if 'client' not in proc.get('sides',['client']) or 'DOWNLOAD_MOJMAPS' in proc['args']: continue
         processors.append(dict(cp=list(dict.fromkeys(map(path,[proc['jar']]+proc['classpath']))),args=list(map(resolve,proc['args']))))
-    files={installer:[base+installer,jar.stat().st_size,digest],values['MOJMAPS']:[mapping['url'],mapping['size'],mapping['sha1']]}
+    files={installer:[base+installer,jar.stat().st_size,digest]}
+    embedded={}
+    if not embedded_loader:
+        files[values['MOJMAPS']]=[mapping['url'],mapping['size'],mapping['sha1']]
     for item in a['libraries']+v['libraries']:
         info=item['downloads']['artifact']
         assert path(item['name'])==info['path'],item
         if not info['url']:
-            assert info['path']==values['PATCHED']
+            if embedded_loader:
+                name=info['path']
+                assert name in [path(a['path']),path(a['path']+':universal')]
+                with ZipFile(jar) as z:
+                    raw=z.read('maven/'+name)
+                assert len(raw)==info['size'] and hashlib.sha1(raw).hexdigest()==info['sha1']
+                embedded[name]=hashlib.sha256(raw).hexdigest()
+            else:
+                assert info['path']==values['PATCHED']
             continue
-        files[info['path']]=[info['url'],info['size'],info['sha1']]
-    flags=v['arguments']['jvm']
+        source=info['url']
+        if embedded_loader and source.startswith('https://files.minecraftforge.net/maven/'):
+            # The former Maven endpoint redirects. Preserve the installer size and digest.
+            source=base+source.removeprefix('https://files.minecraftforge.net/maven/')
+        files[info['path']]=[source,info['size'],info['sha1']]
+    flags=v['arguments'].get('jvm',[])
     modules=flags[flags.index('-p')+1].replace('${library_directory}/','').split('${classpath_separator}') if '-p' in flags else []
     cp=[path(l['name']) for l in v['libraries'] if path(l['name']) not in modules and l['downloads']['artifact']['url']]
     result=dict(game=game,loader='neoforge' if neo else 'forge',files=files,installer=installer,
@@ -55,6 +78,21 @@ for key,(url,digest) in pins.items():
         outputs=[values[k] for k in ('PATCHED','MC_EXTRA') if k in values],processors=processors,classpath=cp,
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
+    if embedded_loader:
+        assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
+        # These old releases cannot parse Java 21 bytecode with ASM 6.2.
+        # Only replace the runtime dependencies, not isolated processor inputs.
+        pins=json.loads((root/'runtime/forge-java21-pins.json').read_text())
+        for i,old in enumerate(cp):
+            if not (old.startswith('org/apache/logging/log4j/') or
+                    game=='1.13.2' and old.startswith('org/ow2/asm/')): continue
+            new,=[p for p in pins if p.split('/')[:-2]==old.split('/')[:-2]]
+            cp[i]=new
+            files[new]=pins[new]
+            if not any(old in p['cp'] for p in processors): del files[old]
+        result.update(embedded=embedded,bootstrap=path(a['path']),addClient=False,
+            jvm=[flag.split('=',1)[1] for flag in flags if flag.startswith(('--add-exports=','--add-opens='))],
+            outputSha1=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')])
     if game == '1.18.2':
         assert loader == 'forge' and v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
         assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game

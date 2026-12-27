@@ -1,5 +1,7 @@
 // Revision allowlist. Pinned native profiles are paired with the same keys.
 const additionalForgeVersions = <String,List<String>>{
+  '1.13.2-forge': ['25.0.222'],
+  '1.16.5-forge': ['36.2.41'],
   '1.18.2-forge': ['40.3.11'],
   '1.21.1-neoforge': ['21.1.268', '21.1.267', '21.1.266'],
   '1.20.1-forge': ['47.4.29', '47.4.28', '47.4.27'],

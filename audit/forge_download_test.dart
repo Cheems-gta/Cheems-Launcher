@@ -10,7 +10,7 @@ class RealNetwork extends HttpOverrides {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  for (final game in ['1.7.10','1.8.9','1.18.2']) {
+  for (final game in ['1.7.10','1.8.9','1.13.2','1.16.5','1.18.2']) {
     for (final version in loaderVersions(game,'forge')) {
     test('Verified Forge files and offline cache for $game $version', () async {
       final root = await Directory.systemTemp.createTemp('forge-check');

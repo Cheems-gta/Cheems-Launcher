@@ -95,7 +95,7 @@ void main() {
         count++;
       }
     }
-    expect(count,41);
+    expect(count,43);
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
@@ -119,7 +119,7 @@ void main() {
     expect(standaloneVersions.length,936);
     expect(cachedVersions.map((v)=>v.id).toSet().length,105);
     expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader','ornithe']);
-    expect(loadersFor('1.13.2').keys,['legacyfabric','ornithe']);
+    expect(loadersFor('1.13.2').keys,['forge','legacyfabric','ornithe']);
     expect(loadersFor('1.14.3').keys,['fabric','ornithe']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt','forge']);
     expect(runtimeGap('1.0'),isNull);

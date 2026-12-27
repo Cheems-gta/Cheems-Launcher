@@ -1,0 +1,42 @@
+{
+ "org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar": [
+  "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar",
+  302511,
+  "09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4"
+ ],
+ "org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar": [
+  "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
+  1811089,
+  "5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646"
+ ],
+ "org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar": [
+  "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar",
+  21241,
+  "1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06"
+ ],
+ "org/ow2/asm/asm/9.7.1/asm-9.7.1.jar": [
+  "https://maven.minecraftforge.net/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar",
+  126093,
+  "f0ed132a49244b042cd0e15702ab9f2ce3cc8436"
+ ],
+ "org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar": [
+  "https://maven.minecraftforge.net/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar",
+  73459,
+  "406c6a2225cfe1819f102a161e54cc16a5c24f75"
+ ],
+ "org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar": [
+  "https://maven.minecraftforge.net/org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar",
+  51939,
+  "3a53139787663b139de76b627fca0084ab60d32c"
+ ],
+ "org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar": [
+  "https://maven.minecraftforge.net/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar",
+  94519,
+  "9e23359b598ec6b74b23e53110dd5c577adf2243"
+ ],
+ "org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar": [
+  "https://maven.minecraftforge.net/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar",
+  35126,
+  "f97a3b319f0ed6a8cd944dc79060d3912a28985f"
+ ]
+}

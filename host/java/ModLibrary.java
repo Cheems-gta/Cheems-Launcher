@@ -62,13 +62,18 @@ final class ModLibrary {
             case "1.7.7", "1.7.6", "1.7.5", "1.7.4", "1.7.3" -> 1;
             default -> -1;
         };
-        if (!loader.isEmpty() && !game.matches("1[.](1[4-9]|20|21)([.][0-9]+)?")) return -1;
+        if (!loader.isEmpty() && !(loader.equals("forge") && game.equals("1.13.2"))
+                && !game.matches("1[.](1[4-9]|20|21)([.][0-9]+)?")) return -1;
         if ("quilt".equals(loader) && game.startsWith("1.14") && !game.equals("1.14.4")) return -1;
         return switch (loader) {
             case "" -> 0;
             case "fabric" -> 1;
             case "quilt" -> 2;
             case "neoforge", "forge" -> switch (game + "-" + loader + (revision.isEmpty() ? "" : "-" + revision)) {
+                case "1.16.5-forge" -> 164;
+                case "1.13.2-forge" -> 165;
+                case "1.16.5-forge-36.2.41" -> 166;
+                case "1.13.2-forge-25.0.222" -> 167;
                 case "1.18.2-forge" -> 162;
                 case "1.18.2-forge-40.3.11" -> 163;
                 case "1.21.1-neoforge" -> 3;

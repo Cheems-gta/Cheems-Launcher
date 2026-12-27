@@ -270,6 +270,8 @@ const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
 // Profile names and loader versions are checked against the pinned installer recipes.
 const forgeLoaders = <String,Map<String,String>>{
+  '1.13.2': {'forge':'Forge 25.0.223'},
+  '1.16.5': {'forge':'Forge 36.2.42'},
   '1.18.2': {'forge':'Forge 40.3.12'},
   '1.19': {'forge':'Forge 41.1.0'},
   '1.19.1': {'forge':'Forge 42.0.9'},

@@ -9,6 +9,29 @@ import java.util.jar.*;
 
 /** Runs the pinned client processors, then hands off to the upstream module launcher. */
 public final class ForgeClient {
+    // ModLauncher 2 and 8 resolve services with the system loader. The 2.x
+    // utility also expects a URLClassLoader, otherwise it reflects into a
+    // removed JDK field. Keep service classes and their interfaces together.
+    public static final class LegacySystem extends URLClassLoader {
+        public LegacySystem(ClassLoader original) throws IOException {
+            super(new URL[0], ClassLoader.getPlatformClassLoader());
+            for (String entry : System.getProperty("java.class.path").split(File.pathSeparator))
+                addURL(Path.of(entry).toUri().toURL());
+        }
+        @Override protected Class<?> findClass(String name) throws ClassNotFoundException {
+            if (!name.equals("cpw.mods.modlauncher.TransformerClassWriter$SuperCollectingVisitor")
+                    || !System.getProperty("cheems.forge","").startsWith("1.13.2-forge"))
+                return super.findClass(name);
+            URL location=findResource(name.replace('.','/')+".class");
+            if (location==null) throw new ClassNotFoundException(name);
+            try (InputStream in=location.openStream()) {
+                byte[] adapted=ForgeVisitor.forJava21(in.readNBytes(4096));
+                return defineClass(name,adapted,0,adapted.length);
+            } catch (IOException ex) { throw new ClassNotFoundException(name,ex); }
+        }
+        public void addBootstrap(URL entry) { addURL(entry); }
+    }
+
     private static final Path libs = Path.of(System.getProperty("libraryDirectory")).toAbsolutePath().normalize();
     private static final String version = System.getProperty("cheems.forge");
     private static final Properties plan = new Properties();
@@ -68,8 +91,37 @@ public final class ForgeClient {
         return true;
     }
 
+    // Forge 1.13–1.16 ships the ModLauncher service and universal jar inside
+    // the installer. Validate only the two pinned entries before cache reuse.
+    private static void prepareEmbedded(Path installer) throws Exception {
+        if (!plan.containsKey("embedded")) return;
+        String[] names=fields("embedded"), hashes=fields("embeddedHashes");
+        if (names.length!=2 || hashes.length!=2) throw new IOException("Invalid embedded Forge files");
+        try (var source=new JarFile(installer.toFile())) {
+            for (int i=0; i<names.length; i++) {
+                Path target=libs.resolve(names[i]).normalize();
+                if (!target.startsWith(libs) || !target.getParent().equals(installer.getParent())
+                        || Files.isSymbolicLink(target)) throw new IOException("Invalid Forge path");
+                if (Files.isRegularFile(target) && hashes[i].equals(fingerprint(target,"SHA-256"))) continue;
+                var entry=source.getJarEntry("maven/"+names[i]);
+                if (entry==null || entry.getSize()<=0 || entry.getSize()>8388608)
+                    throw new IOException("Missing Forge bootstrap library");
+                Path stage=Files.createTempFile(target.getParent(),".forge-",".part");
+                try (var in=source.getInputStream(entry)) {
+                    Files.copy(in,stage,StandardCopyOption.REPLACE_EXISTING);
+                    if (!hashes[i].equals(fingerprint(stage,"SHA-256")))
+                        throw new IOException("Corrupt Forge bootstrap library");
+                    Files.move(stage,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+                } finally {
+                    Files.deleteIfExists(stage);
+                }
+            }
+        }
+    }
+
     private static void install() throws Exception {
         Path installer=libs.resolve(plan.getProperty("installer"));
+        prepareEmbedded(installer);
         Path marker=Path.of(installer+".ready");
         List<Path> outputs=Arrays.stream(fields("outputs")).map(libs::resolve).toList();
         if (Files.isRegularFile(marker) && outputs.stream().allMatch(Files::isRegularFile)) {
@@ -84,7 +136,7 @@ public final class ForgeClient {
         for (int i=0; plan.containsKey("cp"+i); i++) {
             String[] args=fields("args"+i);
             for (int j=0;j<args.length-1;j++) {
-                if (Set.of("--output","--slim","--extra").contains(args[j])) Files.deleteIfExists(libs.resolve(args[j+1]));
+                if (Set.of("--output","--slim","--extra","--out-jar").contains(args[j])) Files.deleteIfExists(libs.resolve(args[j+1]));
             }
             Files.writeString(Path.of("cheems-install.log"),"processor "+i+" "+fields("cp"+i)[0]+"\n",
                 StandardOpenOption.CREATE,StandardOpenOption.APPEND);
@@ -108,7 +160,14 @@ public final class ForgeClient {
             // Modern Forge constructs its module layer from the class path property.
             // The generated client is available only after the processors finish.
             ClassLoader loader=ForgeClient.class.getClassLoader();
-            if (Boolean.parseBoolean(plan.getProperty("addClient"))) {
+            if (plan.containsKey("bootstrap")) {
+                Path entry=libs.resolve(plan.getProperty("bootstrap"));
+                loader=ClassLoader.getSystemClassLoader();
+                // JVM constructs the system loader with the original application loader.
+                loader.getClass().getMethod("addBootstrap",URL.class).invoke(loader,entry.toUri().toURL());
+                System.setProperty("java.class.path",System.getProperty("java.class.path")+File.pathSeparator+entry);
+                Thread.currentThread().setContextClassLoader(loader);
+            } else if (Boolean.parseBoolean(plan.getProperty("addClient"))) {
                 System.setProperty("java.class.path",System.getProperty("java.class.path")
                       +File.pathSeparator+libs.resolve(fields("outputs")[0]));
                 // Forge also locates the generated Minecraft resource via its parent

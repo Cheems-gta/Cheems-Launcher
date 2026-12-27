@@ -32,6 +32,8 @@ void main() {
     expected['1.18.2/Oculus']={'routes':['forge']};
     expected['1.7.10/Forge']={'routes':['10.13.4.1614-1.7.10']};
     expected['1.8.9/Forge']={'routes':['11.15.1.2318-1.8.9']};
+    expected['1.13.2/Forge']={'routes':['25.0.223','25.0.222']};
+    expected['1.16.5/Forge']={'routes':['36.2.42','36.2.41']};
     for(final e in expected.entries){
       expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
     }
