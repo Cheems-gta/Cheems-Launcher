@@ -33,7 +33,16 @@ class GiteeUpdates {
     }
     if (origin.host != 'gitee.com' ||
         !origin.path.startsWith('/$repository/releases/download/')) return false;
-    return (dest.host == 'gitee.com' && dest.path.toLowerCase().startsWith('/${repository.toLowerCase()}/releases/')) ||
+    // Gitee links a release to its numbered attachment before the CDN.
+    final path = dest.path.toLowerCase();
+    final segments = path.split('/');
+    final samePart = segments.length == 7 &&
+        path.startsWith('/${repository.toLowerCase()}/attach_files/') &&
+        RegExp(r'^[0-9]+$').hasMatch(segments[4]) &&
+        segments[5] == 'download' &&
+        segments.last == origin.path.split('/').last.toLowerCase();
+    return (dest.host == 'gitee.com' &&
+            (samePart || path.startsWith('/${repository.toLowerCase()}/releases/'))) ||
         (dest.host == 'foruda.gitee.com' && dest.path.startsWith('/attach_file/'));
   }
 }

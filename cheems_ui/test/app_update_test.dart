@@ -32,6 +32,20 @@ void main(){
     final part = mirror.volume('cheems.39.7',2);
     expect(part.toString(),endsWith('/cheems.39.7/Cheems-Launcher-cheems.39.7.apk.003'));
     expect(mirror.accepts(part,Uri.parse('https://gitee.com/other/releases/any')),false);
+    final file = part.pathSegments.last;
+    final hop = Uri.https('gitee.com','/cheems/updates/attach_files/4381719/download/$file');
+    expect(mirror.accepts(part,hop),isTrue);
+    for (final bad in [
+      hop.replace(scheme:'http'), hop.replace(host:'untrusted.invalid'),
+      hop.replace(path:hop.path.replaceFirst('/updates/','/other/')),
+      hop.replace(path:hop.path.replaceFirst('4381719','unknown')),
+      hop.replace(path:hop.path.replaceFirst('download','preview')),
+      hop.replace(path:hop.path.replaceFirst('.003','.004')),
+      hop.replace(path:'${hop.path}/malicious'),
+      hop.replace(port:4443),hop.replace(fragment:'other'),
+    ]) {
+      expect(mirror.accepts(part,bad),isFalse,reason:bad.toString());
+    }
     expect(mirror.accepts(part,Uri.parse('https://foruda.gitee.com/attach_file/demo')),true);
   });
   test('Gitee manifest survives offline direct service and vice versa', () async {
