@@ -5,6 +5,7 @@ def adb(*args):
 def screen():
     adb('rm','-f','/sdcard/cheems.xml')
     adb('uiautomator','dump','/sdcard/cheems.xml')
+    if not adb('ls','/sdcard').count('cheems.xml'):return []
     xml=adb('cat','/sdcard/cheems.xml')
     return list(ET.fromstring(xml).iter('node')) if xml.startswith('<?xml') else []
 def capture(name):
@@ -23,10 +24,25 @@ allowed=False
 last=''
 try:
     launch()
+    # The progress bar refreshes faster than Android's required idle interval.
+    # Capture the live framebuffer until UIAutomator can inspect a stable view.
+    time.sleep(23)
+    capture('downloading')
+    if interrupt:
+        adb('cmd','connectivity','airplane-mode','enable')
+        time.sleep(8)
+        assert adb('cmd','connectivity','airplane-mode')=='enabled'
+        capture('network-loss')
+        adb('cmd','connectivity','airplane-mode','disable')
+        dropped=True
+        time.sleep(20)
+        capture('resume')
     for step in range(210):
         time.sleep(2)
         nodes=screen()
-        if not nodes:continue
+        if not nodes:
+            if step%4==0:capture('progress-'+str(step))
+            continue
         text=' '.join(n.get('text','') for n in nodes)
         if text!=last:
             print(text[:170],flush=True)
@@ -38,18 +54,7 @@ try:
             break
         if '签名不匹配' in text or '校验未通过' in text or '跳转验证失败' in text:raise AssertionError(text)
         if '暂停下载' in text:
-            amount=re.search(r'([0-9.]+) / 334.12 MiB',text)
-            if amount and 1<float(amount[1])<310:
-                if not dropped:capture('download')
-                if interrupt and not dropped:
-                    adb('cmd','connectivity','airplane-mode','enable')
-                    time.sleep(8)
-                    assert adb('cmd','connectivity','airplane-mode')=='enabled'
-                    capture('network-loss')
-                    adb('cmd','connectivity','airplane-mode','disable')
-                    dropped=True
-                    time.sleep(5)
-                elif dropped:capture('resume')
+            capture('receiving')
             continue
         if 'Allow from this source' in text:
             capture('permission')
