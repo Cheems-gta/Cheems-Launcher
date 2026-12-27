@@ -82,7 +82,12 @@ def public_file(path, manifest=False):
             if manifest:
                 valid &= dest.hostname == 'raw.giteeusercontent.com' and dest.path.lower() == ('/'+REPOSITORY+path).lower()
             else:
-                valid &= ((dest.hostname == 'gitee.com' and dest.path.lower().startswith('/'+REPOSITORY.lower()+'/releases/'))
+                pieces = dest.path.lower().split('/')
+                same_part = (len(pieces) == 7 and
+                             dest.path.lower().startswith('/'+REPOSITORY.lower()+'/attach_files/') and
+                             pieces[4].isascii() and pieces[4].isdigit() and pieces[5]=='download' and
+                             pieces[6]==path.rsplit('/',1)[-1].lower())
+                valid &= ((dest.hostname == 'gitee.com' and (same_part or dest.path.lower().startswith('/'+REPOSITORY.lower()+'/releases/')))
                           or (dest.hostname == 'foruda.gitee.com' and dest.path.startswith('/attach_file/')))
             if not valid:
                 raise SyncError('Gitee public download has an unexpected redirect or requires login')

@@ -59,6 +59,14 @@ function fixture(fail) {
     if(path.includes('/tags/'))return new Response(null,{status:404});
     if(path.endsWith('attach_files'))return Response.json([]);
     if(path.endsWith('.001')){
+      const name = path.split('/').at(-1);
+      if(path.includes('/releases/download/') && fail!=='redirect'){
+        const dir=fail==='other'?'another/repo':repo;
+        const id=fail==='badId'?'oops':'4381719';
+        const part=fail==='wrongPart'?name.replace('001','002'):name;
+        return Response.redirect('https://gitee.com/'+dir+'/attach_files/'+id+'/download/'+part);
+      }
+      if(path.includes('/attach_files/')) return Response.redirect('https://foruda.gitee.com/attach_file/111/'+name.toLowerCase());
       if(fail==='redirect')return Response.redirect('https://example.org/untrusted');
       return new Response(fail==='damaged'? new Uint8Array(bytes.length):bytes,
         {headers:{'content-length':String(bytes.length)}});
@@ -73,6 +81,7 @@ function fixture(fail) {
 }
 test('no access without a secret',async()=>assert.equal(await sync({}),'waiting_for_secret'));
 for(const [fail,expected] of [['private','private_repo'],['damaged','volume_digest'],
+  ['other','redirect_host'],['badId','redirect_host'],['wrongPart','redirect_host'],
   ['redirect','redirect_host'],['ok','verified']]){
   test('empty repository - '+fail,async()=>{
     const {env,read}=fixture(fail);
@@ -83,3 +92,12 @@ for(const [fail,expected] of [['private','private_repo'],['damaged','volume_dige
     assert.equal(read().count,before);
   });
 }
+test('only retry the legacy redirect failure once, then respect backoff',async()=>{
+  const {env,read}=fixture('wrongPart');
+  await env.STATE.put('sync/gitee-v1',JSON.stringify({...feed,failures:1,status:'redirect_host',next:Date.now()+360000}));
+  assert.equal(await sync(env),'redirect_host');
+  assert.equal(read().state.failures,2);
+  const requests=read().count;
+  assert.equal(await sync(env),'redirect_host');
+  assert.equal(read().count,requests);
+});

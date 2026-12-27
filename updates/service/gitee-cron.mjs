@@ -49,8 +49,14 @@ async function readPublic(path, manifest=false) {
     url = new URL(response.headers.get('location'),url);
     check(url.protocol === 'https:' && !url.port && !url.username && !url.password && !url.hash, 'redirect');
     const p = url.pathname.toLowerCase();
+    // Gitee issues an intermediate redirect to the numbered attachment in this repo.
+    const attachment = p.split('/');
+    const samePart = attachment.length === 7 &&
+      p.startsWith('/'+repo.toLowerCase()+'/attach_files/') &&
+      /^[0-9]+$/.test(attachment[4]) && attachment[5] === 'download' &&
+      attachment[6] === path.split('/').at(-1).toLowerCase();
     check(manifest ? url.hostname === 'raw.giteeusercontent.com' && p === ('/'+repo+path).toLowerCase() :
-      (url.hostname === 'gitee.com' && p.startsWith('/'+repo.toLowerCase()+'/releases/')) ||
+      (url.hostname === 'gitee.com' && (samePart || p.startsWith('/'+repo.toLowerCase()+'/releases/'))) ||
       (url.hostname === 'foruda.gitee.com' && p.startsWith('/attach_file/')), 'redirect_host');
   }
   throw new Failure('redirect_limit');
@@ -148,7 +154,9 @@ export async function sync(env) {
   validate(feed);
   if (code < 1412) return 'waiting_for_39_8';
   const old = await env.STATE.get(stateKey,'json');
-  if (old?.sha256 === sha256 && (old.status==='verified' || old.next > Date.now())) return old.status;
+  // Retry a rejected intermediate URL once after updating the redirect policy.
+  const retryRedirect = old?.status === 'redirect_host' && !old.attachmentPath;
+  if (old?.sha256 === sha256 && (old.status==='verified' || (!retryRedirect && old.next > Date.now()))) return old.status;
   let status;
   try {
     await run(env,feed);
@@ -159,7 +167,7 @@ export async function sync(env) {
   }
   const failures = status === 'verified' ? 0 : (old?.sha256===sha256 ? old.failures || 0 : 0)+1;
   const next = Date.now()+Math.min(360,5*2**Math.min(failures-1,7))*60000;
-  await env.STATE.put(stateKey,JSON.stringify({sha256,version,status,failures,next}));
+  await env.STATE.put(stateKey,JSON.stringify({sha256,version,status,failures,next,attachmentPath:true}));
   console.log(JSON.stringify({version,status}));
   return status;
 }

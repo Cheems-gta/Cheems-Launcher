@@ -55,6 +55,21 @@ class SyncTests(unittest.TestCase):
              patch.object(sync,'public_file',lambda *a,**kw:BytesIO(json.dumps(self.manifest()).encode())):
             sync.sync(self.feed,self.apk,self.output)
 
+    def test_numbered_attachment(self):
+        from unittest.mock import MagicMock
+        name='Cheems-Launcher-cheems.39.23.apk.001'
+        path='/releases/download/cheems.39.23/'+name
+        redirect=MagicMock(code=302)
+        file=MagicMock(code=200)
+        target=sync.ROOT+'/attach_files/4381719/download/'+name
+        redirect.headers={'Location':target}
+        with patch.object(sync,'request',side_effect=[redirect,file]):
+            self.assertIs(sync.public_file(path),file)
+        for bad in (target+'bad',target.replace('4381719','abc'),target.replace('cheems-updates','other')):
+            redirect.headers={'Location':bad}
+            with patch.object(sync,'request',return_value=redirect),self.assertRaises(sync.SyncError):
+                sync.public_file(path)
+
     def test_publish_after_complete_readback(self):
         self.run_sync()
         self.assertEqual(self.events,['bootstrap']+['verify']*4+['publish'])
