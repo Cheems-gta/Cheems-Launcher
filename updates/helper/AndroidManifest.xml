@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="win.cheems.updater" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <queries><package android:name="win.cheems.launcher.autonomous.stable"/></queries>
+  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Cheems 更新助手"
+      android:icon="@drawable/cheems_mark" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name=".UpdateActivity" android:exported="true" android:launchMode="singleTask">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <provider android:name=".ApkProvider" android:authorities="win.cheems.updater.verified" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

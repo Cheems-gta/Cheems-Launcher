@@ -1,0 +1,28 @@
+name: Build Gitee-only update helper
+on:
+  push:
+    branches: [cheems-gitee-updater-1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          if [ ! -e "$ANDROID_HOME/build-tools/36.0.0/d8" ] || [ ! -e "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
+             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          bash updates/helper/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gitee-helper
+          path: |
+            updates/helper/out/helper.apk
+            updates/helper/out/SHA256SUMS
