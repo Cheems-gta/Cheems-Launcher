@@ -45,6 +45,7 @@ function fixture(fail) {
       assert.equal(url.hostname,'gitee.com');
       assert(path.startsWith('/api/v5/repos/'+repo+'/'));
       if(path.endsWith('attach_files')) {
+        assert.notEqual(fail,'resume');
         const body=await new Response(opts.body).text();
         assert(body.includes(bytes.toString()) && body.includes(secret));
         return Response.json({id:1});
@@ -57,7 +58,7 @@ function fixture(fail) {
     if(path.endsWith(repo))return Response.json({private:fail==='private',full_name:repo,default_branch:null});
     if(path.endsWith('contents/android.json'))return Response.json({content:btoa(JSON.stringify(manifest)),sha:'abc'});
     if(path.includes('/tags/'))return new Response(null,{status:404});
-    if(path.endsWith('attach_files'))return Response.json([]);
+    if(path.endsWith('attach_files'))return Response.json(fail==='resume'?[{name:'Cheems-Launcher-cheems.39.8.apk.001'}]:[]);
     if(path.endsWith('.001')){
       const name = path.split('/').at(-1);
       if(path.includes('/releases/download/') && fail!=='redirect'){
@@ -100,4 +101,10 @@ test('only retry the legacy redirect failure once, then respect backoff',async()
   const requests=read().count;
   assert.equal(await sync(env),'redirect_host');
   assert.equal(read().count,requests);
+});
+
+test('reuse uploaded parts and still verify their public bytes',async()=>{
+  const {env,read}=fixture('resume');
+  assert.equal(await sync(env),'verified');
+  assert.equal(read().manifest.giteePartSize,83886080);
 });

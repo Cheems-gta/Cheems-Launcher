@@ -80,14 +80,20 @@ async function upload(env, endpoint, file, name, first, last) {
   const post = encoder.encode('\r\n--'+boundary+'--\r\n');
   const pipe = new FixedLengthStream(pre.length+last-first+1+post.length);
   const stream = async () => {
-    const writer = pipe.writable.getWriter();
+    // Keep the 80 MiB file transfer in the runtime's native stream pump.
+    // Only the small multipart headers and trailer cross the JS boundary.
+    const write = async bytes => {
+      const writer = pipe.writable.getWriter();
+      try { await writer.write(bytes); }
+      finally { writer.releaseLock(); }
+    };
     try {
-      await writer.write(pre);
-      for await (const chunk of response.body) await writer.write(chunk);
-      await writer.write(post);
-      await writer.close();
+      await write(pre);
+      await response.body.pipeTo(pipe.writable,{preventClose:true});
+      await write(post);
+      await pipe.writable.close();
     } catch (error) {
-      await writer.abort().catch(()=>{});
+      await pipe.writable.abort().catch(()=>{});
       throw error;
     }
   };
@@ -120,12 +126,18 @@ async function run(env, feed) {
     check(Number.isSafeInteger(release.id),'invalid_release_id');
     const endpoint = '/releases/'+release.id+'/attach_files';
     const existing = new Set((await apiJson(endpoint+'?per_page=100')).map(item=>item.name));
-    const hash = new crypto.DigestStream('SHA-256');
+    // Finish missing uploads first. A retry can resume directly from the
+    // release listing without reading each earlier volume a second time.
+    const parts = [];
     for (let i=0; i*partSize<feed.size; i++) {
       const start = i*partSize;
       const end = Math.min(feed.size,start+partSize)-1;
       const name = 'Cheems-Launcher-'+feed.version+'.apk.'+String(i+1).padStart(3,'0');
+      parts.push({name,start,end});
       if (!existing.has(name)) await upload(env,endpoint,feed,name,start,end);
+    }
+    const hash = new crypto.DigestStream('SHA-256');
+    for (const {name,start,end} of parts) {
       const volume = await readPublic('/releases/download/'+feed.version+'/'+name);
       check(Number(volume.headers.get('content-length'))===end-start+1,'volume_size');
       await volume.body.pipeTo(hash,{preventClose:true});
