@@ -44,3 +44,17 @@ patch('independent-test.sh','if [[ "$MODE" == pickforge12 || "$MODE" == picklite
 patch('local-singleplayer.py','        print("Runtime loader log verified",ui["selection"],flush=True)',
       '''        assert "forge mod loader version 11.15.1.2318 for minecraft 1.8.9 loading" in proof
         print("Runtime loader log verified",ui["selection"],flush=True)''')
+
+# Re-use the fixture against a second fresh emulator with its own base game.
+import shutil
+second=Path("device170")
+shutil.copytree("device/host",second/"host")
+for filename in ("local-singleplayer.py","independent-test.py","independent-test.sh"):
+    target=second/"host"/filename
+    body=target.read_text().replace("11.15.1.2318-1.8.9","10.13.4.1614-1.7.10")
+    body=body.replace("11.15.1.2318 for minecraft 1.8.9","7.99.40.1614 for minecraft 1.7.10")
+    body=body.replace('if mode == "pickforge12": version="1.8.9"',
+                      'if mode == "pickforge12": version="1.7.10"')
+    body=body.replace('if [[ "$MODE" == pickforge12 ]]; then version=1.8.9;',
+                      'if [[ "$MODE" == pickforge12 ]]; then version=1.7.10;')
+    target.write_text(body)

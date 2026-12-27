@@ -102,6 +102,8 @@ jobs:
           }
           GRADLE
           bash host/build.sh "$RUNNER_TEMP/app"
+          javac -d "$RUNNER_TEMP" audit/FmlIntegerCheck.java
+          java -cp "$RUNNER_TEMP:$RUNNER_TEMP/legacy/lwjglx.jar" FmlIntegerCheck
       - name: Inspect manifest, compiled UI, DEX, packaged ABIs and nested archives
         run: |
           set -euo pipefail
@@ -155,4 +157,34 @@ jobs:
         with:
           name: forge-189-test
           path: device/evidence/**/*.png
+          retention-days: 7
+      - name: Stage 1.7.10 in a separate temporary game directory
+        if: always() && !cancelled() && contains(github.event.head_commit.message, '[emulator]') && hashFiles('device170/host/independent-test.sh') != ''
+        id: stage170
+        run: |
+          cp output/*.apk device170/
+          cd cheems_ui
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/test170/data" 1.7.10; then exit 0; fi
+          done
+          exit 1
+      - name: Check 1.7.10 Forge separately
+        if: always() && !cancelled() && steps.stage170.outcome == 'success'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MODE: pickforge12
+          IC2_TEST: "false"
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          avd-name: forge170
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device170 && RUNNER_TEMP="$RUNNER_TEMP/test170" bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stage170.outcome == 'success'
+        with:
+          name: forge-170-test
+          path: device170/evidence/**/*.png
           retention-days: 7
