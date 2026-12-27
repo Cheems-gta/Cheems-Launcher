@@ -10,6 +10,7 @@ void main() {
   test('Oculus 1.18.2 selects its exact Forge renderer and can be deselected',() async {
     final c=await ComponentCatalog.read();
     final p=c.plan('1.18.2','forge');
+    expect(c.plan('1.16.5','forge').engineFiles.map((f)=>f['id']), ['SPCLqJn1','YDAuLUY8']);
     expect(p.engineName,'Oculus');
     expect(p.jars,isEmpty);
     p.selectShader(true,null);

@@ -99,7 +99,7 @@ void main() {
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
-    expect(recipes.length,85);
+    expect(recipes.length,86);
     for(final entry in recipes.entries){
       final parts=(entry.key as String).split('-');
       expect(loadersFor(parts.first),contains(parts.last));

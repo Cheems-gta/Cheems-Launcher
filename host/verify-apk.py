@@ -51,8 +51,8 @@ with ZipFile(argv[1]) as apk:
     assert set(json.loads(apk.read(prefix+'loader-builds.json'))) == {'fabric','quilt'}
     components = json.loads(apk.read(prefix+'components.json'))
     shaders = json.loads(apk.read(prefix+'shaders.json'))
-    assert len(components) == 136 and len(shaders) == 85
-    assert set(shaders) - set(components) == {"1.18.2-forge"}
+    assert len(components) == 136 and len(shaders) == 86
+    assert set(shaders) - set(components) == {"1.18.2-forge","1.16.5-forge"}
     assert [item["id"] for item in shaders["1.18.2-forge"]] == ["UynWw2df", "9DCa1IzX"]
     assert "Legacy Fabric API" in components["1.12.2-legacyfabric"]
     assert {"1.16.5-fabric","1.18.2-quilt","26.1.2-fabric"} <= set(shaders)
