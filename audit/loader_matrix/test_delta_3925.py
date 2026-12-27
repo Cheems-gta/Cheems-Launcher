@@ -110,3 +110,14 @@ class Delta(unittest.TestCase):
         self.assertIn('org.dimdev:mixin:0.7.11-SNAPSHOT',info['1.13/Rift']['libraries'])
         self.assertIn('TweakClass: org.spongepowered.asm.launch.MixinTweaker',info['1.7.10/Angelica']['plugins'])
         self.assertEqual({r['key'] for r in rows() if r['key'] in info and r['evidence'] and not r['after']},set(info))
+
+    def test_hmcl_lite_archive_candidates_have_no_new_route(self):
+        seen = read('lite-39.25')
+        targets = [r for r in rows() if r['loader']=='LiteLoader' and r['evidence'] and not r['before']]
+        self.assertEqual(len(targets), 5)
+        self.assertEqual(set(seen),{r['mc'] for r in targets})
+        for r in targets:
+            probe = seen[r['mc']]
+            self.assertEqual(probe['version'].replace('_','-'),r['evidence'][0]['release'])
+            self.assertEqual(probe.get('error'),'HTTP 500')
+            self.assertFalse(r['after'])
