@@ -58,6 +58,9 @@ final class ShaderPacks {
             if (provider(instance,"oculus") && !provider(instance,"embeddium"))
                 throw new IOException("NeOculus 需要 Embeddium，请先启用前置组件");
         }
+        if (instance.getName().equals("1.18.2-forge") && provider(instance,"rubidium") &&
+                (provider(instance,"embeddium") || provider(instance,"sodium")))
+            throw new IOException("Rubidium 不能和 Embeddium 或 Sodium 同时启用");
         if (hasBundledConflict(instance)) throw new IOException(BUNDLED_CONFLICT);
         if (provider(instance,"optifine") && (provider(instance,"oculus") ||
                 provider(instance,"embeddium") || provider(instance,"rubidium")))

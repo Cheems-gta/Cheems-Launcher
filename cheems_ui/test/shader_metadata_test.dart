@@ -7,6 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('Oculus 1.18.2 selects its exact Forge renderer and can be deselected',() async {
+    final c=await ComponentCatalog.read();
+    final p=c.plan('1.18.2','forge');
+    expect(p.engineName,'Oculus');
+    expect(p.jars,isEmpty);
+    p.selectShader(true,null);
+    expect(p.jars.map((e)=>e['id']),['UynWw2df','9DCa1IzX']);
+    final meta=jsonDecode(await rootBundle.loadString('assets/forge/shader-metadata.json')) as Map;
+    expect(acceptsShaderRecipe('1.18.2','forge',[p.engineFiles.first],meta),isFalse);
+    expect(acceptsShaderRecipe('1.18.1','forge',p.engineFiles,meta),isFalse);
+    expect(acceptsShaderRecipe('1.18.2','fabric',p.engineFiles,meta),isFalse);
+    p.selectShader(false,null);
+    expect(p.jars,isEmpty);
+  });
+
   test('NeoForge uses one engine and its matching renderer',()async {
     final catalog=await ComponentCatalog.read();
     final p=catalog.plan('1.21.1','neoforge');

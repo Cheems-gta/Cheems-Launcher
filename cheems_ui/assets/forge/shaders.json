@@ -2927,5 +2927,35 @@
     }
    }
   }
+ ],
+ "1.18.2-forge": [
+  {
+   "id": "UynWw2df",
+   "project_id": "GchcoXML",
+   "version": "1.18.2-1.6.4",
+   "file": {
+    "filename": "oculus-mc1.18.2-1.6.4.jar",
+    "size": 3503276,
+    "url": "https://cdn.modrinth.com/data/GchcoXML/versions/UynWw2df/oculus-mc1.18.2-1.6.4.jar",
+    "hashes": {
+     "sha1": "9bafc5d3069d533c49a19b6f5bdb53637a1d47c2",
+     "sha512": "c7ef7ec2f5976a2781ea39019e2a037a1be1f478c64855401303352ca6cd41eb372ce1ee738a769ec3d2cc1d92e8e50e2065112cc20e02cd2164486b6cef1e9d"
+    }
+   }
+  },
+  {
+   "id": "9DCa1IzX",
+   "project_id": "4ZqxOvjD",
+   "version": "0.5.6",
+   "file": {
+    "filename": "rubidium-0.5.6.jar",
+    "size": 1342466,
+    "url": "https://cdn.modrinth.com/data/4ZqxOvjD/versions/9DCa1IzX/rubidium-0.5.6.jar",
+    "hashes": {
+     "sha512": "319544d55243db3955d19a2978c8378f4bc72496208aff31e6c622f63bd100e84caf06f94f6838b27af7768fd2712c721017d9ee76190d2e0349f43a6cb6a22f",
+     "sha1": "1ce63fa6642a71b2e1b175bbdc0f61ac12669a67"
+    }
+   }
+  }
  ]
 }
