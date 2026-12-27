@@ -1,0 +1,36 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:cheems_launcher/catalog.dart';
+import 'package:cheems_launcher/install_components.dart';
+import 'package:cheems_launcher/standalone_shader.dart';
+import 'package:cheems_launcher/mod_loaders.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('Account for every candidate through the current component catalog', () async {
+    final rows=jsonDecode(File('../audit/loader_matrix/baseline.json').readAsStringSync()) as List;
+    final catalog=await ComponentCatalog.read();
+    final results=<String,dynamic>{};
+    final output=File('live-results.json');
+    for(final row in rows){
+      final String g=row['mc'],label=row['loader'];
+      final id=modLoaders.keys.where((k)=>modLoaders[k]==label).firstOrNull;
+      final plans=loadersFor(g).keys.map((k)=>catalog.plan(g,k));
+      final routes=<String>[
+        if(id!=null && loadersFor(g).containsKey(id)) ...loaderVersions(g,id),
+        if(label=='OptiFine' && shaderInstallers.containsKey(g)) 'standalone',
+        if(row['kind']=='光影') for (final p in plans)
+          if ((p.engineFiles.isNotEmpty && p.engineName==label) || (label=='OptiFine' && p.supportsOptiFine) || (label=='NeOculus' && p.neoFiles.isNotEmpty)) p.loader,
+      ];
+      final result=<String,dynamic>{'routes':routes};
+      results['$g/$label']=result;
+    }
+    expect(results.length,560);
+    final expected=jsonDecode(File('../audit/loader_matrix/inventory-39.23.json').readAsStringSync()) as Map;
+    for(final e in expected.entries){
+      expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
+    }
+    output.writeAsStringSync(jsonEncode(results));
+  });
+}

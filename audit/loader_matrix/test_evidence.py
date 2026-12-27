@@ -1,4 +1,4 @@
-"""Release 39.22 evidence contract. Does not access the network."""
+"""Release 39.23 evidence contract. Does not access the network."""
 import json
 from pathlib import Path
 import unittest
@@ -12,7 +12,7 @@ class SnapshotTests(unittest.TestCase):
     def test_inventory_and_sources_match_original_pairs(self):
         baseline = json.loads((ROOT / 'baseline.json').read_text())
         evidence = json.loads((ROOT / 'evidence.json').read_text())
-        inventory = json.loads((ROOT / 'inventory-39.22.json').read_text())
+        inventory = json.loads((ROOT / 'inventory-39.23.json').read_text())
         self.assertEqual(len(baseline), 560)
         self.assertEqual(len({r['mc'] for r in baseline}), 105)
         self.assertEqual(len({r['loader'] for r in baseline}), 17)
@@ -20,6 +20,10 @@ class SnapshotTests(unittest.TestCase):
         keys = {r['mc'] + '/' + r['loader'] for r in baseline}
         self.assertEqual(len(keys), len(baseline))
         self.assertEqual(keys, set(inventory))
+        self.assertEqual(sum(bool(r['routes']) for r in inventory.values()), 280)
+        self.assertEqual(sum(bool(r.get('verified')) for r in inventory.values()), 42)
+        self.assertEqual(inventory['1.21.1/NeOculus']['routes'], ['neoforge'])
+        self.assertEqual(sum(bool(r['evidence']) for r in evidence), 382)
         for original, row in zip(baseline, evidence):
             self.assertEqual(original, {k: row[k] for k in original})
             entry = inventory[row['mc'] + '/' + row['loader']]
@@ -33,6 +37,16 @@ class SnapshotTests(unittest.TestCase):
             for record in row['evidence']:
                 self.assertTrue(record['release'])
                 self.assertTrue(record['source'].startswith('https://'))
+
+    def test_full_install_proof_is_bound_to_selected_release(self):
+        ledger = json.loads((ROOT / 'install-39.23.json').read_text())
+        inventory = json.loads((ROOT / 'inventory-39.23.json').read_text())
+        self.assertEqual(list(ledger), ['1.12.2/Forge'])
+        for key, record in ledger.items():
+            self.assertIn(record['release'], inventory[key]['routes'])
+            self.assertEqual(record['build'], '645b7e20d1aa75dcc2605929458ee54aa0c94305')
+            self.assertEqual(len(record['artifact_sha256']), 64)
+            self.assertTrue(record['proof'].endswith('/51975671801'))
 
     def test_historical_shader_source_requires_author_and_exact_game(self):
         header = ('data-index="1" data-author-id="7736116" data-id="25214091" '

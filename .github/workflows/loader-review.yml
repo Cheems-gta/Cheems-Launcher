@@ -1,0 +1,33 @@
+name: Check Cheems loader routes without publishing
+on:
+  push:
+    branches: [cheems-loaders-39-25]
+    paths: ['cheems_ui/**','host/**','runtime/**','audit/routes_test.dart','.github/workflows/loader-review.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: |
+          sha256sum -c audit/loader_matrix/stable-update.sha256
+          python3 -B -m unittest discover -s audit/loader_matrix
+          python3 host/test/loader_profiles.py
+          cp audit/routes_test.dart cheems_ui/test/
+          cd cheems_ui
+          flutter test test/routes_test.dart -r expanded
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routes
+          path: cheems_ui/live-results.json
+          if-no-files-found: ignore

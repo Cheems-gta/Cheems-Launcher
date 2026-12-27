@@ -1,0 +1,10 @@
+{
+  "1.12.2/Forge": {
+    "build": "645b7e20d1aa75dcc2605929458ee54aa0c94305",
+    "release": "14.23.5.2860",
+    "platform": "Android 37 x86_64 模拟器",
+    "proof": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/51975671801",
+    "record": "应用内选择并安装，离线创建本地档案，启动日志核对 Forge 版本，进入语言菜单。未加入第三方 Mod。",
+    "artifact_sha256": "64d23d4e40c75850d9bf42f9c81f21a3a9cfaca231c936eef9b06c1ecce37614"
+  }
+}
