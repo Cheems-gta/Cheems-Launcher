@@ -1,0 +1,42 @@
+name: Verify Cheems 39.25 public Gitee mirror
+on:
+  push:
+    branches: [cheems-39-25-gitee]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 24
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check published build digest and Gitee attachment inventory
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --retry 2 -fsSL 'https://github.com/Cheems-gta/Cheems-Launcher/releases/download/cheems-autonomy-39.25/Cheems-Launcher-cheems.39.25.apk' -o original.apk
+          echo 'ab71a4af47e0a15dc0657281e29f74ce9bd938669fdcd2be643ff548a33e6cfc  original.apk' |sha256sum -c -
+          PYTHONPATH=updates/service python -u - <<'PY'
+          from gitee_sync import api,SyncError
+          import time
+          for retry in range(14):
+              try:
+                  release = api('/releases/tags/cheems.39.25')
+                  files = api(f"/releases/{int(release['id'])}/attach_files?per_page=100")
+                  print('Published parts:',len(files))
+                  if len(files) >= 5:
+                      break
+              except SyncError as error:
+                  print(error)
+              time.sleep(60)
+          else:
+              raise SystemExit("Gitee upload pending")
+          PY
+      - name: Compare each public byte with the signed original and re-check attachment IDs
+        run: python updates/service/gitee_receipt.py updates/android.json original.apk readback25.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-39.25-mirror
+          path: readback25.json
+          if-no-files-found: error
