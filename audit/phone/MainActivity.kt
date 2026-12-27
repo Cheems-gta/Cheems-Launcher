@@ -14,7 +14,7 @@ class MainActivity: FlutterActivity() {
     val apk=File(cacheDir,"update.apk")
     MethodChannel(engine.dartExecutor.binaryMessenger,"win.cheems/game").setMethodCallHandler { call, reply ->
       when(call.method){
-        "updateVersion" -> reply.success(1427)
+        "updateVersion" -> reply.success(1428)
         "updateFile" -> reply.success(apk.absolutePath)
         "unmeteredUpdate" -> reply.success(true)
         "gameRunning" -> reply.success(false)
@@ -23,7 +23,7 @@ class MainActivity: FlutterActivity() {
             val data=packageManager.getPackageArchiveInfo(apk.absolutePath,PackageManager.GET_SIGNATURES)
             val sig=MessageDigest.getInstance("SHA-256").digest(data!!.signatures!![0].toByteArray()).joinToString(""){"%02x".format(it)}
             check(sig=="ec5187d5ac13b70b96bcf6d9e0d25bbe07ef412179931681e3b442d78862d5ab")
-            check(data.packageName=="win.cheems.launcher.autonomous.stable" && data.versionCode==call.argument<Int>("code"))
+            check(data.versionCode==1429 && data.packageName=="win.cheems.launcher.autonomous.stable" && data.versionCode==call.argument<Int>("code"))
             runOnUiThread {
               android.util.Log.i("CheemsAuto","verified ${data.versionCode} ${apk.length()}")
               reply.success("verified")
