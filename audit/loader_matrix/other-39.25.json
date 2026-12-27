@@ -1,0 +1,198 @@
+{
+  "1.3.1/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.3.1/intermediary-1.3.1.jar",
+    "stage": "matched",
+    "sha1": "9b2bc36f549f4c0f658bce9069cb9f2825178153",
+    "bytes": 83476,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.3.1/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.3.1/calamus-intermediary-1.3.1.jar",
+    "stage": "matched",
+    "sha1": "5348d106f2e95d2f3744e106202d0901de2a395d",
+    "bytes": 99477,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.3.2/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.3.2/intermediary-1.3.2.jar",
+    "stage": "matched",
+    "sha1": "93f45c4f6aef13ff811091d97b36f01eb46a1981",
+    "bytes": 83513,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.3.2/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.3.2/calamus-intermediary-1.3.2.jar",
+    "stage": "matched",
+    "sha1": "f8d9712a6b67e78439cbef983a62527f0cad583a",
+    "bytes": 99568,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.2/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.4.2/intermediary-1.4.2.jar",
+    "stage": "matched",
+    "sha1": "a5c8fe7e95e31e58b5388c83b35c1811540e0278",
+    "bytes": 90952,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.2/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.4.2/calamus-intermediary-1.4.2.jar",
+    "stage": "matched",
+    "sha1": "954429bda36ef027076387b7348bc9a458c22a0a",
+    "bytes": 107621,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.4/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.4.4/intermediary-1.4.4.jar",
+    "stage": "matched",
+    "sha1": "553cd2ae774c5d240a20f471f43a27f418ce2203",
+    "bytes": 92719,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.4/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.4.4/calamus-intermediary-1.4.4.jar",
+    "stage": "matched",
+    "sha1": "c2c4d6bc2f5f610db0202754a38c06d3b1d07f63",
+    "bytes": 110164,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.5/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.4.5/intermediary-1.4.5.jar",
+    "stage": "matched",
+    "sha1": "1a6a09c6b12a19413556aa0bcdff35adfa21f332",
+    "bytes": 92715,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.5/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.4.5/calamus-intermediary-1.4.5.jar",
+    "stage": "matched",
+    "sha1": "1efa71f46ffeda8ccee74c1a95eee7154a9cb0cb",
+    "bytes": 110149,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.6/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.4.6/intermediary-1.4.6.jar",
+    "stage": "matched",
+    "sha1": "b86e8fd4842dcb2ed9e293c1aced386e414d9e60",
+    "bytes": 93338,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.6/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.4.6/calamus-intermediary-1.4.6.jar",
+    "stage": "matched",
+    "sha1": "2f91c3f9b4662f25122806416ca7c6522ccaeba7",
+    "bytes": 111076,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.7/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.4.7/intermediary-1.4.7.jar",
+    "stage": "matched",
+    "sha1": "56ab367cebe67696b4016f0ad313e5576b9bc966",
+    "bytes": 93335,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.4.7/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.4.7/calamus-intermediary-1.4.7.jar",
+    "stage": "matched",
+    "sha1": "174a8527046d4b1783fb5f4d2d3351421ff57b99",
+    "bytes": 111076,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.5/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.5/calamus-intermediary-1.5.jar",
+    "stage": "matched",
+    "sha1": "6dde93a86f46a4a7492f599d0ce1583324288472",
+    "bytes": 124288,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.5.1/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.5.1/intermediary-1.5.1.jar",
+    "stage": "matched",
+    "sha1": "eeed4a5b9e71a32c8c20e10fbdb1c51ab25071d8",
+    "bytes": 103378,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.5.1/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.5.1/calamus-intermediary-1.5.1.jar",
+    "stage": "matched",
+    "sha1": "2825b6e18ac651d298cf0712fc85f97a435aa4a3",
+    "bytes": 124522,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.5.2/Legacy Fabric": {
+    "url": "https://repo.legacyfabric.net/legacyfabric/net/legacyfabric/intermediary/1.5.2/intermediary-1.5.2.jar",
+    "stage": "matched",
+    "sha1": "c3dfd262688259aabacd0821e31ec73b5515d703",
+    "bytes": 103678,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "1.5.2/Ornithe": {
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary/1.5.2/calamus-intermediary-1.5.2.jar",
+    "stage": "matched",
+    "sha1": "121a66fa608cd8301d11f639e2b39024a1f47988",
+    "bytes": 125032,
+    "header": "v1\tofficial\tintermediary"
+  },
+  "26.1/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.0.19-beta/neoforge-26.1.0.19-beta-installer.jar",
+    "stage": "matched",
+    "sha1": "7d9f928b8d34fcbb1ea7bad30f6c4849bab4aef7",
+    "bytes": 11195940,
+    "target": "26.1",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.1.1/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.1.15-beta/neoforge-26.1.1.15-beta-installer.jar",
+    "stage": "matched",
+    "sha1": "2c1372a6ec59f93937796ac54ac97000d91e272c",
+    "bytes": 11225753,
+    "target": "26.1.1",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.1.2/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.2.130/neoforge-26.1.2.130-installer.jar",
+    "stage": "matched",
+    "sha1": "ed78b45171441ef57036b4dea5b218fcc9dfa8fb",
+    "bytes": 11404872,
+    "target": "26.1.2",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.2/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.2.0.95/neoforge-26.2.0.95-installer.jar",
+    "stage": "matched",
+    "sha1": "70f09ae3a331bea6f247a20f08219eda00c15e4b",
+    "bytes": 3608587,
+    "target": "26.2",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.3/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.3.0.119/neoforge-26.3.0.119-installer.jar",
+    "stage": "matched",
+    "sha1": "088eb0a44f7644ad86fd65a35f30e1c9ad27723d",
+    "bytes": 3693624,
+    "target": "26.3",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.4/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.0.34-beta/neoforge-26.4.0.34-beta-installer.jar",
+    "stage": "matched",
+    "sha1": "b429e2d7a4790ecb6cf586f3a1dd31cd11f8bcb6",
+    "bytes": 3759390,
+    "target": "26.4",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  },
+  "26.4.1/NeoForge": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.7-beta/neoforge-26.4.1.7-beta-installer.jar",
+    "stage": "matched",
+    "sha1": "228594e2f58f530571743ae8e07c8d8fbd3c2cd8",
+    "bytes": 3761948,
+    "target": "26.4.1",
+    "main": "net.neoforged.fml.startup.Client",
+    "processors": 2
+  }
+}

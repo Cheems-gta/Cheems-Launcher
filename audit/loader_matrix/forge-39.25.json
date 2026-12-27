@@ -1,0 +1,462 @@
+{
+  "1.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.1-1.3.4.29/forge-1.1-1.3.4.29-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.2.3": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.3-1.4.1.64/forge-1.2.3-1.4.1.64-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.2.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.4-2.0.0.68/forge-1.2.4-2.0.0.68-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.2.5": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.5-3.4.9.171/forge-1.2.5-3.4.9.171-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.3.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.3.2-4.3.5.318/forge-1.3.2-4.3.5.318-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.4.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.2-6.0.1.355/forge-1.4.2-6.0.1.355-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.4.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.4-6.3.0.378/forge-1.4.4-6.3.0.378-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.4.5": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.5-6.4.2.448/forge-1.4.5-6.4.2.448-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.4.6": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.6-6.5.0.489/forge-1.4.6-6.5.0.489-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.4.7": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.5": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.5-7.7.0.598/forge-1.5-7.7.0.598-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.5.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.5.1-7.7.2.682/forge-1.5.1-7.7.2.682-installer.jar",
+    "stage": "sha1",
+    "error": "HTTP 404"
+  },
+  "1.5.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.5.2-7.8.1.738/forge-1.5.2-7.8.1.738-installer.jar",
+    "stage": "matched",
+    "sha1": "69cf98dbaa771545678fdb60b8a6a22019146dfb",
+    "bytes": 2648103,
+    "target": "1.5.2",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 20,
+    "processors": 0
+  },
+  "1.6.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.6.1-8.9.0.775/forge-1.6.1-8.9.0.775-installer.jar",
+    "stage": "matched",
+    "sha1": "3aa3f3155847fcf989bf2e3fb494e7d9cdeb592b",
+    "bytes": 2539758,
+    "target": "1.6.1",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 24,
+    "processors": 0
+  },
+  "1.6.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.6.2-9.10.1.871/forge-1.6.2-9.10.1.871-installer.jar",
+    "stage": "matched",
+    "sha1": "dc61161257a4fd9c22245952a14f9dd2b92d566d",
+    "bytes": 2580595,
+    "target": "1.6.2",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 29,
+    "processors": 0
+  },
+  "1.6.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.6.4-9.11.1.1345/forge-1.6.4-9.11.1.1345-installer.jar",
+    "stage": "matched",
+    "sha1": "7a57c0febe74260bfdee1a5d4968982d8863a02c",
+    "bytes": 2633419,
+    "target": "1.6.4",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 27,
+    "processors": 0
+  },
+  "1.7.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.2-10.12.2.1161-mc172/forge-1.7.2-10.12.2.1161-mc172-installer.jar",
+    "stage": "matched",
+    "sha1": "7b4103625b7a62253620031410e8f09cfcfd9195",
+    "bytes": 3321095,
+    "target": "1.7.2",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 32,
+    "processors": 0
+  },
+  "1.7.10": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-installer.jar",
+    "stage": "matched",
+    "sha1": "fccafccf8ad4ce6d9f008e786b48ff53172bf9de",
+    "bytes": 3699647,
+    "target": "1.7.10",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 18,
+    "processors": 0
+  },
+  "1.8": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8-11.14.4.1577/forge-1.8-11.14.4.1577-installer.jar",
+    "stage": "matched",
+    "sha1": "d5b74ee1a9a51558f313c97d9078b6f2338dcc3e",
+    "bytes": 4065945,
+    "target": "1.8",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 17,
+    "processors": 0
+  },
+  "1.8.8": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.8-11.15.0.1655/forge-1.8.8-11.15.0.1655-installer.jar",
+    "stage": "matched",
+    "sha1": "90f75e480136154f4c1f6d16e720284615d3ef5f",
+    "bytes": 4131596,
+    "target": "1.8.8",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 20,
+    "processors": 0
+  },
+  "1.8.9": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.9-11.15.1.2318-1.8.9/forge-1.8.9-11.15.1.2318-1.8.9-installer.jar",
+    "stage": "matched",
+    "sha1": "ec0293ff0776b8831f2ed90511bab76e635dda0c",
+    "bytes": 4485999,
+    "target": "1.8.9",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.9": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.9-12.16.1.1938-1.9.0/forge-1.9-12.16.1.1938-1.9.0-installer.jar",
+    "stage": "matched",
+    "sha1": "d553d460ac3e8c326aaaaab0216a927fc155e623",
+    "bytes": 4620381,
+    "target": "1.9",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.9.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.9.4-12.17.0.2317-1.9.4/forge-1.9.4-12.17.0.2317-1.9.4-installer.jar",
+    "stage": "matched",
+    "sha1": "232ac831345de678d5b5ef41b78f3a969210eeea",
+    "bytes": 4685630,
+    "target": "1.9.4",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.10": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.10-12.18.0.2000-1.10.0/forge-1.10-12.18.0.2000-1.10.0-installer.jar",
+    "stage": "matched",
+    "sha1": "04b970ef2c82f21d51e11c20f70012024c73cadb",
+    "bytes": 4730995,
+    "target": "1.10",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.10.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.10.2-12.18.3.2511/forge-1.10.2-12.18.3.2511-installer.jar",
+    "stage": "matched",
+    "sha1": "641236a90140cbd6cd1425b2115ee6ee026789ce",
+    "bytes": 4939151,
+    "target": "1.10.2",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.11": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.11-13.19.1.2199/forge-1.11-13.19.1.2199-installer.jar",
+    "stage": "matched",
+    "sha1": "da646848dd983d047104658615d9692f2140f467",
+    "bytes": 4909963,
+    "target": "1.11",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.11.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.11.2-13.20.1.2588/forge-1.11.2-13.20.1.2588-installer.jar",
+    "stage": "matched",
+    "sha1": "623a72990b4e9a730ce67dbcd23566a685a2912d",
+    "bytes": 5082505,
+    "target": "1.11.2",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.12": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.12-14.21.1.2443/forge-1.12-14.21.1.2443-installer.jar",
+    "stage": "matched",
+    "sha1": "69b96cb5585cb0585622d2bbd31ba38836f8e51a",
+    "bytes": 5207176,
+    "target": "1.12",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.12.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.1-14.22.1.2485/forge-1.12.1-14.22.1.2485-installer.jar",
+    "stage": "matched",
+    "sha1": "d2440e6007512ed148c4887fa0a43ac37b6e5d70",
+    "bytes": 5208716,
+    "target": "1.12.1",
+    "main": "net.minecraft.launchwrapper.Launch",
+    "libraries": 19,
+    "processors": 0
+  },
+  "1.13.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.13.2-25.0.223/forge-1.13.2-25.0.223-installer.jar",
+    "stage": "matched",
+    "sha1": "7ac4c121dbada61674fda81aebbbcc2cfd3f28cd",
+    "bytes": 6152532,
+    "target": "1.13.2",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 23,
+    "processors": 5
+  },
+  "1.14.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.14.2-26.0.63/forge-1.14.2-26.0.63-installer.jar",
+    "stage": "matched",
+    "sha1": "cbf4fc5af4f0e19fc86186e62494af2f881f5081",
+    "bytes": 7594825,
+    "target": "1.14.2",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 21,
+    "processors": 5
+  },
+  "1.14.3": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.14.3-27.0.60/forge-1.14.3-27.0.60-installer.jar",
+    "stage": "matched",
+    "sha1": "8ff2e9088f754c4566d7aee16cdcf69685eb8f4e",
+    "bytes": 7344480,
+    "target": "1.14.3",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 21,
+    "processors": 5
+  },
+  "1.14.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-installer.jar",
+    "stage": "matched",
+    "sha1": "9b35820be01892d2da68de981db1d1972e1215fc",
+    "bytes": 6490511,
+    "target": "1.14.4",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 22,
+    "processors": 4
+  },
+  "1.15": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.15-29.0.4/forge-1.15-29.0.4-installer.jar",
+    "stage": "matched",
+    "sha1": "50850bb351f3d89738614dde8432aa11ac2ae112",
+    "bytes": 8071672,
+    "target": "1.15",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 20,
+    "processors": 4
+  },
+  "1.15.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.15.1-30.0.51/forge-1.15.1-30.0.51-installer.jar",
+    "stage": "matched",
+    "sha1": "f1d3b1b00af78868af5bfd73b9a8bb72ad9b703d",
+    "bytes": 8153007,
+    "target": "1.15.1",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 20,
+    "processors": 4
+  },
+  "1.15.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.15.2-31.2.62/forge-1.15.2-31.2.62-installer.jar",
+    "stage": "matched",
+    "sha1": "b360e3febe85acb1c2bd0ed05124051f9d9cca75",
+    "bytes": 6623226,
+    "target": "1.15.2",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 24,
+    "processors": 4
+  },
+  "1.16.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.1-32.0.108/forge-1.16.1-32.0.108-installer.jar",
+    "stage": "matched",
+    "sha1": "b7f404cc797771e0e84e928ce3f98fc311cfc4c3",
+    "bytes": 6792902,
+    "target": "1.16.1",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 23,
+    "processors": 4
+  },
+  "1.16.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.2-33.0.61/forge-1.16.2-33.0.61-installer.jar",
+    "stage": "matched",
+    "sha1": "63213c0cc50856e13b52b3f32843600e65b69173",
+    "bytes": 6876327,
+    "target": "1.16.2",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 23,
+    "processors": 4
+  },
+  "1.16.3": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.3-34.1.42/forge-1.16.3-34.1.42-installer.jar",
+    "stage": "matched",
+    "sha1": "10e3c85aa71f9f3b92a2c129c66f312e74e0c6df",
+    "bytes": 6963720,
+    "target": "1.16.3",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 23,
+    "processors": 4
+  },
+  "1.16.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.4-35.1.37/forge-1.16.4-35.1.37-installer.jar",
+    "stage": "matched",
+    "sha1": "8127206a3a3df2ab2f1a5bf16ece0a729755f0cd",
+    "bytes": 7156944,
+    "target": "1.16.4",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 25,
+    "processors": 4
+  },
+  "1.16.5": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.42/forge-1.16.5-36.2.42-installer.jar",
+    "stage": "matched",
+    "sha1": "e09ecf910e4d5eae12fb3564d9b7de212c1958b2",
+    "bytes": 7543237,
+    "target": "1.16.5",
+    "main": "cpw.mods.modlauncher.Launcher",
+    "libraries": 26,
+    "processors": 4
+  },
+  "1.17.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.17.1-37.1.1/forge-1.17.1-37.1.1-installer.jar",
+    "stage": "matched",
+    "sha1": "356db842e0f316d37f566dfa8e0742230c36b094",
+    "bytes": 5364773,
+    "target": "1.17.1",
+    "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+    "libraries": 31,
+    "processors": 7
+  },
+  "1.18": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18-38.0.17/forge-1.18-38.0.17-installer.jar",
+    "stage": "matched",
+    "sha1": "7dadd12a1654d801fe1d3ad810b3a9f8228a7e57",
+    "bytes": 6577144,
+    "target": "1.18",
+    "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+    "libraries": 31,
+    "processors": 10
+  },
+  "1.18.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.1-39.1.2/forge-1.18.1-39.1.2-installer.jar",
+    "stage": "matched",
+    "sha1": "5995ae06814a2d2d8dcf4d099435d5161af730fc",
+    "bytes": 6982272,
+    "target": "1.18.1",
+    "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+    "libraries": 31,
+    "processors": 10
+  },
+  "1.18.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.3.12/forge-1.18.2-40.3.12-installer.jar",
+    "stage": "matched",
+    "sha1": "d7f759dec5b52ddb342c3e12511da1674d0401bf",
+    "bytes": 5051601,
+    "target": "1.18.2",
+    "main": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+    "libraries": 29,
+    "processors": 10
+  },
+  "26.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.1-62.0.9/forge-26.1-62.0.9-installer.jar",
+    "stage": "matched",
+    "sha1": "c056b14c0f11226a0b6a03ed5e27452310353404",
+    "bytes": 7970007,
+    "target": "26.1",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.1.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.1.1-63.0.2/forge-26.1.1-63.0.2-installer.jar",
+    "stage": "matched",
+    "sha1": "e62ae992c27bb98989fbabc70eb627b840bcd168",
+    "bytes": 7969646,
+    "target": "26.1.1",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.1.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.1.2-64.1.8/forge-26.1.2-64.1.8-installer.jar",
+    "stage": "matched",
+    "sha1": "22f324eda3c0252fc322ec1c04ee152a6705ccbe",
+    "bytes": 7998430,
+    "target": "26.1.2",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.2": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.2-65.1.10/forge-26.2-65.1.10-installer.jar",
+    "stage": "matched",
+    "sha1": "c2cc966ee031a135d66815a6dbcd57ac1620fcdf",
+    "bytes": 7909919,
+    "target": "26.2",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.3": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.3-66.1.13/forge-26.3-66.1.13-installer.jar",
+    "stage": "matched",
+    "sha1": "c388121002abbcef5603ff505f298af04082e484",
+    "bytes": 8009043,
+    "target": "26.3",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.4": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.4-67.0.8/forge-26.4-67.0.8-installer.jar",
+    "stage": "matched",
+    "sha1": "a294978a627da62d5bc939ec24c8943c71003ca2",
+    "bytes": 7933081,
+    "target": "26.4",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  },
+  "26.4.1": {
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/26.4.1-68.0.2/forge-26.4.1-68.0.2-installer.jar",
+    "stage": "matched",
+    "sha1": "1e1a6a7159dced5e46e30978bef68146f879f7c2",
+    "bytes": 5508091,
+    "target": "26.4.1",
+    "main": "net.minecraftforge.bootstrap.ForgeBootstrap",
+    "libraries": 40,
+    "processors": 5
+  }
+}

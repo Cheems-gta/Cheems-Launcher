@@ -1,0 +1,24 @@
+{
+  "1.21.1/NeoForge": [
+    {
+      "release": "21.1.269",
+      "source": "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.269/neoforge-21.1.269.module",
+      "platform": "NeoForge",
+      "dependencies": [
+        "net.neoforged:neoform:1.21.1-20240808.144430"
+      ],
+      "note": "按发行配置中的 NeoForm 开发依赖核对目标版本，非额外安装项"
+    }
+  ],
+  "26.4.1/NeoForge": [
+    {
+      "release": "26.4.1.7-beta",
+      "source": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.7-beta/neoforge-26.4.1.7-beta.module",
+      "platform": "NeoForge",
+      "dependencies": [
+        "net.neoforged:neoform:26.4.1-1"
+      ],
+      "note": "按发行配置中的 NeoForm 开发依赖核对目标版本，非额外安装项"
+    }
+  ]
+}

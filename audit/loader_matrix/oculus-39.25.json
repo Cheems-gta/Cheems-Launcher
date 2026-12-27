@@ -1,0 +1,38 @@
+[
+  {
+    "mc": "1.16.5",
+    "mod": "oculus",
+    "id": "SPCLqJn1",
+    "file": "oculus-mc1.16.5-1.4.8.jar",
+    "fmlMinimum": 36,
+    "bytes": 3133901,
+    "sha512": "4374c4134fd4a7c089683ad643792e8fc84b24fd4a0869efe065705d75f6bade74be028442802aff7431f63b69fd9684969cea053c57c8d9fa1696dc4e2ef722"
+  },
+  {
+    "mc": "1.16.5",
+    "mod": "rubidium",
+    "id": "YDAuLUY8",
+    "file": "rubidium-mc1.16.5-0.2.13.jar",
+    "fmlMinimum": 36,
+    "bytes": 625052,
+    "sha512": "7ac6139c2836380ed15fdca4adb4229b47b95653c5f0c8066b5cd204268e6c47d17c82998727246f7e4e06630213b47cdd2093fddac6274e3417ae0b285f93fe"
+  },
+  {
+    "mc": "1.18.2",
+    "mod": "oculus",
+    "id": "UynWw2df",
+    "file": "oculus-mc1.18.2-1.6.4.jar",
+    "fmlMinimum": 40,
+    "bytes": 3503276,
+    "sha512": "c7ef7ec2f5976a2781ea39019e2a037a1be1f478c64855401303352ca6cd41eb372ce1ee738a769ec3d2cc1d92e8e50e2065112cc20e02cd2164486b6cef1e9d"
+  },
+  {
+    "mc": "1.18.2",
+    "mod": "rubidium",
+    "id": "9DCa1IzX",
+    "file": "rubidium-0.5.6.jar",
+    "fmlMinimum": 39,
+    "bytes": 1342466,
+    "sha512": "319544d55243db3955d19a2978c8378f4bc72496208aff31e6c622f63bd100e84caf06f94f6838b27af7768fd2712c721017d9ee76190d2e0349f43a6cb6a22f"
+  }
+]

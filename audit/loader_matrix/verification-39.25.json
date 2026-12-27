@@ -1,0 +1,119 @@
+{
+  "commit": "a5d02b0e55c162de3910af386b6935b464a61187",
+  "reviewRun": 52110631627,
+  "inventoryArtifactSha256": "6ba97015649ebb4b37335a13415b6c22c98b198eb6de07c6c538548d4d068e0e",
+  "spreadsheetSha256": "82d062bc6c1b078ebed837571adb43a1d5b7cff1e41ba355968e11ad3fcfaa96",
+  "probeHost": "Linux x86_64 headless OpenJDK 21.0.13",
+  "forge": [
+    {
+      "game": "1.7.10",
+      "revision": "10.13.4.1614-1.7.10",
+      "profile": "legacy-1.7.10-forge",
+      "files": 19,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "5cf310ef47753c3d48b56a0fe7dddc2ee643b8d0fb3f5928aea2a609096594d8",
+      "fml": "Forge Mod Loader version 7.99.40.1614 for Minecraft 1.7.10 loading"
+    },
+    {
+      "game": "1.8.9",
+      "revision": "11.15.1.2318-1.8.9",
+      "profile": "legacy-1.8.9-forge",
+      "files": 20,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "50baad8de44ae48e75cf4608ed66cee81f9ee0f043a22e7b2674cb57bccbca2a",
+      "fml": "Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading"
+    },
+    {
+      "game": "1.13.2",
+      "revision": "25.0.223",
+      "profile": "1.13.2-forge",
+      "files": 46,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "3bb5afd3982f1766f88f05991f9280b53c6507249d09c5342f3b68a7c6232f96",
+      "processors": 5,
+      "cacheHit": true,
+      "outputSha1": [
+        "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+        "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+      ]
+    },
+    {
+      "game": "1.13.2",
+      "revision": "25.0.222",
+      "profile": "1.13.2-forge-25.0.222",
+      "files": 46,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "3fb864d682a73286c0f9d52357d9b188044f0c5ab7dfa62b5a6026bc6757daa5",
+      "processors": 5,
+      "cacheHit": true,
+      "outputSha1": [
+        "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+        "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+      ]
+    },
+    {
+      "game": "1.16.5",
+      "revision": "36.2.42",
+      "profile": "1.16.5-forge",
+      "files": 64,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "6844d9e8647b99574019755158e37515e0ecb548901a4168326a5ac26653bb73",
+      "processors": 4,
+      "cacheHit": true,
+      "outputSha1": [
+        "427f13ce6f486c182c9693e94e907e2eb049773f",
+        "4aef4168f94d97bc73bf510213b2518942f931d1"
+      ]
+    },
+    {
+      "game": "1.16.5",
+      "revision": "36.2.41",
+      "profile": "1.16.5-forge-36.2.41",
+      "files": 64,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "808f955f688c5cfdbf25b8e1caad18c2c8c8fc2c9dce3f2f70c2ad15f11da722",
+      "processors": 4,
+      "cacheHit": true,
+      "outputSha1": [
+        "427f13ce6f486c182c9693e94e907e2eb049773f",
+        "4aef4168f94d97bc73bf510213b2518942f931d1"
+      ]
+    },
+    {
+      "game": "1.18.2",
+      "revision": "40.3.12",
+      "profile": "1.18.2-forge",
+      "files": 65,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "9b3bd770c8a62856613abb56b54c9e501b7869200022addbc283fcfce18497bf",
+      "processors": 5,
+      "cacheHit": true,
+      "outputSha1": [
+        "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+        "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+      ]
+    },
+    {
+      "game": "1.18.2",
+      "revision": "40.3.11",
+      "profile": "1.18.2-forge-40.3.11",
+      "files": 65,
+      "downloadAndCache": true,
+      "bootStop": "Failed to locate library: liblwjgl.so",
+      "bootLogSha256": "0cb6a88a250e4ecaa484e8db2634dbaf1a86361654a3795cb2a3b250343d2267",
+      "processors": 5,
+      "cacheHit": true,
+      "outputSha1": [
+        "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+        "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+      ]
+    }
+  ]
+}
