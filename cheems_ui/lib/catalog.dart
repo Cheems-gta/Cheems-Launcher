@@ -270,6 +270,7 @@ const loaders = {'fabric':'Fabric 0.16.14', 'quilt':'Quilt 0.28.1'};
 
 // Profile names and loader versions are checked against the pinned installer recipes.
 const forgeLoaders = <String,Map<String,String>>{
+  '1.18.2': {'forge':'Forge 40.3.12'},
   '1.19': {'forge':'Forge 41.1.0'},
   '1.19.1': {'forge':'Forge 42.0.9'},
   '1.19.2': {'forge':'Forge 43.4.0'},
@@ -330,8 +331,8 @@ Map<String,String> loadersFor(String game) {
       } else ...{
         ...loaders,
         if (modernFabric(game)) 'fabric':'Fabric 0.18.4',
-        ...?forgeLoaders[game],
       },
+      ...?forgeLoaders[game],
       if (legacyMappings.containsKey(game) && !historicalMainProfiles.contains(game))
         'legacyfabric':'Legacy Fabric 0.16.14',
       if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',

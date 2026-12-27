@@ -9,6 +9,7 @@ def path(coord):
     group, artifact, version, *classifier = name.split(':')
     return '/'.join([group.replace('.','/'), artifact, version, '-'.join([artifact,version]+classifier)+'.'+(ext or 'jar')])
 for key,(url,digest) in pins.items():
+    if sys.argv[2:] and key not in sys.argv[2:]: continue
     game,loader=key.split('-')[:2]
     neo = loader=='neoforge'
     base = 'https://maven.neoforged.net/releases/' if neo else 'https://maven.minecraftforge.net/'
@@ -54,5 +55,10 @@ for key,(url,digest) in pins.items():
         outputs=[values[k] for k in ('PATCHED','MC_EXTRA') if k in values],processors=processors,classpath=cp,
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
+    if game == '1.18.2':
+        assert loader == 'forge' and v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
+        assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game
+        assert len(processors)==5 and len(result['outputs'])==2
+        result['outputSha1']=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')]
     assert all(k in files for k in cp+modules+sum([p['cp'] for p in processors],[]))
     (root/f'cheems_ui/assets/forge/{key}.json').write_text((json.dumps(result,indent=1) if key.count('-')==1 else json.dumps(result,separators=(',',':')))+'\n')

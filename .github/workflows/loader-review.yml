@@ -25,6 +25,10 @@ jobs:
           cp audit/routes_test.dart cheems_ui/test/
           cd cheems_ui
           flutter test test/routes_test.dart -r expanded
+          cp ../audit/forge_download_test.dart test/
+          flutter test test/forge_download_test.dart -r expanded
+          rm test/forge_download_test.dart
+          flutter test -r expanded
       - uses: actions/upload-artifact@v4
         if: always()
         with:

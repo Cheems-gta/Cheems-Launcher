@@ -622,5 +622,9 @@
  "1.21.9-neoforge-21.9.13-beta": [
   "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.9.13-beta/neoforge-21.9.13-beta-installer.jar",
   "7c86248588ac055289d90468bd5da4807d3b63dd3fdff2fbfd2b6c6590346538"
+ ],
+ "1.18.2-forge": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.3.12/forge-1.18.2-40.3.12-installer.jar",
+  "dcff493f6c2212bdf6ae087f98029cd317a79759ab1009dce23e63e7dba0e216"
  ]
 }

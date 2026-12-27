@@ -17,8 +17,8 @@ public final class ForgeClient {
         return plan.getProperty(key).split("[|]");
     }
 
-    private static String fingerprint(Path path) throws Exception {
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
+    private static String fingerprint(Path path, String algorithm) throws Exception {
+        MessageDigest md = MessageDigest.getInstance(algorithm);
         try (var input = Files.newInputStream(path)) {
             int n;
             byte[] buffer = new byte[65536];
@@ -55,8 +55,17 @@ public final class ForgeClient {
 
     private static List<String> fingerprints(List<Path> paths) throws Exception {
         List<String> result=new ArrayList<>();
-        for(Path path:paths) result.add(fingerprint(path));
+        for(Path path:paths) result.add(fingerprint(path,"SHA-256"));
         return result;
+    }
+
+    private static boolean matchesInstaller(List<Path> outputs) throws Exception {
+        if (!plan.containsKey("outputSha1")) return true;
+        String[] hashes=fields("outputSha1");
+        if (hashes.length != outputs.size()) return false;
+        for (int i=0;i<hashes.length;i++)
+            if (!hashes[i].equals(fingerprint(outputs.get(i),"SHA-1"))) return false;
+        return true;
     }
 
     private static void install() throws Exception {
@@ -65,7 +74,7 @@ public final class ForgeClient {
         List<Path> outputs=Arrays.stream(fields("outputs")).map(libs::resolve).toList();
         if (Files.isRegularFile(marker) && outputs.stream().allMatch(Files::isRegularFile)) {
             List<String> previous=Files.readAllLines(marker);
-            if (previous.equals(fingerprints(outputs))) return;
+            if (previous.equals(fingerprints(outputs)) && matchesInstaller(outputs)) return;
         }
         Files.deleteIfExists(marker);
         try (var jar=new JarFile(installer.toFile()); var input=jar.getInputStream(jar.getJarEntry("data/client.lzma"))) {
@@ -81,6 +90,7 @@ public final class ForgeClient {
                 StandardOpenOption.CREATE,StandardOpenOption.APPEND);
             processor(i);
         }
+        if (!matchesInstaller(outputs)) throw new IOException("Forge processor output mismatch");
         Files.write(marker,fingerprints(outputs));
     }
 
