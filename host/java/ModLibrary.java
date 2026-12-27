@@ -17,6 +17,16 @@ final class ModLibrary {
         return version != null && !GameProfiles.profile(version).isEmpty();
     }
 
+    static boolean launchWrapperForge(String game) {
+        return "1.7.10".equals(game) || "1.8.9".equals(game) || "1.12.2".equals(game);
+    }
+
+    static String forgeTweaker(String game) {
+        if (!launchWrapperForge(game)) throw new IllegalArgumentException("Unknown LaunchWrapper profile");
+        return "1.7.10".equals(game) ? "cpw.mods.fml.common.launcher.FMLTweaker"
+                : "net.minecraftforge.fml.common.launcher.FMLTweaker";
+    }
+
     static int entry(String game, String loader) {
         return entry(game, loader, "");
     }
@@ -33,7 +43,7 @@ final class ModLibrary {
             default -> -1;
         };
         if (loader.equals("fabric") && (SnapshotFabric.supports(game) || GameProfiles.profile(game).equals("java25"))) return 1;
-        if (revision.isEmpty() && loader.equals("forge") && game.equals("1.12.2")) return 159;
+        if (revision.isEmpty() && loader.equals("forge") && launchWrapperForge(game)) return 159;
         if (loader.equals("liteloader")) return switch (game) {
             case "1.10", "1.10.2", "1.11", "1.11.2", "1.12", "1.12.1", "1.12.2", "1.8", "1.8.9", "1.9", "1.9.4" -> 160;
             default -> -1;

@@ -57,7 +57,7 @@ final class ModIdentityCheck {
                     break;
                 case "forge":
                 case "neoforge":
-                    if ("forge".equals(loader) && "1.12.2".equals(game)) {
+                    if ("forge".equals(loader) && ModLibrary.launchWrapperForge(game)) {
                         Object root = new JSONTokener(read(archive,"mcmod.info")).nextValue();
                         if (root instanceof JSONObject obj) {
                             if (obj.has("modList")) root = obj.optJSONArray("modList");

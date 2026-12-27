@@ -1,0 +1,125 @@
+{
+ "game": "1.7.10",
+ "loader": "forge",
+ "legacy": true,
+ "revision": "10.13.4.1614-1.7.10",
+ "files": {
+  "net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
+   3018833,
+   "00d1ca02192c7efb87da95552ebf247021f1e1d642f86d0a03076314def11529"
+  ],
+  "net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar": [
+   "https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar",
+   32999,
+   "57f402b626d16cc2705bf2a37add7adbb074f0ca3b3102fa6e23aa303dae682f"
+  ],
+  "org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar": [
+   "https://libraries.minecraft.net/org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar",
+   241639,
+   "09d44e6adddaab9fd89ea3164c439f71c755769fa8d3a940352ab3d2003b98ff"
+  ],
+  "com/typesafe/akka/akka-actor_2.11/2.3.3/akka-actor_2.11-2.3.3.jar": [
+   "https://maven.minecraftforge.net/com/typesafe/akka/akka-actor_2.11/2.3.3/akka-actor_2.11-2.3.3.jar",
+   2514991,
+   "4ccbc821a417f0174c9734fc721f078177cacef94ded09c3775ebf40c6a7bdfd"
+  ],
+  "com/typesafe/config/1.2.1/config-1.2.1.jar": [
+   "https://maven.minecraftforge.net/com/typesafe/config/1.2.1/config-1.2.1.jar",
+   219554,
+   "c160fbd78f51a0c2375a794e435ce2112524a6871f64d0331895e9e26ee8b9ee"
+  ],
+  "org/scala-lang/scala-actors-migration_2.11/1.1.0/scala-actors-migration_2.11-1.1.0.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-actors-migration_2.11/1.1.0/scala-actors-migration_2.11-1.1.0.jar",
+   58018,
+   "b89d0beb76df20c7b2c2bee59ba53b802cc48566bc3e89ac96ce6361c5c2ee38"
+  ],
+  "org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.jar",
+   13449765,
+   "3aa616f5c56d2052fc5e3231f3e8cf1736f876caff0142a66096fc5b4dc87ae5"
+  ],
+  "org/scala-lang/plugins/scala-continuations-library_2.11/1.0.2/scala-continuations-library_2.11-1.0.2.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/plugins/scala-continuations-library_2.11/1.0.2/scala-continuations-library_2.11-1.0.2.jar",
+   25365,
+   "8dd0a4941f4564117cc991734ca36aa53dff6bb0be329f39eab46d8819f60d1a"
+  ],
+  "org/scala-lang/plugins/scala-continuations-plugin_2.11.1/1.0.2/scala-continuations-plugin_2.11.1-1.0.2.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/plugins/scala-continuations-plugin_2.11.1/1.0.2/scala-continuations-plugin_2.11.1-1.0.2.jar",
+   206575,
+   "79329971a31ede7b6823f21a6ab765506b4093d9276debdc9dbe17b996884f2b"
+  ],
+  "org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar",
+   5538130,
+   "088bcb80f71b6e6a2a31d2fe7288c1fd64f19663ce281b924cdfab3fb105f4f3"
+  ],
+  "org/scala-lang/scala-parser-combinators_2.11/1.0.1/scala-parser-combinators_2.11-1.0.1.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-parser-combinators_2.11/1.0.1/scala-parser-combinators_2.11-1.0.1.jar",
+   419701,
+   "19495ce701fd9ba3c499c137e3ad5364acee8f87a01ef99e912f995a23fd4cb1"
+  ],
+  "org/scala-lang/scala-reflect/2.11.1/scala-reflect-2.11.1.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-reflect/2.11.1/scala-reflect-2.11.1.jar",
+   4372892,
+   "41938d1e89670979dd783102777a8b879999f4fb00a5b811b51c105b02a9d4f8"
+  ],
+  "org/scala-lang/scala-swing_2.11/1.0.1/scala-swing_2.11-1.0.1.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-swing_2.11/1.0.1/scala-swing_2.11-1.0.1.jar",
+   726500,
+   "4a7c757d4d87dd37382bd777ad611b5875748aef148277cf25bb39eebb496d07"
+  ],
+  "org/scala-lang/scala-xml_2.11/1.0.2/scala-xml_2.11-1.0.2.jar": [
+   "https://maven.minecraftforge.net/org/scala-lang/scala-xml_2.11/1.0.2/scala-xml_2.11-1.0.2.jar",
+   648679,
+   "6c3338a4062c13dc2ce61630d9854d361a81656a4050e5080302f500dd4a8832"
+  ],
+  "lzma/lzma/0.0.1/lzma-0.0.1.jar": [
+   "https://libraries.minecraft.net/lzma/lzma/0.0.1/lzma-0.0.1.jar",
+   5762,
+   "0c3085cb93c3ef95d731c274b6f2dd195aa0405fe9328d69cab7f5e899d5e124"
+  ],
+  "net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar": [
+   "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar",
+   61311,
+   "64335a48be6b142a7d0c13ec5c82a707857aa58c0234e6eda3eaca0e96eea51b"
+  ],
+  "com/google/guava/guava/17.0/guava-17.0.jar": [
+   "https://libraries.minecraft.net/com/google/guava/guava/17.0/guava-17.0.jar",
+   2243036,
+   "8c36a80ea613d0b6b8040a17cf837c5bbe3677bc1b06a058a6c174fdb787ebbc"
+  ],
+  "org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar": [
+   "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+   412739,
+   "6b81d10754dadf184d386011486e6509c2cc0c3d33565ced4fb4402b9413d47d"
+  ],
+  "org/glavo/pack200/0.3.0/pack200-0.3.0.jar": [
+   "https://repo.maven.apache.org/maven2/org/glavo/pack200/0.3.0/pack200-0.3.0.jar",
+   324952,
+   "9b65fae9a51947f8d9bb9f2baf5eeacbddc74423037372fe3d4f62b78f30635d"
+  ]
+ },
+ "classpath": [
+  "net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
+  "net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar",
+  "org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar",
+  "com/typesafe/akka/akka-actor_2.11/2.3.3/akka-actor_2.11-2.3.3.jar",
+  "com/typesafe/config/1.2.1/config-1.2.1.jar",
+  "org/scala-lang/scala-actors-migration_2.11/1.1.0/scala-actors-migration_2.11-1.1.0.jar",
+  "org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.jar",
+  "org/scala-lang/plugins/scala-continuations-library_2.11/1.0.2/scala-continuations-library_2.11-1.0.2.jar",
+  "org/scala-lang/plugins/scala-continuations-plugin_2.11.1/1.0.2/scala-continuations-plugin_2.11.1-1.0.2.jar",
+  "org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar",
+  "org/scala-lang/scala-parser-combinators_2.11/1.0.1/scala-parser-combinators_2.11-1.0.1.jar",
+  "org/scala-lang/scala-reflect/2.11.1/scala-reflect-2.11.1.jar",
+  "org/scala-lang/scala-swing_2.11/1.0.1/scala-swing_2.11-1.0.1.jar",
+  "org/scala-lang/scala-xml_2.11/1.0.2/scala-xml_2.11-1.0.2.jar",
+  "lzma/lzma/0.0.1/lzma-0.0.1.jar",
+  "net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar",
+  "com/google/guava/guava/17.0/guava-17.0.jar",
+  "org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+  "org/glavo/pack200/0.3.0/pack200-0.3.0.jar"
+ ],
+ "modules": []
+}

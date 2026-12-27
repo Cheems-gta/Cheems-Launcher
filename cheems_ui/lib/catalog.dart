@@ -335,6 +335,8 @@ Map<String,String> loadersFor(String game) {
       ...?forgeLoaders[game],
       if (legacyMappings.containsKey(game) && !historicalMainProfiles.contains(game))
         'legacyfabric':'Legacy Fabric 0.16.14',
+      if (game=='1.7.10') 'forge':'Forge 10.13.4.1614-1.7.10',
+      if (game=='1.8.9') 'forge':'Forge 11.15.1.2318-1.8.9',
       if (game=='1.12.2') 'forge':'Forge 14.23.5.2860',
       if (liteVersions.containsKey(game)) 'liteloader':'LiteLoader ${liteVersions[game]}',
     },

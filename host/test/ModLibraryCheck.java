@@ -106,6 +106,13 @@ public class ModLibraryCheck {
         assert ModLibrary.entry("1.21.1","forge","52.1.19")>42;
         assert ModLibrary.entry("1.21.1","forge","21.1.268")==-1;
         assert ModLibrary.entry("1.21.1","neoforge","21.1.268")>42;
+        for (String game : List.of("1.7.10","1.8.9","1.12.2")) {
+            assert ModLibrary.entry(game,"forge")==159;
+            assert ModLibrary.entry(game,"forge","40.3.12")==-1;
+        }
+        assert ModLibrary.forgeTweaker("1.7.10").startsWith("cpw.mods.fml.");
+        assert ModLibrary.forgeTweaker("1.8.9").startsWith("net.minecraftforge.fml.");
+        assert ModLibrary.entry("1.8.8","forge")==-1;
         assert ModLibrary.entry("1.18.2","forge")==162;
         assert ModLibrary.entry("1.18.2","forge","40.3.11")==163;
         assert ModLibrary.entry("1.18.1","forge")==-1;

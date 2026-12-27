@@ -35,7 +35,9 @@ final class ForgeStartView extends FrameLayout {
         brand.setCompoundDrawablePadding(dp(9));
         brand.setCompoundDrawablesWithIntrinsicBounds(activity.getApplicationInfo().icon,0,0,0);
         card.addView(brand);
-        var title = text(activity,"Minecraft 1.12.2  ·  Forge",14,false);
+        String instance = activity.getIntent().getStringExtra("gameVersion");
+        String game = instance == null ? "" : instance.replaceFirst("-forge$", "");
+        var title = text(activity,"Minecraft " + game + "  ·  Forge",14,false);
         title.setPadding(0,dp(6),0,dp(6));
         card.addView(title);
         var bar = new ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal);

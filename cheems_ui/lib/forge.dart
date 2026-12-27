@@ -11,6 +11,14 @@ Future<Map<String,dynamic>> forgeProfile(String game, String loader, {String rev
   if (revision.isNotEmpty && !loaderVersions(game,loader).contains(revision)) {
     throw const LaunchPlanFailure('加载器版本和游戏不匹配');
   }
+  if (loader=='forge' && (game=='1.7.10' || game=='1.8.9')) {
+    final spec=jsonDecode(await rootBundle.loadString('assets/forge/legacy-$game-forge.json')) as Map<String,dynamic>;
+    if (spec['legacy']!=true || spec['game']!=game || spec['loader']!=loader ||
+        spec['revision']!=loaderVersions(game,loader).single) {
+      throw const LaunchPlanFailure('旧版 Forge 配置不匹配');
+    }
+    return spec;
+  }
   if (loader=='liteloader' || (loader=='forge' && game=='1.12.2')) {
     if (!loadersFor(game).containsKey(loader)) throw const LaunchPlanFailure('旧版加载器不支持此版本');
     final data=jsonDecode(await rootBundle.loadString('assets/forge/legacy-launch.json')) as Map;

@@ -339,11 +339,13 @@ public final class CheemsActivity extends FlutterActivity {
         if (entry==159 || entry==160) {
             arguments = new java.util.ArrayList<>(arguments);
             arguments.add("--tweakClass");
-            arguments.add(entry==159 ? "net.minecraftforge.fml.common.launcher.FMLTweaker"
+            arguments.add(entry==159 ? ModLibrary.forgeTweaker(version)
                                      : "com.mumfrey.liteloader.launch.LiteLoaderTweaker");
             if (entry==159) {
-                arguments.add("--tweakClass");
-                arguments.add("win.cheems.bootstrap.ForgeRegistryTweaker");
+                if ("1.12.2".equals(version)) {
+                    arguments.add("--tweakClass");
+                    arguments.add("win.cheems.bootstrap.ForgeRegistryTweaker");
+                }
                 File config=new File(instance,"config");
                 if (!config.equals(config.getCanonicalFile())) throw new LaunchFailure("实例配置路径无效");
                 Files.createDirectories(config.toPath());
