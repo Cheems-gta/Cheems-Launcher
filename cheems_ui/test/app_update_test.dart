@@ -226,7 +226,7 @@ void main(){
     await t.pumpWidget(home(true));
     await t.pumpAndSettle();
     expect(find.text('更新 38'), findsOneWidget);
-    expect(calls, isEmpty);
+    expect(calls, isNot(contains('updateFile')));
     await t.pumpWidget(home(false));
     await t.pumpWidget(home(true));
     await t.pumpAndSettle();
@@ -235,13 +235,41 @@ void main(){
     await t.pumpAndSettle();
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('开启你的世界'), findsOneWidget);
-    expect(calls, ['updateFile']);
+    expect(calls.where((c)=>c=='updateFile'), ['updateFile']);
     expect(find.text('无法确定更新目录'), findsOneWidget);
     await t.tap(find.byTooltip('关闭'));
     await t.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
     expect(t.takeException(), isNull);
   });
+
+  for (final mode in ['wifi','metered','running']) {
+    testWidgets('automatic home update policy: $mode', (t) async {
+      const channel=MethodChannel('win.cheems/game');
+      final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls=<String>[];
+      messenger.setMockMethodCallHandler(channel,(call) async {
+        calls.add(call.method);
+        if(call.method=='unmeteredUpdate')return mode!='metered';
+        if(call.method=='gameRunning')return mode=='running';
+        if(call.method=='updateFile')return null;
+        return null;
+      });
+      addTearDown(()=>messenger.setMockMethodCallHandler(channel,null));
+      await t.pumpWidget(MaterialApp(home:Scaffold(appBar:AppBar(actions:[
+        HomeUpdate(visible:true,check:(_)async=>AndroidUpdate.parse(jsonEncode(packet))),
+      ]))));
+      await t.pumpAndSettle();
+      expect(find.byType(Dialog),mode=='running'?findsNothing:findsOneWidget);
+      expect(calls.contains('updateFile'),mode!='running');
+      if(mode!='running')expect(t.widget<UpdatePage>(find.byType(UpdatePage)).automatic,mode=='wifi');
+      expect(calls, isNot(contains('installUpdate')));
+      if(mode!='running') {
+        await t.tap(find.byTooltip('关闭'));
+        await t.pumpAndSettle();
+      }
+    });
+  }
 
   testWidgets('offline check stays quiet with a manual check available', (t) async {
     await t.pumpWidget(MaterialApp(home: Scaffold(appBar: AppBar(actions: [

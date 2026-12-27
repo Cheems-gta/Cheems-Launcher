@@ -30,6 +30,32 @@ final class AppUpdate {
     static File file(Activity host) {
         return new File(host.getCacheDir(),"cheems-updates/update.apk");
     }
+    static boolean unmetered(Activity host) {
+        try {
+            android.net.ConnectivityManager manager = host.getSystemService(android.net.ConnectivityManager.class);
+            return manager != null && manager.getActiveNetwork() != null && !manager.isActiveNetworkMetered();
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    // Do not discard a newer download if the user cancelled Android's installer.
+    static void cleanInstalled(Activity host) {
+        try {
+            File apk = file(host);
+            if (!apk.isFile() || !apk.getCanonicalFile().equals(
+                    new File(host.getCacheDir().getCanonicalFile(),"cheems-updates/update.apk"))) return;
+            PackageInfo saved = host.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(),flags());
+            PackageInfo installed = current(host);
+            if (saved != null && installed.packageName.equals(saved.packageName)
+                    && version(saved)<=version(installed) && Arrays.equals(signers(saved),signers(installed))) {
+                apk.delete();
+            }
+        } catch (Exception ignored) {
+            // Cache housekeeping must not block offline startup.
+        }
+    }
+
     static File check(Activity host, Number code, String digest) throws Exception {
         File apk = file(host);
         File expected = new File(host.getCacheDir().getCanonicalFile(),"cheems-updates/update.apk");

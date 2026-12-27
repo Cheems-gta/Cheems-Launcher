@@ -260,6 +260,12 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
   DateTime? lastCheck;
   HttpClient? request;
   bool showing = false;
+  int? offered;
+  int manualOpens = 0;
+
+  bool get onHome => mounted && widget.visible && !showing &&
+      ModalRoute.of(context)?.isCurrent == true &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
   @override
   void initState() {
@@ -281,6 +287,7 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
 
   Future<void> check() async {
     if (!widget.visible || showing || request != null) return;
+    final manualBefore = manualOpens;
     final now = DateTime.now();
     if (lastCheck != null && now.difference(lastCheck!) < const Duration(minutes: 15)) return;
     lastCheck = now;
@@ -288,8 +295,17 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
     request = client;
     try {
       final update = await widget.check(client).timeout(const Duration(seconds: 14));
-      if (mounted) setState(() => next = update);
+      if (!mounted) return;
+      setState(() => next = update);
+      if (update == null || !onHome || offered == update.code || manualOpens != manualBefore) return;
+      final unmetered = await _channel.invokeMethod<bool>('unmeteredUpdate');
+      if (unmetered == null || !onHome || manualOpens != manualBefore) return;
+      if (await _channel.invokeMethod<bool>('gameRunning') != false ||
+          !onHome || manualOpens != manualBefore) return;
+      offered = update.code;
+      await showUpdate(update,unmetered);
     } catch (_) {
+      lastCheck = null; // Recheck after reconnecting or returning to Home.
       // No network is required to open the launcher or play offline.
     } finally {
       client.close(force: true);
@@ -298,13 +314,18 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
   }
 
   Future<void> open() async {
+    manualOpens++;
+    await showUpdate(null,false);
+  }
+
+  Future<void> showUpdate(AndroidUpdate? initial,bool automatic) async {
     if (showing) return;
     showing = true;
     try {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => UpdatePage(dialog: true, check: widget.check),
+        builder: (_) => UpdatePage(dialog: true, check: widget.check, initial: initial, automatic: automatic),
       );
     } finally {
       showing = false;
@@ -351,9 +372,10 @@ class _HomeUpdateState extends State<HomeUpdate> with WidgetsBindingObserver {
 }
 
 class UpdatePage extends StatefulWidget {
-  final bool dialog;
+  final bool dialog, automatic;
+  final AndroidUpdate? initial;
   final Future<AndroidUpdate?> Function(HttpClient) check;
-  const UpdatePage({super.key, this.dialog = false, this.check = availableUpdate});
+  const UpdatePage({super.key, this.dialog = false, this.check = availableUpdate, this.initial, this.automatic = false});
   @override
   State<UpdatePage> createState()=>_UpdatePageState();
 }
@@ -384,7 +406,7 @@ class TransferSpeed {
 }
 
 class _UpdatePageState extends State<UpdatePage> {
-  final client=HttpClient();
+  HttpClient client=HttpClient();
   bool busy=false;
   AndroidUpdate? latest;
   String status='正在检查更新…', action='重新检查';
@@ -400,22 +422,28 @@ class _UpdatePageState extends State<UpdatePage> {
       progress=null;
       status=latest==null?'正在检查更新…':'正在准备更新…';
     });
+    final first = latest == null;
+    final automatic = first && widget.automatic && widget.initial != null;
+    Timer? monitor;
+    bool switched = false;
     try {
-      final next=latest;
+      final next=automatic ? widget.initial : latest;
+      if (automatic) latest = next;
       final path=await _channel.invokeMethod<String>('updateFile');
       if (path==null || path.isEmpty) throw const FormatException('无法确定更新目录');
       final cache=File(path);
       if (!mounted) return;
       if (next==null) {
-        final update = await widget.check(client);
+        final update = widget.initial ?? await widget.check(client);
         if (update == null) {
           status='当前已是最新版本';
-          if (await cache.exists()) await cache.delete();
+          // Native cleanup removes only the APK already installed on this device.
         } else {
           latest=update;
           status='发现 ${update.version} · ${(update.size/1048576).toStringAsFixed(1)} MiB';
           final bytes=await update.savedBytes(cache);
           action=await update.valid(cache)?'继续安装':bytes>0?'继续下载':'下载并更新';
+          if(widget.initial!=null && action!='继续安装') status+=' · 使用流量前请确认';
           if(action=='继续下载') status+=' · 已下载 ${(bytes*100/update.size).floor()}%';
         }
       } else {
@@ -427,7 +455,20 @@ class _UpdatePageState extends State<UpdatePage> {
         if (!await next.valid(cache)) {
           if (!mounted) return;
           setState((){status='正在下载 ${next.version}';progress=0;});
-          var route = 'Cheems';
+          if (automatic) {
+            Future<void> guard() async {
+              bool allowed=false;
+              try { allowed=await _channel.invokeMethod<bool>('unmeteredUpdate')==true; } catch (_) {}
+              if (!allowed && mounted && busy && progress!=null) {
+                switched=true;
+                client.close(force:true);
+              }
+            }
+            await guard();
+            if (switched || !mounted) return;
+            monitor=Timer.periodic(const Duration(seconds:1),(_)=>guard());
+          }
+          var route = next.mirror==null?'Cheems':'Gitee';
           final transport = ReleaseTransport(next, client, (name) { route = name; });
           final speed=TransferSpeed();
           final clock=Stopwatch()..start();
@@ -438,13 +479,28 @@ class _UpdatePageState extends State<UpdatePage> {
               status='$route · 正在下载 ${next.version} · ${(received/1048576).toStringAsFixed(2)} / ${(next.size/1048576).toStringAsFixed(2)} MiB$rate';
               progress=value;
             });
-          },cancelled:()=>!mounted,retrying:(attempt){
+          },cancelled:()=>!mounted||switched,retrying:(attempt){
             speed.reset();
             if(mounted)setState(()=>status='连接中断，正在续传（$attempt/3）');
           });
         }
         if (!mounted) return;
+        monitor?.cancel();
+        if(switched) return;
         setState((){status='校验安装包和签名…';progress=null;});
+        if(automatic) {
+          final verified=await _channel.invokeMethod<String>('verifyUpdate',{'code':next.code,'sha256':next.digest});
+          if(verified!='verified') throw const FormatException('未能验证安装包');
+          action='安装更新';
+          status='${next.version} 已下载，签名验证通过';
+          return;
+        }
+        if(await _channel.invokeMethod<bool>('gameRunning')!=false) {
+          action='继续安装';
+          status='请先保存并退出游戏，再安装更新。';
+          return;
+        }
+        if(!mounted) return;
         final result=await _channel.invokeMethod<String>('installUpdate',{'code':next.code,'sha256':next.digest});
         action='继续安装';
         status=result=='permission'?'安卓需要确认安装权限。返回这里后点「继续安装」。':'请在安卓安装窗口确认更新。';
@@ -462,7 +518,15 @@ class _UpdatePageState extends State<UpdatePage> {
         }
       }
     } finally {
-      if(mounted) setState((){busy=false;progress=null;});
+      monitor?.cancel();
+      if(mounted) setState((){
+        if(switched) {
+          client=HttpClient();
+          status='网络已切换，自动下载已暂停。继续下载可能使用手机流量。';
+          action='继续下载';
+        }
+        busy=false;progress=null;
+      });
     }
   }
   @override

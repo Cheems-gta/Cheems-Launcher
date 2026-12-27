@@ -25,6 +25,7 @@ public final class CheemsActivity extends FlutterActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        worker.execute(() -> AppUpdate.cleanInstalled(this));
         if (state != null) {
             gameStartedAt = state.getLong("gameStartedAt");
             gameVersion = state.getString("gameVersion");
@@ -155,6 +156,9 @@ public final class CheemsActivity extends FlutterActivity {
                         result.error("document","系统文件选择器不可用",null);
                     }
                     break;
+                case "unmeteredUpdate":
+                    result.success(AppUpdate.unmetered(this));
+                    break;
                 case "updateFile":
                     result.success(AppUpdate.file(this).getAbsolutePath());
                     break;
@@ -162,6 +166,7 @@ public final class CheemsActivity extends FlutterActivity {
                     try { result.success(AppUpdate.version(AppUpdate.current(this))); }
                     catch (Exception error) { result.error("version", "无法确认当前版本", null); }
                     break;
+                case "verifyUpdate":
                 case "installUpdate":
                     worker.execute(() -> {
                         try {
@@ -169,7 +174,8 @@ public final class CheemsActivity extends FlutterActivity {
                             runOnUiThread(() -> {
                                 try {
                                     if (isFinishing() || isDestroyed()) throw new IllegalStateException();
-                                    result.success(AppUpdate.open(this,apk));
+                                    if ("verifyUpdate".equals(call.method)) result.success("verified");
+                                    else result.success(AppUpdate.open(this,apk));
                                 } catch (Exception error) {
                                     result.error("installer","无法打开安卓安装程序，请检查系统安装权限。",null);
                                 }
