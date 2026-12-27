@@ -25,10 +25,10 @@ const feed={code:1412,version:'cheems.39.8',size:bytes.length,
   sha256:createHash('sha256').update(bytes).digest('hex')};
 const repo='Cheemsvery/cheems-updates';
 const secret='test-only-fixture';
-function fixture(fail) {
+function fixture(fail,receipt=null) {
   let manifest, state, count=0;
   const env={CHEEMS_GITEE_TOKEN:secret,
-    STATE:{get:()=>state,put:(k,v)=>{assert(!v.includes(secret));state=JSON.parse(v);}},
+    STATE:{get:key=>key.startsWith('sync/readback/')?receipt:state,put:(k,v)=>{assert(!v.includes(secret));state=JSON.parse(v);}},
     UPDATES:{fetch:async (url,init)=>{
       if(url.endsWith('android.json'))return Response.json(feed);
       assert.equal(init.headers.Range,'bytes=0-'+(bytes.length-1));
@@ -57,7 +57,9 @@ function fixture(fail) {
     assert(!opts.body);
     if(path.endsWith(repo))return Response.json({private:fail==='private',full_name:repo,default_branch:null});
     if(path.endsWith('contents/android.json'))return Response.json({content:btoa(JSON.stringify(manifest)),sha:'abc'});
+    if(path.includes('/tags/') && receipt)return Response.json({id:32,tag_name:feed.version});
     if(path.includes('/tags/'))return new Response(null,{status:404});
+    if(path.endsWith('attach_files') && receipt)return Response.json([{id:71,name:'Cheems-Launcher-cheems.39.8.apk.001',size:bytes.length}]);
     if(path.endsWith('attach_files'))return Response.json(fail==='resume'?[{name:'Cheems-Launcher-cheems.39.8.apk.001'}]:[]);
     if(path.endsWith('.001')){
       const name = path.split('/').at(-1);
@@ -105,6 +107,20 @@ test('only retry the legacy redirect failure once, then respect backoff',async()
 
 test('reuse uploaded parts and still verify their public bytes',async()=>{
   const {env,read}=fixture('resume');
+  assert.equal(await sync(env),'verified');
+  assert.equal(read().manifest.giteePartSize,83886080);
+});
+
+test('independent readback is bound to exact manifest, repository, release and attachment',async()=>{
+  const part={id:71,name:'Cheems-Launcher-cheems.39.8.apk.001',size:bytes.length,sha256:feed.sha256};
+  const receipt={...feed,repository:repo,releaseId:32,parts:[part],giteePartSize:83886080};
+  for (const bad of [{sha256:'0'.repeat(64)},{releaseId:33},{repository:'private/other'},
+    {parts:[]},{parts:[{...part,id:72}]},{parts:[{...part,size:1}]},{parts:[{...part,name:'other'}]}]){
+    const {env,read}=fixture('damaged',{...receipt,...bad});
+    assert.equal(await sync(env),'readback_changed');
+    assert.equal(read().manifest?.giteePartSize,undefined);
+  }
+  const {env,read}=fixture('ok',receipt);
   assert.equal(await sync(env),'verified');
   assert.equal(read().manifest.giteePartSize,83886080);
 });

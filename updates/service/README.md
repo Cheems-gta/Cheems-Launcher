@@ -41,3 +41,15 @@ python3 updates/service/render.py --current cheems.39.5 --stage cheems.39.6 old.
 2. 按 [Cloudflare 静态资源直传流程](https://developers.cloudflare.com/workers/static-assets/direct-upload/) 注册清单并上传要求的块。保留 APK 的 KV 绑定及原有设置，增加 BIN 静态资源绑定，开启 run_worker_first。完成验证前保持旧的 --current，新旧 APK 地址都必须可读。临时上传凭据不得写入仓库。
 3. 按 verify.py 核对每一块，再核对整包、跨块续传、416、旧包及无重定向。最后仅修改 current，保留已上传资源。核对线上清单后同步 updates/android.json。回滚时保持旧包可用。
 4. 运行 node --test updates/service/*.test.mjs 和 python3 -B updates/service/test_gitee.py。Gitee 需要独立的仓库写入权限，直连上线不代表镜像生效。
+
+### 大文件复检与定时任务 CPU 上限
+
+Gitee 下载可从 releases/download 跳到同一仓库的 attach_files 数字编号，再跳到 foruda。仅接受对应分卷名，所有公开读取不带令牌。已发布 39.23 不认识第一跳，仍可能回退直连。上传改为原生流传输，任务重试时先复用已有文件。默认在 Worker 中逐卷匿名回读并校验整包。
+
+若定时任务在完整回读时反复超出 CPU 上限，发行维护者可以在受信任的发布机完成同一项检查。先核对发布签名与当前生产清单。运行以下命令，输出到仓库之外的新文件。
+
+```sh
+python3 -B updates/service/gitee_receipt.py updates/android.json "$SIGNED_APK" "$RECEIPT"
+```
+
+该工具校验源 APK 大小与 SHA-256，无凭据下载每个公开分卷并逐字节比对，检查下载前后的发行附件列表。只有全部通过才输出复检记录。用有写入权限的维护账号在 Worker 的私有 STATE 命名空间中写入这份 JSON，键为 sync/readback/ 加完整 APK SHA-256，设置短期有效期。不可接收其他人提供的复检记录。同步时再次匹配版本、完整摘要、仓库、发行编号、分卷名、大小及附件编号。任一变化拒绝发布。缺少记录时仍走完整回读。手机端仍校验整包、包名、版本号及签名。

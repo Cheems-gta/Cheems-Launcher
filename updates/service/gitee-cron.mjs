@@ -101,6 +101,23 @@ async function upload(env, endpoint, file, name, first, last) {
     headers:{'Content-Type':'multipart/form-data; boundary='+boundary}}),stream()]);
 }
 
+// Only the release operator can write a short-lived receipt to the private
+// binding. Never accept receipts from Gitee, request parameters or a client.
+function verifiedReadback(receipt, feed, release, files) {
+  if (!receipt || !matches(receipt,feed) || receipt.repository !== repo ||
+      !Number.isSafeInteger(release.id) || receipt.releaseId !== release.id ||
+      release.tag_name !== feed.version || receipt.giteePartSize !== partSize ||
+      !Array.isArray(receipt.parts) || receipt.parts.length !== Math.ceil(feed.size/partSize) ||
+      files.length !== receipt.parts.length) return false;
+  return receipt.parts.every((part,index)=>{
+    const name = 'Cheems-Launcher-'+feed.version+'.apk.'+String(index+1).padStart(3,'0');
+    const size = Math.min(partSize,feed.size-index*partSize);
+    return part.name === name && part.size === size && Number.isSafeInteger(part.id) &&
+      /^[a-f0-9]{64}$/.test(part.sha256) &&
+      files.some(file=>file.name===name && file.id===part.id && file.size===size);
+  });
+}
+
 async function run(env, feed) {
   const project = await apiJson('');
   check(project.private === false && project.full_name.toLowerCase() === repo.toLowerCase(), 'private_repo');
@@ -125,7 +142,8 @@ async function run(env, feed) {
     }
     check(Number.isSafeInteger(release.id),'invalid_release_id');
     const endpoint = '/releases/'+release.id+'/attach_files';
-    const existing = new Set((await apiJson(endpoint+'?per_page=100')).map(item=>item.name));
+    const files = await apiJson(endpoint+'?per_page=100');
+    const existing = new Set(files.map(item=>item.name));
     // Finish missing uploads first. A retry can resume directly from the
     // release listing without reading each earlier volume a second time.
     const parts = [];
@@ -136,15 +154,20 @@ async function run(env, feed) {
       parts.push({name,start,end});
       if (!existing.has(name)) await upload(env,endpoint,feed,name,start,end);
     }
-    const hash = new crypto.DigestStream('SHA-256');
-    for (const {name,start,end} of parts) {
-      const volume = await readPublic('/releases/download/'+feed.version+'/'+name);
-      check(Number(volume.headers.get('content-length'))===end-start+1,'volume_size');
-      await volume.body.pipeTo(hash,{preventClose:true});
+    const receipt = await env.STATE.get('sync/readback/'+feed.sha256,'json');
+    if (receipt) {
+      check(verifiedReadback(receipt, feed, release, files),'readback_changed');
+    } else {
+      const hash = new crypto.DigestStream('SHA-256');
+      for (const {name,start,end} of parts) {
+        const volume = await readPublic('/releases/download/'+feed.version+'/'+name);
+        check(Number(volume.headers.get('content-length'))===end-start+1,'volume_size');
+        await volume.body.pipeTo(hash,{preventClose:true});
+      }
+      await hash.close();
+      const digest = Array.from(new Uint8Array(await hash.digest),b=>b.toString(16).padStart(2,'0')).join('');
+      check(digest===feed.sha256,'volume_digest');
     }
-    await hash.close();
-    const digest = Array.from(new Uint8Array(await hash.digest),b=>b.toString(16).padStart(2,'0')).join('');
-    check(digest===feed.sha256,'volume_digest');
     await publish(env,{...feed,giteePartSize:partSize},branch,previous);
   }
   const actual = await (await readPublic('/raw/'+branch+'/android.json',true)).json();
