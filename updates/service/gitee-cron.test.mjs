@@ -25,12 +25,12 @@ const feed={code:1412,version:'cheems.39.8',size:bytes.length,
   sha256:createHash('sha256').update(bytes).digest('hex')};
 const repo='Cheemsvery/cheems-updates';
 const secret='test-only-fixture';
-function fixture(fail,receipt=null) {
-  let manifest, state, count=0;
+function fixture(fail,receipt=null,source=feed,previous=null) {
+  let manifest=previous, state, count=0;
   const env={CHEEMS_GITEE_TOKEN:secret,
     STATE:{get:key=>key.startsWith('sync/readback/')?receipt:state,put:(k,v)=>{assert(!v.includes(secret));state=JSON.parse(v);}},
     UPDATES:{fetch:async (url,init)=>{
-      if(url.endsWith('android.json'))return Response.json(feed);
+      if(url.endsWith('android.json'))return Response.json(source);
       assert.equal(init.headers.Range,'bytes=0-'+(bytes.length-1));
       return new Response(bytes,{status:206,headers:{'content-range':
         'bytes 0-'+(bytes.length-1)+'/'+bytes.length}});
@@ -55,7 +55,7 @@ function fixture(fail,receipt=null) {
       return Response.json({id:42});
     }
     assert(!opts.body);
-    if(path.endsWith(repo))return Response.json({private:fail==='private',full_name:repo,default_branch:null});
+    if(path.endsWith(repo))return Response.json({private:fail==='private',full_name:repo,default_branch:previous?'master':null});
     if(path.endsWith('contents/android.json'))return Response.json({content:btoa(JSON.stringify(manifest)),sha:'abc'});
     if(path.includes('/tags/') && receipt)return Response.json({id:32,tag_name:feed.version});
     if(path.includes('/tags/'))return new Response(null,{status:404});
@@ -123,4 +123,31 @@ test('independent readback is bound to exact manifest, repository, release and a
   const {env,read}=fixture('ok',receipt);
   assert.equal(await sync(env),'verified');
   assert.equal(read().manifest.giteePartSize,83886080);
+});
+
+test('1428 migrates a verified Gitee feed exactly once without touching APKs',async()=>{
+  const current={...feed,code:1428,version:'cheems.39.24'};
+  const {env,read}=fixture('ok',null,current,{...current,giteePartSize:83886080});
+  await env.STATE.put('sync/gitee-v1',JSON.stringify({...current,status:'verified',next:0}));
+  assert.equal(await sync(env),'verified');
+  assert.deepEqual(read().manifest,current);
+  assert.equal(read().state.directOnly,true);
+  const requests=read().count;
+  assert.equal(requests,5); // Project, file, PUT, raw redirect, public JSON.
+  await sync(env);
+  assert.equal(read().count,requests);
+});
+test('1428 compatibility routing never overrides a conflicting or newer release',async()=>{
+  const current={...feed,code:1428,version:'cheems.39.24'};
+  for(const old of [{...current,size:1},{...current,code:1429}]){
+    const {env,read}=fixture('ok',null,current,old);
+    assert.equal(await sync(env),'stale_or_conflicting');
+    assert.deepEqual(read().manifest,old);
+  }
+});
+test('later releases still verify and advertise volumes',async()=>{
+  const next={...feed,code:1429,version:'cheems.39.25'};
+  const {env,read}=fixture('ok',null,next,{...feed,code:1428,version:'cheems.39.24'});
+  assert.equal(await sync(env),'verified');
+  assert.deepEqual(read().manifest,{...next,giteePartSize:83886080});
 });
