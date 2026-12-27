@@ -28,7 +28,7 @@ void main() {
     }
     expect(results.length,560);
     final expected=jsonDecode(File('../audit/loader_matrix/inventory-39.23.json').readAsStringSync()) as Map;
-    expected['1.18.2/Forge']={'routes':['40.3.12']};
+    expected['1.18.2/Forge']={'routes':['40.3.12','40.3.11']};
     for(final e in expected.entries){
       expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
     }

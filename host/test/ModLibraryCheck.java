@@ -107,6 +107,7 @@ public class ModLibraryCheck {
         assert ModLibrary.entry("1.21.1","forge","21.1.268")==-1;
         assert ModLibrary.entry("1.21.1","neoforge","21.1.268")>42;
         assert ModLibrary.entry("1.18.2","forge")==162;
+        assert ModLibrary.entry("1.18.2","forge","40.3.11")==163;
         assert ModLibrary.entry("1.18.1","forge")==-1;
         assert ModLibrary.entry("1.18.2","forge","41.1.0")==-1;
         assert ModLibrary.entry("1.19.2","forge")==5;

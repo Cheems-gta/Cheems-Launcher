@@ -626,5 +626,9 @@
  "1.18.2-forge": [
   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.3.12/forge-1.18.2-40.3.12-installer.jar",
   "dcff493f6c2212bdf6ae087f98029cd317a79759ab1009dce23e63e7dba0e216"
+ ],
+ "1.18.2-forge-40.3.11": [
+  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.3.11/forge-1.18.2-40.3.11-installer.jar",
+  "5650f19cf1fba03146a821daa577eb058684722195b2d2a6c6fde57fbf157988"
  ]
 }

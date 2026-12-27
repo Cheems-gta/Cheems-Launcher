@@ -11,7 +11,8 @@ class RealNetwork extends HttpOverrides {}
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final game in ['1.18.2']) {
-    test('Verified Forge files and offline cache for $game', () async {
+    for (final version in loaderVersions(game,'forge')) {
+    test('Verified Forge files and offline cache for $game $version', () async {
       final root = await Directory.systemTemp.createTemp('forge-check');
       final net = HttpOverrides.runWithHttpOverrides(() => http.Client(), RealNetwork());
       final offline = MockClient((_) => throw StateError('Unexpected network request'));
@@ -20,12 +21,12 @@ void main() {
         offline.close();
         await root.delete(recursive:true);
       });
-      final version = loaderVersions(game,'forge').single;
       final files = await prepareLoader(game,'forge',root,net,(_){},revision:version);
       expect(files,isNotEmpty);
       expect(await prepareLoader(game,'forge',root,offline,(_){},revision:version),files);
       final profile = await forgeProfile(game,'forge',revision:version);
       print('Verified $game $version ${profile["files"].length} files and offline cache');
     },timeout:const Timeout(Duration(minutes:10)));
+    }
   }
 }
