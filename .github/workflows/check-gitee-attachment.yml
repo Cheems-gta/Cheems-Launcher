@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,3 +19,7 @@ jobs:
           cache: true
       - working-directory: cheems_ui
         run: flutter test test/app_update_test.dart -r expanded
+      - name: Verify 39.23 from public Gitee using the launcher download code
+        if: contains(github.event.head_commit.message, '[mirror-39.23]')
+        working-directory: cheems_ui
+        run: flutter test tool/gitee_live_39_23.dart -r expanded
