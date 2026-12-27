@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 32
     env:
-      EXPECTED_CODE: '1427'
-      EXPECTED_SHA: ad276f236c503a9e04b2fb61fd3309db0074b90a945dc1fc2d642ec24e7e4277
+      EXPECTED_CODE: '1428'
+      EXPECTED_SHA: ca3179c74dd6989faf69b2b245599d61a87df8a9bda252d8dff30238d2c3d0ba
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +37,15 @@ jobs:
           cd route
           flutter pub get
           flutter build apk --debug --target-platform android-x64 --dart-define=EXPECTED_CODE=$EXPECTED_CODE --dart-define=EXPECTED_SHA=$EXPECTED_SHA
+      - name: Wait for the pinned public Gitee release to finish verification
+        run: |
+          set -euo pipefail
+          for i in {1..24}; do
+            if curl -fsSL --max-time 12 https://gitee.com/Cheemsvery/cheems-updates/raw/master/android.json -o mirror.json &&
+               jq -e --arg sha "$EXPECTED_SHA" '.sha256==$sha and .giteePartSize==83886080' mirror.json; then exit 0; fi
+            sleep 20
+          done
+          exit 1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: '37.0'
