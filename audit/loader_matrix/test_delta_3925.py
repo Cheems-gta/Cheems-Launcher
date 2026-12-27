@@ -85,3 +85,28 @@ class Delta(unittest.TestCase):
             item, = [i for i in shaders[r['mc']+'-forge'] if i['id']==r['id']]
             self.assertEqual(item['file']['hashes']['sha512'], r['sha512'])
             self.assertEqual(item['file']['size'], r['bytes'])
+
+    def test_early_forge_archive_urls_match_exact_release(self):
+        early = read('forge-archives-39.25')
+        self.assertEqual(set(early), {g for g,p in read('forge-39.25').items() if 'error' in p})
+        counts = Counter()
+        for r in rows():
+            if r['loader']!='Forge' or r['mc'] not in early:
+                continue
+            p=early[r['mc']]
+            coordinate=r['mc']+'-'+r['evidence'][0]['release']
+            self.assertIn('/'+coordinate+'/forge-'+coordinate+'-',p['url'])
+            self.assertRegex(p['sha1'],'^[0-9a-f]{40}$')
+            self.assertGreater(p['classes'],0)
+            self.assertFalse(p['installer'])
+            self.assertFalse(r['after'])
+            counts[p['url'].rsplit('-',1)[-1]]+=1
+        self.assertEqual(counts,{'client.zip':4,'universal.zip':8})
+
+    def test_historical_launch_requirements_remain_gated(self):
+        info=read('historical-39.25')
+        self.assertEqual(info['1.12.2/Cleanroom']['java']['minimum'],25)
+        self.assertTrue(info['1.13/Rift']['needsHttpsReview'])
+        self.assertIn('org.dimdev:mixin:0.7.11-SNAPSHOT',info['1.13/Rift']['libraries'])
+        self.assertIn('TweakClass: org.spongepowered.asm.launch.MixinTweaker',info['1.7.10/Angelica']['plugins'])
+        self.assertEqual({r['key'] for r in rows() if r['key'] in info and r['evidence'] and not r['after']},set(info))

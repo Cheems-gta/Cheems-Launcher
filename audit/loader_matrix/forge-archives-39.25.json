@@ -1,0 +1,110 @@
+{
+  "1.1": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.1.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.1-1.3.4.29/forge-1.1-1.3.4.29-client.zip",
+    "sha1": "24afdde48a82edef65f089d7e98844444d6f368d",
+    "sha256": "deff2dee5718547a537148eb24f6130e6b145a360d3fbe82ab4c52d59d72ad6f",
+    "size": 486658,
+    "classes": 141,
+    "installer": false
+  },
+  "1.2.3": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.2.3.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.3-1.4.1.64/forge-1.2.3-1.4.1.64-client.zip",
+    "sha1": "e590a6e7f9cd6d0b683010abca34c69080893c28",
+    "sha256": "fff2343e68c5815b9aa664770d493543a4f016af5a0160556c9fb5a6b098e429",
+    "size": 503843,
+    "classes": 145,
+    "installer": false
+  },
+  "1.2.4": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.2.4.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.4-2.0.0.68/forge-1.2.4-2.0.0.68-client.zip",
+    "sha1": "472933267af1bd5693f2aa4e89aaad48cfe2d629",
+    "sha256": "9c9c26dabe099bca7ec29eed9ce8b90f4d55b91b39693170b171084a7b53ed8d",
+    "size": 504946,
+    "classes": 145,
+    "installer": false
+  },
+  "1.2.5": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.2.5.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.5-3.4.9.171/forge-1.2.5-3.4.9.171-client.zip",
+    "sha1": "65fe624282d24b03e2a35212f9ab6c5e3e10a5e0",
+    "sha256": "dd6f66865bf04b89fd80a5041c6f9e81e0caefd266097447c73d7e924f67875a",
+    "size": 841570,
+    "classes": 288,
+    "installer": false
+  },
+  "1.3.2": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.3.2.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.3.2-4.3.5.318/forge-1.3.2-4.3.5.318-universal.zip",
+    "sha1": "a9aca7b4697197542b6d5af11a4f54aa4b052cb7",
+    "sha256": "5209fa33513733ea5466166354db2004c9b5373da59d45ecfa390f8870341b39",
+    "size": 1455002,
+    "classes": 603,
+    "installer": false
+  },
+  "1.4.2": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.4.2.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.2-6.0.1.355/forge-1.4.2-6.0.1.355-universal.zip",
+    "sha1": "f7885f3ae3436d452a8bef4d9668f95298f7da7b",
+    "sha256": "b35d3cbe3a4e6a967fd97791be9e03014531aba1b2df6e365981436cc2dfbc6c",
+    "size": 1558322,
+    "classes": 625,
+    "installer": false
+  },
+  "1.4.4": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.4.4.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.4-6.3.0.378/forge-1.4.4-6.3.0.378-universal.zip",
+    "sha1": "dce5007bd59c08b094a83f1f35b64e25f1996f78",
+    "sha256": "8530d8205c99537ed71b7252ed34f05326e88e901ac8950d34da36142619a9a5",
+    "size": 1566485,
+    "classes": 642,
+    "installer": false
+  },
+  "1.4.5": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.4.5.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.5-6.4.2.448/forge-1.4.5-6.4.2.448-universal.zip",
+    "sha1": "13a9f80d41adf293179a39e5b6a484871d14ac44",
+    "sha256": "0189e4a7f4a9c41924f2a52fffad0e40657b5442743ee4e4f43098d72adf25e8",
+    "size": 1670806,
+    "classes": 705,
+    "installer": false
+  },
+  "1.4.6": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.4.6.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.6-6.5.0.489/forge-1.4.6-6.5.0.489-universal.zip",
+    "sha1": "ad4b1579edf9053d7c213fadcb7d10538c88a1ac",
+    "sha256": "241c88f0eec5b75d49a6a9561ef8af6dbe1caa3dac7977141fdc60fade59e758",
+    "size": 1745975,
+    "classes": 713,
+    "installer": false
+  },
+  "1.4.7": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.4.7.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-universal.zip",
+    "sha1": "bd0f40a78c18140265ff042a96d73f01c4f60906",
+    "sha256": "7ae860d3f7423b97b1fb5343a65fcc6866242fde23e1aa00c113dd9b61fa8187",
+    "size": 1778669,
+    "classes": 728,
+    "installer": false
+  },
+  "1.5": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.5.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.5-7.7.0.598/forge-1.5-7.7.0.598-universal.zip",
+    "sha1": "51fa60cdafaa9497465e792d3ec884c2fb411bd1",
+    "sha256": "ee98f47baa521a317f361ad44d3f62677343a8aa46605a949d8eac2c5a297f3f",
+    "size": 1810101,
+    "classes": 732,
+    "installer": false
+  },
+  "1.5.1": {
+    "index": "https://files.minecraftforge.net/net/minecraftforge/forge/index_1.5.1.html",
+    "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.5.1-7.7.2.682/forge-1.5.1-7.7.2.682-universal.zip",
+    "sha1": "2832ae601b5aac519f82ef4f784d6029b4e6b806",
+    "sha256": "201cc3b2af2175ef7ee6bc347bbfdcc9cff6e2cfa27ab30eef53aaf62de8e339",
+    "size": 1973847,
+    "classes": 778,
+    "installer": false
+  }
+}
