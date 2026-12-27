@@ -200,6 +200,7 @@ void main(){
   });
 
   testWidgets('home checks quietly, shows release once and opens an inline update', (t) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.binding.setSurfaceSize(const Size(568, 320));
     addTearDown(() => t.binding.setSurfaceSize(null));
     int checks = 0;
