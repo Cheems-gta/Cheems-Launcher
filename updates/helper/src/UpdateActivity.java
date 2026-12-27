@@ -26,7 +26,7 @@ public final class UpdateActivity extends Activity {
     final Handler ui=new Handler(Looper.getMainLooper());
     boolean opened,permission;
     static File verified(Context c){return new File(c.getFilesDir(),"verified.apk");}
-    static File partial(Context c){return new File(c.getFilesDir(),"game.part");}
+    static File partial(Context c){return new File(c.getFilesDir(),"candidate.apk");}
     static boolean signed(PackageInfo p)throws Exception{
         return p!=null&&TARGET.equals(p.packageName)&&p.signatures!=null&&p.signatures.length==1
           && CERT.equals(Gitee.hex(MessageDigest.getInstance("SHA-256").digest(p.signatures[0].toByteArray())));
