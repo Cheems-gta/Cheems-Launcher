@@ -245,6 +245,7 @@ void main(){
 
   for (final mode in ['wifi','metered','running']) {
     testWidgets('automatic home update policy: $mode', (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       const channel=MethodChannel('win.cheems/game');
       final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       final calls=<String>[];
@@ -260,7 +261,8 @@ void main(){
         HomeUpdate(visible:true,check:(_)async=>AndroidUpdate.parse(jsonEncode(packet))),
       ]))));
       await t.pumpAndSettle();
-      expect(find.byType(Dialog),mode=='running'?findsNothing:findsOneWidget);
+      expect(calls,contains('unmeteredUpdate'),reason:'state ${t.binding.lifecycleState}');
+      expect(find.byType(Dialog),mode=='running'?findsNothing:findsOneWidget,reason:'calls $calls');
       expect(calls.contains('updateFile'),mode!='running');
       if(mode!='running')expect(t.widget<UpdatePage>(find.byType(UpdatePage)).automatic,mode=='wifi');
       expect(calls, isNot(contains('installUpdate')));

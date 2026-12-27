@@ -25,7 +25,7 @@ jobs:
       - name: Check identical updater source and build disposable test app
         run: |
           set -euo pipefail
-          git diff --exit-code 1f2c208af7abf68009d6f03dcbb3124d0ac50bee HEAD -- cheems_ui/lib/
+          git diff --exit-code e225675314b85b2f742556725f7900bc5572680b HEAD -- cheems_ui/lib/
           sudo chmod a+rw /dev/kvm
           flutter create --platforms=android --org win.cheems --project-name routecheck --no-pub route
           cp -r cheems_ui/{lib,assets} route/
