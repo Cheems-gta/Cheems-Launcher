@@ -2,7 +2,7 @@ name: Check Cheems loader routes without publishing
 on:
   push:
     branches: [cheems-loaders-39-25]
-    paths: ['cheems_ui/**','host/**','runtime/**','audit/routes_test.dart','.github/workflows/loader-review.yml']
+    paths: ['cheems_ui/**','host/**','runtime/**','audit/routes_test.dart','audit/forge_modern_emulator.py','.github/workflows/loader-review.yml']
 permissions:
   contents: read
 jobs:
@@ -36,6 +36,10 @@ jobs:
           path: cheems_ui/live-results.json
           if-no-files-found: ignore
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(contains(github.event.head_commit.message, '[forge-modern]') && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -121,7 +125,7 @@ jobs:
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
       - uses: actions/checkout@v4
-        if: contains(github.event.head_commit.message, '[emulator]')
+        if: matrix.target != 'standard' || contains(github.event.head_commit.message, '[emulator]')
         with:
           ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
           sparse-checkout: host
@@ -187,4 +191,37 @@ jobs:
         with:
           name: forge-170-test
           path: device170/evidence/**/*.png
+          retention-days: 7
+      - name: Prepare a clean ModLauncher fixture
+        if: matrix.target != 'standard'
+        env:
+          GAME: ${{ matrix.target }}
+        run: |
+          cp output/*.apk device/
+          python3 audit/forge_modern_emulator.py "$GAME"
+          sudo chmod a+rw /dev/kvm
+          cd cheems_ui
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$GAME"; then exit 0; fi
+          done
+          exit 1
+      - name: Install Forge from the picker, start offline, check log and quit
+        if: matrix.target != 'standard'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MODE: pickforge12
+          IC2_TEST: "false"
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device && bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.target != 'standard'
+        with:
+          name: forge-${{ matrix.target }}-test
+          path: device/evidence/**/*.png
           retention-days: 7
