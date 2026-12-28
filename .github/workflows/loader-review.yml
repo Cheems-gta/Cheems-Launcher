@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 4
         with:
           persist-credentials: false
       - uses: subosito/flutter-action@v2
@@ -39,11 +40,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(contains(github.event.head_commit.message, '[oculus]') && '["1.16.5","1.18.2"]' || contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' || (contains(github.event.head_commit.message, '[forge-modern]') || contains(github.event.head_commit.message, '[forge-alt]')) && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
+        target: >-
+          ${{ fromJSON(
+              contains(github.event.head_commit.message, '[oculus-165]') && '["1.16.5"]' ||
+              contains(github.event.head_commit.message, '[oculus]') && '["1.16.5","1.18.2"]' ||
+              contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' ||
+              (contains(github.event.head_commit.message, '[forge-modern]') ||
+               contains(github.event.head_commit.message, '[forge-alt]')) && '["1.13.2","1.16.5","1.18.2"]' ||
+              '["standard"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 4
         with:
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -130,6 +139,7 @@ jobs:
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
       - uses: actions/checkout@v4
+        timeout-minutes: 4
         if: matrix.target != 'standard' || contains(github.event.head_commit.message, '[emulator]')
         with:
           ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
@@ -203,7 +213,7 @@ jobs:
           GAME: ${{ matrix.target }}
         run: |
           cp output/*.apk device/
-          if [[ "${{ contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') }}" == true ]]; then
+          if [[ "${{ contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') || contains(github.event.head_commit.message, '[oculus-165]') }}" == true ]]; then
             python3 audit/forge_modern_emulator.py "$GAME" --alternate
           else
             python3 audit/forge_modern_emulator.py "$GAME"
