@@ -42,6 +42,7 @@ jobs:
       matrix:
         target: >-
           ${{ fromJSON(
+              contains(github.event.head_commit.message, '[series]') && '["series14","series15","series16","series17"]' ||
               contains(github.event.head_commit.message, '[oculus-165]') && '["1.16.5"]' ||
               contains(github.event.head_commit.message, '[oculus]') && '["1.16.5","1.18.2"]' ||
               contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' ||
@@ -207,8 +208,28 @@ jobs:
           name: forge-170-test
           path: device170/evidence/**/*.png
           retention-days: 7
+      - name: Prepare historical Forge test groups
+        if: startsWith(matrix.target, 'series')
+        run: |
+          sudo chmod a+rw /dev/kvm
+          cd cheems_ui && flutter pub get
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: startsWith(matrix.target, 'series')
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: bash audit/forge_series.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: always() && startsWith(matrix.target, 'series')
+        with:
+          name: forge-${{ matrix.target }}
+          path: evidence/**/*.png
+          retention-days: 7
       - name: Prepare a clean ModLauncher fixture
-        if: matrix.target != 'standard'
+        if: matrix.target != 'standard' && !startsWith(matrix.target, 'series')
         env:
           GAME: ${{ matrix.target }}
         run: |
@@ -226,7 +247,7 @@ jobs:
           done
           exit 1
       - name: Install Forge from the picker, start offline, check log and quit
-        if: matrix.target != 'standard'
+        if: matrix.target != 'standard' && !startsWith(matrix.target, 'series')
         uses: reactivecircus/android-emulator-runner@v2
         env:
           MODE: pickforge12
@@ -239,7 +260,7 @@ jobs:
           disk-size: 12288M
           script: cd device && bash host/independent-test.sh
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.target != 'standard'
+        if: always() && matrix.target != 'standard' && !startsWith(matrix.target, 'series')
         with:
           name: forge-${{ matrix.target }}-test
           path: device/evidence/**/*.png

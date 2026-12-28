@@ -1,0 +1,371 @@
+{
+ "game": "1.14.4",
+ "loader": "forge",
+ "files": {
+  "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-installer.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-installer.jar",
+   6490511,
+   "d2eb95e89913eddc259d10a91946f683565064d390822f2a01bfb6e73ac7a95c"
+  ],
+  "com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar": [
+   "https://maven.minecraftforge.net/com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar",
+   51041,
+   "a25db9d4d385ccda4825ae1b47a7a61d86e595af"
+  ],
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar": [
+   "https://libraries.minecraft.net/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+   19936,
+   "25ea2e8b0c338a877313bd4672d3fe056ea78f0d"
+  ],
+  "com/google/code/gson/gson/2.8.0/gson-2.8.0.jar": [
+   "https://libraries.minecraft.net/com/google/code/gson/gson/2.8.0/gson-2.8.0.jar",
+   231952,
+   "c4ba5371a29ac9b2ad6129b1d39ea38750043eff"
+  ],
+  "com/google/errorprone/error_prone_annotations/2.1.3/error_prone_annotations-2.1.3.jar": [
+   "https://maven.minecraftforge.net/com/google/errorprone/error_prone_annotations/2.1.3/error_prone_annotations-2.1.3.jar",
+   13704,
+   "39b109f2cd352b2d71b52a3b5a1a9850e1dc304b"
+  ],
+  "com/google/guava/guava/20.0/guava-20.0.jar": [
+   "https://maven.minecraftforge.net/com/google/guava/guava/20.0/guava-20.0.jar",
+   2442625,
+   "89507701249388e1ed5ddcf8c41f4ce1be7831ef"
+  ],
+  "com/google/guava/guava/25.1-jre/guava-25.1-jre.jar": [
+   "https://maven.minecraftforge.net/com/google/guava/guava/25.1-jre/guava-25.1-jre.jar",
+   2734339,
+   "6c57e4b22b44e89e548b5c9f70f0c45fe10fb0b4"
+  ],
+  "com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar": [
+   "https://maven.minecraftforge.net/com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar",
+   8782,
+   "ed28ded51a8b1c6b112568def5f4b455e6809019"
+  ],
+  "com/nothome/javaxdelta/2.0.1/javaxdelta-2.0.1.jar": [
+   "https://maven.minecraftforge.net/com/nothome/javaxdelta/2.0.1/javaxdelta-2.0.1.jar",
+   38995,
+   "d4f5d077f1b15c6f67595015d69572303ad3f66d"
+  ],
+  "commons-io/commons-io/2.4/commons-io-2.4.jar": [
+   "https://libraries.minecraft.net/commons-io/commons-io/2.4/commons-io-2.4.jar",
+   185140,
+   "b1b6ea3b7e4aa4f492509a4952029cd8e48019ad"
+  ],
+  "de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755.zip": [
+   "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755.zip",
+   644820,
+   "1646ace86633cd91206fdba2e460a12a19e32505"
+  ],
+  "net/md-5/SpecialSource/1.8.5/SpecialSource-1.8.5.jar": [
+   "https://maven.minecraftforge.net/net/md-5/SpecialSource/1.8.5/SpecialSource-1.8.5.jar",
+   81179,
+   "c670c493c436a885c872fa4810bc698628b95922"
+  ],
+  "net/minecraftforge/binarypatcher/1.0.12/binarypatcher-1.0.12.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/binarypatcher/1.0.12/binarypatcher-1.0.12.jar",
+   16491,
+   "971ea098f83ef2e1b96c1b7849465bb79fd05838"
+  ],
+  "net/minecraftforge/installertools/1.1.4/installertools-1.1.4.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/installertools/1.1.4/installertools-1.1.4.jar",
+   34230,
+   "ce2a64d84365374fc797f829e60321874d48145f"
+  ],
+  "net/minecraftforge/jarsplitter/1.1.2/jarsplitter-1.1.2.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/jarsplitter/1.1.2/jarsplitter-1.1.2.jar",
+   7981,
+   "7d6c2c293883c220e7622087849b26a35b3318e5"
+  ],
+  "net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.jar": [
+   "https://maven.minecraftforge.net/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.jar",
+   66469,
+   "ee9e9eaa0a35360dcfeac129ff4923215fd65904"
+  ],
+  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar": [
+   "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+   78146,
+   "4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c"
+  ],
+  "net/sf/opencsv/opencsv/2.3/opencsv-2.3.jar": [
+   "https://maven.minecraftforge.net/net/sf/opencsv/opencsv/2.3/opencsv-2.3.jar",
+   19827,
+   "c23708cdb9e80a144db433e23344a788a1fd6599"
+  ],
+  "org/checkerframework/checker-qual/2.0.0/checker-qual-2.0.0.jar": [
+   "https://maven.minecraftforge.net/org/checkerframework/checker-qual/2.0.0/checker-qual-2.0.0.jar",
+   343222,
+   "518929596ee3249127502a8573b2e008e2d51ed3"
+  ],
+  "org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar": [
+   "https://maven.minecraftforge.net/org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar",
+   3482,
+   "775b7e22fb10026eed3f86e8dc556dfafe35f2d5"
+  ],
+  "org/ow2/asm/asm-analysis/6.1.1/asm-analysis-6.1.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-analysis/6.1.1/asm-analysis-6.1.1.jar",
+   31979,
+   "376d85732456ec4d2c4bc020ee152061c61f00b5"
+  ],
+  "org/ow2/asm/asm-commons/6.1.1/asm-commons-6.1.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-commons/6.1.1/asm-commons-6.1.1.jar",
+   77745,
+   "70a7deee986e66c015cea1c9978f9654cc667020"
+  ],
+  "org/ow2/asm/asm-tree/6.1.1/asm-tree-6.1.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-tree/6.1.1/asm-tree-6.1.1.jar",
+   50050,
+   "19fdc358e7bd3986b9867de508ce6cefa693dda6"
+  ],
+  "org/ow2/asm/asm/6.1.1/asm-6.1.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm/6.1.1/asm-6.1.1.jar",
+   108252,
+   "264754515362d92acd39e8d40395f6b8dee7bc08"
+  ],
+  "trove/trove/1.0.2/trove-1.0.2.jar": [
+   "https://maven.minecraftforge.net/trove/trove/1.0.2/trove-1.0.2.jar",
+   361155,
+   "112b40581ab9a4d3de4636d49985a7f686d181c8"
+  ],
+  "cpw/mods/modlauncher/4.1.0/modlauncher-4.1.0.jar": [
+   "https://maven.minecraftforge.net/cpw/mods/modlauncher/4.1.0/modlauncher-4.1.0.jar",
+   115195,
+   "113c9ea1a20ff347f972c25b184a9b530c03cd53"
+  ],
+  "cpw/mods/grossjava9hacks/1.1.0/grossjava9hacks-1.1.0.jar": [
+   "https://maven.minecraftforge.net/cpw/mods/grossjava9hacks/1.1.0/grossjava9hacks-1.1.0.jar",
+   1759,
+   "ba432ff9b3477370a2317eff223ad3b6a82d37b1"
+  ],
+  "net/minecraftforge/accesstransformers/1.0.5-shadowed/accesstransformers-1.0.5-shadowed.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/accesstransformers/1.0.5/accesstransformers-1.0.5-shadowed.jar",
+   444910,
+   "1254aa2fe7555253cef286338d936e646c26571c"
+  ],
+  "net/minecraftforge/eventbus/1.0.0-service/eventbus-1.0.0-service.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/eventbus/1.0.0/eventbus-1.0.0-service.jar",
+   39634,
+   "dfdaccd05f2d127a3633e45eb9119c9d1669e3ad"
+  ],
+  "net/minecraftforge/forgespi/1.5.0/forgespi-1.5.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/forgespi/1.5.0/forgespi-1.5.0.jar",
+   19447,
+   "50212f863b1e5119f0e4fced4c5f8d838269318f"
+  ],
+  "net/minecraftforge/coremods/1.0.0/coremods-1.0.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/coremods/1.0.0/coremods-1.0.0.jar",
+   21771,
+   "b26ab79f66a4b0dd9c236733e79a0c4670c7b269"
+  ],
+  "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
+   2834,
+   "54d7a0a5e8fdb71b973025caa46f341ae5904f39"
+  ],
+  "com/electronwill/night-config/core/3.6.0/core-3.6.0.jar": [
+   "https://maven.minecraftforge.net/com/electronwill/night-config/core/3.6.0/core-3.6.0.jar",
+   199763,
+   "0412f2edf0ef6cc9178ab38751af4e507f413bef"
+  ],
+  "com/electronwill/night-config/toml/3.6.0/toml-3.6.0.jar": [
+   "https://maven.minecraftforge.net/com/electronwill/night-config/toml/3.6.0/toml-3.6.0.jar",
+   31256,
+   "f0c2c48748bdfc8d1f3798ec478f003bccc7e0b1"
+  ],
+  "org/jline/jline/3.12.1/jline-3.12.1.jar": [
+   "https://maven.minecraftforge.net/org/jline/jline/3.12.1/jline-3.12.1.jar",
+   732926,
+   "de2bd909cb9f8eaa741bd03df4a1bd3f6eb593c7"
+  ],
+  "org/apache/maven/maven-artifact/3.6.0/maven-artifact-3.6.0.jar": [
+   "https://maven.minecraftforge.net/org/apache/maven/maven-artifact/3.6.0/maven-artifact-3.6.0.jar",
+   55051,
+   "d4c0da647de59c9ccc304a112fe1f1474d49e8eb"
+  ],
+  "java3d/vecmath/1.5.2/vecmath-1.5.2.jar": [
+   "https://libraries.minecraft.net/java3d/vecmath/1.5.2/vecmath-1.5.2.jar",
+   318956,
+   "79846ba34cbd89e2422d74d53752f993dcc2ccaf"
+  ],
+  "net/jodah/typetools/0.8.3/typetools-0.8.3.jar": [
+   "https://maven.minecraftforge.net/net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
+   15425,
+   "98f84f353457629e81cc6827224871b1a8faa7af"
+  ],
+  "net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar": [
+   "https://maven.minecraftforge.net/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar",
+   15977,
+   "96d02cd3b384ff015a8fef4223bcb4ccf1717c95"
+  ],
+  "org/ow2/asm/asm/9.7.1/asm-9.7.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar",
+   126093,
+   "f0ed132a49244b042cd0e15702ab9f2ce3cc8436"
+  ],
+  "org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar",
+   73459,
+   "406c6a2225cfe1819f102a161e54cc16a5c24f75"
+  ],
+  "org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar",
+   51939,
+   "3a53139787663b139de76b627fca0084ab60d32c"
+  ],
+  "org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar": [
+   "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar",
+   302511,
+   "09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4"
+  ],
+  "org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar": [
+   "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
+   1811089,
+   "5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646"
+  ],
+  "org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar": [
+   "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar",
+   21241,
+   "1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06"
+  ]
+ },
+ "installer": "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-installer.jar",
+ "main": "cpw.mods.modlauncher.Launcher",
+ "addClient": false,
+ "outputs": [
+  "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-client.jar",
+  "net/minecraft/client/1.14.4/client-1.14.4-extra-stable.jar"
+ ],
+ "processors": [
+  {
+   "cp": [
+    "net/minecraftforge/installertools/1.1.4/installertools-1.1.4.jar",
+    "net/md-5/SpecialSource/1.8.5/SpecialSource-1.8.5.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+    "com/google/code/gson/gson/2.8.0/gson-2.8.0.jar",
+    "org/ow2/asm/asm-commons/6.1.1/asm-commons-6.1.1.jar",
+    "com/google/guava/guava/20.0/guava-20.0.jar",
+    "net/sf/opencsv/opencsv/2.3/opencsv-2.3.jar",
+    "org/ow2/asm/asm-analysis/6.1.1/asm-analysis-6.1.1.jar",
+    "org/ow2/asm/asm-tree/6.1.1/asm-tree-6.1.1.jar",
+    "org/ow2/asm/asm/6.1.1/asm-6.1.1.jar"
+   ],
+   "args": [
+    "--task",
+    "MCP_DATA",
+    "--input",
+    "de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755.zip",
+    "--output",
+    "de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755-mappings.txt",
+    "--key",
+    "mappings"
+   ]
+  },
+  {
+   "cp": [
+    "net/minecraftforge/jarsplitter/1.1.2/jarsplitter-1.1.2.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar"
+   ],
+   "args": [
+    "--input",
+    "../versions/1.14.4/1.14.4.jar",
+    "--slim",
+    "net/minecraft/client/1.14.4/client-1.14.4-slim-stable.jar",
+    "--extra",
+    "net/minecraft/client/1.14.4/client-1.14.4-extra-stable.jar",
+    "--srg",
+    "de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755-mappings.txt"
+   ]
+  },
+  {
+   "cp": [
+    "net/md-5/SpecialSource/1.8.5/SpecialSource-1.8.5.jar",
+    "org/ow2/asm/asm-commons/6.1.1/asm-commons-6.1.1.jar",
+    "net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.jar",
+    "com/google/guava/guava/20.0/guava-20.0.jar",
+    "net/sf/opencsv/opencsv/2.3/opencsv-2.3.jar",
+    "org/ow2/asm/asm-analysis/6.1.1/asm-analysis-6.1.1.jar",
+    "org/ow2/asm/asm-tree/6.1.1/asm-tree-6.1.1.jar",
+    "org/ow2/asm/asm/6.1.1/asm-6.1.1.jar"
+   ],
+   "args": [
+    "--in-jar",
+    "net/minecraft/client/1.14.4/client-1.14.4-slim-stable.jar",
+    "--out-jar",
+    "net/minecraft/client/1.14.4-20190829.143755/client-1.14.4-20190829.143755-srg.jar",
+    "--srg-in",
+    "de/oceanlabs/mcp/mcp_config/1.14.4-20190829.143755/mcp_config-1.14.4-20190829.143755-mappings.txt"
+   ]
+  },
+  {
+   "cp": [
+    "net/minecraftforge/binarypatcher/1.0.12/binarypatcher-1.0.12.jar",
+    "commons-io/commons-io/2.4/commons-io-2.4.jar",
+    "com/google/guava/guava/25.1-jre/guava-25.1-jre.jar",
+    "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+    "com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar",
+    "com/nothome/javaxdelta/2.0.1/javaxdelta-2.0.1.jar",
+    "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+    "org/checkerframework/checker-qual/2.0.0/checker-qual-2.0.0.jar",
+    "com/google/errorprone/error_prone_annotations/2.1.3/error_prone_annotations-2.1.3.jar",
+    "com/google/j2objc/j2objc-annotations/1.1/j2objc-annotations-1.1.jar",
+    "org/codehaus/mojo/animal-sniffer-annotations/1.14/animal-sniffer-annotations-1.14.jar",
+    "trove/trove/1.0.2/trove-1.0.2.jar"
+   ],
+   "args": [
+    "--clean",
+    "net/minecraft/client/1.14.4-20190829.143755/client-1.14.4-20190829.143755-srg.jar",
+    "--output",
+    "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-client.jar",
+    "--apply",
+    "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-installer.jar.lzma"
+   ]
+  }
+ ],
+ "classpath": [
+  "org/ow2/asm/asm/9.7.1/asm-9.7.1.jar",
+  "org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.jar",
+  "org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar",
+  "cpw/mods/modlauncher/4.1.0/modlauncher-4.1.0.jar",
+  "cpw/mods/grossjava9hacks/1.1.0/grossjava9hacks-1.1.0.jar",
+  "net/minecraftforge/accesstransformers/1.0.5-shadowed/accesstransformers-1.0.5-shadowed.jar",
+  "net/minecraftforge/eventbus/1.0.0-service/eventbus-1.0.0-service.jar",
+  "net/minecraftforge/forgespi/1.5.0/forgespi-1.5.0.jar",
+  "net/minecraftforge/coremods/1.0.0/coremods-1.0.0.jar",
+  "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
+  "com/electronwill/night-config/core/3.6.0/core-3.6.0.jar",
+  "com/electronwill/night-config/toml/3.6.0/toml-3.6.0.jar",
+  "org/jline/jline/3.12.1/jline-3.12.1.jar",
+  "org/apache/maven/maven-artifact/3.6.0/maven-artifact-3.6.0.jar",
+  "java3d/vecmath/1.5.2/vecmath-1.5.2.jar",
+  "net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
+  "org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar",
+  "org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
+  "org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar",
+  "net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar",
+  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar"
+ ],
+ "modules": [],
+ "arguments": [
+  "--launchTarget",
+  "fmlclient",
+  "--fml.forgeVersion",
+  "28.2.30",
+  "--fml.mcVersion",
+  "1.14.4",
+  "--fml.forgeGroup",
+  "net.minecraftforge",
+  "--fml.mcpVersion",
+  "20190829.143755"
+ ],
+ "properties": [],
+ "jvm": [],
+ "embedded": {
+  "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30-universal.jar": "e3386cdbe15333a6fe68ceac1b96c4c0e474fe48a5aa95753084fb9c762e1d19",
+  "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30.jar": "7f0c8840cf1782d15fa5f6bc9f4f6ffd4c2c757c79e933c53538688f39bdde11"
+ },
+ "bootstrap": "net/minecraftforge/forge/1.14.4-28.2.30/forge-1.14.4-28.2.30.jar",
+ "outputSha1": [
+  "1f5ed70ae997e1a9fcd970664820e95f4c03f968",
+  "3f12711925698a9c5c057dd1183bd5fe7cd7ffc9"
+ ]
+}

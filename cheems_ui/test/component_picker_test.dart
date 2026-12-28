@@ -122,7 +122,7 @@ void main() {
         }
       }
     }
-    expect(forgeCount,162);
+    expect(forgeCount,174);
     expect(forgeProfile('1.21.1','forge', revision:'21.1.268'),
         throwsA(isA<LaunchPlanFailure>()));
   });

@@ -6,7 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import org.objectweb.asm.*;
 
-/** Java 21 hierarchy metadata adapter for cpw's ModLauncher 2.1.5.
+/** Java 21 hierarchy metadata adapter for cpw's ModLauncher 2–4 (same class digest).
  * Its read-only hierarchy visitor requests ASM5, which rejects nestmates.
  * Only adjust the visitor API for the verified class in memory, never the JAR.
  */

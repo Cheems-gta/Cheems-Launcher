@@ -6,9 +6,13 @@ import sys
 game=sys.argv[1]
 alternate=sys.argv[2:]==['--alternate']
 oculus=alternate and game in ('1.16.5','1.18.2')
-if game not in ('1.13.2','1.16.5','1.18.2'):
-    raise ValueError(game)
-version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][int(alternate)]
+if game in ('1.13.2','1.16.5','1.18.2'):
+    version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][int(alternate)]
+else:
+    if alternate or game not in json.loads(Path('audit/loader_matrix/forge-pending-39.25.json').read_text()):
+        raise ValueError(game)
+    profile=json.loads(Path(f'cheems_ui/assets/forge/{game}-forge.json').read_text())
+    version=profile['arguments'][profile['arguments'].index('--fml.forgeVersion')+1]
 
 
 def replace(filename, old, new):
@@ -21,6 +25,11 @@ def replace(filename, old, new):
 
 ui='independent-test.py'
 local='local-singleplayer.py'
+# A search for 1.15 also finds 1.15.2. Match the entire game ID.
+replace(ui,'        if label not in node.get("content-desc", "")',
+        '''        if label==version and not re.search(r"(?<![\\d.])"+re.escape(version)+r"(?![\\d.])",node.get("content-desc","")+node.get("text","")):
+            continue
+        if label not in node.get("content-desc", "")''')
 replace(ui,'游戏下载 (933)','游戏下载 (')
 replace(ui,'wait_ui("26.4")','wait_ui("搜索版本号")')
 replace(ui,'xml = wait_ui("Mod 加载器")','xml = wait_ui("加载器")')

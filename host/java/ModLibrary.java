@@ -70,6 +70,18 @@ final class ModLibrary {
             case "fabric" -> 1;
             case "quilt" -> 2;
             case "neoforge", "forge" -> switch (game + "-" + loader + (revision.isEmpty() ? "" : "-" + revision)) {
+                case "1.14.2-forge" -> 168;
+                case "1.14.3-forge" -> 169;
+                case "1.14.4-forge" -> 170;
+                case "1.15-forge" -> 171;
+                case "1.15.1-forge" -> 172;
+                case "1.15.2-forge" -> 173;
+                case "1.16.1-forge" -> 174;
+                case "1.16.2-forge" -> 175;
+                case "1.16.3-forge" -> 176;
+                case "1.16.4-forge" -> 177;
+                case "1.18-forge" -> 178;
+                case "1.18.1-forge" -> 179;
                 case "1.16.5-forge" -> 164;
                 case "1.13.2-forge" -> 165;
                 case "1.16.5-forge-36.2.41" -> 166;

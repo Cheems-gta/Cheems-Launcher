@@ -27,7 +27,7 @@ for key,(url,digest) in pins.items():
     if not cached.exists(): urllib.request.urlretrieve(url,cached)
     data=cached.read_bytes()
     assert hashlib.sha1(data).hexdigest() in url
-    embedded_loader = not neo and game in ('1.13.2','1.16.5')
+    embedded_loader = not neo and game.split('.')[:2] in (['1','13'],['1','14'],['1','15'],['1','16'])
     game_info=json.loads(data)
     assert game_info['id']==game
     if embedded_loader:
@@ -39,6 +39,7 @@ for key,(url,digest) in pins.items():
     values={k:path(x['client'][1:-1]) for k,x in a['data'].items() if x['client'].startswith('[')}
     values.update(BINPATCH=installer+'.lzma',MINECRAFT_JAR=f'../versions/{game}/{game}.jar')
     def resolve(x):
+        if x=='{MCP_VERSION}': return a['data']['MCP_VERSION']['client'].strip("'")
         if x=='{ROOT}/libraries/': return './'
         if x.startswith('{'): return values[x[1:-1]]
         if x.startswith('['): return path(x[1:-1])
@@ -78,23 +79,27 @@ for key,(url,digest) in pins.items():
         outputs=[values[k] for k in ('PATCHED','MC_EXTRA') if k in values],processors=processors,classpath=cp,
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
-    if embedded_loader:
-        assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
+    early_modules = not neo and game in ('1.18','1.18.1')
+    if embedded_loader or early_modules:
+        if embedded_loader:
+            assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
         # These old releases cannot parse Java 21 bytecode with ASM 6.2.
         # TypeTools 0.6.0 cannot resolve EventBus listeners on Java 21.
         # Only replace the runtime dependencies, not isolated processor inputs.
-        pins=json.loads((root/'runtime/forge-java21-pins.json').read_text())
+        overrides=json.loads((root/'runtime/forge-java21-pins.json').read_text())
         for i,old in enumerate(cp):
             if not (old.startswith('org/apache/logging/log4j/') or
-                    game=='1.13.2' and old.startswith(('org/ow2/asm/','net/jodah/typetools/'))): continue
-            new,=[p for p in pins if p.split('/')[:-2]==old.split('/')[:-2]]
+                    embedded_loader and game!='1.16.5' and old.startswith(('org/ow2/asm/','net/jodah/typetools/'))): continue
+            new,=[p for p in overrides if p.split('/')[:-2]==old.split('/')[:-2]]
+            if new==old: continue
             cp[i]=new
-            files[new]=pins[new]
+            files[new]=overrides[new]
             if not any(old in p['cp'] for p in processors): del files[old]
+    if embedded_loader:
         result.update(embedded=embedded,bootstrap=path(a['path']),addClient=False,
             jvm=[flag.split('=',1)[1] for flag in flags if flag.startswith(('--add-exports=','--add-opens='))],
             outputSha1=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')])
-    if game == '1.18.2':
+    if early_modules or game == '1.18.2':
         assert loader == 'forge' and v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
         assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game
         assert len(processors)==5 and len(result['outputs'])==2

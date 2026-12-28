@@ -35,6 +35,18 @@ void main() {
     expected['1.8.9/Forge']={'routes':['11.15.1.2318-1.8.9']};
     expected['1.13.2/Forge']={'routes':['25.0.223','25.0.222']};
     expected['1.16.5/Forge']={'routes':['36.2.42','36.2.41']};
+    expected['1.14.2/Forge']={'routes':['26.0.63']};
+    expected['1.14.3/Forge']={'routes':['27.0.60']};
+    expected['1.14.4/Forge']={'routes':['28.2.30']};
+    expected['1.15/Forge']={'routes':['29.0.4']};
+    expected['1.15.1/Forge']={'routes':['30.0.51']};
+    expected['1.15.2/Forge']={'routes':['31.2.62']};
+    expected['1.16.1/Forge']={'routes':['32.0.108']};
+    expected['1.16.2/Forge']={'routes':['33.0.61']};
+    expected['1.16.3/Forge']={'routes':['34.1.42']};
+    expected['1.16.4/Forge']={'routes':['35.1.37']};
+    expected['1.18/Forge']={'routes':['38.0.17']};
+    expected['1.18.1/Forge']={'routes':['39.1.2']};
     for(final e in expected.entries){
       expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
     }

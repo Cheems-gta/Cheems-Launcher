@@ -120,7 +120,7 @@ void main() {
     expect(cachedVersions.map((v)=>v.id).toSet().length,105);
     expect(loadersFor('1.12.2').keys,['legacyfabric','forge','liteloader','ornithe']);
     expect(loadersFor('1.13.2').keys,['forge','legacyfabric','ornithe']);
-    expect(loadersFor('1.14.3').keys,['fabric','ornithe']);
+    expect(loadersFor('1.14.3').keys,['fabric','forge','ornithe']);
     expect(loadersFor('1.18.2').keys,['fabric','quilt','forge']);
     expect(runtimeGap('1.0'),isNull);
     expect(runtimeGap('26.3'),isNull);

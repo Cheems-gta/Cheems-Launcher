@@ -35,7 +35,7 @@ with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar
         flags=['-Dcheems.forge='+version,'-XX:ActiveProcessorCount=3']+meta['properties']
         if 'embedded' in meta:
             flags.append('-Djava.system.class.loader=win.cheems.bootstrap.ForgeClient$LegacySystem')
-        if meta['game']=='1.18.2' and meta['loader']=='forge':
+        if meta['game'] in ('1.18','1.18.1','1.18.2') and meta['loader']=='forge':
             # BootstrapLauncher 1.0.0 does not export its entry to our unnamed module.
             flags.append('--add-exports=cpw.mods.bootstraplauncher/cpw.mods.bootstraplauncher=ALL-UNNAMED')
         if meta['modules']:
