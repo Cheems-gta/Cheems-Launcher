@@ -17,12 +17,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('1.12.2 Forge exposes local OptiFine without shader packs', (t) async {
+  testWidgets('1.12.2 standalone OptiFine is separate from unverified Forge builds', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     await page.open(t,byVersionId['1.12.2']!);
     await page.tap(t,'Forge');
     await page.tap(t,'14.23.5.2860 · 默认');
+    await page.tap(t,'光影');
+    expect(find.text('OptiFine'),findsNothing);
+    await page.tap(t,'Mod 加载器');
+    await page.tap(t,'原版');
     await page.tap(t,'光影');
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.12.2_HD_U_G5.jar'),findsOneWidget);
@@ -44,7 +48,7 @@ void main() {
     expect(find.text('BSL'),findsNothing);
     expect(find.text('Iris'),findsNothing);
     expect(find.text('OptiFine'),findsNothing);
-    await page.tap(t,'加载器');
+    await page.tap(t,'Mod 加载器');
     await page.tap(t,'原版');
     await page.tap(t,'光影');
     await page.tap(t,'OptiFine');
@@ -206,13 +210,14 @@ void main() {
     expect(zipOnly.engine,isFalse);
     expect(zipOnly.optiFine,isNull);
     await page.tap(t,'不添加光影');
-    expect(find.text('OptiFine'),findsOneWidget);
+    expect(find.text('OptiFine'),findsNothing);
+    expect(find.textContaining('Forge 52.0.16'),findsOneWidget);
 
     expect(find.text('Iris'),findsNothing);
 
 
     expect(find.text('BSL'),findsNothing);
-    await page.tap(t,'加载器');
+    await page.tap(t,'Mod 加载器');
     await page.tap(t,'Forge');
     await page.tap(t,'52.1.20 · 默认');
     expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.jars,isEmpty);
@@ -228,8 +233,8 @@ void main() {
     await page.tap(t,'Iris');
     await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
-    await page.tap(t,'Iris');
-    await page.tap(t,'加载器');
+    await page.tap(t,'确认切换');
+    await page.tap(t,'Mod 加载器');
     await page.tap(t,'原版');
     await page.tap(t,'安装清单');
     expect(find.textContaining('BSL_v'),findsNothing);
@@ -278,7 +283,7 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion);
     await page.tap(t,'Forge');
-    await page.tap(t,'52.1.20 · 默认');
+    await page.tap(t,'52.0.16');
     await page.tap(t,'光影');
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.21.1_HD_U_J1.jar'),findsOneWidget);
@@ -293,10 +298,10 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
     expect(find.byType(ChoiceChip),findsNothing);
-    expect(find.text('Mod 加载器'),findsNothing);
+    expect(find.text('Mod 加载器'),findsOneWidget);
     expect(find.text('光影加载器'),findsNothing);
     expect(find.text('Iris'),findsNothing);
-    expect(t.getCenter(find.text('加载器')).dx,lessThan(t.getCenter(find.text('原版')).dx));
+    expect(t.getCenter(find.text('Mod 加载器')).dx,lessThan(t.getCenter(find.text('原版')).dx));
     expect(t.getTopLeft(find.widgetWithText(ComponentTile,'原版')).dy,
         t.getTopLeft(find.widgetWithText(ComponentTile,'Fabric')).dy);
     await page.tap(t,'光影');
@@ -306,13 +311,19 @@ void main() {
     await page.tap(t,'Iris');
     await page.tap(t,'Fabric');
     await page.tap(t,'0.16.14 · 默认');
+    await page.tap(t,'取消');
+    expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.loader,isEmpty);
+    expect(find.text('NeOculus'),findsOneWidget);
+    await page.tap(t,'Iris');
+    await page.tap(t,'Fabric');
+    await page.tap(t,'0.16.14 · 默认');
+    await page.tap(t,'确认切换');
     expect(find.text('Iris'),findsOneWidget);
     expect(find.text('BSL'),findsNothing);
-    await page.tap(t,'Iris');
     expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.engine,isTrue);
     await page.tap(t,'不添加光影');
     expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.pending,isFalse);
-    await page.tap(t,'加载器');
+    await page.tap(t,'Mod 加载器');
     expect(find.text('Fabric'),findsOneWidget);
     expect(find.text('前置 Mod'),findsNothing);
     expect(find.text('Fabric API'),findsNothing);
@@ -383,6 +394,41 @@ void main() {
       expect(t.takeException(),isNull);
     }
   });
+  test('versioned shader files and required projects cannot leak across instances', () async {
+    final catalog=await ComponentCatalog.read();
+    expect(InstallTab.navigation.map((item)=>item.label),['Mod 加载器','光影']);
+    for(final game in standaloneVersions) {
+      final vanilla=catalog.plan(game,'');
+      expect(vanilla.jars,isEmpty);
+      expect(vanilla.engineFiles,isEmpty);
+      for(final loader in loadersFor(game).keys) {
+        final plan=catalog.plan(game,loader);
+        expect(plan.pending,isFalse);
+        expect(plan.jars,isEmpty);
+        if(plan.engineFiles.isEmpty) {
+          expect(()=>plan.selectShader(true,null),throwsFormatException);
+        } else {
+          plan.selectShader(true,null);
+          expect(plan.jars,unorderedEquals(plan.engineFiles));
+          expect(plan.jars.map(componentFile),isNot(contains(startsWith('fabric-api-'))));
+          plan.selectShader(false,null);
+          expect(plan.jars,isEmpty);
+        }
+        if(plan.neoFiles.isNotEmpty) {
+          plan.chooseNeo();
+          expect(plan.jars,unorderedEquals(plan.neoFiles));
+          expect(plan.jars.map(componentFile),isNot(contains(startsWith('iris-'))));
+        }
+        for(final version in loaderVersions(game,loader)) {
+          for(final file in plan.matchingFiles(version).entries) {
+            expect(loader,'forge');
+            expect(file.value,'Forge $version');
+          }
+        }
+      }
+    }
+  });
+
   test('standalone shader engines never become Mod targets', () async {
     final c=await ComponentCatalog.read();
     final prefs=await SharedPreferences.getInstance();

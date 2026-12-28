@@ -116,7 +116,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
       await prepareLoader(value.id, loader, root, client, stage, revision:revision);
       // Expose an empty Mods directory to SAF even before the first launch.
       await Directory('${root.path}/instances/${instanceName(value.id,loader)}/mods').create(recursive:true);
-      await plan!.install(root, ModrinthClient(client:client), stage);
+      await plan!.install(root, ModrinthClient(client:client), stage,revision:revision);
     }
   }
 
@@ -174,7 +174,11 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
   void choose(String loader,String build) {
     choice=loader;
     revision=build;
-    plan=drafts.putIfAbsent(choice,()=>components!.plan(widget.version.id,choice));
+    final next=drafts.putIfAbsent(choice,()=>components!.plan(widget.version.id,choice));
+    if(loader=='forge' && next.optiFine!=null && !next.matchingFiles(build).containsKey(next.optiFine!.name)) {
+      next.selectShader(false,null);
+    }
+    plan=next;
     edit();
   }
 
@@ -266,10 +270,16 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
           if(!downloading && !loading && plan!=null && value!=null)
             Expanded(child:ComponentPicker(plan:plan!,catalog:components!,revision:revision,
               tab:tab,disabled:disabled,onTab:(item)=>setState(()=>tab=item),
-              onLoader:choose,onChange:edit,onStandalone:(file) {
-                final target=drafts.putIfAbsent('optifine',()=>components!.plan(game,'optifine'));
-                target.chooseOptiFine(file);
-                choose('optifine','');
+              onLoader:choose,onChange:edit,onEngine:(id,build,engine,file) {
+                final target=drafts.putIfAbsent(id,()=>components!.plan(game,id));
+                if(file!=null) {
+                  target.chooseOptiFine(file,revision:build);
+                } else if(engine=='NeOculus') {
+                  target.chooseNeo();
+                } else {
+                  target.selectShader(true,null);
+                }
+                choose(id,build);
               })),
           if(downloading) Expanded(child:Center(child:SingleChildScrollView(child:Padding(
             padding:const EdgeInsets.symmetric(horizontal:30,vertical:8),

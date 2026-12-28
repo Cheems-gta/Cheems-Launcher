@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 
 import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
+import 'catalog.dart' show loaderVersions;
 import 'optifine.dart';
 import 'standalone_shader.dart';
 import 'shader_releases.dart';
@@ -71,15 +72,30 @@ class ComponentPlan {
   List<ModJson> get engineFiles => neoSelected ? neoFiles : _defaults;
   void chooseNeo() {
     if (neoFiles.isEmpty) throw const FormatException('无匹配的 NeOculus 发行');
-    selectShader(true,null);
+    selectShader(false,null);
+    engine=true;
     neoSelected=true;
   }
   final selected = <String, ModJson>{};
   XFile? optiFine;
   bool get independent => loader=='optifine' && shaderInstallers.containsKey(game);
-  bool get supportsOptiFine => independent || loader=='forge' && optiFineFiles.containsKey(game);
-  void chooseOptiFine(XFile file) {
-    if(!supportsOptiFine || (!independent && !optiFineFiles[game]!.containsKey(file.name))) {
+  Map<String,String> get forgeFiles {
+    if (loader!='forge') return const {};
+    final versions=loaderVersions(game,loader);
+    return {
+      for (final file in (optiFineFiles[game]??const <String,String>{}).entries)
+        if (forgeOptiFineSha256.containsKey(file.key) &&
+            versions.any((v)=>file.value=='Forge $v')) file.key:file.value,
+    };
+  }
+  Map<String,String> matchingFiles(String revision) {
+    if(loader!='forge') return const {};
+    final build=revision.isEmpty?loaderVersions(game,loader).firstOrNull:revision;
+    return Map.of(forgeFiles)..removeWhere((_,v)=>v!='Forge $build');
+  }
+  bool get supportsOptiFine => independent || forgeFiles.isNotEmpty;
+  void chooseOptiFine(XFile file,{String revision = ''}) {
+    if(!supportsOptiFine || (!independent && !matchingFiles(revision).containsKey(file.name))) {
       throw FormatException('请选择官网提供的 $game 版 OptiFine JAR');
     }
     neoSelected=false;
@@ -89,6 +105,7 @@ class ComponentPlan {
   }
 
   void selectShader(bool enabled,String? name) {
+    if(enabled && _defaults.isEmpty) throw const FormatException('此实例没有匹配的光影引擎');
     neoSelected=false;
     optiFine=null;
     engine=enabled;
@@ -143,7 +160,7 @@ class ComponentPlan {
     return files.values.toList();
   }
 
-  Future<void> install(Directory root, ModrinthClient client, void Function(String) report) async {
+  Future<void> install(Directory root, ModrinthClient client, void Function(String) report,{String revision=''}) async {
     if (independent) {
       if (engine || selected.isNotEmpty) throw const FormatException('独立光影实例不加载 Mod');
       report('校验独立光影引擎');
@@ -155,7 +172,7 @@ class ComponentPlan {
     final targets = jars;
     final local = independent ? null : optiFine;
     if(local!=null && (!supportsOptiFine || engine ||
-        !optiFineFiles[game]!.containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
+        !matchingFiles(revision).containsKey(local.name))) throw const FormatException('光影加载器选择冲突');
 
     final current = existing.where((path) => path.startsWith('$loader/'))
         .map((path) => path.substring(loader.length + 1)).toList();
@@ -193,7 +210,7 @@ class ComponentPlan {
         final path='${stage.path}/${local.name}';
         await local.saveTo(path);
         final digest=forgeOptiFineSha256[local.name];
-        if(digest!=null && (await sha256.bind(File(path).openRead()).first).toString()!=digest) {
+        if(digest==null || (await sha256.bind(File(path).openRead()).first).toString()!=digest) {
           throw const FormatException('OptiFine 文件校验失败，请重新选择官网原文件');
         }
         paths.add(path);

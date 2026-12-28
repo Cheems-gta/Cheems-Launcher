@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'optifine.dart';
 import 'standalone_shader.dart';
 
 import 'catalog.dart';
@@ -11,7 +10,7 @@ import 'install_components.dart';
 import 'mod_loaders.dart';
 
 enum InstallTab {
-  loaders('加载器', Icons.layers_outlined),
+  loaders('Mod 加载器', Icons.layers_outlined),
   shaders('光影', Icons.wb_twilight_rounded);
   static const navigation = [loaders, shaders];
   const InstallTab(this.label, this.icon);
@@ -68,11 +67,11 @@ class ComponentPicker extends StatelessWidget {
   final InstallTab tab;
   final ValueChanged<InstallTab> onTab;
   final void Function(String,String) onLoader;
-  final void Function(XFile) onStandalone;
+  final void Function(String,String,String,XFile?) onEngine;
   final VoidCallback onChange;
   const ComponentPicker({super.key,required this.plan,required this.catalog,
     required this.disabled,required this.revision,required this.tab,
-    required this.onTab,required this.onLoader,required this.onChange,required this.onStandalone});
+    required this.onTab,required this.onLoader,required this.onChange,required this.onEngine});
 
   Future<int?> pick(BuildContext context,String art,String title,List<String> options,int current) {
     return showDialog<int>(context:context,builder:(dialog)=>SimpleDialog(
@@ -95,18 +94,42 @@ class ComponentPicker extends StatelessWidget {
     if(context.mounted && index!=null) onLoader(id,index==0?'':versions[index]);
   }
 
+  Future<bool> confirm(BuildContext context,String title,String body) async =>
+    await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
+      title:Text(title),content:Text(body),actions:[
+        TextButton(onPressed:()=>Navigator.pop(dialog,false),child:const Text('取消')),
+        FilledButton(onPressed:()=>Navigator.pop(dialog,true),child:const Text('确认切换')),
+      ]))??false;
+
+  // Only vanilla offers cross-instance suggestions. Picking a version or
+  // cancelling a file dialog must leave the current draft untouched.
   Future<void> chooseEnginePlatform(BuildContext context,String name,List<String> ids) async {
-    if(ids.length==1) return loader(context,ids.single);
-    final index=await pick(context,name,'$name · 选择 Mod 加载器',
+    final index=ids.length==1?0:await pick(context,name,'$name · 选择 Mod 加载器',
         [for(final id in ids) modLoaders[id]!],-1);
     if(!context.mounted || index==null) return;
-    await loader(context,ids[index]);
+    final id=ids[index];
+    final target=catalog.plan(plan.game,id);
+    final versions=loaderVersions(plan.game,id);
+    final compatible=versions.where((v)=>name!='OptiFine' || target.matchingFiles(v).isNotEmpty).toList();
+    if(compatible.isEmpty) return;
+    final next=compatible.length==1?0:await pick(context,id,'${modLoaders[id]} 加载器版本',
+        [for(final v in compatible) v==versions.first?'$v · 默认':v],-1);
+    if(!context.mounted || next==null) return;
+    final build=compatible[next];
+    if(!await confirm(context,'切换 Mod 加载器？',
+        '从原版切换至 ${modLoaders[id]} $build，并选择 $name。原版文件会保留。') || !context.mounted) return;
+    final revision=build==versions.first?'':build;
+    if(name=='OptiFine') {
+      await importOptiFine(context,target,revision);
+    } else {
+      onEngine(id,revision,name,null);
+    }
   }
 
-  Future<void> importOptiFine(BuildContext context) async {
-    final independent=plan.loader=='forge' ? null : shaderInstallers[plan.game];
-    final files=optiFineFiles[plan.game]??const <String,String>{};
-    final forge=independent!=null?'':revision.isEmpty?loaderVersions(plan.game,'forge').first:revision;
+  Future<void> importOptiFine(BuildContext context,ComponentPlan target,String build) async {
+    final independent=target.loader=='forge' ? null : shaderInstallers[plan.game];
+    final files=target.matchingFiles(build);
+    if(independent==null && files.isEmpty) return;
     final accept=await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
       title:Text('OptiFine · ${plan.game}'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,
@@ -116,10 +139,9 @@ class ComponentPicker extends StatelessWidget {
             const Text('从 OptiFine 官网下载以下文件，再点「选择 JAR」。'),
             SelectableText(independent.$1),
           ] else ...[
-          Text('当前选择 Forge $forge。请从官网获取对应 JAR，以下为官网标注的测试版本。'),
+          const Text('请从官网下载与所选 Forge 对应的文件。'),
           for(final item in files.entries) ListTile(contentPadding:EdgeInsets.zero,
             title:Text(item.key),subtitle:Text(item.value)),
-          if(!files.values.contains('Forge $forge')) const Text('当前 Forge 与官网测试版本不同，兼容性未确认。'),
           const Text('请先停用 Oculus、Rubidium 和 Embeddium。只导入可信来源的文件。'),
           ],
         ])),
@@ -140,11 +162,11 @@ class ComponentPicker extends StatelessWidget {
       if(file==null || !context.mounted) return;
       if(independent!=null) {
         if(await file.length()!=independent.$2) throw FormatException('请选择 ${independent.$1}');
-        if(context.mounted) onStandalone(file);
+        if(context.mounted) onEngine('optifine','','OptiFine',file);
         return;
       }
-      plan.chooseOptiFine(file);
-      onChange();
+      if(!files.containsKey(file.name)) throw FormatException('请选择 ${files.keys.join(' 或 ')}');
+      onEngine('forge',build,'OptiFine',file);
     } catch(e) {
       if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content:Text(e is FormatException?e.message:'文件选择或打开官网失败')));
@@ -213,21 +235,27 @@ class ComponentPicker extends StatelessWidget {
     } else {
       final automatic=plan.engineFiles.isNotEmpty;
       final standalone=(active.isEmpty || plan.independent) && shaderInstallers.containsKey(game);
-      final manual=plan.supportsOptiFine || standalone;
+      final manual=plan.matchingFiles(revision).isNotEmpty || standalone;
       final engine=plan.defaultEngineName;
       final choices=<String,List<String>>{};
       if(active.isEmpty) for(final id in ids) {
         final other=catalog.plan(game,id);
-        if(other.engineFiles.isNotEmpty) (choices[other.engineName]??=[]).add(id);
+        if(other.engineFiles.isNotEmpty) (choices[other.defaultEngineName]??=[]).add(id);
+        if(other.neoFiles.isNotEmpty) (choices['NeOculus']??=[]).add(id);
         if(other.supportsOptiFine) (choices['OptiFine']??=[]).add(id);
       }
       void select(bool enable,String? name) {plan.selectShader(enable,name);onChange();}
-      void clear() {
-        select(false,null);
-        if (plan.independent) onLoader('','');
+      Future<void> clear() async {
+        if(!plan.independent) {select(false,null);return;}
+        if(await confirm(context,'切换到原版？','独立光影实例和文件会保留。') && context.mounted) {
+          select(false,null);
+          onLoader('','');
+        }
       }
       final selected=plan.independent || plan.optiFine!=null || plan.engine || plan.pack!=null;
-      if (!automatic && !manual && choices.isEmpty) {
+      if (!manual && plan.forgeFiles.isNotEmpty) {
+        content.add(Text('OptiFine 需在「Mod 加载器」选择 ${plan.forgeFiles.values.toSet().join(' 或 ')}'));
+      } else if (!automatic && !manual && choices.isEmpty && plan.neoFiles.isEmpty) {
         content.add(Padding(padding:const EdgeInsets.only(bottom:8),child:Text(
           shaderInstallers.containsKey(game)?'此组合不支持独立光影，请先选择原版':'此版本暂未接入光影引擎')));
       }
@@ -240,7 +268,7 @@ class ComponentPicker extends StatelessWidget {
           tile('NeOculus','NeOculus','含 Embeddium · 与 Iris 二选一',
             (){plan.chooseNeo();onChange();},selected:plan.neoSelected),
         if(manual)
-          tile('OptiFine','OptiFine',plan.optiFine?.name??(plan.independent?'独立光影 · 更换文件':standalone?'独立光影 · 导入官网 JAR':'导入官网 JAR'),()=>importOptiFine(context),
+          tile('OptiFine','OptiFine',plan.optiFine?.name??(plan.independent?'独立光影 · 更换文件':standalone?'独立光影 · 导入官网 JAR':'导入官网 JAR'),()=>importOptiFine(context,plan,revision),
             selected:plan.independent || plan.optiFine!=null,remove:plan.optiFine==null?null:clear),
         for(final item in choices.entries)
             if((!automatic || item.key!=engine) && (item.key!='OptiFine'||!manual))
@@ -255,7 +283,7 @@ class ComponentPicker extends StatelessWidget {
       Row(children:[for(final item in InstallTab.navigation) Expanded(child:category(item,true))]),
       Expanded(child:body)]);
     return Row(children:[
-      SizedBox(width:compact?110:156,child:ListView(
+      SizedBox(width:compact?132:164,child:ListView(
         padding:EdgeInsets.all(compact?6:12),children:[
           for(final item in InstallTab.navigation) Padding(padding:const EdgeInsets.only(bottom:5),child:category(item,compact)),
         ])),
