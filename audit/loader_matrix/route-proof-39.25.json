@@ -1,0 +1,19 @@
+{
+  "stable": {
+    "application": "966d328c721237a72ed2c60fb9b5c6a22127791d",
+    "commit": "cc9b51118fa8e7d7feb0327c2949826a50dfd3cf",
+    "run": 52088690953,
+    "artifact": 17968290182,
+    "zipSha256": "2a2332f8170edc6fec7bac7951255c23f7902fe4030392f8221599183ceb2724",
+    "path": "inventory-39.25-stable.json",
+    "sha256": "55a2a9e4d50aec4bcace15f5fc776a6afb0cf163b9b663b3404c02e62e293d22"
+  },
+  "candidate": {
+    "commit": "69f7f72f1cdd35084addfbd744e0d7c1ccf791a5",
+    "run": 52305082160,
+    "artifact": 18053417566,
+    "zipSha256": "667c9f5622601fa390b674da9f727ecfaf7a9ca17f2d3299806b47c5a2d11c40",
+    "path": "inventory-39.25.json",
+    "sha256": "6e226839e1e0e84cc369e9064ff343051869b2488f416f12d0eef43dab54b59e"
+  }
+}

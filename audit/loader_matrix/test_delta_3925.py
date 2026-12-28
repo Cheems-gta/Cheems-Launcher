@@ -1,5 +1,6 @@
 """Keep the frozen comparison self-contained and independent of the network."""
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -13,7 +14,7 @@ def read(name):
 
 def rows():
     delta = read('refresh-39.25')
-    old, new = read('inventory-39.23'), read('inventory-39.25')
+    old, new = read('inventory-39.25-stable'), read('inventory-39.25')
     for r in read('evidence'):
         key = r['mc']+'/'+r['loader']
         yield dict(r, key=key, evidence=delta.get(key, r['evidence']),
@@ -44,6 +45,31 @@ class Delta(unittest.TestCase):
         for result in read('verification-39.25')['forge']:
             expected.setdefault(result['game']+'/Forge', []).append(result['revision'])
         self.assertEqual(changed, expected)
+
+    def test_route_artifacts(self):
+        for data in read('route-proof-39.25').values():
+            raw = (ROOT / data['path']).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), data['sha256'])
+            self.assertEqual(len(json.loads(raw)), 560)
+        # 39.23 contains additional historical checks. Compare routes only.
+        current = read('inventory-39.25-stable')
+        old = read('inventory-39.23')
+        self.assertEqual(current.keys(), old.keys())
+        for key in current:
+            self.assertEqual(current[key]['routes'], old[key]['routes'], key)
+
+    def test_listener_runtime_only(self):
+        root = ROOT.parents[1]
+        library = 'net/jodah/typetools/0.8.3/typetools-0.8.3.jar'
+        pins = json.loads((root/'runtime/forge-java21-pins.json').read_text())
+        for spec in read('verification-39.25')['forge']:
+            if spec['game'] != '1.13.2':
+                continue
+            plan = json.loads((root/'cheems_ui/assets/forge'/(spec['profile']+'.json')).read_text())
+            self.assertEqual([x for x in plan['classpath'] if '/typetools/' in x], [library])
+            self.assertEqual(pins[library],plan['files'][library])
+            for processor in plan['processors']:
+                self.assertNotIn(library, processor['cp'])
 
     def test_inspections(self):
         gaps = {r['key'] for r in rows() if not r['before'] and r['evidence']}
