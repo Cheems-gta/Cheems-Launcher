@@ -12,9 +12,8 @@ import 'mod_loaders.dart';
 
 enum InstallTab {
   loaders('加载器', Icons.layers_outlined),
-  mods('前置 Mod', Icons.extension_outlined),
   shaders('光影', Icons.wb_twilight_rounded);
-  static const navigation = [loaders, mods, shaders];
+  static const navigation = [loaders, shaders];
   const InstallTab(this.label, this.icon);
   final String label;
   final IconData icon;
@@ -23,14 +22,6 @@ enum InstallTab {
 const _accent = Color(0xff185d49);
 const _ink = Color(0xff173b32);
 const _muted = Color(0xff51675f);
-const _modHelp = {
-  'Legacy Fabric API': '旧版 Fabric 模组所需的基础库',
-  fabricApi: '许多 Fabric 模组需要的基础库',
-  quiltApi: 'Quilt 专用的模组基础库',
-  'Architectury API': '让模组适配多种加载器',
-  'Cloth Config': '给模组提供设置界面',
-};
-
 class ComponentTile extends StatelessWidget {
   final String art, title, subtitle;
   final bool selected, compact;
@@ -160,15 +151,6 @@ class ComponentPicker extends StatelessWidget {
     }
   }
 
-  Future<void> mod(BuildContext context,String name) async {
-    final choices=plan.options[name]!;
-    final index=await pick(context,name,name,['不添加',...choices.map(componentVersion)],
-        choices.indexWhere((item)=>item==plan.selected[name])+1);
-    if(!context.mounted || index==null) return;
-    plan.choose(name,index==0?null:choices[index-1]);
-    onChange();
-  }
-
   Widget category(InstallTab item,bool small) {
     final current=tab==item;
     final color=current?_accent:_muted;
@@ -202,7 +184,6 @@ class ComponentPicker extends StatelessWidget {
     final game=plan.game;
     final active=plan.loader;
     final ids=loadersFor(game).keys;
-    final showMods=tab==InstallTab.mods;
     Widget tile(String art,String title,String help,VoidCallback tap,{bool selected=false,VoidCallback? remove}) =>
       ComponentTile(art:art,title:title,subtitle:help,compact:compact,
           onTap:disabled?null:tap,selected:selected,onRemove:disabled?null:remove);
@@ -228,19 +209,6 @@ class ComponentPicker extends StatelessWidget {
         content.add(heading(runtimeGap(game)==null?'原版 · 兼容测试':'仅下载游戏文件',
           runtimeGap(game)??(historicalGames.contains(game)
               ? '早期版本使用独立的资源目录，仅测试原版单人游戏。' : '此版本暂未接入 Mod 加载器')));
-      }
-    } else if(showMods && plan.mods.isEmpty) {
-      content.add(Text(active.isEmpty ? '请先选择 Mod 加载器' : '当前组合没有已核实的前置组件'));
-    } else if(showMods) {
-      content.add(grid([
-        for(final name in plan.mods)
-          tile(name,name,plan.selected[name]!=null ? componentVersion(plan.selected[name]!) :
-            _modHelp[name]??'选择版本',()=>mod(context,name),selected:plan.selected.containsKey(name),
-            remove:plan.selected.containsKey(name)?(){plan.choose(name,null);onChange();}:null),
-      ],compact));
-      if((plan.needsApi || plan.bundledApi) && !plan.selected.containsKey(fabricApi) &&
-          !plan.selected.containsKey(quiltApi)) {
-        content.add(const Text('所选组件需要 Fabric API，安装时会自动补齐。'));
       }
     } else {
       final automatic=plan.engineFiles.isNotEmpty;

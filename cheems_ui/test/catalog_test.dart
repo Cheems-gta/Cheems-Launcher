@@ -104,7 +104,12 @@ void main() {
       final parts=(entry.key as String).split('-');
       expect(loadersFor(parts.first),contains(parts.last));
       final files=entry.value as List;
-      expect(files.length,greaterThanOrEqualTo(2));
+      if (files.length==1) {
+        expect(parts.first,'1.17');
+        expect(files.single['file']['filename'],'iris-mc1.17-1.1.1.jar');
+      } else {
+        expect(files.length,greaterThanOrEqualTo(2));
+      }
       for(final item in files){
         final file=item['file'];
         expect(Uri.parse(file['url']).host,'cdn.modrinth.com');

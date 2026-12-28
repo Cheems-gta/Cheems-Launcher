@@ -38,7 +38,7 @@ void main() {
     await page.open(t,byVersionId['1.13']!);
     await page.tap(t,'Ornithe');
     await page.tap(t,'0.16.14 · 默认');
-    await page.tap(t,'前置 Mod');
+    expect(find.text('前置 Mod'),findsNothing);
     expect(find.text('浏览 Mod'),findsNothing);
     await page.tap(t,'光影');
     expect(find.text('BSL'),findsNothing);
@@ -54,11 +54,11 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
-  testWidgets('release without a loader keeps three tabs and no invented engine', (t) async {
+  testWidgets('release without a loader keeps two tabs and no invented engine', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(()=>t.binding.setSurfaceSize(null));
     await page.open(t,byVersionId['1.5.2']!);
-    await page.tap(t,'前置 Mod');
+    expect(find.text('前置 Mod'),findsNothing);
     expect(find.text('浏览 Mod'),findsNothing);
     await page.tap(t,'光影');
     expect(find.text('下载光影包'),findsNothing);
@@ -152,30 +152,28 @@ void main() {
     expect(catalog.plan('1.21.1','').jars,isEmpty);
   });
 
-  testWidgets('select non-default loader, API and engine at game download', (t) async {
+  testWidgets('select non-default loader and engine at game download', (t) async {
     await t.binding.setSurfaceSize(const Size(780,360));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
     await page.tap(t,'Fabric');
     expect(find.text('0.16.14 · 默认'),findsOneWidget);
     await page.tap(t,'0.20.1');
-    await page.tap(t,'前置 Mod');
+    expect(find.text('前置 Mod'),findsNothing);
     expect(find.text('BSL'),findsNothing);
-    await page.tap(t,'Fabric API');
-    await page.tap(t,'0.116.5+1.21.1');
     await page.tap(t,'光影');
     expect(find.text('Fabric API'),findsNothing);
     await t.ensureVisible(find.widgetWithText(ComponentTile, 'Iris'));
     await t.pumpAndSettle();
     expect(find.text('Iris').hitTestable(), findsOneWidget);
     await page.tap(t,'Iris');
-    await page.tap(t,'前置 Mod');
-    expect(find.text('0.116.5+1.21.1'),findsOneWidget);
+    expect(find.text('前置 Mod'),findsNothing);
+    expect(find.text('0.116.5+1.21.1'),findsNothing);
     await t.tap(find.textContaining('安装清单'));
     await t.pumpAndSettle();
     expect(find.textContaining('BSL_v'), findsNothing);
     expect(find.textContaining('iris-'), findsWidgets);
-    expect(find.textContaining('fabric-api-0.116.5'), findsOneWidget);
+    expect(find.textContaining('fabric-api-'), findsNothing);
     await page.tap(t,'返回');
     await page.tap(t,'下载游戏');
     final prefs = await SharedPreferences.getInstance();
@@ -184,7 +182,7 @@ void main() {
     await page.open(t,runtimeVersion,installed:true);
     expect(find.text('Fabric 0.20.1'),findsOneWidget);
     await page.tap(t,'原版');
-    expect(find.text('前置 Mod'),findsOneWidget);
+    expect(find.text('前置 Mod'),findsNothing);
     expect(find.text('BSL'),findsNothing);
     expect(t.takeException(),isNull);
   });
@@ -197,11 +195,7 @@ void main() {
     expect(find.text('NeoForge').hitTestable(),findsOneWidget);
     await page.tap(t,'Forge');
     await page.tap(t,'52.1.20 · 默认');
-    await page.tap(t,'前置 Mod');
-    expect(find.text('Cloth Config'),findsOneWidget);
-    expect(find.text('光影包'),findsNothing);
-    await page.tap(t,'Cloth Config');
-    await page.tap(t,'15.0.166+forge');
+    expect(find.text('Cloth Config'),findsNothing);
     await page.tap(t,'光影');
     expect(find.text('Cloth Config'),findsNothing);
     expect(find.text('BSL'),findsNothing);
@@ -221,11 +215,7 @@ void main() {
     await page.tap(t,'加载器');
     await page.tap(t,'Forge');
     await page.tap(t,'52.1.20 · 默认');
-    await page.tap(t,'前置 Mod');
-    expect(find.text('15.0.166+forge'),findsOneWidget);
-    await t.tap(find.byTooltip('取消选择Cloth Config'));
-    await t.pumpAndSettle();
-    expect(find.text('15.0.166+forge'),findsNothing);
+    expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.jars,isEmpty);
     expect(t.takeException(),isNull);
   });
 
@@ -255,17 +245,17 @@ void main() {
     for(final id in ['1.16.5','1.17','1.17.1','1.18','1.18.1','1.18.2','26.1','26.1.1','26.1.2']) {
       final plan=c.plan(id,'fabric');
       final bundled = id == '1.17';
-      expect(plan.engineFiles.length, bundled ? 2 : 3, reason: id);
+      expect(plan.engineFiles.length, bundled ? 1 : 2, reason: id);
       if (bundled) {
         expect(plan.engineFiles.map(componentFile), unorderedEquals([
-          'fabric-api-0.36.0+1.17.jar', 'iris-mc1.17-1.1.1.jar',
+          'iris-mc1.17-1.1.1.jar',
         ]));
         expect(c.plan(id, 'quilt').engineFiles, isEmpty);
       }
       expect(plan.packs,contains('BSL'));
       expect(plan.mods,contains('Fabric API'));
       plan.selectShader(true,null);
-      expect(plan.jars.length, bundled ? 2 : 3, reason: id);
+      expect(plan.jars.length, bundled ? 1 : 2, reason: id);
     }
     expect(c.plan('1.12.2','legacyfabric').mods,contains('Legacy Fabric API'));
     expect(java25Games,hasLength(78));
@@ -298,7 +288,7 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
-  testWidgets('classic three tabs use two columns and exclude packs and install engines only', (t) async {
+  testWidgets('classic two tabs use two columns and exclude packs and install engines only', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(() => t.binding.setSurfaceSize(null));
     await page.open(t,runtimeVersion,installer:(_,loader,report) async {});
@@ -324,8 +314,8 @@ void main() {
     expect(t.widget<ComponentPicker>(find.byType(ComponentPicker)).plan.pending,isFalse);
     await page.tap(t,'加载器');
     expect(find.text('Fabric'),findsOneWidget);
-    await page.tap(t,'前置 Mod');
-    expect(find.text('Fabric API'),findsOneWidget);
+    expect(find.text('前置 Mod'),findsNothing);
+    expect(find.text('Fabric API'),findsNothing);
     expect(find.text('BSL'),findsNothing);
     expect(t.takeException(),isNull);
   });
@@ -384,9 +374,9 @@ void main() {
         await page.tap(t,'Fabric');
         await page.tap(t,'0.20.1 · 默认');
       }
-      await page.tap(t,'前置 Mod');
+      expect(find.text('前置 Mod'),findsNothing);
       expect(find.text('浏览 Mod'),findsNothing);
-      expect(find.text(fabricApi),supported?findsOneWidget:findsNothing);
+      expect(find.text(fabricApi),findsNothing);
       await page.tap(t,'光影');
       expect(find.text('下载光影包'),findsNothing);
       expect(find.text('Iris'),findsNothing);
