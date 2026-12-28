@@ -1,0 +1,85 @@
+name: Render verified Cheems Lab APK on isolated Android devices
+on:
+  push:
+    branches: [cheems-loaders-39-25]
+    paths: ['audit/loader_matrix/render-run.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shader:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {game: '1.16.5', mode: pickrender}
+          - {game: '1.18.2', mode: pickrender}
+          - {game: '1.21.1', mode: pickrender}
+          - {game: '1.18.2', mode: pickforge12}
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    env:
+      GAME: ${{ matrix.game }}
+      MODE: ${{ matrix.mode }}
+      IC2_TEST: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
+          sparse-checkout: host
+          path: device
+          persist-credentials: false
+      - id: plan
+        run: echo "run=$(jq -r .run audit/loader_matrix/render-run.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: cheems-lab-apk
+          path: output
+          run-id: ${{ steps.plan.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Reuse the pinned test app without rebuilding
+        run: |
+          echo "$(jq -er .sha256 audit/loader_matrix/render-run.json)  output/Cheems-Launcher-cheems.39.25.apk" | sha256sum -c -
+          sha256sum output/*.apk
+          cp output/*.apk device/
+          if [[ "$MODE" == pickrender ]]; then
+            python3 audit/loader_matrix/iris_emulator.py "$GAME"
+          else
+            python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
+          fi
+          sudo chmod a+rw /dev/kvm
+          cd cheems_ui
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$GAME"; then exit 0; fi
+          done
+          exit 1
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          emulator-options: ${{ matrix.mode == 'pickforge12' && '-no-window -gpu swiftshader -feature Vulkan -no-snapshot -noaudio -no-boot-anim' || '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }}
+          script: |
+            adb shell pm list features | grep -i vulkan || true
+            cd device && bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.mode }}-${{ matrix.game }}-test
+          path: device/evidence/**/*.png
+          retention-days: 7
