@@ -173,7 +173,7 @@ def export(path):
         ['原版 Java','来自 Mojang 元数据。104 个游戏精确匹配。1.5 未精确匹配，1.6.1、1.6.2、1.6.4 缺 Java 声明。桌面处理器探针使用 OpenJDK 21.0.13。'],
         ['上游与依赖','发行示例及开发分支默认版本分列。未列出不表示没有依赖。40 位文件摘要为 SHA-1，64 位为 SHA-256。Rift 仅记录本地摘要。'],
         ['Forge','8 个构建实际下载和缓存复检通过。6 个处理器配置通过中断恢复测试，另 2 个为旧版直接加载。'],
-        ['光影','两组 Oculus 与 Rubidium 在 JVM 临时实例通过真实文件导入、重复检测和冲突回滚。实机渲染未测。'],
+        ['光影','Oculus 与 Rubidium 的桌面导入、重复检测和冲突回滚均通过。模拟器安装与启动单列。未安装光影包，渲染待测。'],
         ['首次构建',RUN+str(CHECK['reviewRun'])],
         ['初次模拟器测试',RUN+'52111205765'],
         ['旧日志接口复测',RUN+'52112743750'],
@@ -181,6 +181,8 @@ def export(path):
         ['ModLauncher 模拟器',RUN+'52301755128'],
         ['1.13.2 监听器复测',RUN+'52305082160'],
         ['备用 Forge 和 Oculus',RUN+'52305323568'],
+        ['游戏内 Mods 列表',RUN+'52307879102'],
+        ['1.16.5 独立复核',RUN+'52309236915'],
         ['原表 SHA-256',CHECK['spreadsheetSha256']],
         ['稳定版入口导出',RUN+str(PROOF['stable']['run'])],
         ['稳定版清单 SHA-256',PROOF['stable']['sha256']],
@@ -209,13 +211,13 @@ def export(path):
     table(book,'原版 Java',['游戏版本','官方清单','原版 Java','原版入口类','元数据 SHA-1','版本来源'],[15,17,17,46,51,18],games,1,'355F80')
     table(book,'上游证据',['游戏版本','加载器','发行记录','平台','核验来源','上游依赖摘录','核验依据与限制'],[15,25,38,22,18,70,60],sources,2,'355F80')
     runs=[]
-    for group,records in [('早期故障',ANDROID['history']),('默认',ANDROID['results'].values()),('备用',ANDROID.get('alternate',{}).values())]:
+    for group,records in [('早期故障',ANDROID['history']),('默认',ANDROID['results'].values()),('备用',ANDROID.get('alternate',{}).values()),('其他轮次',ANDROID.get('rechecks',[]))]:
         for check in records:
             if 'screenshot' not in check:
                 continue
             runs.append([group,check['revision'],check['mods'],check['install'],check['launch'],
                          check.get('failure','—'),check['commit'][:7],RUN+str(check['run'])+'/job/'+str(check['job']),
-                         check['screenshot'],check['screenshotSha256'],check['sha256']])
+                         '\n'.join([check['screenshot'],*check.get('additionalScreenshots',{})]),'\n'.join([check['screenshotSha256'],*check.get('additionalScreenshots',{}).values()]),check['sha256']])
     table(book,'模拟器证据',['轮次','Forge 构建','附加组件','安装','启动','错误摘要','提交','任务记录','证据包截图','截图 SHA-256','原始证据 ZIP SHA-256'],
           [13,27,32,23,22,52,14,18,34,44,44],runs,2,'355F80')
     pending=[]

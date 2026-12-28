@@ -267,6 +267,74 @@
     },
     "1.18.2/Forge": {
       "revision": "40.3.11",
+      "run": 52307879102,
+      "job": 161770736586,
+      "commit": "e03b5ca539ca19a1a071708f66cd0debc5c12730",
+      "artifact": 18056231841,
+      "sha256": "ad4a21ce9ffc0d62ae6f02b8e0d1ff6d8d1175942f9c7ff26d7c89d5b0df94ec",
+      "screenshot": "forge-182-alt.png",
+      "screenshotSha256": "4a13817255b07fc3b448b3232af9b4dce500239a6e5941b87d7fa6bc02b5bc5f",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.18.2",
+        "Verified in-app download without Microsoft 1.18.2",
+        "Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Component IDs in log: True True",
+        "Open mod archives: True True",
+        "Runtime loader log verified Forge 40.3.11",
+        "Quit row 606 108",
+        "Clean return to Cheems 1",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "Oculus 1.6.4 + Rubidium 0.5.6",
+      "additionalScreenshots": {
+        "forge-182-forge-mod-list.png": "0e41a717ad7184c1800278b089d935ea568287a134d05bee41105c964cb401eb"
+      },
+      "listReviewed": true,
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    },
+    "1.16.5/Forge": {
+      "revision": "36.2.41",
+      "run": 52307879102,
+      "job": 161770736202,
+      "commit": "e03b5ca539ca19a1a071708f66cd0debc5c12730",
+      "artifact": 18056981111,
+      "sha256": "3842727fe966e5326ab2f78cc0b44a82e075ca9c6662688cec4c6e6436096b3b",
+      "screenshot": "forge-165-alt.png",
+      "screenshotSha256": "061030399d438bc527afad10c48c995964c78c5c3b2420c415e8301406d577a0",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.16.5",
+        "Verified in-app download without Microsoft 1.16.5",
+        "Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Component IDs in log: False True",
+        "Open mod archives: True True",
+        "Runtime loader log verified Forge 36.2.41",
+        "Quit row 606 108",
+        "Clean return to Cheems 1",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "Oculus 1.4.8 + Rubidium 0.2.13",
+      "additionalScreenshots": {
+        "forge-165-forge-mod-list.png": "e84c8245c72e456ba4809d79207bc09c02a3b6dae58a74a6fc6acf4560d12ba4"
+      },
+      "listReviewed": true,
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    }
+  },
+  "rechecks": [
+    {
+      "revision": "40.3.11",
       "run": 52305323568,
       "job": 161762108998,
       "commit": "843225cef8ef84c77b107b14ed46512f5dac04a0",
@@ -294,6 +362,59 @@
       "install": "模拟器安装通过",
       "launch": "断网进主菜单",
       "grade": "L2"
+    },
+    {
+      "revision": "36.2.41",
+      "run": 52309236915,
+      "job": 161775339620,
+      "commit": "61f24c77208cd4cd37226aabb33a8200145767ef",
+      "artifact": 18054924856,
+      "sha256": "0ffb73985258f0a4a03c0c1017bb5bd29913657e9f1be5090c34d69754db9110",
+      "screenshot": "forge-165-repeat-alt.png",
+      "screenshotSha256": "ee5912985378b3f4f673ba49335a81dc4788220410f161f2c4e496723a30cb58",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.16.5",
+        "Verified in-app download without Microsoft 1.16.5",
+        "Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Component IDs in log: False True",
+        "Open mod archives: True True",
+        "Runtime loader log verified Forge 36.2.41",
+        "Quit row 606 108",
+        "Clean return to Cheems 1",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "Oculus 1.4.8 + Rubidium 0.2.13",
+      "additionalScreenshots": {
+        "forge-165-repeat-forge-mod-list.png": "e84c8245c72e456ba4809d79207bc09c02a3b6dae58a74a6fc6acf4560d12ba4"
+      },
+      "listReviewed": true,
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    }
+  ],
+  "shaders": {
+    "1.18.2/Oculus": {
+      "forge": "40.3.11",
+      "mods": "Oculus 1.6.4 + Rubidium 0.5.6",
+      "job": 161770736586,
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2",
+      "note": "Forge 40.3.11 · Oculus 1.6.4 + Rubidium 0.5.6。已核对游戏内 Mods 列表，未安装光影包，实际渲染待测。"
+    },
+    "1.16.5/Oculus": {
+      "forge": "36.2.41",
+      "mods": "Oculus 1.4.8 + Rubidium 0.2.13",
+      "job": 161770736202,
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2",
+      "note": "Forge 36.2.41 · Oculus 1.4.8 + Rubidium 0.2.13。已核对游戏内 Mods 列表，未安装光影包，实际渲染待测。"
     }
   }
 }

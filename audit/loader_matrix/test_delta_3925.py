@@ -202,3 +202,20 @@ class Delta(unittest.TestCase):
         self.assertIn('1.19.1',releases['w6asrex4']['game_versions'])
         self.assertNotEqual(required['version_id'],'w6asrex4')
         self.assertFalse(read('inventory-39.25')['1.19.1/Oculus']['routes'])
+
+    def test_oculus_emulator_proof_is_scoped_to_selected_revision(self):
+        data = read('emulator-39.25')
+        self.assertEqual(set(data['shaders']), {'1.16.5/Oculus','1.18.2/Oculus'})
+        for key,record in data['shaders'].items():
+            game = key.split('/')[0]
+            forge = data['alternate'][game+'/Forge']
+            self.assertEqual(record['job'],forge['job'])
+            self.assertEqual(record['forge'],forge['revision'])
+            self.assertEqual(record['grade'],'L2')
+            self.assertTrue(forge['listReviewed'])
+            self.assertTrue(any(name.endswith('-forge-mod-list.png') for name in forge['additionalScreenshots']))
+            self.assertIn('Open mod archives: True True',forge['selectedLogLines'])
+            self.assertIn('Clean return to Cheems 1',forge['selectedLogLines'])
+            for item in read('oculus-39.25'):
+                if item['mc']==game:
+                    self.assertTrue(any(item['file'] in line for line in forge['selectedLogLines']))

@@ -15,7 +15,7 @@
 | 有上游证据但缺少入口 | 102 | 95 |
 | 没有足够的精确发行证据 | 178 | 178 |
 
-原 280 条入口及其可选版本不变。记录上游示例和应用实际版本时使用独立列。上游更新不直接推入下载列表。
+本轮 178 条 L0、375 条 L1、7 条 L2。原 280 条入口及其可选版本不变。记录上游示例和应用实际版本时使用独立列。上游更新不直接推入下载列表。
 
 | 游戏 | 新增 Forge 构建 | 每个构建下载的文件数 | 新增光影引擎 |
 |---|---|---:|---|
@@ -37,8 +37,11 @@ L0 保留调查候选，L1 有对应发行记录。入口、应用安装和启�
 | 1.7.10 | 10.13.4.1614-1.7.10 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [b6c4990](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52114715542/job/161145545699) |
 | 1.8.9 | 11.15.1.2318-1.8.9 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [b6c4990](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52114715542/job/161145545699) |
 | 1.13.2 | 25.0.223 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [69f7f72](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52305082160/job/161761305105) |
+| 1.13.2 | 25.0.222 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [843225c](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52305323568/job/161762109228) |
 | 1.16.5 | 36.2.42 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [d572a16](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52301755128/job/161750114645) |
+| 1.16.5 | 36.2.41 | Oculus 1.4.8 + Rubidium 0.2.13 | 模拟器安装通过 | 断网进主菜单 | L2 | [e03b5ca](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52307879102/job/161770736202) |
 | 1.18.2 | 40.3.12 | 未添加 | 模拟器安装通过 | 断网进主菜单 | L2 | [d572a16](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52301755128/job/161750114504) |
+| 1.18.2 | 40.3.11 | Oculus 1.6.4 + Rubidium 0.5.6 | 模拟器安装通过 | 断网进主菜单 | L2 | [e03b5ca](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52307879102/job/161770736586) |
 
 以应用内安装、游戏日志、原始截图、退出检查交叉核对。兼容性表中每个组合只计一次，Forge 总表采用默认构建。备用构建的测试环境和结果单列。
 
@@ -50,7 +53,8 @@ L0 保留调查候选，L1 有对应发行记录。入口、应用安装和启�
 - 1.13.2 和 1.16.5 从安装器按摘要提取配套文件。1.13.2 的 Java 21 访问器适配只针对特定 ModLauncher 类的已知 SHA-256，保留原文件。1.18.2 的启动模块导出只作用于该版本 Forge。
 - [三个 ModLauncher 默认构建的模拟器检查](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52301755128)1.16.5、1.18.2 通过。1.13.2 首轮进入 Forge 错误界面，已看到游戏图形输出及 Forge 日志，但 TypeResolver 返回 Unknown，未进主菜单。
 - [1.13.2 修复后复测](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52305082160)只更换两个 1.13.2 构建的运行时 TypeTools，保留安装器和安装处理器。Java 21 下，用相同监听器字节码测试，0.6.0 和 0.6.1 返回 Unknown，0.8.1 和 0.8.3 成功识别事件类型。复用现有 0.8.3。
-- [备用版本及 Oculus](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52305323568)测试仅选光影引擎和配套依赖，不安装光影包。
+- [备用版本及 Oculus](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52305323568)1.13.2 的备用构建通过。1.18.2 的 Oculus 组合通过。1.16.5 画面已进主菜单，但日志缺少 Oculus 字样，首轮断言失败，未执行退出步骤。
+- [打开游戏内 Mods 列表复核](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52307879102)时，1.16.5 和 1.18.2 的实际文件、进程打开的两个 JAR、列表里的组件名称和版本均匹配。均正常退出。[1.16.5 第二台模拟器复核](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52309236915)同样通过。只测试了这两组具体的 Forge 和 Oculus 构建，不外推到其他组合。未安装光影包。
 - 未验证安卓实体机、真实第三方 Mod 存档、光影渲染、30 分钟游玩、保存重进或 10 次连续启动。未发布 APK，未部署更新服务。下次发布验证事项见 [更新冻结基线](BASELINE-39.25.md)。
 
 ## 回归证据
@@ -60,6 +64,7 @@ L0 保留调查候选，L1 有对应发行记录。入口、应用安装和启�
 - Linux x86_64、OpenJDK 21.0.13 下，6 个使用处理器的构建通过 ForgeInstallProbe 调用生产流程，产物 SHA-1 与官方安装清单一致，二次调用命中缓存。独立临时目录内写入截断文件和与之匹配的旧缓存标记，6 组均恢复后复用。最初的无图形探针均止于缺少 liblwjgl.so，该环境没有 Android 图形库。桌面探针和安卓结果独立记录。
 - 162 份现代加载器配置共 1411 条唯一下载路径，86 份光影配置共 118 个唯一 Modrinth 文件经元数据校验。两组新增光影下载 4 份真实 JAR，核对 SHA-512、ZIP、模组 ID 和 FML 版本。桌面 JVM 调用生产 ModLibrary 导入成功，重复导入为 0，临时 Embeddium 冲突回滚后原文件一致。
 - 原始截图 ZIP 与其中截图分别保留 SHA-256，运行链接、日志摘录和已知失败原因见模拟器记录。任何截图或日志证据只用于对应的构建和测试环境。
+- 1.16.5 首轮断网运行的日志还出现了无法联系认证服务及 LWJGL Java 和原生库版本不一致的提示。该次到达主菜单，尚不能排除后续渲染风险，本轮未改变认证或图形后端。
 
 ## 原 102 条缺口的复核结论
 
@@ -85,6 +90,8 @@ L0 保留调查候选，L1 有对应发行记录。入口、应用安装和启�
 | 843225c、b5ee196、c2e3f57 | 备用构建测试和 39.25 基线复核 | 560 条入口逐项对比，保留首次错误记录 |
 | 0c7e5a2 | 35 份安装器和四种 TypeTools 对照 | 29 项 Python 测试通过，未开启额外安装入口 |
 
+e03b5ca、61f24c7 分别增加游戏内列表复核和独立复测。4c110f9 记录截图校验。最终离线回归通过 30 项 Python 测试。
+
 每个节点可查独立差异。撤回某个 Forge 配置时先撤依赖它的新增光影配方，再撤对应游戏版本的入口和配置，保留其他版本和运行编号。每次变动后重跑目录差异、实际下载、构建和对应设备检查。不修改实例，不部署更新服务。
 
 ## 如何复核
@@ -96,6 +103,8 @@ python3 -B audit/loader_matrix/check_update.py
 python3 -B -m unittest discover -s audit/loader_matrix
 python3 -B host/test/loader_profiles.py
 python3 -B audit/loader_matrix/report_3925.py compatibility.xlsx
+# 下载配套证据包后，在本地对照截图
+python3 -B audit/loader_matrix/check_screenshots.py verification.zip
 ```
 
 refresh-39.25.json 只存相对历史记录的变化。在线复查时用 review.collect() 写到临时 JSON 再传给 forge_inspect.py。mojang_java.py、forge_archives.py、other_inspect.py、inspect_historical.py、inspect_lite.py、verify_oculus.py 独立输出元数据。
