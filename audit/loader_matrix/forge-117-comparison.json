@@ -1,0 +1,34 @@
+{
+  "1.17.1-forge": {
+    "stableSha256": "d3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5",
+    "unorderedSha256": "d10df0bb2d2488f13fdc0e77a15ba84f85bf9ee7ca73d68d17f9ff973dd395af",
+    "entries": 1252,
+    "entriesSha256": "d085c85b75b4b521a3b0435a0cb267db0c25c27d62fb1a11b91b7e57c4686543",
+    "installer": "31f2319b1b9ca491aaccc020887240f8524a4ff2a8e0f8b795e17e889cbc043b",
+    "originalReference": "7233cb2e60ac0e49110593d7e4182e1a0bf081a7"
+  },
+  "1.17.1-forge-37.0.103": {
+    "stableSha256": "9f378ade8a02eec4d35060877b6abc062b2151b59d8ff080496cb8901c0872b0",
+    "unorderedSha256": "73bf0dfe2d7bcd7fee3f3ae5587b30211ef2413f8cbdab66289475d602f6a6d0",
+    "entries": 1258,
+    "entriesSha256": "0e07ad8fb4223d8c9e401ba3e699a6fbfd6af3d7bd9041b51b1f1907f8b5ba3e",
+    "installer": "fb4884134ae73e8339741952d96064d74511a52459d8a12e76bdb78b962abde9",
+    "originalReference": "76f611f6d4f52cd867d47c9ed9eef57997254f3c"
+  },
+  "1.17.1-forge-37.0.127": {
+    "stableSha256": "901785c7da87de481824fbc66d6a811689e2e641440afa250a951bce77c75e6b",
+    "unorderedSha256": "2d3b639151126ca299f66445c2f1bd058df801b8f3564b1b18d2b1ed64a8deaa",
+    "entries": 1252,
+    "entriesSha256": "d9d9742507c30542ff6f70fc0dbbee1828084a913d2434a7e961f6c5ecf033d0",
+    "installer": "e57107f92c742c49b6c91d0434cadb8e7b7d237182b4e738e85cb57092c042b2",
+    "originalReference": "cb43a5f05a646b8c8243d032dc49eda2492c5413"
+  },
+  "1.17.1-forge-37.1.0": {
+    "stableSha256": "d3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5",
+    "unorderedSha256": "d10df0bb2d2488f13fdc0e77a15ba84f85bf9ee7ca73d68d17f9ff973dd395af",
+    "entries": 1252,
+    "entriesSha256": "d085c85b75b4b521a3b0435a0cb267db0c25c27d62fb1a11b91b7e57c4686543",
+    "installer": "d232b23999b4a58394bd0ad22a32832d4d346407ae9146ba4b84fa1e4bcf0584",
+    "originalReference": "c827035b57c1ac3ebaf317140cec6e4b8108da20"
+  }
+}

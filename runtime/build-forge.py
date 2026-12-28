@@ -25,6 +25,11 @@ with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar
         recipe=dict(main=meta['main'],addClient=str(meta['addClient']).lower(),installer=meta['installer'],outputs=meta['outputs'],game=meta['arguments'])
         if 'embedded' in meta:
             recipe.update(embedded=list(meta['embedded']),embeddedHashes=list(meta['embedded'].values()),bootstrap=meta['bootstrap'])
+        if meta['game']=='1.17.1' and meta['loader']=='forge':
+            hashes=meta['outputDigests']
+            assert len(meta['outputs'])==3 and list(map(len,hashes))==[64,40,40]
+            assert '--jar-out' in meta['processors'][3]['args']
+            recipe['outputDigests']=hashes
         if 'outputSha1' in meta:
             assert len(meta['outputs'])==len(meta['outputSha1'])
             recipe['outputSha1']=meta['outputSha1']
@@ -35,7 +40,7 @@ with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar
         flags=['-Dcheems.forge='+version,'-XX:ActiveProcessorCount=3']+meta['properties']
         if 'embedded' in meta:
             flags.append('-Djava.system.class.loader=win.cheems.bootstrap.ForgeClient$LegacySystem')
-        if meta['game'] in ('1.18','1.18.1','1.18.2') and meta['loader']=='forge':
+        if meta['game'] in ('1.17.1','1.18','1.18.1','1.18.2') and meta['loader']=='forge':
             # BootstrapLauncher 1.0.0 does not export its entry to our unnamed module.
             flags.append('--add-exports=cpw.mods.bootstraplauncher/cpw.mods.bootstraplauncher=ALL-UNNAMED')
         if meta['game'] in ('1.14.4','1.15','1.15.1','1.15.2','1.16.1','1.16.2','1.16.3','1.16.4') and meta['loader']=='forge':

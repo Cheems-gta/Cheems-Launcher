@@ -280,6 +280,7 @@ const forgeLoaders = <String,Map<String,String>>{
   '1.16.2': {'forge':'Forge 33.0.61'},
   '1.16.3': {'forge':'Forge 34.1.42'},
   '1.16.4': {'forge':'Forge 35.1.37'},
+  '1.17.1': {'forge':'Forge 37.1.1'},
   '1.18': {'forge':'Forge 38.0.17'},
   '1.18.1': {'forge':'Forge 39.1.2'},
   '1.13.2': {'forge':'Forge 25.0.223'},

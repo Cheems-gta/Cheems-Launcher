@@ -133,6 +133,10 @@ public class ModLibraryCheck {
         assert ModLibrary.entry("1.16.3","forge")==176;
         assert ModLibrary.entry("1.16.4","forge")==177;
         assert ModLibrary.entry("1.18","forge")==178;
+        assert ModLibrary.entry("1.17.1","forge")==191;
+        assert ModLibrary.entry("1.17.1","forge","37.0.103")==192;
+        assert ModLibrary.entry("1.17.1","forge","37.0.127")==193;
+        assert ModLibrary.entry("1.17.1","forge","37.1.0")==194;
         assert ModLibrary.entry("1.18.1","forge")==179;
         assert ModLibrary.entry("1.21.4","forge","54.0.34")==190;
         assert ModLibrary.entry("1.21.3","forge","53.0.25")==189;

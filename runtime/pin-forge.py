@@ -80,7 +80,7 @@ for key,(url,digest) in pins.items():
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
     early_modules = not neo and (game in ('1.18','1.18.1') or key == '1.18.2-forge-40.2.9')
-    if embedded_loader or early_modules:
+    if embedded_loader or early_modules or game=='1.17.1':
         if embedded_loader:
             assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
         # These old releases cannot parse Java 21 bytecode with ASM 6.2.
@@ -130,6 +130,19 @@ for key,(url,digest) in pins.items():
     if key in ('1.19.2-forge-43.2.14', '1.19.4-forge-45.1.0', '1.20.1-forge-47.2.18', '1.20.4-forge-49.0.31', '1.21.1-forge-52.0.16', '1.21.11-forge-61.0.8', '1.21.3-forge-53.0.25', '1.21.4-forge-54.0.34'):
         assert v['inheritsFrom']==game and len(result['outputs']) in (1,2)
         result['outputSha1']=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')[:len(result['outputs'])]]
+    if game=='1.17.1' and loader=='forge':
+        # Forge 1.17.x build.gradle deliberately omits PATCHED from processor
+        # outputs because Vignette writes entries in worker completion order.
+        # Pin the reference created with --stable independently of the Android sorter.
+        assert v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
+        assert len(processors)==5 and processors[3]['cp'][0]==path('net.minecraftforge.lex:vignette:0.2.0.16')
+        assert a['processors'][-3]['outputs']=={'{MC_SLIM}':'{MC_SLIM_SHA}','{MC_EXTRA}':'{MC_EXTRA_SHA}'}
+        assert not a['processors'][-1].get('outputs')
+        assert '--jar-out' in processors[3]['args']
+        stable=json.loads((root/'runtime/forge-117-stable.json').read_text())[key]
+        assert re.fullmatch('[0-9a-f]{64}',stable)
+        result['outputs'].append(values['MC_SLIM'])
+        result['outputDigests']=[stable]+[a['data'][k]['client'].strip("'") for k in ('MC_EXTRA_SHA','MC_SLIM_SHA')]
     if early_modules or game == '1.18.2':
         assert loader == 'forge' and v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
         assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game

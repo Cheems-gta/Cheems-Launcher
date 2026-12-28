@@ -45,6 +45,7 @@ void main() {
     expected['1.16.2/Forge']={'routes':['33.0.61']};
     expected['1.16.3/Forge']={'routes':['34.1.42']};
     expected['1.16.4/Forge']={'routes':['35.1.37']};
+    expected['1.17.1/Forge']={'routes':['37.1.1','37.1.0','37.0.127','37.0.103']};
     expected['1.18/Forge']={'routes':['38.0.17','38.0.14']};
     expected['1.18.1/Forge']={'routes':['39.1.2','39.1.0']};
     expected['1.7.10/OptiFine']={'routes':['forge']};

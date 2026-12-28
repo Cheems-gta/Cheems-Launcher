@@ -78,6 +78,32 @@ public final class ForgeClient {
         }
     }
 
+    // Vignette 0.2.0.16 emits SRG classes in parallel completion order.
+    // Its --stable mode needs a system-wide Jimfs provider, unavailable to
+    // isolated processors. Reorder only this intermediate archive on disk.
+    // The final binary patch must match the independent --stable SHA-256.
+    private static void orderVignetteClasses(Path source) throws IOException {
+        Path sorted=Files.createTempFile(source.getParent(),"ordered-", ".jar");
+        try {
+            try (JarFile input=new JarFile(source.toFile());
+                 JarOutputStream out=new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(sorted)))) {
+                out.setLevel(0);
+                var entries=input.stream().filter(e -> !e.isDirectory())
+                    .sorted(Comparator.comparing(JarEntry::getName)).toList();
+                for (JarEntry entry:entries) {
+                    var copy=new JarEntry(entry.getName());
+                    copy.setTime(628041600000L);
+                    out.putNextEntry(copy);
+                    try (var in=input.getInputStream(entry)) { in.transferTo(out); }
+                    out.closeEntry();
+                }
+            }
+            Files.move(sorted,source,StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(sorted);
+        }
+    }
+
     private static List<String> fingerprints(List<Path> paths) throws Exception {
         List<String> result=new ArrayList<>();
         for(Path path:paths) result.add(fingerprint(path,"SHA-256"));
@@ -85,6 +111,14 @@ public final class ForgeClient {
     }
 
     private static boolean matchesInstaller(List<Path> outputs) throws Exception {
+        if (version.startsWith("1.17.1-forge")) {
+            if (!plan.containsKey("outputDigests") || outputs.size()!=3) return false;
+            String[] pins=fields("outputDigests");
+            return pins.length==3
+                && pins[0].equals(fingerprint(outputs.get(0),"SHA-256"))
+                && pins[1].equals(fingerprint(outputs.get(1),"SHA-1"))
+                && pins[2].equals(fingerprint(outputs.get(2),"SHA-1"));
+        }
         if (!plan.containsKey("outputSha1")) return true;
         String[] hashes=fields("outputSha1");
         if (hashes.length != outputs.size()) return false;
@@ -138,11 +172,16 @@ public final class ForgeClient {
         for (int i=0; plan.containsKey("cp"+i); i++) {
             String[] args=fields("args"+i);
             for (int j=0;j<args.length-1;j++) {
-                if (Set.of("--output","--slim","--extra","--out-jar").contains(args[j])) Files.deleteIfExists(libs.resolve(args[j+1]));
+                if (Set.of("--output","--slim","--extra","--out-jar","--jar-out").contains(args[j])) Files.deleteIfExists(libs.resolve(args[j+1]));
             }
             Files.writeString(Path.of("cheems-install.log"),"processor "+i+" "+fields("cp"+i)[0]+"\n",
                 StandardOpenOption.CREATE,StandardOpenOption.APPEND);
             processor(i);
+            if (i==3 && version.startsWith("1.17.1-forge")) {
+                int dest=Arrays.asList(args).indexOf("--jar-out");
+                if (dest<0) throw new IOException("Missing Vignette output");
+                orderVignetteClasses(libs.resolve(args[dest+1]));
+            }
         }
         if (!matchesInstaller(outputs)) throw new IOException("Forge processor output mismatch");
         Files.write(marker,fingerprints(outputs));

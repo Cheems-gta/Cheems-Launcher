@@ -287,7 +287,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
         snprintf(pack_module, sizeof(pack_module), "--patch-module=java.base=%s/legacy-pack.jar", root);
         options[option_count++].optionString = pack_module;
         options[option_count++].optionString = "-Djava.security.manager=allow";
-    } else if ((startup->loader >= 3 && startup->loader < 159) || (startup->loader >= 162 && startup->loader <= 190)) {
+    } else if ((startup->loader >= 3 && startup->loader < 159) || (startup->loader >= 162 && startup->loader <= 194)) {
         snprintf(libraries, sizeof(libraries), "-DlibraryDirectory=%s/../../libraries", working);
         options[option_count++].optionString = libraries;
         #include "forge-options.h"

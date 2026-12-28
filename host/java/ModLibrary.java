@@ -80,6 +80,10 @@ final class ModLibrary {
                 case "1.16.2-forge" -> 175;
                 case "1.16.3-forge" -> 176;
                 case "1.16.4-forge" -> 177;
+                case "1.17.1-forge" -> 191;
+                case "1.17.1-forge-37.0.103" -> 192;
+                case "1.17.1-forge-37.0.127" -> 193;
+                case "1.17.1-forge-37.1.0" -> 194;
                 case "1.18-forge" -> 178;
                 case "1.18.1-forge" -> 179;
                 case "1.21.4-forge-54.0.34" -> 190;
