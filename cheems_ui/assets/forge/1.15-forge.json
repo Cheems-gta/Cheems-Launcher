@@ -152,11 +152,6 @@
    19454,
    "0fbfcafacae7a5adaf23c34a0ed08ac5b54d4c79"
   ],
-  "net/minecraftforge/coremods/2.0.0-milestone.1/coremods-2.0.0-milestone.1.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/coremods/2.0.0-milestone.1/coremods-2.0.0-milestone.1.jar",
-   21780,
-   "610df322bd810fff462b9fed9d3faa8a4ab4b37f"
-  ],
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
    2834,
@@ -216,6 +211,26 @@
    "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
    1811089,
    "5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646"
+  ],
+  "net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar",
+   25453,
+   "d6d761379c841e2610abebcbf70ed20b65f728f0"
+  ],
+  "net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar",
+   2194057,
+   "1817deb38a5a8811148dca0d23161d92bdbd6184"
+  ],
+  "org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar",
+   94519,
+   "9e23359b598ec6b74b23e53110dd5c577adf2243"
+  ],
+  "org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar": [
+   "https://maven.minecraftforge.net/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar",
+   35126,
+   "f97a3b319f0ed6a8cd944dc79060d3912a28985f"
   ]
  },
  "installer": "net/minecraftforge/forge/1.15-29.0.4/forge-1.15-29.0.4-installer.jar",
@@ -320,7 +335,8 @@
   "net/minecraftforge/accesstransformers/2.0.0-milestone.1-shadowed/accesstransformers-2.0.0-milestone.1-shadowed.jar",
   "net/minecraftforge/eventbus/2.0.0-milestone.1-service/eventbus-2.0.0-milestone.1-service.jar",
   "net/minecraftforge/forgespi/2.0.0-milestone.1/forgespi-2.0.0-milestone.1.jar",
-  "net/minecraftforge/coremods/2.0.0-milestone.1/coremods-2.0.0-milestone.1.jar",
+  "net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar",
+  "net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar",
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
   "com/electronwill/night-config/core/3.6.2/core-3.6.2.jar",
   "com/electronwill/night-config/toml/3.6.2/toml-3.6.2.jar",
@@ -330,7 +346,9 @@
   "org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar",
   "org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
   "net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar",
-  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar"
+  "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+  "org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.jar",
+  "org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar"
  ],
  "modules": [],
  "arguments": [

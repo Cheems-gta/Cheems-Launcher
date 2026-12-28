@@ -95,6 +95,23 @@ for key,(url,digest) in pins.items():
             cp[i]=new
             files[new]=overrides[new]
             if not any(old in p['cp'] for p in processors): del files[old]
+    # These Forge clients load coremod scripts. Their coremod provider uses
+    # JDK Nashorn, removed in Java 15. Reuse Forge's own Java 15+ pair.
+    if embedded_loader and game in ('1.14.4','1.15','1.15.1','1.15.2','1.16.1','1.16.2','1.16.3'):
+        previous,=[p for p in cp if p.startswith('net/minecraftforge/coremods/')]
+        assert all(previous not in proc['cp'] for proc in processors)
+        modern=json.loads((root/'cheems_ui/assets/forge/1.16.5-forge.json').read_text())
+        pair=[p for p in modern['classpath'] if p.startswith(('net/minecraftforge/coremods/',
+                                                             'net/minecraftforge/nashorn-core-compat/'))]
+        assert len(pair)==2 and not set(pair).intersection(cp)
+        cp[cp.index(previous):cp.index(previous)+1]=pair
+        del files[previous]
+        for p in pair:
+            files[p]=modern['files'][p]
+        for p,info in overrides.items():
+            if p.startswith(('org/ow2/asm/asm-util/','org/ow2/asm/asm-analysis/')) and p not in cp:
+                cp.append(p)
+                files[p]=info
     if embedded_loader:
         result.update(embedded=embedded,bootstrap=path(a['path']),addClient=False,
             jvm=[flag.split('=',1)[1] for flag in flags if flag.startswith(('--add-exports=','--add-opens='))],

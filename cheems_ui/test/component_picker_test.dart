@@ -287,7 +287,7 @@ void main() {
     await page.tap(t,'光影');
     await page.tap(t,'OptiFine');
     expect(find.text('OptiFine_1.21.1_HD_U_J1.jar'),findsOneWidget);
-    expect(find.text('Forge 52.0.16'),findsOneWidget);
+    expect(find.descendant(of:find.byType(AlertDialog),matching:find.text('Forge 52.0.16')),findsOneWidget);
     await page.tap(t,'取消');
     expect(find.text('选择 JAR'),findsNothing);
     expect(t.takeException(),isNull);

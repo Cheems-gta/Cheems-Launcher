@@ -157,11 +157,6 @@
    19937,
    "f258f875d9252d5ee83d8f0f2d03f71123f37650"
   ],
-  "net/minecraftforge/coremods/3.0.0/coremods-3.0.0.jar": [
-   "https://maven.minecraftforge.net/net/minecraftforge/coremods/3.0.0/coremods-3.0.0.jar",
-   21803,
-   "fdf3b62a9a1fbd6a0826190d6d9962d9dd4f0340"
-  ],
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar": [
    "https://maven.minecraftforge.net/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
    2834,
@@ -236,6 +231,16 @@
    "https://maven.minecraftforge.net/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar",
    1811089,
    "5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646"
+  ],
+  "net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar",
+   25453,
+   "d6d761379c841e2610abebcbf70ed20b65f728f0"
+  ],
+  "net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar": [
+   "https://maven.minecraftforge.net/net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar",
+   2194057,
+   "1817deb38a5a8811148dca0d23161d92bdbd6184"
   ]
  },
  "installer": "net/minecraftforge/forge/1.16.1-32.0.108/forge-1.16.1-32.0.108-installer.jar",
@@ -343,7 +348,8 @@
   "net/minecraftforge/accesstransformers/2.2.0-shadowed/accesstransformers-2.2.0-shadowed.jar",
   "net/minecraftforge/eventbus/3.0.3-service/eventbus-3.0.3-service.jar",
   "net/minecraftforge/forgespi/3.1.1/forgespi-3.1.1.jar",
-  "net/minecraftforge/coremods/3.0.0/coremods-3.0.0.jar",
+  "net/minecraftforge/coremods/4.0.6/coremods-4.0.6.jar",
+  "net/minecraftforge/nashorn-core-compat/15.1.1.1/nashorn-core-compat-15.1.1.1.jar",
   "net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar",
   "com/electronwill/night-config/core/3.6.2/core-3.6.2.jar",
   "com/electronwill/night-config/toml/3.6.2/toml-3.6.2.jar",

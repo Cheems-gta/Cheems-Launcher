@@ -42,6 +42,7 @@ jobs:
       matrix:
         target: >-
           ${{ fromJSON(
+              contains(github.event.head_commit.message, '[nashorn]') && '["series144","series15","series161","1.16.5"]' ||
               contains(github.event.head_commit.message, '[picker]') && '["1.21.1","1.16.5","1.18.2"]' ||
               contains(github.event.head_commit.message, '[series]') && '["series14","series15","series16","series17"]' ||
               contains(github.event.head_commit.message, '[oculus-165]') && '["1.16.5"]' ||
