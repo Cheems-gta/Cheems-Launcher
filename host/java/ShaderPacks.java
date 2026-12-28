@@ -73,7 +73,7 @@ final class ShaderPacks {
         for (File jar : jars) {
             try (ZipFile zip = new ZipFile(child(jar.getParentFile(), jar.getName()))) {
                 if (id.equals("optifine")) {
-                    if (optifine(zip,instance.getName().equals("1.12.2-forge"))) return true;
+                    if (optifine(zip,instance.getName().equals("1.12.2-forge") || instance.getName().equals("1.7.10-forge"))) return true;
                     continue;
                 }
                 for (String meta : new String[]{"fabric.mod.json","META-INF/neoforge.mods.toml","META-INF/mods.toml"}) {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/services.dart';
 import 'package:file_selector/file_selector.dart';
@@ -191,6 +192,10 @@ class ComponentPlan {
         stage=await cache.createTemp('.optifine-');
         final path='${stage.path}/${local.name}';
         await local.saveTo(path);
+        final digest=forgeOptiFineSha256[local.name];
+        if(digest!=null && (await sha256.bind(File(path).openRead()).first).toString()!=digest) {
+          throw const FormatException('OptiFine 文件校验失败，请重新选择官网原文件');
+        }
         paths.add(path);
       }
       if (paths.isNotEmpty) await _channel.invokeMethod<int>('import', {...args, 'files':paths,

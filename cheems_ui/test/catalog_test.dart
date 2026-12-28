@@ -95,7 +95,7 @@ void main() {
         count++;
       }
     }
-    expect(count,43);
+    expect(count,55);
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;

@@ -38,7 +38,7 @@ final class ModLibrary {
         if (loader.equals("optifine")) return switch (game) {
             case "1.16.5", "1.16.4", "1.16.3", "1.16.2", "1.16.1", "1.15.2" -> 161;
             case "1.14.4", "1.14.3", "1.14.2", "1.13.2", "1.13.1", "1.13" -> 161;
-            case "1.12.1", "1.12", "1.11.2", "1.11", "1.10.2", "1.10" -> 161;
+            case "1.12.2", "1.12.1", "1.12", "1.11.2", "1.11", "1.10.2", "1.10" -> 161;
             case "1.9.4", "1.9.2", "1.9", "1.8.9", "1.8.8", "1.8" -> 161;
             default -> -1;
         };
@@ -82,6 +82,9 @@ final class ModLibrary {
                 case "1.16.4-forge" -> 177;
                 case "1.18-forge" -> 178;
                 case "1.18.1-forge" -> 179;
+                case "1.18.2-forge-40.2.9" -> 182;
+                case "1.18.1-forge-39.1.0" -> 181;
+                case "1.18-forge-38.0.14" -> 180;
                 case "1.16.5-forge" -> 164;
                 case "1.13.2-forge" -> 165;
                 case "1.16.5-forge-36.2.41" -> 166;
@@ -335,13 +338,13 @@ final class ModLibrary {
                 try (ZipFile jar = new ZipFile(source)) {
                     if (source.getName().equals(arguments.get("optifine")) &&
                             (!loader.equals("forge") || !source.getName().startsWith("OptiFine_" + game + "_HD_U_") ||
-                             !ShaderPacks.optifine(jar,game.equals("1.12.2")))) throw new IOException("文件不是对应的 OptiFine 加载器");
-                    if (loader.equals("forge") && ShaderPacks.optifine(jar,game.equals("1.12.2"))) {
+                             !ShaderPacks.optifine(jar,launchWrapperForge(game)))) throw new IOException("文件不是对应的 OptiFine 加载器");
+                    if (loader.equals("forge") && ShaderPacks.optifine(jar,launchWrapperForge(game))) {
                         File[] others=destination.listFiles(f -> f.isFile() && f.getName().endsWith(".jar")
                                 && !f.getName().equals(source.getName()));
                         if (others != null) for (File other : others) {
                             try (ZipFile installed=new ZipFile(other)) {
-                                if (ShaderPacks.optifine(installed,game.equals("1.12.2"))) throw new IOException("已有 OptiFine，请先停用旧版本");
+                                if (ShaderPacks.optifine(installed,launchWrapperForge(game))) throw new IOException("已有 OptiFine，请先停用旧版本");
                             }
                         }
                     }
@@ -350,7 +353,7 @@ final class ModLibrary {
                         case "liteloader": valid = jar.getEntry("litemod.json") != null; break;
                         case "fabric": case "legacyfabric": case "ornithe": valid = jar.getEntry("fabric.mod.json") != null; break;
                         case "quilt": valid = jar.getEntry("quilt.mod.json") != null || jar.getEntry("fabric.mod.json") != null; break;
-                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar,game.equals("1.12.2")); break;
+                        case "forge": valid = jar.getEntry("META-INF/mods.toml") != null || jar.getEntry("mcmod.info") != null || ShaderPacks.optifine(jar,launchWrapperForge(game)); break;
                         case "neoforge": valid = jar.getEntry("META-INF/neoforge.mods.toml") != null || jar.getEntry("META-INF/mods.toml") != null; break;
                         default: throw new IOException("此加载器的 Mod 文件管理尚未迁移");
                     }

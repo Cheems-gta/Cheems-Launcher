@@ -28,7 +28,7 @@ void main() {
     }
     expect(results.length,560);
     final expected=jsonDecode(File('../audit/loader_matrix/inventory-39.23.json').readAsStringSync()) as Map;
-    expected['1.18.2/Forge']={'routes':['40.3.12','40.3.11']};
+    expected['1.18.2/Forge']={'routes':['40.3.12','40.3.11','40.2.9']};
     expected['1.16.5/Oculus']={'routes':['forge']};
     expected['1.18.2/Oculus']={'routes':['forge']};
     expected['1.7.10/Forge']={'routes':['10.13.4.1614-1.7.10']};
@@ -45,8 +45,13 @@ void main() {
     expected['1.16.2/Forge']={'routes':['33.0.61']};
     expected['1.16.3/Forge']={'routes':['34.1.42']};
     expected['1.16.4/Forge']={'routes':['35.1.37']};
-    expected['1.18/Forge']={'routes':['38.0.17']};
-    expected['1.18.1/Forge']={'routes':['39.1.2']};
+    expected['1.18/Forge']={'routes':['38.0.17','38.0.14']};
+    expected['1.18.1/Forge']={'routes':['39.1.2','39.1.0']};
+    expected['1.7.10/OptiFine']={'routes':['forge']};
+    expected['1.18/OptiFine']={'routes':['forge']};
+    expected['1.18.1/OptiFine']={'routes':['forge']};
+    expected['1.18.2/OptiFine']={'routes':['forge']};
+    expected['1.12.2/OptiFine']={'routes':['standalone','forge']};
     for(final e in expected.entries){
       expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
     }

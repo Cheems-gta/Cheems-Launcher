@@ -12,6 +12,7 @@ const shaderInstallers = <String,(String,int,String)>{
   '1.13.2': ('OptiFine_1.13.2_HD_U_G5.jar', 2766461, 'b23510a2df1f3dd6d94e22eab7e7b16c5e53f242396cb41ebeeedab56f57bb71'),
   '1.13.1': ('OptiFine_1.13.1_HD_U_E4.jar', 2630962, '6395d60ff6839b4d51c34cfbdd039e9f087964a4d08218a7da28f2770738bd64'),
   '1.13': ('OptiFine_1.13_HD_U_E4.jar', 2628317, '83861f3922012a7019e44d610386fe379a3e79ddd5b9b1a4ca9fbe96aab51e75'),
+  '1.12.2': ('OptiFine_1.12.2_HD_U_G5.jar', 2669107, '3b0006797771feb97f2d0d2908ae7c9a78cefb2e730af1c2e85d08a839ba271e'),
   '1.12.1': ('OptiFine_1.12.1_HD_U_G5.jar', 2665293, 'f6c6eb92cd0814e82c42a19334ecc149ff39fa305b90140d16c2b86b6715c0ca'),
   '1.12': ('OptiFine_1.12_HD_U_G5.jar', 2664679, 'abdd900845376ab609b0048080b6ec97f2c298308337b23fe50f1ca335f88bea'),
   '1.11.2': ('OptiFine_1.11.2_HD_U_G5.jar', 2658083, 'd6c2d406d3397b92c34d41424597fd51e1fa58e03ccd8e9302607d3c24b98afe'),

@@ -91,7 +91,12 @@ void main() {
           expect(profile['legacy'],isTrue);
           continue;
         }
-        expect(revisions.length, greaterThan(1));
+        if(loader=='forge' && const {'1.14.2','1.14.3','1.14.4','1.15','1.15.1','1.15.2',
+            '1.16.1','1.16.2','1.16.3','1.16.4'}.contains(game)) {
+          expect(revisions,hasLength(1));
+        } else {
+          expect(revisions.length, greaterThan(1));
+        }
         expect(revisions.toSet().length, revisions.length);
         for (final revision in revisions) {
           if (loaders.containsKey(loader) || loader=='legacyfabric' || loader=='ornithe') {
@@ -122,7 +127,7 @@ void main() {
         }
       }
     }
-    expect(forgeCount,174);
+    expect(forgeCount,177);
     expect(forgeProfile('1.21.1','forge', revision:'21.1.268'),
         throwsA(isA<LaunchPlanFailure>()));
   });
@@ -391,7 +396,7 @@ void main() {
   test('standalone shader engines never become Mod targets', () async {
     final c=await ComponentCatalog.read();
     final prefs=await SharedPreferences.getInstance();
-    expect(shaderInstallers.length,24);
+    expect(shaderInstallers.length,25);
     for(final id in shaderInstallers.keys) {
       expect(launchTargets(id),contains('optifine'));
       expect(loadersFor(id),isNot(contains('optifine')));

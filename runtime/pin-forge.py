@@ -79,7 +79,7 @@ for key,(url,digest) in pins.items():
         outputs=[values[k] for k in ('PATCHED','MC_EXTRA') if k in values],processors=processors,classpath=cp,
         modules=modules,arguments=v['arguments']['game'],properties=[s.replace('${version_name}',game) for s in flags if s.startswith(('-DignoreList','-DmergeModules'))])
     result['jvm']=[s for s in flags if s.startswith(('java.base/', 'jdk.naming.'))]
-    early_modules = not neo and game in ('1.18','1.18.1')
+    early_modules = not neo and (game in ('1.18','1.18.1') or key == '1.18.2-forge-40.2.9')
     if embedded_loader or early_modules:
         if embedded_loader:
             assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
