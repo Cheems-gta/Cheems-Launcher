@@ -38,6 +38,11 @@ with zipfile.ZipFile(out/'cheems-bootstrap.jar','w',zipfile.ZIP_DEFLATED) as jar
         if meta['game'] in ('1.18','1.18.1','1.18.2') and meta['loader']=='forge':
             # BootstrapLauncher 1.0.0 does not export its entry to our unnamed module.
             flags.append('--add-exports=cpw.mods.bootstraplauncher/cpw.mods.bootstraplauncher=ALL-UNNAMED')
+        if meta['game'] in ('1.14.4','1.15','1.15.1','1.15.2','1.16.1','1.16.2','1.16.3','1.16.4') and meta['loader']=='forge':
+            # Java 21 removed Unsafe.defineAnonymousClass. Use Nashorn's
+            # supported class-loader path only on the affected profiles.
+            assert any('/nashorn-core-compat/' in p for p in meta['classpath'])
+            flags.append('-Dnashorn.args=--anonymous-classes=false')
         if meta['modules']:
             flags+=['--module-path='+':'.join('../../libraries/'+p for p in meta['modules']),'--add-modules=ALL-MODULE-PATH']
         for v in meta['jvm']:

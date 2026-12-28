@@ -4,6 +4,7 @@ set -euo pipefail
 test "${GITHUB_ACTIONS:-}" = true
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 case "$1" in
+  series14418) games=(1.18 1.14.4);;
   series144) games=(1.14.4);;
   series161) games=(1.16.1 1.16.2 1.16.3);;
   series14) games=(1.14.2 1.14.3 1.14.4);;

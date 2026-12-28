@@ -33,6 +33,10 @@ replace(ui,'        if label not in node.get("content-desc", "")',
         '''        if label==version and not re.search(r"(?<![\\d.])"+re.escape(version)+r"(?![\\d.])",node.get("content-desc","")+node.get("text","")):
             continue
         if label not in node.get("content-desc", "")''')
+# On API 37 a BACK key event can dismiss the search IME without popping
+# the route. Tap the visible Flutter AppBar back button in this 1280x720 fixture.
+replace(ui,'        adb("input","keyevent","BACK")\n        wait_ui("游戏下载 (")',
+        '        tap(28,54)\n        wait_ui("游戏下载 (")')
 replace(ui,'游戏下载 (933)','游戏下载 (')
 replace(ui,'wait_ui("26.4")','wait_ui("搜索版本号")')
 replace(ui,'xml = wait_ui("Mod 加载器")','xml = wait_ui("加载器")')
