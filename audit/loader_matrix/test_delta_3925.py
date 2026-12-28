@@ -147,3 +147,25 @@ class Delta(unittest.TestCase):
             self.assertEqual(probe['version'].replace('_','-'),r['evidence'][0]['release'])
             self.assertEqual(probe.get('error'),'HTTP 500')
             self.assertFalse(r['after'])
+
+    def test_android_results_have_separate_evidence(self):
+        data = read('emulator-39.25')
+        routes = read('inventory-39.25')
+        self.assertEqual(set(data['results']),{r['game']+'/Forge' for r in read('verification-39.25')['forge']})
+        for i,group in enumerate(['results', 'alternate']):
+            for key,r in data.get(group,{}).items():
+                self.assertEqual(routes[key]['routes'][i],r['revision'])
+                self.assertRegex(r['sha256'],'^[0-9a-f]{64}$')
+                self.assertRegex(r['screenshotSha256'],'^[0-9a-f]{64}$')
+                self.assertNotIn(r['grade'],['L3','L4'])
+                if r['grade']=='L2':
+                    self.assertIn('Verified in-app download without Microsoft '+key.split('/')[0],r['selectedLogLines'])
+                    self.assertEqual(r['install'],'模拟器安装通过')
+                if r['launch']=='断网进主菜单':
+                    self.assertIn('Airplane mode enabled before launch',r['selectedLogLines'])
+                    self.assertIn('Runtime loader log verified Forge '+r['revision'],r['selectedLogLines'])
+                    self.assertIn('Passed Android check pickforge12',r['selectedLogLines'])
+                    self.assertNotIn('failure',r)
+        failure, = [r for r in data['history'] if 'TypeResolver' in r['failure']]
+        self.assertEqual(failure['launch'],'启动失败')
+        self.assertNotIn('Passed Android check pickforge12',failure['selectedLogLines'])

@@ -19,6 +19,7 @@ HIST = read('historical-39.25')
 LITE = read('lite-39.25')
 CHECK = read('verification-39.25')
 ANDROID = read('emulator-39.25')
+PROOF = read('route-proof-39.25')
 LIMITS = {
     **notes,
     'Forge':'补 5 个版本。待查旧式 ZIP、不同的安装处理器和 Java 25 入口。',
@@ -44,7 +45,7 @@ def issue(r):
     if r['after']:
         if n=='Oculus':
             return '已验引擎与 Rubidium、FML 下限、导入去重和冲突回滚。渲染待测。'
-        return '已验下载与缓存。模拟器仅测默认构建，仍需真机、第三方 Mod 和存档回归。'
+        return '已验下载与缓存。此行的安装和启动针对默认构建。其余版本见构建表。尚需真机和存档回归。'
     if n=='Forge':
         if g in EARLY:
             return '标准安装器摘要 404。另核对了官方旧式 ZIP，不含现代安装配置。'
@@ -131,8 +132,8 @@ def export(path):
         c['上游']+=bool(up)
         release=up[0]['release'] if up else '待调查'
         java=GAMES.get(g,{}).get('java') or ('未声明' if g in GAMES else '未匹配')
-        check=ANDROID['results'].get(key,{})
-        if check:
+        check=ANDROID['results'].get(key,{}) if n=='Forge' else ANDROID.get('shaders',{}).get(key,{})
+        if check and n=='Forge':
             assert check['revision']==after[0]
         install=check.get('install','未测')
         launch=check.get('launch','未测')
@@ -153,12 +154,12 @@ def export(path):
         games.append([g,'匹配' if entry else '未匹配',entry.get('java') or '未声明',
                       entry.get('main','—'),entry.get('sha1','—'),entry.get('url','—')])
     overview=[
-        ['范围','39.25 稳定版与开发分支 b6c4990 对比。未调整更新模块或发布新 APK。'],
+        ['范围','39.25 稳定版 966d328 与运行代码 69f7f72 对比。未调整更新模块或发布新 APK。'],
         ['统计口径','105 个游戏版本，210 条版本分类，17 种加载器，461 条目标候选和 99 条额外调查。每个游戏版本和加载器组合只计一次。'],
         ['入口变化','280 条保留，新增 5 条 Forge 和 2 条 Oculus，合计 287 条。入口包含需要用户提供文件的导入选项。'],
         ['缺口复核','382 条有上游记录，原有 102 条缺入口。开发分支仍有 95 条待补，另有 178 条未找到精确发行证据。'],
         ['验证等级','L0 待调查，L1 有上游发行记录，L2 完成安装，L3 安卓实体机运行，L4 稳定性验证。模拟器结果单列，下载依赖不计 L2。'],
-        ['模拟器','Android 37 x86_64，先准备原版文件，在应用内安装加载器后断网启动。未加第三方 Mod。模拟器列只适用于首选构建。'],
+        ['模拟器','Android 37 x86_64，先准备原版文件，在应用内安装加载器后断网启动。Forge 总表只列未加第三方 Mod 的默认构建。备用构建及附加组件单独列出。'],
         ['原版 Java','来自 Mojang 元数据。104 个游戏精确匹配。1.5 未精确匹配，1.6.1、1.6.2、1.6.4 缺 Java 声明。桌面处理器探针使用 OpenJDK 21.0.13。'],
         ['上游与依赖','发行示例及开发分支默认版本分列。未列出不表示没有依赖。40 位文件摘要为 SHA-1，64 位为 SHA-256。Rift 仅记录本地摘要。'],
         ['Forge','8 个构建实际下载和缓存复检通过。6 个处理器配置通过中断恢复测试，另 2 个为旧版直接加载。'],
@@ -168,8 +169,13 @@ def export(path):
         ['旧日志接口复测',RUN+'52112743750'],
         ['旧版注册接口复测',RUN+str(ANDROID['run'])],
         ['ModLauncher 模拟器',RUN+'52301755128'],
+        ['1.13.2 监听器复测',RUN+'52305082160'],
+        ['备用 Forge 和 Oculus',RUN+'52305323568'],
         ['原表 SHA-256',CHECK['spreadsheetSha256']],
-        ['入口证据包 SHA-256',ANDROID['inventoryArtifactSha256']],
+        ['稳定版入口导出',RUN+str(PROOF['stable']['run'])],
+        ['稳定版清单 SHA-256',PROOF['stable']['sha256']],
+        ['开发版入口导出',RUN+str(PROOF['candidate']['run'])],
+        ['开发版清单 SHA-256',PROOF['candidate']['sha256']],
     ]
     table(book,'阅读说明',['项目','Cheems Launcher   /   加载器核查   ·   2026-12-28'],[33,112],overview,1)
     summary=[[n,k,c['全部'],c['上游'],c['待调查'],c['保留'],c['新增'],c['保留']+c['新增'],c['待补'],LIMITS[n]]
@@ -180,20 +186,31 @@ def export(path):
     for r in CHECK['forge']:
         test=ANDROID['results'].get(r['game']+'/Forge',{})
         if test.get('revision')!=r['revision']:
-            test={}
+            test=ANDROID.get('alternate',{}).get(r['game']+'/Forge',{})
+            assert not test or test['revision']==r['revision']
         tests.append([r['game'],r['revision'],r['files'],'通过',r.get('processors','无'),
                       '通过' if r.get('cacheHit') else '不适用',test.get('install','未测'),test.get('launch','未测'),
-                      '\n'.join(r.get('outputSha1',[])) or '旧版 universal',r['bootStop']])
-    table(book,'8 个 Forge 构建',['游戏版本','构建','文件数','下载及断网','处理器数','中断恢复','模拟器安装','游戏启动','处理产物 SHA-1','Linux 无图形探针停止位置'],[15,28,13,18,16,16,25,25,50,45],tests,2,'355F80')
+                      '\n'.join(r.get('outputSha1',[])) or '旧版 universal',r['bootStop'],test.get('mods','—'),RUN+str(test['run'])+'/job/'+str(test['job']) if test else '未测'])
+    table(book,'8 个 Forge 构建',['游戏版本','构建','文件数','下载及断网','处理器数','中断恢复','模拟器安装','游戏启动','处理产物 SHA-1','Linux 无图形探针停止位置','模拟器附加组件','任务记录'],[15,28,13,18,16,16,25,25,50,45,36,18],tests,2,'355F80')
     shaders=[[r['mc'],r['mod'],r['file'],r['fmlMinimum'],r['bytes'],r['sha512'],
               'https://api.modrinth.com/v2/version/'+r['id'],'待实测'] for r in read('oculus-39.25')]
     table(book,'光影依赖',['游戏版本','组件','已核对文件','FML 下限','字节数','已核对 SHA-512','版本来源','渲染'],[15,18,38,16,16,60,18,15],shaders,2,'355F80')
     table(book,'缺口证据',['游戏版本','加载器','上游构建','核验结果','入口类、映射或限制','文件摘要','核验地址'],[15,23,29,33,59,54,18],probes,2,'355F80')
     table(book,'原版 Java',['游戏版本','官方清单','原版 Java','原版入口类','元数据 SHA-1','版本来源'],[15,17,17,46,51,18],games,1,'355F80')
     table(book,'上游证据',['游戏版本','加载器','发行记录','平台','核验来源','上游依赖摘录','核验依据与限制'],[15,25,38,22,18,70,60],sources,2,'355F80')
+    runs=[]
+    for group,records in [('早期故障',ANDROID['history']),('默认',ANDROID['results'].values()),('备用',ANDROID.get('alternate',{}).values())]:
+        for check in records:
+            if 'screenshot' not in check:
+                continue
+            runs.append([group,check['revision'],check['mods'],check['install'],check['launch'],
+                         check.get('failure','—'),check['commit'][:7],RUN+str(check['run'])+'/job/'+str(check['job']),
+                         check['screenshot'],check['screenshotSha256'],check['sha256']])
+    table(book,'模拟器证据',['轮次','Forge 构建','附加组件','安装','启动','错误摘要','提交','任务记录','证据包截图','截图 SHA-256','原始证据 ZIP SHA-256'],
+          [13,27,32,23,22,52,14,18,34,44,44],runs,2,'355F80')
     book.save(path)
     saved=load_workbook(path,read_only=True)
-    for name,num in zip(saved.sheetnames[1:],[17,102,560,8,4,102,105,428],strict=True):
+    for name,num in zip(saved.sheetnames[1:],[17,102,560,8,4,102,105,428,len(runs)],strict=True):
         assert saved[name].max_row==num+1,name
     assert Counter(row[2] for row in saved['560 条差异'].values if row[2]!='进度')=={
         '保留':280,'新增':7,'待补':95,'待调查':178}

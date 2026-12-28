@@ -1,9 +1,9 @@
 {
-  "run":52114715542,
-  "commit":"b6c4990569cbbd2361a0b7274f73fab7f8988112",
-  "platform":"Android 37.0 x86_64 · google_apis · emulator",
-  "inventoryArtifactSha256":"a5cbfe2aec94a24a2d5dd43e7b0a5457e8d140e1c26c12a9b7a5ddacd1a948b8",
-  "selectedLogLines":[
+  "run": 52114715542,
+  "commit": "b6c4990569cbbd2361a0b7274f73fab7f8988112",
+  "platform": "Android 37.0 x86_64 · google_apis · emulator",
+  "inventoryArtifactSha256": "a5cbfe2aec94a24a2d5dd43e7b0a5457e8d140e1c26c12a9b7a5ddacd1a948b8",
+  "selectedLogLines": [
     "✓ Built build/app/outputs/flutter-apk/app-release.apk (350.4MB)",
     "Legacy FML parseInt descriptor and fallback verified",
     "Verified official game files for 1.8.9",
@@ -24,13 +24,192 @@
     "Runtime loader log verified Forge 10.13.4.1614-1.7.10",
     "Quit row 428 108",
     "Passed Android check pickforge12"
-],
-  "history":[
-    {"run":52111205765,"games":["1.8.9"],"failure":"NoClassDefFoundError: org/apache/logging/log4j/core/helpers/Integers at net.minecraftforge.fml.common.network.internal.FMLNetworkHandler.<clinit>(FMLNetworkHandler.java:58)"},
-    {"run":52112743750,"games":["1.7.10","1.8.9"],"failure":"NoSuchMethodException: sun.reflect.ReflectionFactory.newFieldAccessor(java.lang.reflect.Field,boolean) at ObjectHolderRef.makeWritable"}
   ],
-  "results":{
-    "1.7.10/Forge":{"revision":"10.13.4.1614-1.7.10","install":"模拟器安装通过","launch":"断网进主菜单","grade":"L2","artifact":17978921587,"sha256":"4bc5b333621edc7bdea5cb65b2cb0160d5fbfd74334739bcc05070ea124b5891"},
-    "1.8.9/Forge":{"revision":"11.15.1.2318-1.8.9","install":"模拟器安装通过","launch":"断网进主菜单","grade":"L2","artifact":17978587154,"sha256":"8dc8d1a003a6b845268d64a13c03ebc66007b2e6414eb87442121bd566aa47fb"}
+  "history": [
+    {
+      "run": 52111205765,
+      "games": [
+        "1.8.9"
+      ],
+      "failure": "NoClassDefFoundError: org/apache/logging/log4j/core/helpers/Integers at net.minecraftforge.fml.common.network.internal.FMLNetworkHandler.<clinit>(FMLNetworkHandler.java:58)"
+    },
+    {
+      "run": 52112743750,
+      "games": [
+        "1.7.10",
+        "1.8.9"
+      ],
+      "failure": "NoSuchMethodException: sun.reflect.ReflectionFactory.newFieldAccessor(java.lang.reflect.Field,boolean) at ObjectHolderRef.makeWritable"
+    },
+    {
+      "revision": "25.0.223",
+      "run": 52301755128,
+      "job": 161750114416,
+      "commit": "d572a1654a9fac90211dac420cd1031dfa75b7f1",
+      "artifact": 18053102532,
+      "sha256": "bc3eb2942e1af910ad7780445f3ea55ddf40b8a0bc03b58aa90d3e735acdc416",
+      "screenshot": "forge-132-before.png",
+      "screenshotSha256": "13685a095d2650ddbf2b9ca4d97b15fc7ffea28db67415740e824e6b6695430b",
+      "selectedLogLines": [
+        "Verified official game files for 1.13.2",
+        "Verified in-app download without Microsoft 1.13.2",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Runtime loader log verified Forge 25.0.223",
+        "Quit row 624 86"
+      ],
+      "mods": "未添加",
+      "games": [
+        "1.13.2"
+      ],
+      "failure": "Error computing listener list for net.jodah.typetools.TypeResolver$Unknown",
+      "install": "模拟器安装通过",
+      "launch": "启动失败",
+      "grade": "L2",
+      "note": "安装成功，Forge 错误页。未进入主菜单。"
+    }
+  ],
+  "results": {
+    "1.7.10/Forge": {
+      "revision": "10.13.4.1614-1.7.10",
+      "run": 52114715542,
+      "job": 161145545699,
+      "commit": "b6c4990569cbbd2361a0b7274f73fab7f8988112",
+      "artifact": 17978921587,
+      "sha256": "4bc5b333621edc7bdea5cb65b2cb0160d5fbfd74334739bcc05070ea124b5891",
+      "screenshot": "forge-170.png",
+      "screenshotSha256": "92de408206aeef8494c4249575b12b76727575907d777f7bc86a16cd338869c7",
+      "selectedLogLines": [
+        "Verified official game files for 1.7.10",
+        "Verified in-app download without Microsoft 1.7.10",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Forge Mod Loader has successfully loaded",
+        "Forge loading complete, IndustrialCraft 2 enabled: False",
+        "Runtime loader log verified Forge 10.13.4.1614-1.7.10",
+        "Quit row 428 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "未添加",
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    },
+    "1.8.9/Forge": {
+      "revision": "11.15.1.2318-1.8.9",
+      "run": 52114715542,
+      "job": 161145545699,
+      "commit": "b6c4990569cbbd2361a0b7274f73fab7f8988112",
+      "artifact": 17978587154,
+      "sha256": "8dc8d1a003a6b845268d64a13c03ebc66007b2e6414eb87442121bd566aa47fb",
+      "screenshot": "forge-189.png",
+      "screenshotSha256": "8f6c0c260245d995a21f35ef744a0e5d3987755cd56c58d110cbae225623501e",
+      "selectedLogLines": [
+        "Verified official game files for 1.8.9",
+        "Verified in-app download without Microsoft 1.8.9",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Forge Mod Loader has successfully loaded",
+        "Forge loading complete, IndustrialCraft 2 enabled: False",
+        "Runtime loader log verified Forge 11.15.1.2318-1.8.9",
+        "Quit row 428 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "未添加",
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    },
+    "1.13.2/Forge": {
+      "revision": "25.0.223",
+      "run": 52301755128,
+      "job": 161750114416,
+      "commit": "d572a1654a9fac90211dac420cd1031dfa75b7f1",
+      "artifact": 18053102532,
+      "sha256": "bc3eb2942e1af910ad7780445f3ea55ddf40b8a0bc03b58aa90d3e735acdc416",
+      "screenshot": "forge-132-before.png",
+      "screenshotSha256": "13685a095d2650ddbf2b9ca4d97b15fc7ffea28db67415740e824e6b6695430b",
+      "selectedLogLines": [
+        "Verified official game files for 1.13.2",
+        "Verified in-app download without Microsoft 1.13.2",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Runtime loader log verified Forge 25.0.223",
+        "Quit row 624 86"
+      ],
+      "mods": "未添加",
+      "games": [
+        "1.13.2"
+      ],
+      "failure": "Error computing listener list for net.jodah.typetools.TypeResolver$Unknown",
+      "install": "模拟器安装通过",
+      "launch": "启动失败",
+      "grade": "L2",
+      "note": "安装成功，Forge 错误页。未进入主菜单。"
+    },
+    "1.16.5/Forge": {
+      "revision": "36.2.42",
+      "run": 52301755128,
+      "job": 161750114645,
+      "commit": "d572a1654a9fac90211dac420cd1031dfa75b7f1",
+      "artifact": 18054530373,
+      "sha256": "da7cae0aa34349da94543878dc1c420fe43198f5544e93b9c6a595768ffdf847",
+      "screenshot": "forge-165.png",
+      "screenshotSha256": "e42e6e3e5c58e38d1788e7d4ce7222c6f21eea49ff0ade7c2c7a2f9d9876e373",
+      "selectedLogLines": [
+        "Verified official game files for 1.16.5",
+        "Verified in-app download without Microsoft 1.16.5",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Runtime loader log verified Forge 36.2.42",
+        "Quit row 606 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "未添加",
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    },
+    "1.18.2/Forge": {
+      "revision": "40.3.12",
+      "run": 52301755128,
+      "job": 161750114504,
+      "commit": "d572a1654a9fac90211dac420cd1031dfa75b7f1",
+      "artifact": 18052948063,
+      "sha256": "4ee49b7cbc9073be7a925c40b6cd663a91ad5e19da16dd7bc4e296801b77ea4a",
+      "screenshot": "forge-182.png",
+      "screenshotSha256": "5414b6eb3dfc70dec67e46385ce23cdcef3fcb38f7bf22f331f3189d527aea7b",
+      "selectedLogLines": [
+        "Verified official game files for 1.18.2",
+        "Verified in-app download without Microsoft 1.18.2",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Runtime loader log verified Forge 40.3.12",
+        "Quit row 606 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "未添加",
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    }
+  },
+  "listenerTest": {
+    "java": "OpenJDK 21.0.13 Linux x86_64",
+    "method": "TypeResolver.resolveRawArgument(Consumer.class, listener.getClass())",
+    "before": {
+      "version": "0.6.0",
+      "sha256": "5ee0affdd38ec5d1ad51d3eb7ae900dbac8c7c8586cbe68cb0994b3373da6b8a",
+      "result": "net.jodah.typetools.TypeResolver$Unknown"
+    },
+    "after": {
+      "version": "0.8.3",
+      "sha256": "f853e21f7de6bd192f0ce09e64a6c8b0e154c9cf9f34e62f08d5e26f73ce3b19",
+      "result": "ForgeListenerProbe$RegistrationEvent"
+    }
   }
 }
