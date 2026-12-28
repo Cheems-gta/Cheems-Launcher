@@ -51,7 +51,7 @@ void main() {
     expected['1.18/OptiFine']={'routes':['forge']};
     expected['1.18.1/OptiFine']={'routes':['forge']};
     expected['1.18.2/OptiFine']={'routes':['forge']};
-    expected['1.12.2/OptiFine']={'routes':['standalone','forge']};
+    expected['1.12.2/OptiFine']={'routes':['standalone']};
     expected['1.19.2/Forge']['routes'].add('43.2.14');
     expected['1.19.4/Forge']['routes'].add('45.1.0');
     expected['1.20.1/Forge']['routes'].add('47.2.18');

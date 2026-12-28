@@ -6,7 +6,10 @@ import sys
 game=sys.argv[1]
 alternate=sys.argv[2:]==['--alternate']
 oculus=alternate and game in ('1.16.5','1.18.2')
-if game in ('1.13.2','1.16.5','1.18.2'):
+if game == '1.21.1' and not alternate:
+    # pickvanilla never invokes the pickforge12 branch below.
+    version=None
+elif game in ('1.13.2','1.16.5','1.18.2'):
     version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][int(alternate)]
 else:
     if alternate or game not in json.loads(Path('audit/loader_matrix/forge-pending-39.25.json').read_text()):
@@ -34,7 +37,7 @@ replace(ui,'游戏下载 (933)','游戏下载 (')
 replace(ui,'wait_ui("26.4")','wait_ui("搜索版本号")')
 replace(ui,'xml = wait_ui("Mod 加载器")','xml = wait_ui("加载器")')
 replace(ui,'assert "光影加载器" in xml and "BSL" not in xml',
-        'assert "光影" in xml and "Mod" in xml and "BSL" not in xml')
+        'assert "光影" in xml and "Mod 加载器" in xml and "前置 Mod" not in xml and "BSL" not in xml')
 replace(ui,'"pickforge12":"Forge 14.23.5.2860"',f'"pickforge12":"Forge {version}"')
 replace(ui,'if mode in ("pickforge12","picklite12"): version="1.12.2"',
         f'if mode == "pickforge12": version="{game}"')
