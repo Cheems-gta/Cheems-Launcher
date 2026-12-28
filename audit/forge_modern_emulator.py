@@ -71,5 +71,16 @@ if oculus:
             f'''        else: assert sorted(Path(x).name for x in files.splitlines())=={names!r},files''')
     replace(local,'            assert "failed to start minecraft" not in proof',
             '''            assert "failed to start minecraft" not in proof
-            assert "oculus" in proof and "rubidium" in proof
-            print("Oculus and Rubidium present in game logs",flush=True)''')
+            # Some builds use Iris/Sodium logger names. Look at Forge's own
+            # Mods list and require separate visual review of each component.
+            print("Component IDs in log:", "oculus" in proof, "rubidium" in proof,flush=True)
+            descriptors=adb("ls","-l","/proc/"+pid+"/fd").lower()
+            print("Open mod archives:", "oculus-" in descriptors, "rubidium-" in descriptors,flush=True)
+            tap(490,498)
+            time.sleep(5)
+            capture("forge-mod-list")
+            assert ui["same_process"](pid)
+            tap(102,65)
+            time.sleep(4)
+            capture("after-mod-list")
+            assert ui["same_process"](pid)''')

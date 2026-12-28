@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' || (contains(github.event.head_commit.message, '[forge-modern]') || contains(github.event.head_commit.message, '[forge-alt]')) && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
+        target: ${{ fromJSON(contains(github.event.head_commit.message, '[oculus]') && '["1.16.5","1.18.2"]' || contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' || (contains(github.event.head_commit.message, '[forge-modern]') || contains(github.event.head_commit.message, '[forge-alt]')) && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -203,7 +203,7 @@ jobs:
           GAME: ${{ matrix.target }}
         run: |
           cp output/*.apk device/
-          if [[ "${{ contains(github.event.head_commit.message, '[forge-alt]') }}" == true ]]; then
+          if [[ "${{ contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') }}" == true ]]; then
             python3 audit/forge_modern_emulator.py "$GAME" --alternate
           else
             python3 audit/forge_modern_emulator.py "$GAME"
