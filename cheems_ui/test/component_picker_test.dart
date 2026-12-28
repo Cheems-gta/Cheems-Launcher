@@ -293,6 +293,24 @@ void main() {
     expect(t.takeException(),isNull);
   });
 
+  testWidgets('landscape categories fit on one line with both grids aligned at top', (t) async {
+    addTearDown(()=>t.binding.setSurfaceSize(null));
+    for(final size in [const Size(1280,720),const Size(800,364)]) {
+      await t.binding.setSurfaceSize(size);
+      await page.open(t,byVersionId['1.18.2']!);
+      final label=find.text('Mod 加载器');
+      expect(t.widget<Text>(label).maxLines,1);
+      final origin=t.getTopLeft(find.byType(ComponentPicker)).dy;
+      for(final title in ['原版','不添加光影']) {
+        if(title!='原版') await page.tap(t,'光影');
+        final card=find.widgetWithText(ComponentTile,title);
+        expect(t.getTopLeft(card).dy-origin,lessThan(24));
+        expect(card.hitTestable(),findsOneWidget);
+      }
+      expect(t.takeException(),isNull);
+    }
+  });
+
   testWidgets('classic two tabs use two columns and exclude packs and install engines only', (t) async {
     await t.binding.setSurfaceSize(const Size(800,364));
     addTearDown(() => t.binding.setSurfaceSize(null));

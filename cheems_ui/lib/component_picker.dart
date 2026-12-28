@@ -184,8 +184,8 @@ class ComponentPicker extends StatelessWidget {
           child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             Icon(item.icon,size:small?20:24,color:color),
             SizedBox(width:small?6:10),
-            Flexible(child:Text(item.label,style:TextStyle(fontSize:small?14:16,
-              fontWeight:current?FontWeight.w700:FontWeight.w500,color:color))),
+            Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:Text(item.label,maxLines:1,style:TextStyle(fontSize:small?14:16,
+              fontWeight:current?FontWeight.w700:FontWeight.w500,color:color)))),
           ])),
       )));
   }
@@ -254,7 +254,9 @@ class ComponentPicker extends StatelessWidget {
       }
       final selected=plan.independent || plan.optiFine!=null || plan.engine || plan.pack!=null;
       if (!manual && plan.forgeFiles.isNotEmpty) {
-        content.add(Text('OptiFine 需在「Mod 加载器」选择 ${plan.forgeFiles.values.toSet().join(' 或 ')}'));
+        content.add(Padding(padding:const EdgeInsets.only(bottom:10),child:Text(
+          'OptiFine 需在「Mod 加载器」选择 ${plan.forgeFiles.values.toSet().join(' 或 ')}',
+          style:const TextStyle(color:_muted))));
       } else if (!automatic && !manual && choices.isEmpty && plan.neoFiles.isEmpty) {
         content.add(Padding(padding:const EdgeInsets.only(bottom:8),child:Text(
           shaderInstallers.containsKey(game)?'此组合不支持独立光影，请先选择原版':'此版本暂未接入光影引擎')));
@@ -282,8 +284,8 @@ class ComponentPicker extends StatelessWidget {
     if(horizontal) return Column(children:[
       Row(children:[for(final item in InstallTab.navigation) Expanded(child:category(item,true))]),
       Expanded(child:body)]);
-    return Row(children:[
-      SizedBox(width:compact?132:164,child:ListView(
+    return Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      SizedBox(width:compact?136:180,child:ListView(
         padding:EdgeInsets.all(compact?6:12),children:[
           for(final item in InstallTab.navigation) Padding(padding:const EdgeInsets.only(bottom:5),child:category(item,compact)),
         ])),
