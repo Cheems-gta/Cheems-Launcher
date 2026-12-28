@@ -123,31 +123,28 @@
     },
     "1.13.2/Forge": {
       "revision": "25.0.223",
-      "run": 52301755128,
-      "job": 161750114416,
-      "commit": "d572a1654a9fac90211dac420cd1031dfa75b7f1",
-      "artifact": 18053102532,
-      "sha256": "bc3eb2942e1af910ad7780445f3ea55ddf40b8a0bc03b58aa90d3e735acdc416",
-      "screenshot": "forge-132-before.png",
-      "screenshotSha256": "13685a095d2650ddbf2b9ca4d97b15fc7ffea28db67415740e824e6b6695430b",
+      "run": 52305082160,
+      "job": 161761305105,
+      "commit": "69f7f72f1cdd35084addfbd744e0d7c1ccf791a5",
+      "artifact": 18054472606,
+      "sha256": "1dbc5478b87abade82ee912c485f415faf31fd340972ed25f804b4ec664c038b",
+      "screenshot": "forge-132.png",
+      "screenshotSha256": "592e86e7b339777f4d280e9e03651e3aa10405a0ff2308ac887cfe29d2ed432f",
       "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
         "Verified official game files for 1.13.2",
         "Verified in-app download without Microsoft 1.13.2",
         "Airplane mode enabled before launch",
         "Observed Setting user: Builder",
         "Observed Created:",
         "Runtime loader log verified Forge 25.0.223",
-        "Quit row 624 86"
+        "Quit row 606 108",
+        "Passed Android check pickforge12"
       ],
       "mods": "未添加",
-      "games": [
-        "1.13.2"
-      ],
-      "failure": "Error computing listener list for net.jodah.typetools.TypeResolver$Unknown",
       "install": "模拟器安装通过",
-      "launch": "启动失败",
-      "grade": "L2",
-      "note": "安装成功，Forge 错误页。未进入主菜单。"
+      "launch": "断网进主菜单",
+      "grade": "L2"
     },
     "1.16.5/Forge": {
       "revision": "36.2.42",
