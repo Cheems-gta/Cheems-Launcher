@@ -1,0 +1,154 @@
+{
+  "1.14.2-forge": {
+    "actualClientSha1": "628c4282ee00363af2a18fd054c196fdff85db20",
+    "build": "1.14.2-26.0.63",
+    "cacheRetest": true,
+    "expectedClientSha1": "628c4282ee00363af2a18fd054c196fdff85db20",
+    "installerSha256": "2fb915b59b903cc324a47e1dd02e14aa5cbb7c8b7dd5b23ee8af5f1b85b4b76c",
+    "result": "matched"
+  },
+  "1.14.3-forge": {
+    "actualClientSha1": "73fa26976207532d88f1acf4ca40b499b8fc91ca",
+    "build": "1.14.3-27.0.60",
+    "cacheRetest": true,
+    "expectedClientSha1": "73fa26976207532d88f1acf4ca40b499b8fc91ca",
+    "installerSha256": "5724ae9ab8985395fdc02b2ec1caf6a10e3e13e735a90afffb759429a9b96dd4",
+    "result": "matched"
+  },
+  "1.14.4-forge": {
+    "actualClientSha1": "1f5ed70ae997e1a9fcd970664820e95f4c03f968",
+    "build": "1.14.4-28.2.30",
+    "cacheRetest": true,
+    "expectedClientSha1": "1f5ed70ae997e1a9fcd970664820e95f4c03f968",
+    "installerSha256": "d2eb95e89913eddc259d10a91946f683565064d390822f2a01bfb6e73ac7a95c",
+    "result": "matched"
+  },
+  "1.15-forge": {
+    "actualClientSha1": "344a07265d5da8f5f08f01bc502c3877bd550760",
+    "build": "1.15-29.0.4",
+    "cacheRetest": true,
+    "expectedClientSha1": "344a07265d5da8f5f08f01bc502c3877bd550760",
+    "installerSha256": "29b21b71b0db46e3dafe6f79a1e7698db27da49ef00e4c1779aabc529fd57096",
+    "result": "matched"
+  },
+  "1.15.1-forge": {
+    "actualClientSha1": "06e012aa5c76bf4f3522e87aad130ffe93e87a17",
+    "build": "1.15.1-30.0.51",
+    "cacheRetest": true,
+    "expectedClientSha1": "06e012aa5c76bf4f3522e87aad130ffe93e87a17",
+    "installerSha256": "6e7032a7f5d7bd95dfe1e6540b11e53512f39356d318f402a583f796bf221564",
+    "result": "matched"
+  },
+  "1.15.2-forge": {
+    "actualClientSha1": "52b5ed088a0d319feb337b56c576e230d540644f",
+    "build": "1.15.2-31.2.62",
+    "cacheRetest": true,
+    "expectedClientSha1": "52b5ed088a0d319feb337b56c576e230d540644f",
+    "installerSha256": "06422508fe14f433978851da3e17eac9eeb82a705c806a5eec789245b8cf34cc",
+    "result": "matched"
+  },
+  "1.16.1-forge": {
+    "actualClientSha1": "bc3684d01135fb2c139929607481305c8df4097e",
+    "build": "1.16.1-32.0.108",
+    "cacheRetest": true,
+    "expectedClientSha1": "bc3684d01135fb2c139929607481305c8df4097e",
+    "installerSha256": "2b458ceff2f7d32edff05dfba6d636ecfade6554e1c6b78c7a2e44ac3e001bb5",
+    "result": "matched"
+  },
+  "1.16.2-forge": {
+    "actualClientSha1": "2e956b028bd14a3bc25f1e64f603bc0e603e4a1d",
+    "build": "1.16.2-33.0.61",
+    "cacheRetest": true,
+    "expectedClientSha1": "2e956b028bd14a3bc25f1e64f603bc0e603e4a1d",
+    "installerSha256": "961fb78089c638a8a70f178bb6e51880bf5d4c027830c03da27031d1e0ad72b1",
+    "result": "matched"
+  },
+  "1.16.3-forge": {
+    "actualClientSha1": "df0a4d2091de117d2e6d35500d321c19437d21fc",
+    "build": "1.16.3-34.1.42",
+    "cacheRetest": true,
+    "expectedClientSha1": "df0a4d2091de117d2e6d35500d321c19437d21fc",
+    "installerSha256": "54996107eea6ead80a11f642161f9fb4c5d7764a996e87187c64da0a9bd6926b",
+    "result": "matched"
+  },
+  "1.16.4-forge": {
+    "actualClientSha1": "2ddf5399864183efa1ea7d084c688522f163bac1",
+    "build": "1.16.4-35.1.37",
+    "cacheRetest": true,
+    "expectedClientSha1": "2ddf5399864183efa1ea7d084c688522f163bac1",
+    "installerSha256": "b8f38e63ef05c513491c3fc1e3d5f82702f4c75d44934fe59dfeb40f213334ed",
+    "result": "matched"
+  },
+  "1.17.1-forge": {
+    "actualClientSha1": "598d2d3d94b57222fa088432246ef961c0d79227",
+    "build": "1.17.1-37.1.1",
+    "cacheRetest": false,
+    "expectedClientSha1": "7233cb2e60ac0e49110593d7e4182e1a0bf081a7",
+    "installerSha256": "31f2319b1b9ca491aaccc020887240f8524a4ff2a8e0f8b795e17e889cbc043b",
+    "result": "blocked"
+  },
+  "1.17.1-forge-37.0.103": {
+    "actualClientSha1": "5e33c097603d1d3158427752961d8ca36eb61fa0",
+    "build": "1.17.1-37.0.103",
+    "cacheRetest": false,
+    "expectedClientSha1": "76f611f6d4f52cd867d47c9ed9eef57997254f3c",
+    "installerSha256": "fb4884134ae73e8339741952d96064d74511a52459d8a12e76bdb78b962abde9",
+    "result": "blocked"
+  },
+  "1.17.1-forge-37.0.127": {
+    "actualClientSha1": "8b6f54d5c5e8bb92c787e379f8a8b790efef2423",
+    "build": "1.17.1-37.0.127",
+    "cacheRetest": false,
+    "expectedClientSha1": "cb43a5f05a646b8c8243d032dc49eda2492c5413",
+    "installerSha256": "e57107f92c742c49b6c91d0434cadb8e7b7d237182b4e738e85cb57092c042b2",
+    "result": "blocked"
+  },
+  "1.17.1-forge-37.1.0": {
+    "actualClientSha1": "f7a6dc77fd461d06e2d5dd3a8826344a13d48a4c",
+    "build": "1.17.1-37.1.0",
+    "cacheRetest": false,
+    "expectedClientSha1": "c827035b57c1ac3ebaf317140cec6e4b8108da20",
+    "installerSha256": "d232b23999b4a58394bd0ad22a32832d4d346407ae9146ba4b84fa1e4bcf0584",
+    "result": "blocked"
+  },
+  "1.18-forge": {
+    "actualClientSha1": "16863abe029a2cbcc9f5c9dd5359c6f8092a58e0",
+    "build": "1.18-38.0.17",
+    "cacheRetest": true,
+    "expectedClientSha1": "16863abe029a2cbcc9f5c9dd5359c6f8092a58e0",
+    "installerSha256": "4b6d2a049b167f9e2ef095b45b5a78537e5884f9fcc051bfaabd2b0aa35165d2",
+    "result": "matched"
+  },
+  "1.18-forge-38.0.14": {
+    "actualClientSha1": "6adfef5abb004e32edbe06c9152394182337837b",
+    "build": "1.18-38.0.14",
+    "cacheRetest": true,
+    "expectedClientSha1": "6adfef5abb004e32edbe06c9152394182337837b",
+    "installerSha256": "6227356b302dbdb223b6f45bdc2ca8f63b33d23cfd1554c1429018cefff4a042",
+    "result": "matched"
+  },
+  "1.18.1-forge": {
+    "actualClientSha1": "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+    "build": "1.18.1-39.1.2",
+    "cacheRetest": true,
+    "expectedClientSha1": "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+    "installerSha256": "ed75284affe9bd744e6ecc7d5cf6699b66f727fa892a8b591586271a7cf47059",
+    "result": "matched"
+  },
+  "1.18.1-forge-39.1.0": {
+    "actualClientSha1": "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+    "build": "1.18.1-39.1.0",
+    "cacheRetest": true,
+    "expectedClientSha1": "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+    "installerSha256": "e88d55e4e50c3f5e3245b58fff638624434a0299e339bc8975883eacd49c04ec",
+    "result": "matched"
+  },
+  "1.18.2-forge-40.2.9": {
+    "actualClientSha1": "1f535fcd73f7c4960f51f6b40b618851a37287cc",
+    "build": "1.18.2-40.2.9",
+    "cacheRetest": true,
+    "expectedClientSha1": "1f535fcd73f7c4960f51f6b40b618851a37287cc",
+    "installerSha256": "5143d08e81e2afd175f1217e2645092a830c7efe2cee025c2ec05a0994c45e5e",
+    "result": "matched"
+  }
+}
