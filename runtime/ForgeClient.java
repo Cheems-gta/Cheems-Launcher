@@ -21,7 +21,8 @@ public final class ForgeClient {
         @Override protected Class<?> findClass(String name) throws ClassNotFoundException {
             String profile=System.getProperty("cheems.forge","");
             if (!name.equals("cpw.mods.modlauncher.TransformerClassWriter$SuperCollectingVisitor")
-                    || !(profile.startsWith("1.13.2-forge") || profile.startsWith("1.14.")))
+                    || !(profile.startsWith("1.13.2-forge") || profile.startsWith("1.14.")
+                        || Set.of("1.15-forge","1.15.1-forge","1.15.2-forge").contains(profile)))
                 return super.findClass(name);
             URL location=findResource(name.replace('.','/')+".class");
             if (location==null) throw new ClassNotFoundException(name);
