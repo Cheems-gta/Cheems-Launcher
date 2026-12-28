@@ -81,11 +81,12 @@ for key,(url,digest) in pins.items():
     if embedded_loader:
         assert set(embedded)=={path(a['path']),path(a['path']+':universal')}
         # These old releases cannot parse Java 21 bytecode with ASM 6.2.
+        # TypeTools 0.6.0 cannot resolve EventBus listeners on Java 21.
         # Only replace the runtime dependencies, not isolated processor inputs.
         pins=json.loads((root/'runtime/forge-java21-pins.json').read_text())
         for i,old in enumerate(cp):
             if not (old.startswith('org/apache/logging/log4j/') or
-                    game=='1.13.2' and old.startswith('org/ow2/asm/')): continue
+                    game=='1.13.2' and old.startswith(('org/ow2/asm/','net/jodah/typetools/'))): continue
             new,=[p for p in pins if p.split('/')[:-2]==old.split('/')[:-2]]
             cp[i]=new
             files[new]=pins[new]

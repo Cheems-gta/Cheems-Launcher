@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(contains(github.event.head_commit.message, '[forge-modern]') && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
+        target: ${{ fromJSON(contains(github.event.head_commit.message, '[forge-13]') && '["1.13.2"]' || contains(github.event.head_commit.message, '[forge-modern]') && '["1.13.2","1.16.5","1.18.2"]' || '["standard"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -65,6 +65,11 @@ jobs:
           python3 host/test/loader_profiles.py
           python3 -B -m unittest discover -s audit/loader_matrix
           bash audit/control-check.sh
+          probe=$(mktemp -d)
+          curl -fsSL --retry 3 https://maven.minecraftforge.net/net/jodah/typetools/0.8.3/typetools-0.8.3.jar -o "$probe/types.jar"
+          echo "f853e21f7de6bd192f0ce09e64a6c8b0e154c9cf9f34e62f08d5e26f73ce3b19  $probe/types.jar" | sha256sum -c -
+          javac -cp "$probe/types.jar" -d "$probe" audit/ForgeListenerProbe.java
+          java -cp "$probe:$probe/types.jar" ForgeListenerProbe
           out=$(mktemp -d)
           jar="$out/protobuf.jar"
           for domain in maven-central.storage-download.googleapis.com repo.maven.apache.org repo1.maven.org; do

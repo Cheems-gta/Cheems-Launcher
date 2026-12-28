@@ -39,5 +39,7 @@ replace(local,'        proof = adb("cat",log).lower()', '''        proof = adb("
         if mode == "pickforge12":
             proof += adb("cat",instance+"/logs/debug.log").lower()
             assert ui["selection"].split()[-1] in proof, "Missing selected Forge revision"
-            assert "failed to start minecraft" not in proof''')
+            assert "failed to start minecraft" not in proof
+            assert "error computing listener list" not in proof, "Forge listener registration failed"
+            assert "failed to complete lifecycle event" not in proof, "FML lifecycle failure"''')
 replace(ui,'[606,534]', '[606,534,570,624,576,510]')

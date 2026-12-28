@@ -38,5 +38,10 @@
   "https://maven.minecraftforge.net/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.jar",
   35126,
   "f97a3b319f0ed6a8cd944dc79060d3912a28985f"
+ ],
+ "net/jodah/typetools/0.8.3/typetools-0.8.3.jar": [
+  "https://maven.minecraftforge.net/net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
+  15425,
+  "98f84f353457629e81cc6827224871b1a8faa7af"
  ]
 }
