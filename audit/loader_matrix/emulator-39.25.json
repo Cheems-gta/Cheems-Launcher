@@ -1,0 +1,36 @@
+{
+  "run":52114715542,
+  "commit":"b6c4990569cbbd2361a0b7274f73fab7f8988112",
+  "platform":"Android 37.0 x86_64 · google_apis · emulator",
+  "inventoryArtifactSha256":"a5cbfe2aec94a24a2d5dd43e7b0a5457e8d140e1c26c12a9b7a5ddacd1a948b8",
+  "selectedLogLines":[
+    "✓ Built build/app/outputs/flutter-apk/app-release.apk (350.4MB)",
+    "Legacy FML parseInt descriptor and fallback verified",
+    "Verified official game files for 1.8.9",
+    "Verified in-app download without Microsoft 1.8.9",
+    "Airplane mode enabled before launch",
+    "Observed Setting user: Builder",
+    "Observed Forge Mod Loader has successfully loaded",
+    "Forge loading complete, IndustrialCraft 2 enabled: False",
+    "Runtime loader log verified Forge 11.15.1.2318-1.8.9",
+    "Quit row 428 108",
+    "Passed Android check pickforge12",
+    "Verified official game files for 1.7.10",
+    "Verified in-app download without Microsoft 1.7.10",
+    "Airplane mode enabled before launch",
+    "Observed Setting user: Builder",
+    "Observed Forge Mod Loader has successfully loaded",
+    "Forge loading complete, IndustrialCraft 2 enabled: False",
+    "Runtime loader log verified Forge 10.13.4.1614-1.7.10",
+    "Quit row 428 108",
+    "Passed Android check pickforge12"
+],
+  "history":[
+    {"run":52111205765,"games":["1.8.9"],"failure":"NoClassDefFoundError: org/apache/logging/log4j/core/helpers/Integers at net.minecraftforge.fml.common.network.internal.FMLNetworkHandler.<clinit>(FMLNetworkHandler.java:58)"},
+    {"run":52112743750,"games":["1.7.10","1.8.9"],"failure":"NoSuchMethodException: sun.reflect.ReflectionFactory.newFieldAccessor(java.lang.reflect.Field,boolean) at ObjectHolderRef.makeWritable"}
+  ],
+  "results":{
+    "1.7.10/Forge":{"revision":"10.13.4.1614-1.7.10","install":"模拟器安装通过","launch":"断网进主菜单","grade":"L2","artifact":17978921587,"sha256":"4bc5b333621edc7bdea5cb65b2cb0160d5fbfd74334739bcc05070ea124b5891"},
+    "1.8.9/Forge":{"revision":"11.15.1.2318-1.8.9","install":"模拟器安装通过","launch":"断网进主菜单","grade":"L2","artifact":17978587154,"sha256":"8dc8d1a003a6b845268d64a13c03ebc66007b2e6414eb87442121bd566aa47fb"}
+  }
+}
