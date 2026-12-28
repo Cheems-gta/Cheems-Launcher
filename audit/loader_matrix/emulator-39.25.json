@@ -68,6 +68,36 @@
       "launch": "启动失败",
       "grade": "L2",
       "note": "安装成功，Forge 错误页。未进入主菜单。"
+    },
+    {
+      "revision": "36.2.41",
+      "run": 52305323568,
+      "job": 161762109219,
+      "commit": "843225cef8ef84c77b107b14ed46512f5dac04a0",
+      "artifact": 18056220339,
+      "sha256": "eace678b4c1d28fa7f594e772c89d2d2cc8c2bf9ea29b10282d2e914c5494990",
+      "screenshot": "forge-165-alt-initial.png",
+      "screenshotSha256": "997ef07293363b298f0e3651fe26680719dd033576bdb7a2344e9f2c748e77d5",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.16.5",
+        "Verified in-app download without Microsoft 1.16.5",
+        "Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:"
+      ],
+      "mods": "Oculus 1.4.8 + Rubidium 0.2.13",
+      "games": [
+        "1.16.5"
+      ],
+      "failure": "自动检查未同时找到两个英文组件名。主菜单截图显示四个模组，未执行退出步骤。",
+      "install": "模拟器安装通过",
+      "launch": "主菜单可见，退出未测",
+      "grade": "L2",
+      "additionalScreenshots": {
+        "forge-165-oculus-summary.png": "b7dd9eecf6cc99af57aa19cf507ed00b9d029371411020fd2050662e9190ad0d"
+      }
     }
   ],
   "results": {
@@ -207,6 +237,63 @@
       "version": "0.8.3",
       "sha256": "f853e21f7de6bd192f0ce09e64a6c8b0e154c9cf9f34e62f08d5e26f73ce3b19",
       "result": "ForgeListenerProbe$RegistrationEvent"
+    }
+  },
+  "alternate": {
+    "1.13.2/Forge": {
+      "revision": "25.0.222",
+      "run": 52305323568,
+      "job": 161762109228,
+      "commit": "843225cef8ef84c77b107b14ed46512f5dac04a0",
+      "artifact": 18053943899,
+      "sha256": "77bd0bbb0f38dcf6ef8ef59012ca915514aa37b25ea821a623cfcb3810eaa9a2",
+      "screenshot": "forge-132-alt.png",
+      "screenshotSha256": "64d8e4301e3e03bc48c78cc87aac9fd720189b86106c112b021cb8ce1c511c5d",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.13.2",
+        "Verified in-app download without Microsoft 1.13.2",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Runtime loader log verified Forge 25.0.222",
+        "Quit row 606 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "未添加",
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
+    },
+    "1.18.2/Forge": {
+      "revision": "40.3.11",
+      "run": 52305323568,
+      "job": 161762108998,
+      "commit": "843225cef8ef84c77b107b14ed46512f5dac04a0",
+      "artifact": 18053419282,
+      "sha256": "71e58471d4fac2cd94df0ab85a21bf07aec7db31cc0d95c52fcde7b2a0d20317",
+      "screenshot": "forge-182-alt-initial.png",
+      "screenshotSha256": "b3c1bdc1318e104d54885b5e9881f41100f035a19c6bb69fa5a6220e021d08f4",
+      "selectedLogLines": [
+        "Forge listener type resolved: class ForgeListenerProbe$RegistrationEvent",
+        "Verified official game files for 1.18.2",
+        "Verified in-app download without Microsoft 1.18.2",
+        "Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']",
+        "Airplane mode enabled before launch",
+        "Observed Setting user: Builder",
+        "Observed Created:",
+        "Oculus and Rubidium present in game logs",
+        "Runtime loader log verified Forge 40.3.11",
+        "Quit row 606 108",
+        "Passed Android check pickforge12"
+      ],
+      "mods": "Oculus 1.6.4 + Rubidium 0.5.6",
+      "additionalScreenshots": {
+        "forge-182-oculus-summary.png": "f6bd43b01ac2b98651f9fdcbafc54524b98badc7c49551de1af46eebdcd89fb3"
+      },
+      "install": "模拟器安装通过",
+      "launch": "断网进主菜单",
+      "grade": "L2"
     }
   }
 }
