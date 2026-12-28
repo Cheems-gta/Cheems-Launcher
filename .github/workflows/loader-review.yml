@@ -42,6 +42,7 @@ jobs:
       matrix:
         target: >-
           ${{ fromJSON(
+              contains(github.event.head_commit.message, '[lab]') && '["1.17.1","1.18.2","1.16.5","1.21.1"]' ||
               contains(github.event.head_commit.message, '[visitor15]') && '["series15"]' ||
               contains(github.event.head_commit.message, '[jar-test]') && '["seriesjar"]' ||
               contains(github.event.head_commit.message, '[script-test]') && '["series14418","series15","series16"]' ||
@@ -56,6 +57,8 @@ jobs:
               '["standard"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      LAB: ${{ contains(github.event.head_commit.message, '[lab]') }}
     steps:
       - uses: actions/checkout@v4
         timeout-minutes: 4
@@ -125,7 +128,17 @@ jobs:
               }
           }
           GRADLE
-          bash host/build.sh "$RUNNER_TEMP/app"
+          if [[ "$LAB" == true ]]; then
+            # Alter only the ephemeral build. No update feed, stable manifest
+            # or signing material is changed by this job.
+            sed -e 's/win.cheems.launcher.autonomous.stable/win.cheems.launcher.lab/g' \
+                -e 's/1.3.9.25-cheems.39.25/1.3.9.25-lab.117/g' \
+                -e '/^cp host\/AndroidManifest.xml /a sed -i \'"'"'s/android:label="Cheems Launcher"/android:label="Cheems Lab"/'"'"' "$main/AndroidManifest.xml"' \
+                host/build.sh > "$RUNNER_TEMP/build-lab.sh"
+            bash "$RUNNER_TEMP/build-lab.sh" "$RUNNER_TEMP/app"
+          else
+            bash host/build.sh "$RUNNER_TEMP/app"
+          fi
           javac -d "$RUNNER_TEMP" audit/FmlIntegerCheck.java
           java -cp "$RUNNER_TEMP:$RUNNER_TEMP/legacy/lwjglx.jar" FmlIntegerCheck
       - name: Inspect manifest, compiled UI, DEX, packaged ABIs and nested archives
@@ -137,13 +150,27 @@ jobs:
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools_dir/apksigner" verify --print-certs "$apk" > output/signature.txt
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
-          grep -F "package: name='win.cheems.launcher.autonomous.stable'" output/badging.txt
-          grep -F "versionName='1.3.9.25-cheems.39.25'" output/badging.txt
+          if [[ "$LAB" == true ]]; then
+            grep -F "package: name='win.cheems.launcher.lab'" output/badging.txt
+            grep -F "versionName='1.3.9.25-lab.117'" output/badging.txt
+            grep -F "application-label:'Cheems Lab'" output/badging.txt
+            sha256sum "$apk" | tee output/sha256.txt
+          else
+            grep -F "package: name='win.cheems.launcher.autonomous.stable'" output/badging.txt
+            grep -F "versionName='1.3.9.25-cheems.39.25'" output/badging.txt
+          fi
           python3 host/check-icon.py "$apk" output/badging.txt
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > output/merged-manifest.xml
           python3 host/check-android-manifest.py output/merged-manifest.xml
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
+      - uses: actions/upload-artifact@v4
+        if: env.LAB == 'true' && matrix.target == '1.17.1'
+        with:
+          name: cheems-lab-apk
+          compression-level: 0
+          path: output/
+          retention-days: 7
       - uses: actions/checkout@v4
         timeout-minutes: 4
         if: matrix.target != 'standard' || contains(github.event.head_commit.message, '[emulator]')
@@ -239,7 +266,11 @@ jobs:
           GAME: ${{ matrix.target }}
         run: |
           cp output/*.apk device/
-          if [[ "${{ (contains(github.event.head_commit.message, '[picker]') && matrix.target == '1.18.2') || contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') || contains(github.event.head_commit.message, '[oculus-165]') }}" == true ]]; then
+          if [[ "$LAB" == true ]]; then
+            options=(--qa)
+            if [[ "$GAME" == 1.16.5 || "$GAME" == 1.18.2 ]]; then options+=(--alternate); fi
+            python3 audit/forge_modern_emulator.py "$GAME" "${options[@]}"
+          elif [[ "${{ (contains(github.event.head_commit.message, '[picker]') && matrix.target == '1.18.2') || contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') || contains(github.event.head_commit.message, '[oculus-165]') }}" == true ]]; then
             python3 audit/forge_modern_emulator.py "$GAME" --alternate
           else
             python3 audit/forge_modern_emulator.py "$GAME"

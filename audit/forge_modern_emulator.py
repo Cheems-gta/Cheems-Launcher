@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 game=sys.argv[1]
-alternate=sys.argv[2:]==['--alternate']
+alternate='--alternate' in sys.argv[2:]
 oculus=alternate and game in ('1.16.5','1.18.2')
 if game == '1.21.1' and not alternate:
     # pickvanilla never invokes the pickforge12 branch below.
@@ -100,3 +100,35 @@ if oculus:
             time.sleep(4)
             capture("after-mod-list")
             assert ui["same_process"](pid)''')
+
+# Only the independent lab build installs side by side with stable Cheems.
+if '--qa' in sys.argv:
+    for file in (ui,'independent-test.sh'):
+        replace(file,'win.cheems.launcher.autonomous.stable','win.cheems.launcher.lab')
+    if oculus:
+        # Reuse the original controlled shader test in a fresh emulator.
+        # Mark the final pass with two known adjacent pixel colors, then
+        # require them on the actual Android framebuffer inside the world.
+        replace('independent-test.sh','if [[ "$MODE" == pickrender* ]]; then',
+                'if [[ "$MODE" == pickforge12 ]]; then')
+        replace(ui,'assert ".zip" not in adb("ls",instance+"/shaderpacks")',
+                'assert adb("ls",instance+"/shaderpacks")=="CheemsTest.zip"')
+        replace(local,'if mode in ("iris","oculus","pickrender","pickrenderforge"):',
+                'if mode=="pickforge12":')
+        replace(local,'if mode in ("pickrender","pickrenderforge","pickfabric",',
+                'if mode in ("pickforge12","pickrender","pickrenderforge","pickfabric",')
+        replace(local,'tap(490,498)','capture("engine-title")')
+        replace(local,'tap(102,65)\n            time.sleep(4)\n            capture("after-mod-list")',
+                'print("Starting world with controlled final pass",flush=True)')
+        replace(local,'capture("forge-mod-list")','capture("before-world")')
+        replace(local,'mode in ("pickbareforge","oculus","pickrenderforge")',
+                'mode in ("pickforge12","pickbareforge","oculus","pickrenderforge")')
+        replace(local,'        proof=adb("cat",log)\n        assert "CheemsTest.zip"',
+                '''        proof=adb("cat",log)
+        for line in proof.splitlines():
+            if any(s in line.lower() for s in ("renderer:", "shaderpack", "cheemstest", "opengl version", "shader compilation failed")):
+                print(line[:200],flush=True)
+        assert "CheemsTest.zip"''')
+    if game=='1.21.1':
+        replace(local,'    if mode=="keyboard":\n        controls_visible(True,playing=True)',
+                '    if mode=="pickvanilla":\n        controls_visible(True,playing=True)')
