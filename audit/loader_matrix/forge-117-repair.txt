@@ -1,0 +1,4 @@
+1.17.1-forge PASS corrupted cache rejected, repaired and reused d3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5
+1.17.1-forge-37.0.103 PASS corrupted cache rejected, repaired and reused 9f378ade8a02eec4d35060877b6abc062b2151b59d8ff080496cb8901c0872b0
+1.17.1-forge-37.0.127 PASS corrupted cache rejected, repaired and reused 901785c7da87de481824fbc66d6a811689e2e641440afa250a951bce77c75e6b
+1.17.1-forge-37.1.0 PASS corrupted cache rejected, repaired and reused d3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5

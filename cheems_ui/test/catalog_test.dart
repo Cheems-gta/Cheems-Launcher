@@ -95,7 +95,28 @@ void main() {
         count++;
       }
     }
-    expect(count,55);
+    expect(count,56);
+  });
+
+  test('Forge 1.17.1 pins each stable client and both official JarSplitter outputs', () async {
+    const clients = {
+      '37.1.1': 'd3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5',
+      '37.1.0': 'd3e7c4584231f8c5d0cfc75a7ab0d65245be2d26b625776a81689644a91aa3c5',
+      '37.0.127': '901785c7da87de481824fbc66d6a811689e2e641440afa250a951bce77c75e6b',
+      '37.0.103': '9f378ade8a02eec4d35060877b6abc062b2151b59d8ff080496cb8901c0872b0',
+    };
+    expect(loaderVersions('1.17.1','forge'), orderedEquals(clients.keys));
+    for (final entry in clients.entries) {
+      final profile = await forgeProfile('1.17.1','forge',revision:entry.key);
+      expect(profile['outputs'], [
+        endsWith('-${entry.key}-client.jar'), endsWith('-extra.jar'), endsWith('-slim.jar'),
+      ]);
+      expect(profile['outputDigests'], [
+        entry.value,
+        '483cfeb6029f2d180f740af4ea7ecb3613182772',
+        'b8de6b6dc0fc88232d974bdaaf085c56145277b1',
+      ]);
+    }
   });
   test('shader installers are pinned to real loader profiles', ()async{
     final recipes=jsonDecode(await rootBundle.loadString('assets/forge/shaders.json')) as Map;
