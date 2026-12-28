@@ -1,0 +1,78 @@
+Selected lines from https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52400009434/job/162085758205
+51ef71a / Android component picker
+Unchanged updater: cheems_ui/lib/app_update.dart
+Unchanged updater: cheems_ui/lib/update_routes.dart
+Unchanged updater: cheems_ui/lib/build_info.dart
+Unchanged updater: cheems_ui/test/app_update_test.dart
+Unchanged updater: host/java/AppUpdate.java
+Unchanged updater: host/java/CheemsActivity.java
+Unchanged updater: host/AndroidManifest.xml
+Unchanged updater: host/update_paths.xml
+Ran 30 tests in 0.036s
+185 loader profiles, 1594 unique download paths
+86 shader profiles, 96 unique JARs
+00:00 +1: All tests passed!
+Verified 1.19.2 43.2.14 69 files and offline cache
+Verified 1.19.4 45.1.0 73 files and offline cache
+Verified 1.20.1 47.2.18 75 files and offline cache
+Verified 1.20.4 49.0.31 55 files and offline cache
+Verified 1.21.1 52.0.16 57 files and offline cache
+Verified 1.21.11 61.0.8 62 files and offline cache
+Verified 1.21.3 53.0.25 60 files and offline cache
+Verified 1.21.4 54.0.34 60 files and offline cache
+Verified 1.7.10 10.13.4.1614-1.7.10 19 files and offline cache
+Verified 1.8.9 11.15.1.2318-1.8.9 20 files and offline cache
+Verified 1.14.2 26.0.63 44 files and offline cache
+Verified 1.14.3 27.0.60 44 files and offline cache
+Verified 1.14.4 28.2.30 48 files and offline cache
+Verified 1.15 29.0.4 46 files and offline cache
+Verified 1.15.1 30.0.51 46 files and offline cache
+Verified 1.15.2 31.2.62 48 files and offline cache
+Verified 1.16.1 32.0.108 48 files and offline cache
+Verified 1.16.2 33.0.61 48 files and offline cache
+Verified 1.16.3 34.1.42 48 files and offline cache
+Verified 1.16.4 35.1.37 49 files and offline cache
+Verified 1.18 38.0.17 70 files and offline cache
+Verified 1.18 38.0.14 69 files and offline cache
+Verified 1.18.1 39.1.2 70 files and offline cache
+Verified 1.18.1 39.1.0 70 files and offline cache
+Verified 1.13.2 25.0.223 46 files and offline cache
+Verified 1.13.2 25.0.222 46 files and offline cache
+Verified 1.16.5 36.2.42 64 files and offline cache
+Verified 1.16.5 36.2.41 64 files and offline cache
+Verified 1.18.2 40.3.12 65 files and offline cache
+Verified 1.18.2 40.3.11 65 files and offline cache
+Verified 1.18.2 40.2.9 73 files and offline cache
+00:46 +31: All tests passed!
+00:27 +135: All tests passed!
+
+Job 162085757737
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.6MB)
+Verified in-app download without Microsoft 1.18.2
+Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']
+Open mod archives: True True
+Runtime loader log verified Forge 40.3.11
+
+Job 162085758189
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.6MB)
+Verified in-app download without Microsoft 1.16.5
+Runtime loader log verified Forge 36.2.42
+
+Job 162085758331
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.6MB)
+Verified in-app download without Microsoft 1.21.1
+Runtime loader log verified 原版
+Observed Builder joined the game
+Saved ordinary world /data/user/0/win.cheems.launcher.autonomous.stable/files/instances/1.21.1/saves/New World/level.dat
+
+Job 162085109244
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.6MB)
+Checking Forge client 1.15.2
+Verified in-app download without Microsoft 1.15.2
+Runtime loader log verified Forge 31.2.62
+Checking Forge client 1.15.1
+Verified in-app download without Microsoft 1.15.1
+Runtime loader log verified Forge 30.0.51
+Checking Forge client 1.15
+Verified in-app download without Microsoft 1.15
+Runtime loader log verified Forge 29.0.4
