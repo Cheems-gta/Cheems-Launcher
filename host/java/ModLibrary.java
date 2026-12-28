@@ -82,6 +82,14 @@ final class ModLibrary {
                 case "1.16.4-forge" -> 177;
                 case "1.18-forge" -> 178;
                 case "1.18.1-forge" -> 179;
+                case "1.21.4-forge-54.0.34" -> 190;
+                case "1.21.3-forge-53.0.25" -> 189;
+                case "1.21.11-forge-61.0.8" -> 188;
+                case "1.21.1-forge-52.0.16" -> 187;
+                case "1.20.4-forge-49.0.31" -> 186;
+                case "1.20.1-forge-47.2.18" -> 185;
+                case "1.19.4-forge-45.1.0" -> 184;
+                case "1.19.2-forge-43.2.14" -> 183;
                 case "1.18.2-forge-40.2.9" -> 182;
                 case "1.18.1-forge-39.1.0" -> 181;
                 case "1.18-forge-38.0.14" -> 180;

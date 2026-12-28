@@ -52,6 +52,14 @@ void main() {
     expected['1.18.1/OptiFine']={'routes':['forge']};
     expected['1.18.2/OptiFine']={'routes':['forge']};
     expected['1.12.2/OptiFine']={'routes':['standalone','forge']};
+    expected['1.19.2/Forge']['routes'].add('43.2.14');
+    expected['1.19.4/Forge']['routes'].add('45.1.0');
+    expected['1.20.1/Forge']['routes'].add('47.2.18');
+    expected['1.20.4/Forge']['routes'].add('49.0.31');
+    expected['1.21.1/Forge']['routes'].add('52.0.16');
+    expected['1.21.11/Forge']['routes'].add('61.0.8');
+    expected['1.21.3/Forge']['routes'].add('53.0.25');
+    expected['1.21.4/Forge']['routes'].add('54.0.34');
     for(final e in expected.entries){
       expect(results[e.key]['routes'],e.value['routes'],reason:e.key as String);
     }

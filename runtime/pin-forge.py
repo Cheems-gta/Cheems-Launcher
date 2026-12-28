@@ -99,6 +99,9 @@ for key,(url,digest) in pins.items():
         result.update(embedded=embedded,bootstrap=path(a['path']),addClient=False,
             jvm=[flag.split('=',1)[1] for flag in flags if flag.startswith(('--add-exports=','--add-opens='))],
             outputSha1=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')])
+    if key in ('1.19.2-forge-43.2.14', '1.19.4-forge-45.1.0', '1.20.1-forge-47.2.18', '1.20.4-forge-49.0.31', '1.21.1-forge-52.0.16', '1.21.11-forge-61.0.8', '1.21.3-forge-53.0.25', '1.21.4-forge-54.0.34'):
+        assert v['inheritsFrom']==game and len(result['outputs']) in (1,2)
+        result['outputSha1']=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')[:len(result['outputs'])]]
     if early_modules or game == '1.18.2':
         assert loader == 'forge' and v['inheritsFrom']==game and v['mainClass']=='cpw.mods.bootstraplauncher.BootstrapLauncher'
         assert v['arguments']['game'][v['arguments']['game'].index('--fml.mcVersion')+1]==game
