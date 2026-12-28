@@ -116,6 +116,17 @@ for key,(url,digest) in pins.items():
         result.update(embedded=embedded,bootstrap=path(a['path']),addClient=False,
             jvm=[flag.split('=',1)[1] for flag in flags if flag.startswith(('--add-exports=','--add-opens='))],
             outputSha1=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')])
+    if not neo and game in ('1.16.3','1.16.4'):
+        # ModLauncher 8.0.x assumes the pre-Java 17 ManifestEntryVerifier
+        # constructor. Keep JAR verification enabled using Forge's 8.1.3.
+        modern=json.loads((root/'cheems_ui/assets/forge/1.16.5-forge.json').read_text())
+        old,=[p for p in cp if p.startswith('cpw/mods/modlauncher/')]
+        new,=[p for p in modern['classpath'] if p.endswith('/modlauncher-8.1.3.jar')]
+        assert not any(old in proc['cp'] for proc in processors)
+        cp[cp.index(old)]=new
+        del files[old]
+        files[new]=modern['files'][new]
+        result['jvm']=['java.base/sun.security.util=ALL-UNNAMED','java.base/java.util.jar=ALL-UNNAMED']
     if key in ('1.19.2-forge-43.2.14', '1.19.4-forge-45.1.0', '1.20.1-forge-47.2.18', '1.20.4-forge-49.0.31', '1.21.1-forge-52.0.16', '1.21.11-forge-61.0.8', '1.21.3-forge-53.0.25', '1.21.4-forge-54.0.34'):
         assert v['inheritsFrom']==game and len(result['outputs']) in (1,2)
         result['outputSha1']=[a['data'][k]['client'].strip("'") for k in ('PATCHED_SHA','MC_EXTRA_SHA')[:len(result['outputs'])]]
