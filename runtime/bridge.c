@@ -1,6 +1,7 @@
 #include "window.h"
 #include "glfw-surface.h"
 #include "renderer-lookup.h"
+#include "oculus-depth.h"
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -68,8 +69,23 @@ static void set_interval(void *handle, int interval) {
     if (swap) swap(window->display, interval);
 }
 
+typedef void (*ShaderSource)(unsigned int, int, const char *const *, const int *);
+static ShaderSource depth_driver;
+static void submit_shader(unsigned int shader, int count, const char *const *source, const int *length) {
+    char *fixed = count == 1 && source ? cheems_depth_source(source[0], length ? length[0] : -1) : NULL;
+    if (!fixed) {
+        depth_driver(shader, count, source, length);
+        return;
+    }
+    const char *text = fixed;
+    depth_driver(shader, 1, &text, length);
+    free(fixed);
+    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "Oculus GL3 depth sampling adapted");
+}
+
 static void (*find_graphics_proc(void *handle, const char *name))(void) {
     CheemsWindow *window = handle;
+    if (depth_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (window->fixed_gl) {
         PFNEGLGETPROCADDRESSPROC lookup = dlsym(window->fixed_gl, "glXGetProcAddress");
         return lookup ? lookup(name) : NULL;
@@ -85,6 +101,7 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
 static PFNEGLGETPROCADDRESSPROC mesa_proc;
 static void *scoped_renderer;
 void (*glXGetProcAddress(const char *name))(void) {
+    if (depth_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (scoped_renderer) return cheems_renderer_proc(scoped_renderer, name);
     return mesa_proc ? mesa_proc(name) : NULL;
 }
@@ -479,7 +496,19 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                 !lookup ? "missing" : lookup == dlsym(RTLD_DEFAULT, "glGenTextures")
                                     ? "shared" : "renderer-local");
                     }
+                    // 164 and 166 are the two pinned Forge 1.16.5 profiles.
+                    if ((startup.loader == 164 || startup.loader == 166) && working_directory &&
+                            !startup.fixed_gl && !startup.compatibility) {
+                        char mod[PATH_MAX];
+                        int n=snprintf(mod,sizeof(mod),"%s/mods/oculus-mc1.16.5-1.4.8.jar",working_directory);
+                        if (n>0 && (size_t)n<sizeof(mod) && access(mod,R_OK)==0) {
+                            if (!startup.mesa) scoped_renderer=window.renderer;
+                            depth_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
+                            if (!depth_driver) scoped_renderer=NULL;
+                        }
+                    }
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                    depth_driver = NULL;
                     scoped_renderer = NULL;
                 }
                 if (attach_sdl) attach_sdl(NULL,NULL);

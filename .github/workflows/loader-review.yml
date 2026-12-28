@@ -43,7 +43,7 @@ jobs:
       matrix:
         target: >-
           ${{ fromJSON(
-              contains(github.event.head_commit.message, '[lab]') && '["1.17.1","1.18.2","1.16.5","1.21.1"]' ||
+              contains(github.event.head_commit.message, '[lab]') && '["standard"]' ||
               contains(github.event.head_commit.message, '[visitor15]') && '["series15"]' ||
               contains(github.event.head_commit.message, '[jar-test]') && '["seriesjar"]' ||
               contains(github.event.head_commit.message, '[script-test]') && '["series14418","series15","series16"]' ||
@@ -166,7 +166,7 @@ jobs:
           if grep -F 'MANAGE_EXTERNAL_STORAGE' output/badging.txt; then exit 1; fi
           python3 host/verify-apk.py "$apk" | tee output/inspection.txt
       - uses: actions/upload-artifact@v4
-        if: env.LAB == 'true' && matrix.target == '1.17.1'
+        if: env.LAB == 'true'
         with:
           name: cheems-lab-apk
           compression-level: 0
@@ -267,11 +267,7 @@ jobs:
           GAME: ${{ matrix.target }}
         run: |
           cp output/*.apk device/
-          if [[ "$LAB" == true ]]; then
-            options=(--qa)
-            if [[ "$GAME" == 1.16.5 || "$GAME" == 1.18.2 ]]; then options+=(--alternate); fi
-            python3 audit/forge_modern_emulator.py "$GAME" "${options[@]}"
-          elif [[ "${{ (contains(github.event.head_commit.message, '[picker]') && matrix.target == '1.18.2') || contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') || contains(github.event.head_commit.message, '[oculus-165]') }}" == true ]]; then
+          if [[ "${{ (contains(github.event.head_commit.message, '[picker]') && matrix.target == '1.18.2') || contains(github.event.head_commit.message, '[forge-alt]') || contains(github.event.head_commit.message, '[oculus]') || contains(github.event.head_commit.message, '[oculus-165]') }}" == true ]]; then
             python3 audit/forge_modern_emulator.py "$GAME" --alternate
           else
             python3 audit/forge_modern_emulator.py "$GAME"
@@ -298,6 +294,74 @@ jobs:
           script: cd device && bash host/independent-test.sh
       - uses: actions/upload-artifact@v4
         if: always() && matrix.target != 'standard' && !startsWith(matrix.target, 'series')
+        with:
+          name: picker-${{ matrix.target }}-test
+          path: device/evidence/**/*.png
+          retention-days: 7
+
+  lab-check:
+    if: contains(github.event.head_commit.message, '[lab]')
+    needs: [build, review]
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['1.17.1','1.16.5','1.18.2','1.21.1']
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6540b34b00baf9420613eac2ee29d267d2d810e5
+          sparse-checkout: host
+          path: device
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cheems-lab-apk
+          path: output
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Verify the same test APK for every client
+        env:
+          GAME: ${{ matrix.target }}
+        run: |
+          sha256sum -c output/sha256.txt
+          cat output/sha256.txt
+          cp output/*.apk device/
+          options=(--qa)
+          if [[ "$GAME" == 1.16.5 || "$GAME" == 1.18.2 ]]; then options+=(--alternate); fi
+          python3 audit/forge_modern_emulator.py "$GAME" "${options[@]}"
+          sudo chmod a+rw /dev/kvm
+          cd cheems_ui
+          flutter pub get
+          for attempt in 1 2 3; do
+            if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$GAME"; then exit 0; fi
+          done
+          exit 1
+      - name: Test download, airplane mode, controls and shader pixels
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MODE: ${{ matrix.target == '1.21.1' && 'pickvanilla' || 'pickforge12' }}
+          IC2_TEST: "false"
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          script: cd device && bash host/independent-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: picker-${{ matrix.target }}-test
           path: device/evidence/**/*.png

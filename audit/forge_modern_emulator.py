@@ -132,3 +132,15 @@ if '--qa' in sys.argv:
     if game=='1.21.1':
         replace(local,'    if mode=="keyboard":\n        controls_visible(True,playing=True)',
                 '    if mode=="pickvanilla":\n        controls_visible(True,playing=True)')
+        # The inventory is a menu. Movement controls hide automatically,
+        # then reappear after closing it with Esc.
+        replace(local,'''        capture("inventory")
+        controls_visible(True)
+        tap(1171,59)
+        controls_visible(False)''','''        capture("inventory")
+        controls_visible(False)''')
+    if oculus:
+        replace(local, '        proof=adb("cat",log)\n        for line in proof.splitlines():',
+                '''        proof=adb("cat",log)
+        print("Renderer trace",adb("logcat","-d","-s","CheemsRenderer:I")[-950:],flush=True)
+        for line in proof.splitlines():''')
