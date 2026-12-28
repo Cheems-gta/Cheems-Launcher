@@ -20,6 +20,13 @@ LITE = read('lite-39.25')
 CHECK = read('verification-39.25')
 ANDROID = read('emulator-39.25')
 PROOF = read('route-proof-39.25')
+PENDING = read('forge-pending-39.25')
+LISTENERS = read('listener-39.25')['results']
+
+
+def listener(record):
+    return next((lib.split(':')[2] for lib in record['libraries'] if lib.startswith('net.jodah:typetools:')),None)
+
 LIMITS = {
     **notes,
     'Forge':'补 5 个版本。待查旧式 ZIP、不同的安装处理器和 Java 25 入口。',
@@ -49,6 +56,9 @@ def issue(r):
     if n=='Forge':
         if g in EARLY:
             return '标准安装器摘要 404。另核对了官方旧式 ZIP，不含现代安装配置。'
+        dep = listener(PENDING[g])
+        if dep and LISTENERS[dep]['outcome']=='unknown':
+            return 'TypeTools '+dep+' 的 Java 21 监听器探针失败。需适配事件注册并验证安装和启动。'
         if g.startswith('26.'):
             return '原版要求 Java 25，需适配安装处理器、模块和启动参数。'
         return ('待验证 LaunchWrapper、FML 入口和历史依赖。'
@@ -105,7 +115,7 @@ def table(book,name,headers,widths,data,freeze=2,color='175E53'):
                 fg='12689C'
             if i>1 and val in ('新增','通过','L1','L2','匹配','模拟器安装通过','断网进主菜单'):
                 fg,bg='125841','CDECDD'
-            if i>1 and val in ('待补','待调查','L0','未匹配','启动失败'):
+            if i>1 and val in ('待补','待调查','L0','未匹配','启动失败','类型识别失败'):
                 fg,bg='864B1C','FFEDD7'
             cell.font=Font(name='Microsoft YaHei',size=10,color=fg,bold=i==1 or j==1)
             cell.fill=PatternFill('solid',fgColor=bg)
@@ -208,9 +218,21 @@ def export(path):
                          check['screenshot'],check['screenshotSha256'],check['sha256']])
     table(book,'模拟器证据',['轮次','Forge 构建','附加组件','安装','启动','错误摘要','提交','任务记录','证据包截图','截图 SHA-256','原始证据 ZIP SHA-256'],
           [13,27,32,23,22,52,14,18,34,44,44],runs,2,'355F80')
+    pending=[]
+    for game,record in PENDING.items():
+        dep=listener(record)
+        status={'resolved':'类型识别通过','unknown':'类型识别失败'}.get(LISTENERS[dep]['outcome']) if dep else '未列 TypeTools'
+        pending.append([game,GAMES[game].get('java') or '未声明',record['main'],record.get('launchTarget') or record['tweak'],
+                        len(record['libraries']),dep or '—',status,
+                        ' → '.join(p.split(':')[1] for p in record.get('clientProcessors',[])) or '内置文件',
+                        record.get('embedded') or '待执行安装处理器',record.get('expectedClientSha1') or record['embeddedSha256'],
+                        record['installerSha256'],FILES[game+'/Forge']['url']])
+    table(book,'35 份待适配安装器',['游戏版本','原版 Java','启动类','启动目标或 Tweaker','运行库数','TypeTools','Java 21 最小探针','客户端处理器顺序',
+          '内置文件或进度','内置文件 SHA-256 或客户端预期 SHA-1','安装器 SHA-256','上游安装器'],
+          [15,16,50,54,14,16,22,57,56,48,48,18],pending,2,'95541E')
     book.save(path)
     saved=load_workbook(path,read_only=True)
-    for name,num in zip(saved.sheetnames[1:],[17,102,560,8,4,102,105,428,len(runs)],strict=True):
+    for name,num in zip(saved.sheetnames[1:],[17,102,560,8,4,102,105,428,len(runs),35],strict=True):
         assert saved[name].max_row==num+1,name
     assert Counter(row[2] for row in saved['560 条差异'].values if row[2]!='进度')=={
         '保留':280,'新增':7,'待补':95,'待调查':178}

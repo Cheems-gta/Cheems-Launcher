@@ -1,0 +1,52 @@
+[
+  {
+    "source": "https://api.modrinth.com/v2/version/rR8ZrdCw",
+    "id": "rR8ZrdCw",
+    "project_id": "GchcoXML",
+    "game_versions": [
+      "1.19",
+      "1.19.1",
+      "1.19.2"
+    ],
+    "version_number": "1.19-1.2.5a",
+    "dependencies": [
+      {
+        "version_id": "6YKudvQ5",
+        "project_id": "4ZqxOvjD",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "loaders": [
+      "forge"
+    ]
+  },
+  {
+    "source": "https://api.modrinth.com/v2/version/6YKudvQ5",
+    "id": "6YKudvQ5",
+    "project_id": "4ZqxOvjD",
+    "game_versions": [
+      "1.19.2"
+    ],
+    "version_number": "0.6.2b",
+    "dependencies": [],
+    "loaders": [
+      "forge"
+    ]
+  },
+  {
+    "source": "https://api.modrinth.com/v2/version/w6asrex4",
+    "id": "w6asrex4",
+    "project_id": "4ZqxOvjD",
+    "game_versions": [
+      "1.19",
+      "1.19.1",
+      "1.19.2"
+    ],
+    "version_number": "0.6.1",
+    "dependencies": [],
+    "loaders": [
+      "forge"
+    ]
+  }
+]

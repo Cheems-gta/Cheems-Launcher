@@ -1,0 +1,25 @@
+{
+  "java": "openjdk version \"21.0.13\" 2026-10-20",
+  "results": {
+    "0.6.0": {
+      "url": "https://maven.minecraftforge.net/net/jodah/typetools/0.6.0/typetools-0.6.0.jar",
+      "sha256": "5ee0affdd38ec5d1ad51d3eb7ae900dbac8c7c8586cbe68cb0994b3373da6b8a",
+      "outcome": "unknown"
+    },
+    "0.6.1": {
+      "url": "https://maven.minecraftforge.net/net/jodah/typetools/0.6.1/typetools-0.6.1.jar",
+      "sha256": "efe8aaa2db383a151e318810400804c3992bde543e74a4d72dea27ed5474cafa",
+      "outcome": "unknown"
+    },
+    "0.8.1": {
+      "url": "https://maven.minecraftforge.net/net/jodah/typetools/0.8.1/typetools-0.8.1.jar",
+      "sha256": "9c24afa5096f58ea22c247c7b460fe920fac3ac1810711e8d3be36d9f4ae71fd",
+      "outcome": "resolved"
+    },
+    "0.8.3": {
+      "url": "https://maven.minecraftforge.net/net/jodah/typetools/0.8.3/typetools-0.8.3.jar",
+      "sha256": "f853e21f7de6bd192f0ce09e64a6c8b0e154c9cf9f34e62f08d5e26f73ce3b19",
+      "outcome": "resolved"
+    }
+  }
+}

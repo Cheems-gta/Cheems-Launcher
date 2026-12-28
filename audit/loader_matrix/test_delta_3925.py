@@ -169,3 +169,36 @@ class Delta(unittest.TestCase):
         failure, = [r for r in data['history'] if 'TypeResolver' in r['failure']]
         self.assertEqual(failure['launch'],'启动失败')
         self.assertNotIn('Passed Android check pickforge12',failure['selectedLogLines'])
+
+    def test_remaining_forge_installers_and_listener_risk(self):
+        records = read('forge-pending-39.25')
+        original = read('forge-39.25')
+        expected = {r['mc'] for r in rows() if r['loader']=='Forge' and not r['after']
+                    and r['evidence'] and original[r['mc']]['stage']=='matched'}
+        self.assertEqual(set(records),expected)
+        self.assertEqual(len(records),35)
+        risk = set()
+        for game, entry in records.items():
+            self.assertEqual(entry['main'],original[game]['main'])
+            self.assertEqual(len(entry['libraries']),original[game]['libraries'])
+            self.assertRegex(entry['installerSha256'],'^[0-9a-f]{64}$')
+            if 'tweak' in entry:
+                self.assertRegex(entry['embeddedSha256'],'^[0-9a-f]{64}$')
+            else:
+                self.assertTrue(entry['clientProcessors'])
+                self.assertRegex(entry['expectedClientSha1'],'^[0-9a-f]{40}$')
+            for lib in entry['libraries']:
+                if lib.startswith('net.jodah:typetools:'):
+                    if read('listener-39.25')['results'][lib.split(':')[2]]['outcome']=='unknown':
+                        risk.add(game)
+        self.assertEqual(risk,{'1.14.2','1.14.3','1.15','1.15.1'})
+
+    def test_oculus_1191_exact_renderer(self):
+        releases = {r['id']:r for r in read('oculus-1191')}
+        engine = releases['rR8ZrdCw']
+        required, = [dep for dep in engine['dependencies'] if dep['dependency_type']=='required']
+        self.assertIn('1.19.1',engine['game_versions'])
+        self.assertNotIn('1.19.1',releases[required['version_id']]['game_versions'])
+        self.assertIn('1.19.1',releases['w6asrex4']['game_versions'])
+        self.assertNotEqual(required['version_id'],'w6asrex4')
+        self.assertFalse(read('inventory-39.25')['1.19.1/Oculus']['routes'])
