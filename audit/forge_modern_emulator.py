@@ -4,9 +4,11 @@ from pathlib import Path
 import sys
 
 game=sys.argv[1]
+alternate=sys.argv[2:]==['--alternate']
+oculus=alternate and game in ('1.16.5','1.18.2')
 if game not in ('1.13.2','1.16.5','1.18.2'):
     raise ValueError(game)
-version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][0]
+version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][int(alternate)]
 
 
 def replace(filename, old, new):
@@ -43,3 +45,31 @@ replace(local,'        proof = adb("cat",log).lower()', '''        proof = adb("
             assert "error computing listener list" not in proof, "Forge listener registration failed"
             assert "failed to complete lifecycle event" not in proof, "FML lifecycle failure"''')
 replace(ui,'[606,534]', '[606,534,570,624,576,510]')
+
+if oculus:
+    # Exercise the two added shader-engine recipes through the actual picker.
+    # Do not install a shader pack or change any rendering options.
+    items=[item for item in json.loads(Path('audit/loader_matrix/oculus-39.25.json').read_text()) if item['mc']==game]
+    assert sorted(x['mod'] for x in items)==['oculus','rubidium']
+    names=sorted(x['file'] for x in items)
+    replace(ui,'        if mode in ("pickoculus","pickrenderforge"):', '        if mode in ("pickoculus","pickrenderforge","pickforge12"):')
+    replace(ui,'''            assert click("光影加载器")
+            xml=wait_ui("可单独安装光影加载器")
+            assert "Oculus" in xml and "Iris" not in xml and "BSL" not in xml''',
+            '''            assert click("光影")
+            xml=wait_ui("Oculus")
+            assert "BSL" not in xml''')
+    replace(ui,'            wait_ui("oculus-mc1.20.1")',
+            f'''            listed=wait_ui("{names[0]}")
+            assert "{names[1]}" in listed''')
+    replace(ui,'    assert click(buttons.get(mode,','    buttons["pickforge12"]="安装所选组件"\n    assert click(buttons.get(mode,')
+    replace(ui,'            assert "oculus-mc1.20.1" in jars and "embeddium" in jars',
+            f'''            assert sorted(jars.splitlines())=={names!r},jars
+            assert ".zip" not in adb("ls",instance+"/shaderpacks")
+            print("Verified Oculus and Rubidium installed",jars.splitlines(),flush=True)''')
+    replace(local,'        else: assert not files,files',
+            f'''        else: assert sorted(Path(x).name for x in files.splitlines())=={names!r},files''')
+    replace(local,'            assert "failed to start minecraft" not in proof',
+            '''            assert "failed to start minecraft" not in proof
+            assert "oculus" in proof and "rubidium" in proof
+            print("Oculus and Rubidium present in game logs",flush=True)''')
