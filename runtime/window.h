@@ -19,7 +19,7 @@ typedef struct {
     PFNEGLSWAPBUFFERSPROC swap;
 } CheemsWindow;
 
-bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height);
+bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height, bool es3);
 void cheems_window_close(CheemsWindow *window);
 bool cheems_window_swap(const CheemsWindow *window);
 

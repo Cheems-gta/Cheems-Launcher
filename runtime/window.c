@@ -4,13 +4,13 @@
 #include <android/log.h>
 #include <string.h>
 
-bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height) {
+bool cheems_window_open(CheemsWindow *window, ANativeWindow *native_window, const char *renderer, int width, int height, bool es3) {
     const bool mesa = strstr(renderer,"/libEGL_mesa.so") != NULL;
     const EGLint config_attributes[] = {
-        EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, mesa ? EGL_OPENGL_BIT : EGL_OPENGL_ES2_BIT,
+        EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RENDERABLE_TYPE, mesa ? EGL_OPENGL_BIT : (es3 && !strcmp(renderer,"libEGL.so")) ? 0x0040 /* EGL_OPENGL_ES3_BIT */ : EGL_OPENGL_ES2_BIT,
         EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE
     };
-    const EGLint es_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, strcmp(renderer,"libEGL.so")==0 ? 2 : 3, EGL_NONE};
+    const EGLint es_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, es3 ? 3 : 2, EGL_NONE};
     const EGLint desktop_attributes[] = {EGL_CONTEXT_CLIENT_VERSION, 3, 0x30FB /* minor */, 3,
                                         0x30FD /* profile mask */, 1 /* core */, EGL_NONE};
     const EGLint *context_attributes = mesa ? desktop_attributes : es_attributes;

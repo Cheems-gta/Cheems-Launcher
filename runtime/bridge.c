@@ -3,6 +3,7 @@
 #include "renderer-lookup.h"
 #include "oculus-depth.h"
 #include "terrain-profile.h"
+#include "region-118.h"
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -31,6 +32,7 @@ typedef struct {
     bool modern;
     bool mesa;
     bool fixed_gl;
+    bool ng;
     int width, height;
 } GameStartup;
 
@@ -71,22 +73,28 @@ static void set_interval(void *handle, int interval) {
 }
 
 typedef void (*ShaderSource)(unsigned int, int, const char *const *, const int *);
-static ShaderSource depth_driver;
+static ShaderSource shader_driver;
+static bool region118;
 static void submit_shader(unsigned int shader, int count, const char *const *source, const int *length) {
-    char *fixed = count == 1 && source ? cheems_depth_source(source[0], length ? length[0] : -1) : NULL;
+    char *fixed = NULL;
+    if (count==1 && source) {
+        int n=length ? *length : -1;
+        fixed=region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
+    }
     if (!fixed) {
-        depth_driver(shader, count, source, length);
+        shader_driver(shader, count, source, length);
         return;
     }
     const char *text = fixed;
-    depth_driver(shader, 1, &text, length);
+    int bytes=(int)strlen(text);
+    shader_driver(shader, 1, &text, &bytes);
     free(fixed);
-    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "Oculus GL3 depth sampling adapted");
+    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
 }
 
 static void (*find_graphics_proc(void *handle, const char *name))(void) {
     CheemsWindow *window = handle;
-    if (depth_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
+    if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (window->fixed_gl) {
         PFNEGLGETPROCADDRESSPROC lookup = dlsym(window->fixed_gl, "glXGetProcAddress");
         return lookup ? lookup(name) : NULL;
@@ -102,7 +110,7 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
 static PFNEGLGETPROCADDRESSPROC mesa_proc;
 static void *scoped_renderer;
 void (*glXGetProcAddress(const char *name))(void) {
-    if (depth_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
+    if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (scoped_renderer) return cheems_renderer_proc(scoped_renderer, name);
     return mesa_proc ? mesa_proc(name) : NULL;
 }
@@ -128,7 +136,7 @@ static bool open_mesa(CheemsWindow *window, ANativeWindow *surface, const char *
         }
     }
     snprintf(path,sizeof(path),"%s/libEGL_mesa.so",directory);
-    if (!cheems_window_open(window,surface,path,0,0)) return false;
+    if (!cheems_window_open(window,surface,path,0,0,false)) return false;
     mesa_proc=dlsym(window->renderer,"eglGetProcAddress");
     if (!mesa_proc) return false;
     typedef const unsigned char *(*GetString)(unsigned int);
@@ -236,7 +244,7 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
             root, root, root, root, root);
     snprintf(library_path, sizeof(library_path), "-Dorg.lwjgl.librarypath=%s/graphics", root);
     snprintf(gl_library, sizeof(gl_library), "-Dorg.lwjgl.opengl.libname=%s/graphics/%s", root,
-             startup->fixed_gl ? "libgl4es.so" : startup->modern ? "libmg201.so" : "libmobileglues.so");
+             startup->ng ? "libng_gl4es.so" : startup->fixed_gl ? "libgl4es.so" : startup->modern ? "libmg201.so" : "libmobileglues.so");
     if (startup->mesa || scoped_renderer)
         snprintf(gl_library,sizeof(gl_library),"-Dorg.lwjgl.opengl.libname=%s/libcheemsprobe.so",root);
     snprintf(glfw_library, sizeof(glfw_library), "-Dorg.lwjgl.glfw.libname=%s/graphics/libglfw.so", root);
@@ -385,7 +393,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
     if (native_window != NULL) {
         CheemsWindow window = {0};
         char renderer[1024], cache[1024];
-        bool terrain = terrain_pair(working_directory, startup.compatibility, startup.fixed_gl) &&
+        bool pair = terrain_pair(working_directory, startup.compatibility, startup.fixed_gl);
+        char fixed[1200];
+        int written=snprintf(fixed,sizeof(fixed),"%s/graphics/libng_gl4es.so",root);
+        startup.ng=pair && startup.fixed_gl && written>0 && (size_t)written<sizeof(fixed) && access(fixed,R_OK)==0;
+        bool terrain = pair && !startup.fixed_gl &&
                        terrain_settings(root, cache, sizeof(cache));
         if (terrain) startup.modern = true;
         snprintf(renderer, sizeof(renderer), "%s/graphics/%s", root, startup.modern ? "libmg201.so" : "libmobileglues.so");
@@ -401,8 +413,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
             // Up to 1.16.5 the client uses the fixed-function pipeline. Own EGL
             // here and initialize GL4ES only after its GLES context is current.
             snprintf(renderer, sizeof(renderer), "libEGL.so");
-            setenv("LIBGL_ES", "2", 1);
-            setenv("LIBGL_GL", "21", 1);
+            setenv("LIBGL_ES", startup.ng ? "3" : "2", 1);
+            setenv("LIBGL_GL", startup.ng ? "31" : "21", 1);
+            if (startup.ng) {
+                setenv("LIBGL_NORMALIZE","1",1);
+                setenv("LIBGL_USE_MC_COLOR","1",1);
+            }
         }
         if (!startup.fixed_gl && startup.mesa && !startup.compatibility && view_width>0 && view_height>0) {
             record_stage(env, &startup, 12);
@@ -422,15 +438,22 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         startup.mesa=ready;
         if (!ready && !startup.compatibility && view_width > 0 && view_height > 0) {
             record_stage(env, &startup, 2);
-            ready = cheems_window_open(&window, native_window, renderer, 0, 0);
+            ready = cheems_window_open(&window, native_window, renderer, 0, 0, !startup.fixed_gl || startup.ng);
             if (!ready) cheems_window_close(&window);
         }
         if (!ready && view_width > 0 && view_height > 0) {
             startup.compatibility = true;
+            if (startup.ng) {
+                startup.ng=false;
+                setenv("LIBGL_ES","2",1);
+                setenv("LIBGL_GL","21",1);
+                unsetenv("LIBGL_USE_MC_COLOR");
+                unsetenv("LIBGL_NORMALIZE");
+            }
             target_width = (view_width * 2 + 2) / 3;
             target_height = (view_height * 2 + 2) / 3;
             record_stage(env, &startup, 3);
-            ready = cheems_window_open(&window, native_window, renderer, target_width, target_height);
+            ready = cheems_window_open(&window, native_window, renderer, target_width, target_height, !startup.fixed_gl || startup.ng);
         }
         // Android may negotiate a different buffer geometry than the one
         // requested above. Use the same drawable pixels for LWJGL, GLFW and touch.
@@ -446,8 +469,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 "Forge view=%dx%d EGL=%dx%d", view_width, view_height, target_width, target_height);
         }
         if (ready && startup.fixed_gl) {
-            char fixed[1024];
-            snprintf(fixed, sizeof(fixed), "%s/graphics/libgl4es.so", root);
+            if (!startup.ng) snprintf(fixed, sizeof(fixed), "%s/graphics/libgl4es.so", root);
             window.fixed_gl = dlopen(fixed, RTLD_NOW | RTLD_LOCAL);
             ready = window.fixed_gl && dlsym(window.fixed_gl, "glXGetProcAddress");
             if (!ready) result = -38;
@@ -482,8 +504,17 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     if (attach_sdl) attach_sdl(&target,input);
                 }
                 __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","backend=%s terrain=%d",
-                    startup.mesa ? "Zink" : startup.fixed_gl ? "GL4ES" :
+                    startup.mesa ? "Zink" : startup.ng ? "NGGL4ES" : startup.fixed_gl ? "GL4ES" :
                     startup.modern ? "MG201" : "MG", terrain && !startup.mesa);
+                int vectors=0;
+                if (terrain && !startup.mesa && !startup.compatibility) {
+                    // Only count real GLES limits, not the GL wrapper's advertised limits.
+                    void *gles=dlopen("libGLESv2.so",RTLD_NOW|RTLD_LOCAL);
+                    typedef void (*GetInt)(unsigned int,int *);
+                    GetInt read_limit=gles ? (GetInt)dlsym(gles,"glGetIntegerv") : NULL;
+                    if (read_limit) read_limit(0x8DFB /* GL_MAX_VERTEX_UNIFORM_VECTORS */,&vectors);
+                    if (gles) dlclose(gles);
+                }
                 atomic_store(&presented, 0);
                 // Window initialization briefly made the context current on this
                 // thread. A loader may create GLFW on another render thread.
@@ -502,6 +533,15 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                 !lookup ? "missing" : lookup == dlsym(RTLD_DEFAULT, "glGenTextures")
                                     ? "shared" : "renderer-local");
                     }
+                    if (terrain && !startup.mesa && !startup.compatibility &&
+                            instance && !strncmp(instance,"/1.18.2-",8)) {
+                        if (vectors>0 && vectors<=256) {
+                            shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
+                            region118=shader_driver!=NULL;
+                        }
+                        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
+                            "GLES vertex uniform vectors=%d region adapter=%d",vectors,region118);
+                    }
                     // 164 and 166 are the two pinned Forge 1.16.5 profiles.
                     if ((startup.loader == 164 || startup.loader == 166) && working_directory &&
                             !startup.fixed_gl && !startup.compatibility) {
@@ -509,12 +549,13 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                         int n=snprintf(mod,sizeof(mod),"%s/mods/oculus-mc1.16.5-1.4.8.jar",working_directory);
                         if (n>0 && (size_t)n<sizeof(mod) && access(mod,R_OK)==0) {
                             if (!startup.mesa) scoped_renderer=window.renderer;
-                            depth_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
-                            if (!depth_driver) scoped_renderer=NULL;
+                            shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
+                            if (!shader_driver) scoped_renderer=NULL;
                         }
                     }
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
-                    depth_driver = NULL;
+                    region118=false;
+                    shader_driver = NULL;
                     scoped_renderer = NULL;
                 }
                 if (attach_sdl) attach_sdl(NULL,NULL);
@@ -562,7 +603,7 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_launchClient(
     if (!type) return -10;
     jmethodID stage = (*env)->GetMethodID(env, type, "recordStage", "(I)V");
     if (!stage) return -10;
-    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, modern, mesa, fixed_gl, 0, 0};
+    GameStartup startup = {activity, stage, heap < 512 || heap > 1536 ? 768 : heap, compatibility, loader, modern, mesa, fixed_gl, false, 0, 0};
     return launch(env, directory, surface, classpath, arguments, logging, working_directory, false, startup);
 }
 

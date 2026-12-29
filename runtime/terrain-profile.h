@@ -10,10 +10,12 @@
 // Narrow opt-in for the exact pairs installed by the component picker.
 // Never write to the instance, shared MG settings, or its shader packs.
 static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
-    if (!dir || compatibility || fixed) return false;
+    if (!dir || compatibility) return false;
     const char *instance = strrchr(dir, '/');
     if (!instance) return false;
     static const char *const pairs[][3] = {
+        {"/1.16.5-fabric","iris-mc1.16.5-1.4.5.jar","sodium-fabric-mc1.16.5-0.2.0+build.4.jar"},
+        {"/1.16.5-forge","oculus-mc1.16.5-1.4.8.jar","rubidium-mc1.16.5-0.2.13.jar"},
         {"/1.21.1-fabric","iris-fabric-1.8.8+mc1.21.1.jar","sodium-fabric-0.6.13+mc1.21.1.jar"},
         {"/1.18.2-fabric","iris-mc1.18.2-1.6.11.jar","sodium-fabric-mc1.18.2-0.4.1+build.15.jar"},
         {"/1.18.2-forge","oculus-mc1.18.2-1.6.4.jar","rubidium-0.5.6.jar"}
@@ -21,7 +23,9 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
     for (size_t row=0; row<sizeof(pairs)/sizeof(pairs[0]); ++row) {
         if (strncmp(instance,pairs[row][0],strlen(pairs[row][0]))) continue;
         const char *tail = instance + strlen(pairs[row][0]);
-        if (*tail && (*tail!='-' || strcmp(pairs[row][0],"/1.18.2-forge"))) continue;
+        if (fixed != (strncmp(instance,"/1.16.5-",8)==0)) continue;
+        if (*tail && strcmp(instance,"/1.18.2-forge-40.3.11") &&
+                strcmp(instance,"/1.16.5-forge-36.2.41")) continue;
         for (int i=1; i<=2; ++i) {
             char path[4096];
             struct stat st;

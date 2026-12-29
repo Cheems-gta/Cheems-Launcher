@@ -10,6 +10,11 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         for file in sorted((root / directory).rglob('*')):
             if file.is_file() and (directory != 'graphics' or file.suffix == '.so'):
                 bundle.write(file, file.relative_to(root))
+    if (root/'graphics/libng_gl4es.so').exists():
+        bundle.write(Path(__file__).parent/'licenses/NG-GL4ES.txt', 'licenses/NG-GL4ES/LICENSE')
+        bundle.writestr('licenses/NG-GL4ES/source.txt',
+                        'https://github.com/FCL-Team/NG-GL4ES\n'
+                        'https://github.com/FCL-Team/FoldCraftLauncher/blob/07e0ebffcbf06a9c59e70a775ef411c75b5f8ecd/FCL/libs/NG-GL4ES-release.aar\n')
     if target.name.endswith('-25.zip'):
         bundle.write(root / 'lwjgl-license.md', 'licenses/lwjgl3-3.4.3/LICENSE.md')
         bundle.write(root / 'SDL-release-3.4.2/LICENSE.txt', 'licenses/SDL3/LICENSE.txt')
