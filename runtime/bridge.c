@@ -2,6 +2,7 @@
 #include "glfw-surface.h"
 #include "renderer-lookup.h"
 #include "oculus-depth.h"
+#include "terrain-profile.h"
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -384,8 +385,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
     if (native_window != NULL) {
         CheemsWindow window = {0};
         char renderer[1024], cache[1024];
+        bool terrain = terrain_pair(working_directory, startup.compatibility, startup.fixed_gl) &&
+                       terrain_settings(root, cache, sizeof(cache));
+        if (terrain) startup.modern = true;
         snprintf(renderer, sizeof(renderer), "%s/graphics/%s", root, startup.modern ? "libmg201.so" : "libmobileglues.so");
-        snprintf(cache, sizeof(cache), "%s/%s", root, startup.modern ? "mg201" : "mobileglues");
+        if (!terrain) snprintf(cache, sizeof(cache), "%s/%s", root, startup.modern ? "mg201" : "mobileglues");
         if (startup.modern) mkdir(cache, 0700);
         setenv("MG_DIR_PATH", cache, 1);
         int view_width = ANativeWindow_getWidth(native_window);
@@ -477,6 +481,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     if (handle && input) attach_sdl = (AttachSDL)dlsym(handle,"cheemsAttachSDL");
                     if (attach_sdl) attach_sdl(&target,input);
                 }
+                __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","backend=%s terrain=%d",
+                    startup.mesa ? "Zink" : startup.fixed_gl ? "GL4ES" :
+                    startup.modern ? "MG201" : "MG", terrain && !startup.mesa);
                 atomic_store(&presented, 0);
                 // Window initialization briefly made the context current on this
                 // thread. A loader may create GLFW on another render thread.
@@ -485,9 +492,8 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     result = -40;
                 } else {
                     const char *instance = working_directory ? strrchr(working_directory, '/') : NULL;
-                    // Limit this MobileGlues path to 26.x. Existing Mesa, legacy
-                    // and explicit compatibility selections keep their driver.
-                    if (instance && !strncmp(instance, "/26.", 4) && startup.modern &&
+                    // Keep LWJGL on the selected frontend for all chunk draw calls.
+                    if ((terrain || (instance && !strncmp(instance, "/26.", 4))) && startup.modern &&
                             !startup.mesa && !startup.fixed_gl && !startup.compatibility) {
                         scoped_renderer = window.renderer;
                         void *lookup = dlsym(scoped_renderer, "glGenTextures");
