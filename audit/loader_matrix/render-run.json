@@ -1,12 +1,17 @@
 {
-  "run": 52428418986,
-  "commit": "008985a7814a0b26585def704201d1314ea63a8b",
-  "sha256": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+  "run": 52501358520,
+  "commit": "79fc701c83bb07f283182d8dc053c5732324ba10",
+  "sha256": "9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b",
   "cases": [
     {
       "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "angle"
+      "stage": "after"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "disabled"
     }
   ],
   "world": 52456070562,
