@@ -4,6 +4,8 @@
 #include "oculus-depth.h"
 #include "terrain-profile.h"
 #include "region-118.h"
+#include "chunk-draw.h"
+#include "lab-mixins.h"
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -92,8 +94,47 @@ static void submit_shader(unsigned int shader, int count, const char *const *sou
     __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
 }
 
+static DrawOps chunks;
+static void *gles_chunks;
+static void chunk_batch(unsigned mode,const int *count,unsigned type, const void *const *indices,
+                        int draws,const int *bases) {
+    static atomic_bool reported;
+    bool handled=draw_chunks(&chunks,mode,count,type,indices,draws,bases);
+    if (!atomic_exchange(&reported,true)) {
+        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
+            "Sodium batch mode=%u index=%u draws=%d rebased=%d",mode,type,draws,handled);
+    }
+    if (!handled) chunks.fallback(mode,count,type,indices,draws,bases);
+}
+
+static void inspect_chunk_driver(void *renderer) {
+    gles_chunks=dlopen("libGLESv2.so",RTLD_NOW|RTLD_LOCAL);
+    if (!gles_chunks) return;
+    typedef const unsigned char *(*GetString)(unsigned);
+    GetString get_string=(GetString)dlsym(gles_chunks,"glGetString");
+    const char *gpu=get_string ? (const char *)get_string(0x1F01) : NULL;
+    const char *es=get_string ? (const char *)get_string(0x1F02) : NULL;
+    if (!gpu || !es || !strstr(gpu,"SwiftShader") || !strstr(es,"OpenGL ES 3.0")) return;
+    DrawOps ops={
+        .fallback=(MultiBase)cheems_renderer_proc(renderer,"glMultiDrawElementsBaseVertex"),
+        .draw=dlsym(renderer,"glDrawElements"),
+        .get=dlsym(gles_chunks,"glGetIntegerv"),
+        .attrib=dlsym(gles_chunks,"glGetVertexAttribiv"),
+        .pointer=dlsym(gles_chunks,"glGetVertexAttribPointerv"),
+        .bind=dlsym(gles_chunks,"glBindBuffer"),
+        .integer=dlsym(gles_chunks,"glVertexAttribIPointer"),
+        .floating=dlsym(gles_chunks,"glVertexAttribPointer")
+    };
+    if (ops.fallback && ops.draw && ops.get && ops.attrib && ops.pointer &&
+        ops.bind && ops.integer && ops.floating) {
+        chunks=ops;
+        __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Sodium GLES 3.0 SwiftShader batch probe ready");
+    }
+}
+
 static void (*find_graphics_proc(void *handle, const char *name))(void) {
     CheemsWindow *window = handle;
+    if (chunks.fallback && !strcmp(name,"glMultiDrawElementsBaseVertex")) return (CheemsGraphicsProc)chunk_batch;
     if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (window->fixed_gl) {
         PFNEGLGETPROCADDRESSPROC lookup = dlsym(window->fixed_gl, "glXGetProcAddress");
@@ -110,6 +151,7 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
 static PFNEGLGETPROCADDRESSPROC mesa_proc;
 static void *scoped_renderer;
 void (*glXGetProcAddress(const char *name))(void) {
+    if (chunks.fallback && !strcmp(name,"glMultiDrawElementsBaseVertex")) return (CheemsGraphicsProc)chunk_batch;
     if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
     if (scoped_renderer) return cheems_renderer_proc(scoped_renderer, name);
     return mesa_proc ? mesa_proc(name) : NULL;
@@ -515,6 +557,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     if (read_limit) read_limit(0x8DFB /* GL_MAX_VERTEX_UNIFORM_VECTORS */,&vectors);
                     if (gles) dlclose(gles);
                 }
+                if (terrain && !startup.mesa && !startup.compatibility &&
+                    !strcmp(strrchr(working_directory,'/'),"/1.21.1-fabric"))
+                    inspect_chunk_driver(window.renderer);
                 atomic_store(&presented, 0);
                 // Window initialization briefly made the context current on this
                 // thread. A loader may create GLFW on another render thread.
@@ -535,6 +580,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     }
                     if (terrain && !startup.mesa && !startup.compatibility &&
                             instance && !strncmp(instance,"/1.18.2-",8)) {
+                        if (vectors>0 && vectors<=256 && !test_compact_region(vectors)) {
+                            int created=seed_legacy_config(working_directory);
+                            __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
+                                "1.18.2 low-uniform fresh instance mixin config=%d",created);
+                        }
                         if (test_compact_region(vectors)) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
                             region118=shader_driver!=NULL;
@@ -558,6 +608,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     shader_driver = NULL;
                     scoped_renderer = NULL;
                 }
+                chunks=(DrawOps){0};
+                if (gles_chunks) dlclose(gles_chunks);
+                gles_chunks=NULL;
                 if (attach_sdl) attach_sdl(NULL,NULL);
                 attach(NULL);
             }
