@@ -1,7 +1,7 @@
 {
-  "run": 52501358520,
-  "commit": "79fc701c83bb07f283182d8dc053c5732324ba10",
-  "sha256": "9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b",
+  "run": 52505971664,
+  "commit": "ea5f9ef0ed45d4241fd3f812df8d9579eff5e715",
+  "sha256": "bee0e429da6af5c4a2a0318dffdeb8ba0b8a9658dd74716514b432ef3848c149",
   "cases": [
     {
       "game": "1.21.1",
@@ -12,6 +12,26 @@
       "game": "1.21.1",
       "mode": "pickrender",
       "stage": "disabled"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "softpipe"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "sodium"
+    },
+    {
+      "game": "1.16.5",
+      "mode": "pickrender",
+      "stage": "softpipe"
+    },
+    {
+      "game": "1.16.5",
+      "mode": "pickforge12",
+      "stage": "softpipe"
     }
   ],
   "world": 52456070562,

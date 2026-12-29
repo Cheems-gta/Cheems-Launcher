@@ -41,6 +41,7 @@ jobs:
     timeout-minutes: 36
     env:
       STAGE: ${{ matrix.stage }}
+      DRIVER: ${{ matrix.stage == 'softpipe' && 'softpipe' || '' }}
       GAME: ${{ matrix.game }}
       MODE: ${{ matrix.mode }}
       IC2_TEST: "false"
@@ -61,7 +62,7 @@ jobs:
           jq -er "$key"' | "run=\(.run)\nsha=\(.sha256)"' audit/loader_matrix/render-run.json >> "$GITHUB_OUTPUT"
           echo "world=$(jq -r '.world // 0' audit/loader_matrix/render-run.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
-        if: steps.plan.outputs.world != '0'
+        if: steps.plan.outputs.world != '0' && matrix.game == '1.21.1'
         with:
           name: lab-world
           path: fixture

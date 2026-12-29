@@ -9,7 +9,7 @@ mode = os.environ['MODE']
 assert os.environ['GAME'] == '1.21.1'
 assert (stage,mode) in [('vanilla','pickvanilla'), ('loader','pickbarefabric'),
                         ('before','pickrender'), ('after','pickrender'), ('disabled','pickrender'), ('staging','pickrender'),
-                        ('sodium','pickrender'), ('angle','pickrender'), ('culling','pickrender')]
+                        ('sodium','pickrender'), ('angle','pickrender'), ('softpipe','pickrender'), ('culling','pickrender')]
 base = Path('device/host')
 local = base/'local-singleplayer.py'
 ui = base/'independent-test.py'
