@@ -60,6 +60,9 @@ def verify(directory,case):
         # require a human review of real geometry in at least two views.
         required=('Builder joined the game','Shader check world entered, shader final pass confirmed',
                   'Saved ordinary world','Clean return to Cheems','Passed Android check')
+        if case['build']=='120' and case['game']=='1.18.2':
+            required+=('low-uniform fresh instance mixin config=1','vectors=256 region adapter=0',
+                       'Frame checks passed')
         failures = ('Fatal signal','Shader compilation failed','Program link log for sodium:',
                     'Failed to create shader rendering pipeline','Renderer not initialized')
         if not (all(k in log for k in required) and case['review']=='通过'

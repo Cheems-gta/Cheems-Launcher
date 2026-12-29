@@ -773,3 +773,296 @@ at me.jellysquid.mods.sodium.client.render.chunk.shader.ChunkShaderInterface.<in
 at me.jellysquid.mods.sodium.client.gl.shader.GlProgram.bindUniformBlock(GlProgram.java:69) ~[rubidium-0.5.6.jar%2356!/:?] {re:mixin,re:classloading,pl:mixin:APP:mixins.oculus.compat.sodium.json:shader_overrides.MixinGl
 at me.jellysquid.mods.sodium.client.render.chunk.shader.ChunkShaderInterface.<init>(ChunkShaderInterface.java:35) ~[rubidium-0.5.6.jar%2356!/:?] {re:mixin,re:classloading}
 at TRANSFORMER/rubidium@0.5.6/me.jellysquid.mods.sodium.client.gl.shader.GlProgram.bindUniformBlock(GlProgram.java:69)
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965793
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.16.5
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.16.5
+Verified installed Iris files ['iris-mc1.16.5-1.4.5.jar', 'sodium-fabric-mc1.16.5-0.2.0+build.4.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+AssertionError: Original game PID no longer active
+[10:44:38] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+[10:44:39] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) (Supports OpenGL 2.1 gl4es wrapper 1.1.5)
+java.net.UnknownHostException: github.com
+12-29 10:44:40.294  5628  5652 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 5652 (Render thread), pid 5628 (uncher.lab:game)
+Failed Android check pickrender
+12-29 10:44:25.661  5628  5652 I CheemsRenderer: backend=GL4ES terrain=0
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #00 pc 000000000010e634  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #01 pc 000000000010cd9b  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #02 pc 0000000000106ca4  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #03 pc 00000000000d4a1a  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #04 pc 00000000000d470b  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #05 pc 000000000026e77d  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #06 pc 0000000000243997  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:44:40.940  5734  5734 F DEBUG   :       #07 pc 000000000000c8ff  <anonymous:7f4a97138000>
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965857
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.17.1
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.17.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Runtime loader log verified Forge 37.1.1
+Clean return to Cheems 1
+Passed Android check pickforge12
+12-29 10:44:47.523  5670  5692 I CheemsRenderer: backend=MG terrain=0
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965852
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.21.1
+Verified installed Iris files ['iris-fabric-1.8.8+mc1.21.1.jar', 'sodium-fabric-0.6.13+mc1.21.1.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+[10:45:28] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Runtime loader log verified Fabric 0.16.14
+Observed Builder joined the game
+12-29 10:45:09.369  5796  5816 I CheemsRenderer: Mesa display
+12-29 10:45:09.892  5796  5816 I CheemsRenderer: Mesa config
+12-29 10:45:09.892  5796  5816 I CheemsRenderer: Mesa surface 2
+12-29 10:45:09.892  5796  5816 I CheemsRenderer: Mesa context
+12-29 10:45:09.892  5796  5816 I CheemsRenderer: core context unavailable: 3009
+12-29 10:45:09.892  5796  5816 W CheemsRenderer: desktop context unavailable: 3009
+12-29 10:45:09.892  5796  5816 I CheemsRenderer: Zink EGL initialized=0
+12-29 10:45:09.915  5796  5816 I CheemsRenderer: backend=MG201 terrain=1
+12-29 10:45:09.916  5796  5816 I CheemsRenderer: Sodium GLES 3.0 SwiftShader batch probe ready
+12-29 10:45:09.916  5796  5816 I CheemsRenderer: scoped GL frontend, texture entry renderer-local
+12-29 10:46:44.850  5796  5816 I CheemsRenderer: Sodium batch mode=4 index=5125 draws=6 rebased=1
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Clean return to Cheems 1
+Passed Android check pickrender
+multidrawMode/multidrawDisableBackends are no longer used. The selection is an order now: multidrawOrder (global, backend names best first, may contain "native") and multidrawOrder<EntryPoint> for per-function exceptions
+multidrawModeArrays is no longer used; see multidrawOrder / multidrawOrderArrays
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+[10:45:29] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0 (Supports OpenGL 4.0.0 MobileGlues 2.0.1)
+Missing distinct world views, shader marker or textured terrain
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965963
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.21.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Runtime loader log verified 原版
+Observed Builder joined the game
+Controls visible True in gameplay
+Hotbar selection 5 [5]
+Hotbar selection 9 [9]
+Hotbar selection 1 [1]
+Controls visible True in menu
+Controls visible False in menu
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1/saves/New World/level.dat
+Clean return to Cheems 1
+Passed Android check pickvanilla
+12-29 10:44:34.645  5455  5476 I CheemsRenderer: backend=MG terrain=0
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965762
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.16.5
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.16.5
+Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Open mod archives: True True
+Runtime loader log verified Forge 36.2.41
+Observed Builder joined the game
+12-29 10:44:33.119  5817  5846 I CheemsRenderer: backend=GL4ES terrain=0
+[10:44:58] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+AssertionError
+[10:47:49] [Render thread/WARN]: Shader compilation log for centerDepthSmooth.fsh: ERROR: 0:55: 'texture2D' : no matching overloaded function found
+[10:47:49] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+java.lang.RuntimeException: Failed to compile FRAGMENT shader for program centerDepthSmooth.fsh
+12-29 10:47:54.511  5817  5846 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x288 in tid 5846 (Render thread), pid 5817 (uncher.lab:game)
+Failed Android check pickforge12
+12-29 10:47:55.798  6279  6279 F DEBUG   :       #00 pc 00000000001cd5f5  /data/data/win.cheems.launcher.lab/files/cheems-runtime-21/graphics/libgl4es.so
+12-29 10:47:55.798  6279  6279 F DEBUG   :       #01 pc 000000000000c8ff  <anonymous:77a369938000>
+[10:45:01] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) (Supports OpenGL 2.1 gl4es wrapper 1.1.5)
+[10:45:22] [Render thread/WARN]: Shader compilation log for centerDepthSmooth.fsh: ERROR: 0:55: 'texture2D' : no matching overloaded function found
+[10:45:22] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52503009185/job/162429583412
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+fixture/world.tar: OK
+QA save level.dat SHA256 f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.21.1
+Verified installed Iris files ['iris-fabric-1.8.8+mc1.21.1.jar', 'sodium-fabric-0.6.13+mc1.21.1.jar']
+Airplane mode enabled before launch
+Device level.dat SHA256 f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2  /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Observed Setting user: Builder
+[10:46:19] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Runtime loader log verified Fabric 0.16.14
+Controls visible False in menu
+Observed Builder joined the game
+Controls visible True in gameplay
+12-29 10:46:05.575  5711  5734 I CheemsRenderer: Mesa display
+12-29 10:46:05.933  5711  5734 I CheemsRenderer: Mesa config
+12-29 10:46:05.933  5711  5734 I CheemsRenderer: Mesa surface 2
+12-29 10:46:05.933  5711  5734 I CheemsRenderer: Mesa context
+12-29 10:46:05.933  5711  5734 I CheemsRenderer: core context unavailable: 3009
+12-29 10:46:05.933  5711  5734 W CheemsRenderer: desktop context unavailable: 3009
+12-29 10:46:05.933  5711  5734 I CheemsRenderer: Zink EGL initialized=0
+12-29 10:46:05.955  5711  5734 I CheemsRenderer: backend=MG201 terrain=1
+12-29 10:46:05.955  5711  5734 I CheemsRenderer: Sodium GLES 3.0 SwiftShader batch probe ready
+12-29 10:46:05.956  5711  5734 I CheemsRenderer: scoped GL frontend, texture entry renderer-local
+12-29 10:47:15.432  5711  5734 I CheemsRenderer: Sodium batch mode=4 index=5125 draws=5 rebased=1
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Clean return to Cheems 2
+Passed Android check pickrender
+multidrawMode/multidrawDisableBackends are no longer used. The selection is an order now: multidrawOrder (global, backend names best first, may contain "native") and multidrawOrder<EntryPoint> for per-function exceptions
+multidrawModeArrays is no longer used; see multidrawOrder / multidrawOrderArrays
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+[10:46:19] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0 (Supports OpenGL 4.0.0 MobileGlues 2.0.1)
+Missing distinct world views, shader marker or textured terrain
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52503009185/job/162429583462
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+fixture/world.tar: OK
+QA save level.dat SHA256 f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.21.1
+Verified installed Iris files ['iris-fabric-1.8.8+mc1.21.1.jar', 'sodium-fabric-0.6.13+mc1.21.1.jar']
+Airplane mode enabled before launch
+Device level.dat SHA256 f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2  /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Observed Setting user: Builder
+Runtime loader log verified Fabric 0.16.14
+Controls visible False in menu
+Observed Builder joined the game
+Controls visible True in gameplay
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Clean return to Cheems 2
+Passed Android check pickrender
+12-29 10:46:24.538  5732  5754 I CheemsRenderer: Mesa display
+12-29 10:46:25.125  5732  5754 I CheemsRenderer: Mesa config
+12-29 10:46:25.125  5732  5754 I CheemsRenderer: Mesa surface 2
+12-29 10:46:25.125  5732  5754 I CheemsRenderer: Mesa context
+12-29 10:46:25.125  5732  5754 I CheemsRenderer: core context unavailable: 3009
+12-29 10:46:25.125  5732  5754 W CheemsRenderer: desktop context unavailable: 3009
+12-29 10:46:25.126  5732  5754 I CheemsRenderer: Zink EGL initialized=0
+12-29 10:46:25.158  5732  5754 I CheemsRenderer: backend=MG201 terrain=1
+12-29 10:46:25.159  5732  5754 I CheemsRenderer: Sodium GLES 3.0 SwiftShader batch probe ready
+12-29 10:46:25.159  5732  5754 I CheemsRenderer: scoped GL frontend, texture entry renderer-local
+12-29 10:47:53.717  5732  5754 I CheemsRenderer: Sodium batch mode=4 index=5125 draws=5 rebased=1
+multidrawMode/multidrawDisableBackends are no longer used. The selection is an order now: multidrawOrder (global, backend names best first, may contain "native") and multidrawOrder<EntryPoint> for per-function exceptions
+multidrawModeArrays is no longer used; see multidrawOrder / multidrawOrderArrays
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+[10:46:46] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0 (Supports OpenGL 4.0.0 MobileGlues 2.0.1)
+Missing distinct world views, shader marker or textured terrain
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965790
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.18.2
+Verified installed Iris files ['iris-mc1.18.2-1.6.11.jar', 'sodium-fabric-mc1.18.2-0.4.1+build.15.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+[10:45:32] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Runtime loader log verified Fabric 0.16.14
+Observed Builder joined the game
+12-29 10:45:19.654  5671  5691 I CheemsRenderer: Mesa display
+12-29 10:45:19.970  5671  5691 I CheemsRenderer: Mesa config
+12-29 10:45:19.970  5671  5691 I CheemsRenderer: Mesa surface 2
+12-29 10:45:19.970  5671  5691 I CheemsRenderer: Mesa context
+12-29 10:45:19.970  5671  5691 I CheemsRenderer: core context unavailable: 3009
+12-29 10:45:19.970  5671  5691 W CheemsRenderer: desktop context unavailable: 3009
+12-29 10:45:19.970  5671  5691 I CheemsRenderer: Zink EGL initialized=0
+12-29 10:45:19.996  5671  5691 I CheemsRenderer: backend=MG201 terrain=1
+12-29 10:45:19.996  5671  5691 I CheemsRenderer: scoped GL frontend, texture entry renderer-local
+12-29 10:45:19.997  5671  5691 I CheemsRenderer: 1.18.2 low-uniform fresh instance mixin config=1
+12-29 10:45:19.997  5671  5691 I CheemsRenderer: GLES vertex uniform vectors=256 region adapter=0
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.18.2-fabric/saves/New World/level.dat
+Clean return to Cheems 1
+Passed Android check pickrender
+multidrawMode/multidrawDisableBackends are no longer used. The selection is an order now: multidrawOrder (global, backend names best first, may contain "native") and multidrawOrder<EntryPoint> for per-function exceptions
+multidrawModeArrays is no longer used; see multidrawOrder / multidrawOrderArrays
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+[10:45:33] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) | OpenGL ES 3.0 (Supports OpenGL 4.0.0 MobileGlues 2.0.1)
+Frame checks passed. Visual review still required.
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520/job/162428965890
+9f8945b5cfc16434b3f539f3c0198d419a0703c1b808f74468484f31d900437b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+Device ABI x86_64
+Verified in-app download without Microsoft 1.18.2
+Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Open mod archives: True True
+Runtime loader log verified Forge 40.3.11
+Observed Builder joined the game
+12-29 10:45:12.691  5758  5785 I CheemsRenderer: Mesa display
+12-29 10:45:13.054  5758  5785 I CheemsRenderer: Mesa config
+12-29 10:45:13.054  5758  5785 I CheemsRenderer: Mesa surface 2
+12-29 10:45:13.054  5758  5785 I CheemsRenderer: Mesa context
+12-29 10:45:13.054  5758  5785 I CheemsRenderer: core context unavailable: 3009
+12-29 10:45:13.054  5758  5785 W CheemsRenderer: desktop context unavailable: 3009
+12-29 10:45:13.054  5758  5785 I CheemsRenderer: Zink EGL initialized=0
+12-29 10:45:13.078  5758  5785 I CheemsRenderer: backend=MG201 terrain=1
+12-29 10:45:13.079  5758  5785 I CheemsRenderer: scoped GL frontend, texture entry renderer-local
+12-29 10:45:13.079  5758  5785 I CheemsRenderer: 1.18.2 low-uniform fresh instance mixin config=1
+12-29 10:45:13.079  5758  5785 I CheemsRenderer: GLES vertex uniform vectors=256 region adapter=0
+[10:45:41] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.18.2-forge/saves/New World/level.dat
+Clean return to Cheems 1
+Passed Android check pickforge12
+multidrawMode/multidrawDisableBackends are no longer used. The selection is an order now: multidrawOrder (global, backend names best first, may contain "native") and multidrawOrder<EntryPoint> for per-function exceptions
+multidrawModeArrays is no longer used; see multidrawOrder / multidrawOrderArrays
+[MobileGlues] multidrawOrderArrays               = unroll
+[MobileGlues] multidrawOrderElements             = unroll
+[MobileGlues] multidrawOrderElementsBaseVertex   = unroll
+[MobileGlues] multidrawOrderArraysIndirect       = multiindirect
+[MobileGlues] multidrawOrderElementsIndirect     = multiindirect
+Frame checks passed. Visual review still required.
