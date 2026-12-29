@@ -70,6 +70,19 @@ bool config(const char *root, char *out, size_t size) {
                 (instance/'mods'/rec['file']['filename']).write_bytes(b'x')
             self.assertFalse(self.use(bytes(instance),False,profile.startswith('1.16.5-')))
 
+    def test_rejected_driver_not_staged_in_normal_lab(self):
+        args=['bash',str(ROOT/'runtime/stage-ng-gl4es.sh'),str(self.root),'arm64-v8a','device']
+        for lab,probe in [('false','true'),('true','false')]:
+            env={'LAB':lab,'NG_GL4ES_TEST':probe}
+            subprocess.run(args,env=env,check=True)
+        # Never ship the experimental library from a reused output directory.
+        lib=self.root/'graphics/libng_gl4es.so'
+        lib.parent.mkdir()
+        lib.touch()
+        error=subprocess.run(args,env={'LAB':'true'},capture_output=True)
+        self.assertNotEqual(error.returncode,0)
+        self.assertIn(b'Unexpected NG-GL4ES',error.stderr)
+
     def test_renderer_directory_is_private(self):
         settings=self.root/'mg201/config.json'
         settings.parent.mkdir()
