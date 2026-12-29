@@ -132,13 +132,17 @@ if '--qa' in sys.argv:
     if game=='1.21.1':
         replace(local,'    if mode=="keyboard":\n        controls_visible(True,playing=True)',
                 '    if mode=="pickvanilla":\n        controls_visible(True,playing=True)')
-        # The inventory is a menu. Movement controls hide automatically,
-        # then reappear after closing it with Esc.
+        # GameControls retains the action keys if the pointer ungrabs within
+        # one second. Exercise both menu states, regardless of initial latency.
         replace(local,'''        capture("inventory")
+        controls_visible(True)''','''        capture("inventory")
+        xml=wait_ui("Esc",15)
+        assert ("按键" in xml) != ("收起" in xml), "Inventory overlay missing"
+        if "按键" in xml:
+            controls_visible(False)
+            tap(1171,59)
         controls_visible(True)
-        tap(1171,59)
-        controls_visible(False)''','''        capture("inventory")
-        controls_visible(False)''')
+        capture("inventory-expanded")''')
     if oculus:
         replace(local, '        proof=adb("cat",log)\n        for line in proof.splitlines():',
                 '''        proof=adb("cat",log)

@@ -7,15 +7,22 @@ permissions:
   contents: read
   actions: read
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cases: ${{ steps.select.outputs.cases }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: select
+        run: echo "cases=$(jq -ce .cases audit/loader_matrix/render-run.json)" >> "$GITHUB_OUTPUT"
   shader:
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {game: '1.16.5', mode: pickrender}
-          - {game: '1.18.2', mode: pickrender}
-          - {game: '1.21.1', mode: pickrender}
-          - {game: '1.18.2', mode: pickforge12}
+        include: ${{ fromJSON(needs.plan.outputs.cases) }}
     runs-on: ubuntu-latest
     timeout-minutes: 36
     env:
@@ -56,6 +63,8 @@ jobs:
           cp output/*.apk device/
           if [[ "$MODE" == pickrender ]]; then
             python3 audit/loader_matrix/iris_emulator.py "$GAME"
+          elif [[ "$MODE" == pickvanilla ]]; then
+            python3 audit/forge_modern_emulator.py "$GAME" --qa
           else
             python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
           fi

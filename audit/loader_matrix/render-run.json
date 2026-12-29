@@ -1,5 +1,11 @@
 {
   "run": 52411520431,
   "commit": "7f62b2bb13a9df89cbe993e0bd2ad6baeb1899c6",
-  "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f"
+  "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f",
+  "cases": [
+    {
+      "game": "1.21.1",
+      "mode": "pickvanilla"
+    }
+  ]
 }
