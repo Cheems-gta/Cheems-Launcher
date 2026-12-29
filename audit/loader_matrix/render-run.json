@@ -4,19 +4,9 @@
   "sha256": "f76417dcd3d310a6aca998bba09d5326dde161453d58ecc198e22cc45993415c",
   "cases": [
     {
-      "game": "1.21.1",
+      "game": "1.16.5",
       "mode": "pickrender",
-      "stage": "after"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "disabled"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "sodium"
+      "stage": "savedata"
     }
   ],
   "world": 52456070562,
