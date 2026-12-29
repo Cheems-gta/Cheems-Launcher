@@ -1,0 +1,3113 @@
+[
+  {
+    "job": 162273572243,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456070562/job/162273572243",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "原版创建对照世界",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "",
+    "loaderGrade": "—",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "通过",
+    "result": "创建并保存世界，快捷栏和背包、退出正常。",
+    "log": "logs/log-162273572243.txt",
+    "frames": {
+      "frames/162273572243/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "8de07778b48e54d54e00d78a58d091afe37782b377ad1e9967bb31f9c9fdba1f"
+      },
+      "frames/162273572243/inventory.png": {
+        "samples": [
+          [
+            22,
+            24,
+            19
+          ],
+          [
+            20,
+            22,
+            18
+          ]
+        ],
+        "marker": false,
+        "textured": 3,
+        "sha256": "a1ab14741154eed09528ab692ec29b22b333b9035f6858bd086e5c2a0c25b968"
+      },
+      "frames/162273572243/joined-1.png": {
+        "samples": [
+          [
+            37,
+            47,
+            26
+          ],
+          [
+            32,
+            42,
+            22
+          ]
+        ],
+        "marker": false,
+        "textured": 63,
+        "sha256": "43bf45f5153813217c5b1ad503e1dbdc9b9d844fc808e0c04be2ba2442323878"
+      },
+      "frames/162273572243/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6923fada8b742fd46274600983f0a8975df521ba036811f0e072faa46a781fa3"
+      },
+      "frames/162273572243/look-1.png": {
+        "samples": [
+          [
+            51,
+            66,
+            34
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 78,
+        "sha256": "d56317d13e8791ab2a1c9fa45ea4510a9de6726312efd7a8d07fac1b73016bed"
+      },
+      "frames/162273572243/saved-1.png": {
+        "samples": [
+          [
+            64,
+            58,
+            35
+          ],
+          [
+            71,
+            60,
+            37
+          ]
+        ],
+        "marker": false,
+        "textured": 34,
+        "sha256": "c01a5a4907b09eaa2bc02ebc3b9d068e0850d36115909fc4e31fa0bc8a554355"
+      },
+      "frames/162273572243/title.png": {
+        "samples": [
+          [
+            42,
+            68,
+            41
+          ],
+          [
+            38,
+            64,
+            39
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "9f4f99a3b4d8b1701cd34de0b9af263ecf4185945e12506d7d431f1df4559260"
+      }
+    },
+    "archive": "initial-pickvanilla-1211-test",
+    "zipSha256": "fb3fa56453141b3af9eb21e6699fb5c3b8b8f29ca5bf3811bdaaa6db20605674",
+    "seed": null
+  },
+  {
+    "job": 162273572225,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456070562/job/162273572225",
+    "game": "1.16.5",
+    "build": "118",
+    "label": "初测 Iris",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L2",
+    "shader": "Iris",
+    "shaderGrade": "L2",
+    "driver": "GL4ES",
+    "review": "未通过",
+    "result": "渲染线程 SIGSEGV，调用栈经过 GL4ES 的 glShaderSource，未到主菜单。",
+    "log": "logs/log-162273572225.txt",
+    "frames": {
+      "frames/162273572225/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "cbf36a5504b3bf675e81892026295708b611a0a74de876e7b6d4e144301d9216"
+      },
+      "frames/162273572225/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "7dcfe9c3500dc117e6fb368a9d30d4f3b3e2f1ee80ce8eef122a22f2299f58db"
+      },
+      "frames/162273572225/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "cbf36a5504b3bf675e81892026295708b611a0a74de876e7b6d4e144301d9216"
+      }
+    },
+    "archive": "initial-pickrender-1165-test",
+    "zipSha256": "33e3152401cefeff7cb2a6c519f1e54659309e7d971612222c0ad6ed50c7a5ee",
+    "seed": null
+  },
+  {
+    "job": 162273572235,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456070562/job/162273572235",
+    "game": "1.16.5",
+    "build": "118",
+    "label": "初测 Oculus",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "Oculus",
+    "shaderGrade": "L3",
+    "driver": "GL4ES",
+    "review": "未通过",
+    "result": "深度片元着色器 texture2D 编译失败，随后 GL4ES 渲染线程 SIGSEGV。",
+    "log": "logs/log-162273572235.txt",
+    "frames": {
+      "frames/162273572235/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "236df2adfefdb87b69de852c13aac1fa7b3f95468744b5d1e5bfdaac25f50665"
+      },
+      "frames/162273572235/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "642e818e6808cb9dfb50438dbc6cfc24c6bb8bab4de02ab399166e0a3d624a3c"
+      },
+      "frames/162273572235/joined-1.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "236df2adfefdb87b69de852c13aac1fa7b3f95468744b5d1e5bfdaac25f50665"
+      },
+      "frames/162273572235/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "236df2adfefdb87b69de852c13aac1fa7b3f95468744b5d1e5bfdaac25f50665"
+      },
+      "frames/162273572235/title.png": {
+        "samples": [
+          [
+            72,
+            11,
+            11
+          ],
+          [
+            39,
+            14,
+            13
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "d7fbfeb8151fa816094cc5edfbd71c70ccc47d8c051841c732950f0ec6dad4b4"
+      }
+    },
+    "archive": "initial-pickforge12-1165-test",
+    "zipSha256": "d0cf7b76fbecbfc2a5ee1e8a38e4002ed016b10c2a5a1ee03df21f3cd36c125d",
+    "seed": null
+  },
+  {
+    "job": 162273572203,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456070562/job/162273572203",
+    "game": "1.18.2",
+    "build": "118",
+    "label": "初测 Oculus",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "Oculus",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "未通过",
+    "result": "MG201 已启用，区块着色器超过 256 个顶点 uniform 向量，链接失败。",
+    "log": "logs/log-162273572203.txt",
+    "frames": {
+      "frames/162273572203/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "888826d36159278c3a60886ade8a4ec5f2e9b50ad838a0a0a67f637560672cee"
+      },
+      "frames/162273572203/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "9569755f57f5fb362029e880a55e33554457447be9ff9546a6bca5844f5d9ff2"
+      },
+      "frames/162273572203/joined-1.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "888826d36159278c3a60886ade8a4ec5f2e9b50ad838a0a0a67f637560672cee"
+      },
+      "frames/162273572203/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "888826d36159278c3a60886ade8a4ec5f2e9b50ad838a0a0a67f637560672cee"
+      },
+      "frames/162273572203/title.png": {
+        "samples": [
+          [
+            27,
+            19,
+            18
+          ],
+          [
+            43,
+            55,
+            37
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "a2b23a307a80cae976f62dcedc26e7030a79b12710d119a6bb73ff6a375282c9"
+      }
+    },
+    "archive": "initial-pickforge12-1182-test",
+    "zipSha256": "3dd66d071e268862c54a7c123c7c2600fc4119fa71d38107b42d9d0bf82d8da5",
+    "seed": null
+  },
+  {
+    "job": 162273572231,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456070562/job/162273572231",
+    "game": "1.18.2",
+    "build": "118",
+    "label": "初测 Iris",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "未通过",
+    "result": "MG201 已启用，区块着色器超过 256 个顶点 uniform 向量，链接失败。",
+    "log": "logs/log-162273572231.txt",
+    "frames": {
+      "frames/162273572231/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "4aeb31ac91b87f53df951a5a1b1ae6c34b1bcaa481613eee81c8d39daba6df7a"
+      },
+      "frames/162273572231/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "8f7cf1bee96923336c71972ef0740b58c0d3b0202b34455190871aaf0e3da359"
+      },
+      "frames/162273572231/joined-1.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "724bb736388fbe0ed8374cdfd00502cb8a60e28df70db7470f7c6127d33ab611"
+      },
+      "frames/162273572231/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "724bb736388fbe0ed8374cdfd00502cb8a60e28df70db7470f7c6127d33ab611"
+      },
+      "frames/162273572231/title.png": {
+        "samples": [
+          [
+            22,
+            21,
+            17
+          ],
+          [
+            32,
+            26,
+            22
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "d10528493e0cc1ad54a0136a891c1b29c9d79e46a0e8c393d3ab14a5eaa11a2a"
+      }
+    },
+    "archive": "initial-pickrender-1182-test",
+    "zipSha256": "1e45aa56491af4c7ece11166dca7b1ccae25e8c95bef80117c4ec37cad8f7848",
+    "seed": null
+  },
+  {
+    "job": 162274069280,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456219591/job/162274069280",
+    "game": "1.16.5",
+    "build": "118",
+    "label": "旧开关 Oculus",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "Oculus",
+    "shaderGrade": "L3",
+    "driver": "GL4ES",
+    "review": "未通过",
+    "result": "禁用 Rubidium 区块混入后仍有深度片元着色器编译错误。",
+    "log": "logs/log-162274069280.txt",
+    "frames": {
+      "frames/162274069280/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "ca2bd43b103ed61760b37079abdcf3fabae2b26dc1332ea5aa1e11c4a51e9f4d"
+      },
+      "frames/162274069280/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "39816aa630fd1bf941659ddd71dd4dafbe30e844280cc33bdcf7f5fcb0839aca"
+      },
+      "frames/162274069280/joined-1.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "3d58132aff8891ce01fc33af50f882ad64595f161cad66314956866a394cc291"
+      },
+      "frames/162274069280/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "3d58132aff8891ce01fc33af50f882ad64595f161cad66314956866a394cc291"
+      },
+      "frames/162274069280/title.png": {
+        "samples": [
+          [
+            46,
+            14,
+            12
+          ],
+          [
+            45,
+            12,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "0bddc1e1488b7a97eaa39d8dcfca718ec955e0c3594f3e9fde98a457eb7cafe8"
+      }
+    },
+    "archive": "legacy-pickforge12-1165-test",
+    "zipSha256": "139d13fa7912ae200d340ad17810aa2726f3978bbe7b1941acd74d910a1d11dc",
+    "seed": null
+  },
+  {
+    "job": 162274069245,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456219591/job/162274069245",
+    "game": "1.16.5",
+    "build": "118",
+    "label": "旧开关 Iris",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L2",
+    "shader": "Iris",
+    "shaderGrade": "L2",
+    "driver": "GL4ES",
+    "review": "未通过",
+    "result": "关闭区块渲染混入后仍在 GL4ES 渲染线程 SIGSEGV，未进主菜单。",
+    "log": "logs/log-162274069245.txt",
+    "frames": {
+      "frames/162274069245/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "cb9ae62fe8546aa2692eda6c53119a6170cdc9c5aa7f7303fd8d275b0c25d1bc"
+      },
+      "frames/162274069245/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "93d5899f0df47ce05ab1b9143985ff55abbda9cf2b2d7a88f5a0c5043a160607"
+      },
+      "frames/162274069245/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "cb9ae62fe8546aa2692eda6c53119a6170cdc9c5aa7f7303fd8d275b0c25d1bc"
+      }
+    },
+    "archive": "legacy-pickrender-1165-test",
+    "zipSha256": "90efb86e7b9bf4c7d8ac38dfe4e5444243bf41756d43c7c1752436fb87f24409",
+    "seed": null
+  },
+  {
+    "job": 162274069163,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456219591/job/162274069163",
+    "game": "1.18.2",
+    "build": "118",
+    "label": "旧开关 Oculus",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "Oculus",
+    "shaderGrade": "L4",
+    "driver": "MG201",
+    "review": "通过",
+    "result": "关闭 Rubidium 区块混入，白桦林、草地、测试光影标记在转动视角后仍可见，正常保存退出。仅此配置。",
+    "log": "logs/log-162274069163.txt",
+    "frames": {
+      "frames/162274069163/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "5977bf787c79aa571b96465735442c2b8220a754a8601acfb3131f4b077677e8"
+      },
+      "frames/162274069163/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "00c884088bc1c267a160e9655772eafa13346db9268d38621b700b7f52879c9c"
+      },
+      "frames/162274069163/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "d506d2fcfd45ed0d7494365e360594ea64725090884420d4505e6a8ba833e1a7"
+      },
+      "frames/162274069163/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "8dd2dcde13a20f6848ee7db96b72abdadab1ec5a9643291500d8cc1f2f19075d"
+      },
+      "frames/162274069163/saved-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "db584f68cbfeff9ccf1ebac7a77d53b017ded24d3aee3943408c00766fbab349"
+      },
+      "frames/162274069163/title.png": {
+        "samples": [
+          [
+            46,
+            47,
+            36
+          ],
+          [
+            42,
+            55,
+            36
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "a68b4a3642b90e2e77face480f76382513ad1b591c27f9d52cc926dcd285f532"
+      }
+    },
+    "archive": "legacy-pickforge12-1182-test",
+    "zipSha256": "aff7cbdb7d6d41f9bf91d2ce68fcd17671e9e026b1c2e247189203e3588ecc68",
+    "seed": null
+  },
+  {
+    "job": 162274069256,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456219591/job/162274069256",
+    "game": "1.18.2",
+    "build": "118",
+    "label": "旧开关 Iris",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L4",
+    "driver": "MG201",
+    "review": "通过",
+    "result": "关闭 Sodium 区块混入，树干、草地及测试光影标记在转动视角后仍可见，正常保存退出。仅此配置。",
+    "log": "logs/log-162274069256.txt",
+    "frames": {
+      "frames/162274069256/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "9fd6edfa3afcbdcbbdae356ddfd8dc63b890d71c0a720a4280552b918e2da9b2"
+      },
+      "frames/162274069256/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 70,
+        "sha256": "5438bc5cedb0493d0827eefc8ded16b6dc817d983a806f1545bae600a82b61ea"
+      },
+      "frames/162274069256/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "99233b3a531bb90aed151631e4f0eafafaaead245cbb49c1a6461af786a7b82b"
+      },
+      "frames/162274069256/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "97d0257b8a6d1e3c2752b8d642f7905629792a0be47fe81eacd8b4c2b39c5068"
+      },
+      "frames/162274069256/saved-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "db584f68cbfeff9ccf1ebac7a77d53b017ded24d3aee3943408c00766fbab349"
+      },
+      "frames/162274069256/title.png": {
+        "samples": [
+          [
+            50,
+            64,
+            42
+          ],
+          [
+            36,
+            42,
+            28
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "f73acc9caae649a81cd9b31cb1b74afee6eebade96a2db60dbef3721b1130a33"
+      }
+    },
+    "archive": "legacy-pickrender-1182-test",
+    "zipSha256": "6eb163a64286ef819b749e2420cd2475b8ddb633b63119b6d564125e986d43c3",
+    "seed": null
+  },
+  {
+    "job": 162277135860,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135860",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档原版",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "",
+    "loaderGrade": "—",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "通过",
+    "result": "可见树叶、水面和白桦林。已核对同档摘要。",
+    "log": "logs/log-162277135860.txt",
+    "frames": {
+      "frames/162277135860/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "c55d41ff9f8c9f964c801e08ffec5c2e13a5d81c85d4845a068fb62b1398501a"
+      },
+      "frames/162277135860/ground.png": {
+        "samples": [
+          [
+            9,
+            11,
+            6
+          ],
+          [
+            45,
+            59,
+            30
+          ]
+        ],
+        "marker": false,
+        "textured": 95,
+        "sha256": "84be229f9c7c64bc8c8007c0cfb28f23a08759a967f813b48641ec77c2b6b359"
+      },
+      "frames/162277135860/inventory.png": {
+        "samples": [
+          [
+            24,
+            27,
+            20
+          ],
+          [
+            24,
+            27,
+            20
+          ]
+        ],
+        "marker": false,
+        "textured": 3,
+        "sha256": "61066688ded9bbd7b4c0baba757c746b3698df2edf71ee6bc13c921fcba717fe"
+      },
+      "frames/162277135860/joined-2.png": {
+        "samples": [
+          [
+            51,
+            66,
+            34
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 73,
+        "sha256": "5f8a102f379b913622e028d2a1559c572314c40f621951192ed262b96dd30375"
+      },
+      "frames/162277135860/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "b7a0a4bc2e640d66f62c1afd903d3ae39466ef1c60ceb8cc19e7f85030b43a16"
+      },
+      "frames/162277135860/look-2.png": {
+        "samples": [
+          [
+            27,
+            35,
+            18
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 93,
+        "sha256": "23de71adc781d28ea8f2d1768077cbedf6479b125661209438b666054e529a07"
+      },
+      "frames/162277135860/saved-2.png": {
+        "samples": [
+          [
+            21,
+            19,
+            12
+          ],
+          [
+            22,
+            17,
+            11
+          ]
+        ],
+        "marker": false,
+        "textured": 31,
+        "sha256": "e9305fc95cdf478cdf83c67d0183139db4c3c35da6987063b99f6a864eece884"
+      },
+      "frames/162277135860/settled.png": {
+        "samples": [
+          [
+            51,
+            66,
+            34
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 77,
+        "sha256": "6b6af04e7892f754adf73d5fc1475efea7531f7950dc3b002b2907b4b3fbe484"
+      },
+      "frames/162277135860/title.png": {
+        "samples": [
+          [
+            41,
+            69,
+            41
+          ],
+          [
+            35,
+            58,
+            36
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "232246e98840d2b0f8ce67a312411b83fcff1678e6c104f8df5525e098160b65"
+      },
+      "frames/162277135860/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            11,
+            10,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "8fae2cbc115e08fedcdf7647f889304479e3a2deffbbc84c63fe384fc910f214"
+      }
+    },
+    "archive": "pair-pickvanilla-1211-vanilla-test",
+    "zipSha256": "b731da33f4dd0b25d64e412d5b8bdaa826e002d55c9c6b2cea7ad120d4fe80f9",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162277135829,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135829",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档纯 Fabric",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "通过",
+    "result": "Fabric 0.16.14，无 Mod 文件。与原版同位置有树叶和远处地形。",
+    "log": "logs/log-162277135829.txt",
+    "frames": {
+      "frames/162277135829/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "2748064ba2fa2d1e7b670e5d7543feb1b0baf759d80b034c38368edab4e8f018"
+      },
+      "frames/162277135829/ground.png": {
+        "samples": [
+          [
+            20,
+            26,
+            13
+          ],
+          [
+            45,
+            58,
+            30
+          ]
+        ],
+        "marker": false,
+        "textured": 94,
+        "sha256": "bec54b5f0f4c6d9b88db095303f0a7db64b98ea3a58eb971d773f525cf9bb67c"
+      },
+      "frames/162277135829/joined-2.png": {
+        "samples": [
+          [
+            51,
+            66,
+            34
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "cc341bb0a1b5d8f9cfdb90f1fa6e512c635eec14ed1b1572627ba5a0621dbafb"
+      },
+      "frames/162277135829/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "ef7cc999458571048e52436385a95b253bacb54c0ee0b36ae583b2352c9812ee"
+      },
+      "frames/162277135829/look-2.png": {
+        "samples": [
+          [
+            32,
+            42,
+            21
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 93,
+        "sha256": "475c77cd459b9b20e88c10533bbbec0a845b7e71b35fffef8a92c7e9d612e81b"
+      },
+      "frames/162277135829/saved-2.png": {
+        "samples": [
+          [
+            22,
+            19,
+            13
+          ],
+          [
+            25,
+            22,
+            16
+          ]
+        ],
+        "marker": false,
+        "textured": 28,
+        "sha256": "2a9dfb4d9dd1e872f363920867d99a301738d525795c68103e658a172d84eb05"
+      },
+      "frames/162277135829/settled.png": {
+        "samples": [
+          [
+            51,
+            66,
+            34
+          ],
+          [
+            51,
+            66,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 77,
+        "sha256": "38bb3ecb34d89c7529a5dc579a02bda4a11288c69edbcb5fd724597673ddf75f"
+      },
+      "frames/162277135829/title.png": {
+        "samples": [
+          [
+            42,
+            69,
+            42
+          ],
+          [
+            86,
+            41,
+            23
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "7b42accd529ad76cd529e2e2c9aba296d9152541cb857e3d2365c01743c1fecd"
+      },
+      "frames/162277135829/world-list.png": {
+        "samples": [
+          [
+            12,
+            11,
+            7
+          ],
+          [
+            23,
+            26,
+            16
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "28a7a631e7ee7a8b71a4033f231a79a0d139df6962ea132d137789f15cc71fd7"
+      }
+    },
+    "archive": "pair-pickbarefabric-1211-loader-test",
+    "zipSha256": "ff6f610ee118062ea0e6b7ac52e573f4e030cd087da0020738d15e2d55b418ee",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162277135895,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135895",
+    "game": "1.21.1",
+    "build": "117",
+    "label": "同档原基线 Iris",
+    "apk": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "未记录",
+    "review": "地形缺失",
+    "result": "旧包可见测试标记、实体和选框，区块透明。",
+    "log": "logs/log-162277135895.txt",
+    "frames": {
+      "frames/162277135895/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "ad28c49781edc528965dda67d9370d9f3b1eec5cd18589da4ed82212cfc65357"
+      },
+      "frames/162277135895/ground.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 19,
+        "sha256": "614022a3ce1991727966211e797d77a463dc7f01a06e24718d7e8559430acbf7"
+      },
+      "frames/162277135895/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 6,
+        "sha256": "c5ed4f8011de50e7303b97d01992fecd8682cdbb9d98c701ac39fb05ad8eb884"
+      },
+      "frames/162277135895/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "efd5d03a0e531b1ecea839f460e8b0475e7070dc8353d2c2156bcc3b55675746"
+      },
+      "frames/162277135895/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 1,
+        "sha256": "3b958e5405595ccf10d146c07d5286fd62bcd92012039844c164a307ab8b2a58"
+      },
+      "frames/162277135895/saved-2.png": {
+        "samples": [
+          [
+            55,
+            95,
+            62
+          ],
+          [
+            58,
+            105,
+            70
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "711e9f1275b868a4181eaca309d1618b4ed24f4340b56e4f633e023d75f61e67"
+      },
+      "frames/162277135895/settled.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 9,
+        "sha256": "739f7ad9e3937f590ecf7131a1875e1593234cf28b55df9a4364ae102c78303a"
+      },
+      "frames/162277135895/title.png": {
+        "samples": [
+          [
+            41,
+            68,
+            41
+          ],
+          [
+            43,
+            73,
+            45
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "2c2b10b2f6b754c81abcc771065d7fa26b69aad71eac0d3c0ea40ba74df531ac"
+      },
+      "frames/162277135895/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            12,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "0e8e21d496bd1247127c54f74e81906a67883c4ff6b7d07d2786ecba98cf9dba"
+      }
+    },
+    "archive": "pair-pickrender-1211-before-test",
+    "zipSha256": "2c5dd4b619c3074c3b6c6227b33240e4573727f679d426e6ef4c75e3562f4e8a",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162277135888,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135888",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档 MG201 Iris",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "MG201 回退 unroll，等待与转动后均缺地形，测试包最终输出有效。",
+    "log": "logs/log-162277135888.txt",
+    "frames": {
+      "frames/162277135888/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "a8c5ba3a26180e0ba2558d7047babb53d215d5ca31c89a3bce67cb3d7e36c749"
+      },
+      "frames/162277135888/ground.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 3,
+        "sha256": "da7abf38b5b5bbda3beb4e488a074323f919b6ec26ba09021c0c0c35a7ca87f5"
+      },
+      "frames/162277135888/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 11,
+        "sha256": "aa542cb806b5562efa4e8e102cd19ae8d84132892912a5af06990acc8edf812b"
+      },
+      "frames/162277135888/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "ef7cc999458571048e52436385a95b253bacb54c0ee0b36ae583b2352c9812ee"
+      },
+      "frames/162277135888/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 4,
+        "sha256": "210797852e2246712ec6a96ba0ad770f4705ad3214bcd4bc7f9359bede873b30"
+      },
+      "frames/162277135888/saved-2.png": {
+        "samples": [
+          [
+            57,
+            103,
+            66
+          ],
+          [
+            53,
+            87,
+            53
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "22902290c60e21f89701073f0749d6604e02a6303e23aedf750e6d4881a94663"
+      },
+      "frames/162277135888/settled.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 11,
+        "sha256": "2ff38607befa6c6d53d3c0a36c3e79ed435d8ea6bcffcb752c490f4536502237"
+      },
+      "frames/162277135888/title.png": {
+        "samples": [
+          [
+            42,
+            18,
+            10
+          ],
+          [
+            42,
+            71,
+            42
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "2296edcdca7e01c7251201bc92feec8e15eba6eb4e7e6edb13d4e4d5d697a963"
+      },
+      "frames/162277135888/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            6
+          ],
+          [
+            12,
+            10,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "59fbe2c9a9a0aefea813db0c8fe6fef8ec38ff4f97b48930940f84da83ac3e03"
+      }
+    },
+    "archive": "pair-pickrender-1211-after-test",
+    "zipSha256": "5f2f3fc4de44380586ff4e118132cea3e458b7e77b4e26cabc7d903aa89ea760",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162277135931,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135931",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档关闭光影包",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L2",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "保留 Iris 和 Sodium，关闭测试包后色标消失，地形仍缺失。只记光影安装。",
+    "log": "logs/log-162277135931.txt",
+    "frames": {
+      "frames/162277135931/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "a8c5ba3a26180e0ba2558d7047babb53d215d5ca31c89a3bce67cb3d7e36c749"
+      },
+      "frames/162277135931/ground.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 2,
+        "sha256": "06ecb29d2f943ee303c7f4a1e6e809b6cc1b19653070583633568221a9de675f"
+      },
+      "frames/162277135931/joined-2.png": {
+        "samples": [
+          [
+            181,
+            208,
+            254
+          ],
+          [
+            182,
+            209,
+            254
+          ]
+        ],
+        "marker": false,
+        "textured": 8,
+        "sha256": "441753f25402ad547999b0175cbc32029d85abbdb1d6920cb37d4dafd18cf515"
+      },
+      "frames/162277135931/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "ef7cc999458571048e52436385a95b253bacb54c0ee0b36ae583b2352c9812ee"
+      },
+      "frames/162277135931/look-2.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 8,
+        "sha256": "4a3d7bd2d5e2dcd9673e2b0ac56a45975b2ed8b4fbca1cb114f8f96336ab4ce9"
+      },
+      "frames/162277135931/saved-2.png": {
+        "samples": [
+          [
+            57,
+            100,
+            65
+          ],
+          [
+            50,
+            87,
+            55
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "53f8c6e30e1fc9c9e5dcaa6ddb23332d0a1686c617408d53964e49f1f0fafc55"
+      },
+      "frames/162277135931/settled.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "5b9aa7f28c94e6f84b26dd7271f21307d7bf1665ffba0d18e578781e1d9565cd"
+      },
+      "frames/162277135931/title.png": {
+        "samples": [
+          [
+            41,
+            68,
+            41
+          ],
+          [
+            44,
+            74,
+            46
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "3408e3a71c0d9bac778f49a42e53aeccc6b6288574c86d1ae7e07609129f6509"
+      },
+      "frames/162277135931/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            13,
+            14,
+            9
+          ]
+        ],
+        "marker": false,
+        "textured": 34,
+        "sha256": "ed8ae51b98f02bb324a8ff6d68823e2f2aeca4ad6f0cd280cd6e08bc96b12085"
+      }
+    },
+    "archive": "pair-pickrender-1211-disabled-test",
+    "zipSha256": "7aad4f61cddb5fa61163e8220fcd516d6bd9e826c946741b425fcc1dad13d2b2",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162277135826,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52456828452/job/162277135826",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档关闭高级暂存缓冲",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "写入关闭高级暂存缓冲的测试配置，仍有实体和色标，无地形。",
+    "log": "logs/log-162277135826.txt",
+    "frames": {
+      "frames/162277135826/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "ad28c49781edc528965dda67d9370d9f3b1eec5cd18589da4ed82212cfc65357"
+      },
+      "frames/162277135826/ground.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 10,
+        "sha256": "97cc2b3d89b22319b6607fc3287726781f6678e731e8902b45153fc14a23ee26"
+      },
+      "frames/162277135826/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 5,
+        "sha256": "cf0ba5e5ddecc121892af15fb456b6a40fd1a2d7203c8e7d72052886888b78a3"
+      },
+      "frames/162277135826/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "0f51367ba41045797c25c340562bb041bff68e37e9664c859b29c6300fd11295"
+      },
+      "frames/162277135826/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 3,
+        "sha256": "e6f6b5e345656b4baba3b66ff003866940d9ec56f75584047fb020a76bf09cfb"
+      },
+      "frames/162277135826/saved-2.png": {
+        "samples": [
+          [
+            61,
+            114,
+            76
+          ],
+          [
+            108,
+            99,
+            63
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "7bec13c0c2d60fb642e8cc6af366519f854fcfd3e4916cd3f6f7d2699697688d"
+      },
+      "frames/162277135826/settled.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 7,
+        "sha256": "ad4d092bc0547e1b131715aa23df28d4e9e9f5495c7f2387deabe138681f15cf"
+      },
+      "frames/162277135826/title.png": {
+        "samples": [
+          [
+            38,
+            62,
+            38
+          ],
+          [
+            50,
+            84,
+            51
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "373a9150e69fe153c51399ca7e938dd439bedd226a10f3b44684a0f13bfdb755"
+      },
+      "frames/162277135826/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            12,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "151a88f5ae00728b139941a374a86ca996a0021c0bef43a16f72c6709d3ae0e9"
+      }
+    },
+    "archive": "pair-pickrender-1211-staging-test",
+    "zipSha256": "1d1093475598f5d655a9d8f70c221d1e9fdce3588f8cf2f94a4e453401a1294d",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162280982535,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52458337451/job/162280982535",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档 ANGLE 初试",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "未确认",
+    "shader": "Iris",
+    "shaderGrade": "未确认",
+    "driver": "未记录",
+    "review": "环境中断",
+    "result": "已安装测试 APK，打开启动器时 ADB 离线，未启动 Minecraft，无截图。不计引擎失败。",
+    "log": "logs/log-162280982535.txt",
+    "frames": {},
+    "archive": null,
+    "zipSha256": null,
+    "seed": null
+  },
+  {
+    "job": 162281525756,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525756",
+    "game": "1.16.5",
+    "build": "119",
+    "label": "119 Oculus",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Forge",
+    "loaderGrade": "L2",
+    "shader": "Oculus",
+    "shaderGrade": "L2",
+    "driver": "NGGL4ES",
+    "review": "未通过",
+    "result": "NG-GL4ES 在 Forge ClientVisualization.initWindow 阶段失败，未到主菜单。",
+    "log": "logs/log-162281525756.txt",
+    "frames": {
+      "frames/162281525756/after-failure.png": {
+        "samples": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "marker": false,
+        "textured": 16,
+        "sha256": "db82fe2028fef4008f421d1fd7173293f095530a3dbb2cda3390b55684b92581"
+      },
+      "frames/162281525756/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "ff13ff7f1144a7d129fc1031f9550317aa12be47999182ef5142a660ea3b9d26"
+      },
+      "frames/162281525756/last.png": {
+        "samples": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "marker": false,
+        "textured": 16,
+        "sha256": "db82fe2028fef4008f421d1fd7173293f095530a3dbb2cda3390b55684b92581"
+      }
+    },
+    "archive": "final-pickforge12-1165-test",
+    "zipSha256": "bae2ec482a74bd66f36a5ec7adac5f26dcdf0785e3ab1fce5c05fe8ced71c10c",
+    "seed": null
+  },
+  {
+    "job": 162281525761,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525761",
+    "game": "1.16.5",
+    "build": "119",
+    "label": "119 Iris",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Fabric",
+    "loaderGrade": "L2",
+    "shader": "Iris",
+    "shaderGrade": "L2",
+    "driver": "NGGL4ES",
+    "review": "未通过",
+    "result": "NG-GL4ES 建窗时报 GLFW 65544，无法取得入口，未到主菜单。",
+    "log": "logs/log-162281525761.txt",
+    "frames": {
+      "frames/162281525761/after-failure.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "a669f8a42fd536a1bf8f30007fc124fd27cfb09f0ef648929c99caf12945b3e3"
+      },
+      "frames/162281525761/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "a94b80425dad95426cb264c0d8e4fd5c39f7494e2103caa35b139eca06c1dfec"
+      },
+      "frames/162281525761/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "a669f8a42fd536a1bf8f30007fc124fd27cfb09f0ef648929c99caf12945b3e3"
+      }
+    },
+    "archive": "final-pickrender-1165-test",
+    "zipSha256": "54a94197fabc141e7fb75cf58ddf903c3121d2ee80fef94dce4ce0707649a114",
+    "seed": null
+  },
+  {
+    "job": 162281525748,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525748",
+    "game": "1.17.1",
+    "build": "119",
+    "label": "119 纯 Forge",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "仅主菜单",
+    "result": "Forge 37.1.1 主菜单和退出通过，未验证世界、Mod 或光影。",
+    "log": "logs/log-162281525748.txt",
+    "frames": {
+      "frames/162281525748/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "53500d644d9240cf340b70725101ae6dbcec8d97d166bb5d4942ea52204dd8aa"
+      },
+      "frames/162281525748/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "9712a8e74f2a88a664a5de5642fab72a2fac145cb6392e22c2fc2e12b90745e8"
+      },
+      "frames/162281525748/title.png": {
+        "samples": [
+          [
+            33,
+            20,
+            31
+          ],
+          [
+            30,
+            18,
+            29
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "bdd2a5284db78ee77ccacd11d2a15f3854ba6de3af263443127791c596d8497a"
+      }
+    },
+    "archive": "final-pickforge12-1171-test",
+    "zipSha256": "027eed7e11a959613b43479c65fc0197c6646dd55a9b3d2ca89c758f260e3666",
+    "seed": null
+  },
+  {
+    "job": 162280982575,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52458337451/job/162280982575",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档关闭两项剔除",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "实读 Sodium 配置已关闭雾遮挡与方块面剔除，等待和俯视仍缺地形。",
+    "log": "logs/log-162280982575.txt",
+    "frames": {
+      "frames/162280982575/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "29ab7b47e93ba58f0653845a5b45285581a8830f0a60ec09d5b7bc412d9d8b84"
+      },
+      "frames/162280982575/ground.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 12,
+        "sha256": "6a98f6451dc0d253470836e3b38d7755f02d78218622c4dcdaf46a48907217f0"
+      },
+      "frames/162280982575/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 5,
+        "sha256": "383efacc67af23505fa6ec617f8d71351d0371b55146318f048b0187d462863c"
+      },
+      "frames/162280982575/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "7caa73dfc4b467d161a8dac0db7076b3e5b5050a1eb05e38b709569c36d5d7ce"
+      },
+      "frames/162280982575/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 1,
+        "sha256": "4a59da1446c31781c944abd0cf000dfc2bfcfac380301eb1a024e34fdecab02c"
+      },
+      "frames/162280982575/saved-2.png": {
+        "samples": [
+          [
+            62,
+            113,
+            75
+          ],
+          [
+            66,
+            119,
+            79
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "1147d2854c6c49e18b1ec795b26f0d4ec0ef20cc2b4845439085bd1ea8dc0d49"
+      },
+      "frames/162280982575/settled.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 7,
+        "sha256": "6c6a8a268dbc5bb73b4485ed3ac407027b4d0797909ae0fb1022cf30a01592de"
+      },
+      "frames/162280982575/title.png": {
+        "samples": [
+          [
+            38,
+            61,
+            37
+          ],
+          [
+            45,
+            77,
+            47
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "6331259f4aa4d1cf920d5eef4fb102514258e75605eb69cb443443ea6e8a26b5"
+      },
+      "frames/162280982575/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            12,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "ac8517a3a28f35f41a5435e4b84f09ed4b69a8648d9bec684e8548c6ba0e37d8"
+      }
+    },
+    "archive": "pair-pickrender-1211-culling-test",
+    "zipSha256": "04f635e24b4a1dc686dd8f127c6296ab721e1b35adeff87cc9e4e20715a4ad21",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162281525743,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525743",
+    "game": "1.21.1",
+    "build": "119",
+    "label": "119 原版",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "",
+    "loaderGrade": "—",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "通过",
+    "result": "新世界泥土和石壁可见。快捷栏 5、9、1，背包界面和保存退出通过。",
+    "log": "logs/log-162281525743.txt",
+    "frames": {
+      "frames/162281525743/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "c9c2c3bad1f595904816b58f8b03585ef7eb31f0740138afa02e756734bfad90"
+      },
+      "frames/162281525743/inventory.png": {
+        "samples": [
+          [
+            30,
+            25,
+            21
+          ],
+          [
+            29,
+            24,
+            21
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "2d7878d09d41e6fc0744006f9d671a477e5234616ef2cf1479283263bb2ddc5e"
+      },
+      "frames/162281525743/joined-1.png": {
+        "samples": [
+          [
+            76,
+            54,
+            39
+          ],
+          [
+            69,
+            50,
+            36
+          ]
+        ],
+        "marker": false,
+        "textured": 91,
+        "sha256": "f32d542f8c0e0ae34f2c6a2601530cf0385ab05e23f98b094acf1a9fe574c8c0"
+      },
+      "frames/162281525743/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "915dec083398e679a5848d6162fe8fa4d6360638977acab1ba20ac7af192c649"
+      },
+      "frames/162281525743/look-1.png": {
+        "samples": [
+          [
+            50,
+            35,
+            24
+          ],
+          [
+            41,
+            28,
+            19
+          ]
+        ],
+        "marker": false,
+        "textured": 54,
+        "sha256": "a4d63086034c6063b4c7e85378dc68fe3343af16c56d554df65690c1e094e49a"
+      },
+      "frames/162281525743/saved-1.png": {
+        "samples": [
+          [
+            63,
+            55,
+            34
+          ],
+          [
+            70,
+            57,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 31,
+        "sha256": "f5b0881134faaf10aa2de000a38c2d3d3d0230b704d8e7d8bada177f7919350e"
+      },
+      "frames/162281525743/title.png": {
+        "samples": [
+          [
+            42,
+            70,
+            41
+          ],
+          [
+            38,
+            64,
+            39
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "74a874e57265825859be40a745de7d710ba603dbd6b2c10d2af3abd2fcac2ae7"
+      }
+    },
+    "archive": "final-pickvanilla-1211-test",
+    "zipSha256": "2085723cc0e7a10d7c95a1e938abe633726d584374ca083c255aec267e5515d8",
+    "seed": null
+  },
+  {
+    "job": 162281572084,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52458516176/job/162281572084",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档只启用 Sodium",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "",
+    "shaderGrade": "—",
+    "driver": "MG",
+    "review": "地形缺失",
+    "result": "已核对仅 Sodium 0.6.13 启用，Iris 停用。MG 下和纯 Fabric 对比，出现地形透明。",
+    "log": "logs/log-162281572084.txt",
+    "frames": {
+      "frames/162281572084/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "16a7b57e28b0076dcdb36203ae65c380738cd43f9ed5897dcb99b730e46e92fa"
+      },
+      "frames/162281572084/ground.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 1,
+        "sha256": "b08ce944b1330b08d1322b2a9ea560e693c95b7da323521b1e0facd16fad749c"
+      },
+      "frames/162281572084/joined-2.png": {
+        "samples": [
+          [
+            181,
+            208,
+            254
+          ],
+          [
+            182,
+            208,
+            254
+          ]
+        ],
+        "marker": false,
+        "textured": 12,
+        "sha256": "a5be34ce9e796c547f3a8d00968c25f80bcbddb088c99800a371fccdaa3dadf0"
+      },
+      "frames/162281572084/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "54114a1ee5979fd73432239ad69ee8b19b1371c33c2ba8a6d6c1438d1cd42b47"
+      },
+      "frames/162281572084/look-2.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 2,
+        "sha256": "5860925b9dbc86e9b7afd9f6371994c7909da3ab5c6d1c7104a4a6758fc5f655"
+      },
+      "frames/162281572084/saved-2.png": {
+        "samples": [
+          [
+            61,
+            117,
+            79
+          ],
+          [
+            66,
+            116,
+            78
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "1a0d39be1814ee38852ade2f3a3877104b312c00d7e3127c245d50c40a1f55bc"
+      },
+      "frames/162281572084/settled.png": {
+        "samples": [
+          [
+            182,
+            209,
+            255
+          ],
+          [
+            182,
+            209,
+            255
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "18347495b4c0b3ff42456c28cac179e968dc0e0ef1ac4e514ffb450c93c5b22c"
+      },
+      "frames/162281572084/title.png": {
+        "samples": [
+          [
+            41,
+            69,
+            41
+          ],
+          [
+            44,
+            74,
+            46
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "2376f04c410fa32b9c6bf535b35719cc52416ad7fabeb166010a0ea06f6424af"
+      },
+      "frames/162281572084/world-list.png": {
+        "samples": [
+          [
+            11,
+            10,
+            7
+          ],
+          [
+            12,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 33,
+        "sha256": "9595b45a4b1119bcac70576faf0610bf192c13ec1dc1866b8780507863c04e07"
+      }
+    },
+    "archive": "pair-pickrender-1211-sodium-test",
+    "zipSha256": "a6f8612c260573ad48e29aa432bb29a005bc4131cff139dd1da48c4ed7713da6",
+    "seed": "f892f0d7ae02ca1a4bc313b412452f26392e2b20bfd7ef2f24f575326883efe2"
+  },
+  {
+    "job": 162283742493,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52459179817/job/162283742493",
+    "game": "1.21.1",
+    "build": "118",
+    "label": "同档 ANGLE 重试",
+    "apk": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
+    "loader": "Fabric",
+    "loaderGrade": "未确认",
+    "shader": "Iris",
+    "shaderGrade": "未确认",
+    "driver": "未记录",
+    "review": "环境中断",
+    "result": "第二台模拟器在启动器 Activity 打开后也与 ADB 断开，未进入游戏，无截图。",
+    "log": "logs/log-162283742493.txt",
+    "frames": {},
+    "archive": null,
+    "zipSha256": null,
+    "seed": null
+  },
+  {
+    "job": 162281525739,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525739",
+    "game": "1.18.2",
+    "build": "119",
+    "label": "119 Iris",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "区块偏移适配命中，链接报错未复现，标记和实体可见，地形仍缺失。",
+    "log": "logs/log-162281525739.txt",
+    "frames": {
+      "frames/162281525739/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "06bcdccf9cc6f3c40147055cb26cf84a1e05d9da132235fc65e9f64e7c67be4c"
+      },
+      "frames/162281525739/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 3,
+        "sha256": "9982ce16eabaa812c64276fb2a0d28c66922dc67f3afca55b750e839f174c691"
+      },
+      "frames/162281525739/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "0c58070b18fb59dc0627dfeb5eeab529b89a1c2f0e98a4e8ad30c8332ffbb290"
+      },
+      "frames/162281525739/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "0e4f713b412120a295c4d210ac8f9add606a6b4ff25e9547b0044d2aca666bca"
+      },
+      "frames/162281525739/saved-1.png": {
+        "samples": [
+          [
+            40,
+            47,
+            33
+          ],
+          [
+            45,
+            58,
+            38
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e3a06d79e4428b2aca22f94842ab7d28a0f972b6eed46f002a299eea551e6882"
+      },
+      "frames/162281525739/title.png": {
+        "samples": [
+          [
+            45,
+            57,
+            37
+          ],
+          [
+            47,
+            61,
+            41
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "f62c5c00d77b9e48d517200ebe600fdd59d3326c13ea7be94a33e68ec7546420"
+      }
+    },
+    "archive": "final-pickrender-1182-test",
+    "zipSha256": "f0f03b14d77a50997589938ace76fd63f3a6c3cca0cc822c625ba48368533cb9",
+    "seed": null
+  },
+  {
+    "job": 162281525839,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525839",
+    "game": "1.21.1",
+    "build": "119",
+    "label": "119 Iris",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Fabric",
+    "loaderGrade": "L3",
+    "shader": "Iris",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "地形缺失",
+    "result": "新建世界后地形透明，转向后有云、实体、选框和双色标记。",
+    "log": "logs/log-162281525839.txt",
+    "frames": {
+      "frames/162281525839/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "e3aaf287ca680234f977f30f4a5b423c245aad53e0c95d996e58670a5cb8ec73"
+      },
+      "frames/162281525839/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 6,
+        "sha256": "b390b16f7d34f4324ae2bd5c3ba7657c49ccac2a66078fa773bd577a125b554c"
+      },
+      "frames/162281525839/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "59c79bba9a7ef876c377137d1a229c7927103b120bcbe7961b3b7488e650bb19"
+      },
+      "frames/162281525839/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 10,
+        "sha256": "9487b8e8517b33bbfc92ec517a7163e258c996baf24d8170184a08eebb35d286"
+      },
+      "frames/162281525839/saved-1.png": {
+        "samples": [
+          [
+            29,
+            44,
+            24
+          ],
+          [
+            27,
+            44,
+            24
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "f30882d7d07002c18551f1910e03843328d6135b3037ce66faec27def2e5e8d5"
+      },
+      "frames/162281525839/title.png": {
+        "samples": [
+          [
+            48,
+            31,
+            18
+          ],
+          [
+            43,
+            71,
+            42
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "2ac545ff9d56e8afe213e07e45b798bd04f3a4334d7944cf708b6c061f4a9993"
+      }
+    },
+    "archive": "final-pickrender-1211-test",
+    "zipSha256": "0e57e3cab613af9e7e879b79370299b5942b840884bb30b55084fc932a309e48",
+    "seed": null
+  },
+  {
+    "job": 162281525722,
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52457305550/job/162281525722",
+    "game": "1.18.2",
+    "build": "119",
+    "label": "119 Oculus",
+    "apk": "2b1bca7701ce1686d2a543091beca01a3b7951916a9c236a66709784978e571c",
+    "loader": "Forge",
+    "loaderGrade": "L3",
+    "shader": "Oculus",
+    "shaderGrade": "L3",
+    "driver": "MG201",
+    "review": "未通过",
+    "result": "适配后 Rubidium 绑定 ubo_DrawParameters 失败，出现 NullPointerException，截图显示已返回 Cheems 报错页。",
+    "log": "logs/log-162281525722.txt",
+    "frames": {
+      "frames/162281525722/after-failure.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "31138b73238e71536589e4b6ef1199bc13da0c01f4d6905a38893e47aef62229"
+      },
+      "frames/162281525722/downloaded.png": {
+        "samples": [
+          [
+            245,
+            249,
+            247
+          ],
+          [
+            245,
+            249,
+            247
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "527d82e22884d98a48a137701926fbd17cd204c24276a2e6dee25788ced562b8"
+      },
+      "frames/162281525722/joined-1.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "31138b73238e71536589e4b6ef1199bc13da0c01f4d6905a38893e47aef62229"
+      },
+      "frames/162281525722/last.png": {
+        "samples": [
+          [
+            91,
+            90,
+            73
+          ],
+          [
+            91,
+            90,
+            73
+          ]
+        ],
+        "marker": false,
+        "textured": 72,
+        "sha256": "31138b73238e71536589e4b6ef1199bc13da0c01f4d6905a38893e47aef62229"
+      },
+      "frames/162281525722/title.png": {
+        "samples": [
+          [
+            37,
+            42,
+            30
+          ],
+          [
+            45,
+            58,
+            39
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e1b9bcb37818ade938b687bea6bf8a7e1f92dbff00a4ae45526c5de84f5eee09"
+      }
+    },
+    "archive": "final-pickforge12-1182-test",
+    "zipSha256": "4fe1adee6de5330c2a17eba85b5082311836421b55895e9a0c0ae1595f93b190",
+    "seed": null
+  }
+]
