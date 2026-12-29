@@ -4,24 +4,39 @@
   "sha256": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
   "cases": [
     {
-      "game": "1.18.2",
+      "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "legacy-mixin"
+      "stage": "after"
     },
     {
-      "game": "1.18.2",
-      "mode": "pickforge12",
-      "stage": "legacy-mixin"
-    },
-    {
-      "game": "1.16.5",
-      "mode": "pickforge12",
-      "stage": "legacy-mixin"
-    },
-    {
-      "game": "1.16.5",
+      "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "legacy-mixin"
+      "stage": "before"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "disabled"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickbarefabric",
+      "stage": "loader"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickvanilla",
+      "stage": "vanilla"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "staging"
     }
-  ]
+  ],
+  "world": 52456070562,
+  "baseline": {
+    "run": 52411520431,
+    "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f"
+  }
 }
