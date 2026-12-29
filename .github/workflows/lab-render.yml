@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 36
     env:
+      STAGE: ${{ matrix.stage }}
       GAME: ${{ matrix.game }}
       MODE: ${{ matrix.mode }}
       IC2_TEST: "false"
@@ -85,7 +86,15 @@ jobs:
           emulator-options: ${{ matrix.mode == 'pickforge12' && '-no-window -gpu swiftshader -feature Vulkan -no-snapshot -noaudio -no-boot-anim' || '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }}
           script: |
             adb shell pm list features | grep -i vulkan || true
-            cd device && bash host/independent-test.sh
+            (cd device && bash host/independent-test.sh) || { bash audit/loader_matrix/graphics-log.sh; exit 1; }
+            bash audit/loader_matrix/graphics-log.sh
+      - uses: actions/upload-artifact@v4
+        if: success() && matrix.stage == 'seed'
+        with:
+          name: lab-world
+          path: fixture/
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,11 +1,12 @@
 {
-  "run": 52411520431,
-  "commit": "7f62b2bb13a9df89cbe993e0bd2ad6baeb1899c6",
-  "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f",
+  "run": 52428418986,
+  "commit": "008985a7814a0b26585def704201d1314ea63a8b",
+  "sha256": "5b177a01a3b3eca71e33d781bbc7d54fba0f0456d092d000ae2cf88b043cef14",
   "cases": [
-    {
-      "game": "1.21.1",
-      "mode": "pickvanilla"
-    }
+    {"game":"1.21.1","mode":"pickvanilla","stage":"seed"},
+    {"game":"1.18.2","mode":"pickrender"},
+    {"game":"1.18.2","mode":"pickforge12"},
+    {"game":"1.16.5","mode":"pickforge12"},
+    {"game":"1.16.5","mode":"pickrender"}
   ]
 }
