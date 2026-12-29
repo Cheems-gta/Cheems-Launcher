@@ -6,32 +6,12 @@
     {
       "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "after"
+      "stage": "angle"
     },
     {
       "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "before"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "disabled"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickbarefabric",
-      "stage": "loader"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickvanilla",
-      "stage": "vanilla"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "staging"
+      "stage": "culling"
     }
   ],
   "world": 52456070562,

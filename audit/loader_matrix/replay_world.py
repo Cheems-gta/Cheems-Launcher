@@ -8,7 +8,8 @@ stage = os.environ['STAGE']
 mode = os.environ['MODE']
 assert os.environ['GAME'] == '1.21.1'
 assert (stage,mode) in [('vanilla','pickvanilla'), ('loader','pickbarefabric'),
-                        ('before','pickrender'), ('after','pickrender'), ('disabled','pickrender'), ('staging','pickrender')]
+                        ('before','pickrender'), ('after','pickrender'), ('disabled','pickrender'), ('staging','pickrender'),
+                        ('angle','pickrender'), ('culling','pickrender')]
 base = Path('device/host')
 local = base/'local-singleplayer.py'
 ui = base/'independent-test.py'
@@ -69,8 +70,14 @@ patch(local,'    capture(f"look-{n}")','''    capture(f"look-{n}")
 folder=Path(os.environ['RUNNER_TEMP'])/'data/instances'/('1.21.1' if stage=='vanilla' else '1.21.1-fabric')/'saves'
 import_save(Path('fixture/world.tar'),folder)
 
-if stage=='staging':
+if stage in ('staging','culling'):
     # Isolated control, not a change to the app or an existing user's options.
     config=folder.parent/'config'/'sodium-options.json'
     config.parent.mkdir(exist_ok=True)
-    config.open('x').write('{"advanced":{"use_advanced_staging_buffers":false}}')
+    if stage=='culling':
+        config.open('x').write('{"performance":{"use_block_face_culling":false,"use_fog_occlusion":false}}')
+    else:
+        config.open('x').write('{"advanced":{"use_advanced_staging_buffers":false}}')
+
+    patch(local,'            join(pid,2)', '''            print("Sodium config",adb("cat",instance+"/config/sodium-options.json"),flush=True)
+            join(pid,2)''')

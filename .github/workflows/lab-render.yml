@@ -124,7 +124,7 @@ jobs:
           target: google_apis
           ram-size: 6144M
           disk-size: 12288M
-          emulator-options: ${{ matrix.mode == 'pickforge12' && '-no-window -gpu swiftshader -feature Vulkan -no-snapshot -noaudio -no-boot-anim' || '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }}
+          emulator-options: ${{ matrix.stage == 'angle' && '-no-window -gpu swangle -feature Vulkan -no-snapshot -noaudio -no-boot-anim' || matrix.mode == 'pickforge12' && '-no-window -gpu swiftshader -feature Vulkan -no-snapshot -noaudio -no-boot-anim' || '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim' }}
           script: |
             adb shell pm list features | grep -i vulkan || true
             (cd device && bash host/independent-test.sh) || { bash audit/loader_matrix/graphics-log.sh; exit 1; }
