@@ -4,34 +4,34 @@
   "sha256": "217a86c567ccdabac5d99c1ce338ece5d9005f6cf1390a480c8a24ec21869955",
   "cases": [
     {
-      "game": "1.21.1",
+      "game": "1.16.5",
       "mode": "pickrender",
-      "stage": "after"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "disabled"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "softpipe"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "sodium"
+      "stage": "save"
     },
     {
       "game": "1.16.5",
       "mode": "pickrender",
-      "stage": "softpipe"
+      "stage": "softwait"
     },
     {
       "game": "1.16.5",
       "mode": "pickforge12",
-      "stage": "softpipe"
+      "stage": "save"
+    },
+    {
+      "game": "1.16.5",
+      "mode": "pickforge12",
+      "stage": "softwait"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "softwait"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "wait"
     }
   ],
   "world": 52456070562,

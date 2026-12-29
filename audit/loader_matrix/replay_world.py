@@ -9,7 +9,7 @@ mode = os.environ['MODE']
 assert os.environ['GAME'] == '1.21.1'
 assert (stage,mode) in [('vanilla','pickvanilla'), ('loader','pickbarefabric'),
                         ('before','pickrender'), ('after','pickrender'), ('disabled','pickrender'), ('staging','pickrender'),
-                        ('sodium','pickrender'), ('angle','pickrender'), ('softpipe','pickrender'), ('culling','pickrender')]
+                        ('sodium','pickrender'), ('angle','pickrender'), ('softpipe','pickrender'), ('softwait','pickrender'), ('wait','pickrender'), ('culling','pickrender')]
 base = Path('device/host')
 local = base/'local-singleplayer.py'
 ui = base/'independent-test.py'
@@ -93,3 +93,10 @@ if stage=='sodium':
     patch(local, 'assert "iris 1.8.8" in proof and "sodium 0.6.13" in proof',
           '''assert "iris 1.8.8" not in proof and "sodium 0.6.13" in proof
                 print("Confirmed only Sodium 0.6.13, Iris disabled",flush=True)''')
+
+if stage in ('wait','softwait'):
+    # Slow drivers can still show Loading terrain after the server join.
+    patch(local,'    capture(f"joined-{n}")',
+          '''    wait_ui("疾跑",160)
+    time.sleep(5)
+    capture(f"joined-{n}")''')

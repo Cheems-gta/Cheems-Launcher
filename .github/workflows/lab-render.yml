@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 36
     env:
       STAGE: ${{ matrix.stage }}
-      DRIVER: ${{ matrix.stage == 'softpipe' && 'softpipe' || '' }}
+      DRIVER: ${{ (matrix.stage == 'softpipe' || matrix.stage == 'softwait') && 'softpipe' || '' }}
       GAME: ${{ matrix.game }}
       MODE: ${{ matrix.mode }}
       IC2_TEST: "false"
@@ -95,6 +95,9 @@ jobs:
           else
             python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
           fi
+          if [[ "$GAME" == 1.16.5 ]]; then
+            python3 audit/loader_matrix/replay_legacy.py
+          fi
           if [[ "$STAGE" == legacy-mixin ]]; then
             # Experimental config only inside the disposable CI fixture.
             [[ "$GAME" == 1.16.5 || "$GAME" == 1.18.2 ]]
@@ -142,7 +145,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/terrain"
           "$RUNNER_TEMP/terrain/bin/pip" install --only-binary=:all: Pillow==12.2.0
-          "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/$MODE" "${STAGE:-default}"
+          "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/${DRIVER:+$DRIVER-}$MODE" "${STAGE:-default}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
