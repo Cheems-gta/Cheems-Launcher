@@ -10,6 +10,13 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as bund
         for file in sorted((root / directory).rglob('*')):
             if file.is_file() and (directory != 'graphics' or file.suffix == '.so'):
                 bundle.write(file, file.relative_to(root))
+    if (root/'graphics/libOSMesa_8.so').exists():
+        bundle.write(Path(__file__).parent/'licenses/mesa-23.0.4.rst', 'licenses/osmesa/mesa-23.0.4.rst')
+        bundle.writestr('licenses/osmesa/source.txt',
+                        'Mesa 23.0.4 (git-37c5c769a7), MIT and component notices, see mesa-23.0.4.rst\n'
+                        'https://gitlab.freedesktop.org/mesa/mesa/-/tree/mesa-23.0.4\n'
+                        'Unmodified Android libOSMesa_8.so for the corresponding ABI from:\n'
+                        'https://github.com/ZalithLauncher/ZalithLauncher2/tree/38c3e644389bd7f6659ec62c0234910e9d63f768/ZalithLauncher/src/main/jniLibs\n')
     if (root/'graphics/libng_gl4es.so').exists():
         bundle.write(Path(__file__).parent/'licenses/NG-GL4ES.txt', 'licenses/NG-GL4ES/LICENSE')
         bundle.writestr('licenses/NG-GL4ES/source.txt',

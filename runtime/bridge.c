@@ -6,6 +6,8 @@
 #include "region-118.h"
 #include "chunk-draw.h"
 #include "lab-mixins.h"
+#include "lab-offscreen.h"
+#include <sys/system_properties.h>
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -44,7 +46,17 @@ static void record_stage(JNIEnv *env, const GameStartup *startup, int stage) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
 }
 
+// The isolated game process owns one render surface until the JVM exits.
+static LabOffscreen os;
+#if defined(__x86_64__)
+static void read_lab_driver(void *output,const char *name,const char *value,uint32_t serial) {
+    (void)name;
+    (void)serial;
+    *(bool *)output=!strcmp(value,"softpipe");
+}
+#endif
 static bool bind_surface(void *handle, bool current) {
+    if (os.context) return offscreen_bind(&os,current);
     CheemsWindow *window = handle;
     EGLSurface surface = current ? window->surface : EGL_NO_SURFACE;
     EGLContext context = current ? window->context : EGL_NO_CONTEXT;
@@ -62,13 +74,14 @@ JNIEXPORT jint JNICALL Java_win_cheems_independent_GameActivity_loaderFrames(
 }
 
 static bool swap_surface(void *handle) {
-    bool ok = cheems_window_swap(handle);
+    bool ok = os.context ? offscreen_present(&os) : cheems_window_swap(handle);
     if (ok && atomic_load_explicit(&presented, memory_order_relaxed) < 8)
         atomic_fetch_add_explicit(&presented, 1, memory_order_relaxed);
     return ok;
 }
 
 static void set_interval(void *handle, int interval) {
+    if (os.context) return;
     CheemsWindow *window = handle;
     PFNEGLSWAPINTERVALPROC swap = dlsym(window->renderer, "eglSwapInterval");
     if (swap) swap(window->display, interval);
@@ -136,6 +149,7 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
     CheemsWindow *window = handle;
     if (chunks.fallback && !strcmp(name,"glMultiDrawElementsBaseVertex")) return (CheemsGraphicsProc)chunk_batch;
     if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
+    if (os.context) return os.proc(name);
     if (window->fixed_gl) {
         PFNEGLGETPROCADDRESSPROC lookup = dlsym(window->fixed_gl, "glXGetProcAddress");
         return lookup ? lookup(name) : NULL;
@@ -451,6 +465,25 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         int target_width = view_width;
         int target_height = view_height;
         bool ready = false;
+        const char *id=working_directory ? strrchr(working_directory,'/') : NULL;
+        bool sodium121=pair && id && !strcmp(id,"/1.21.1-fabric");
+        if (pair && (sodium121 || startup.fixed_gl) && !startup.ng &&
+            view_width>0 && view_height>0) {
+            const char *driver="zink";
+#if defined(__x86_64__)
+            bool software=false;
+            const prop_info *property=__system_property_find("debug.cheems.lab");
+            if (property) __system_property_read_callback(property,read_lab_driver,&software);
+            if (software) driver="softpipe";
+#endif
+            record_stage(env,&startup,12);
+            ready=offscreen_open(&os,root,native_window,view_width,view_height,
+                                 startup.fixed_gl,driver);
+            if (ready) {
+                mesa_proc=os.proc;
+                startup.fixed_gl=false;
+            }
+        }
         if (startup.fixed_gl) {
             // Up to 1.16.5 the client uses the fixed-function pipeline. Own EGL
             // here and initialize GL4ES only after its GLES context is current.
@@ -462,7 +495,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 setenv("LIBGL_USE_MC_COLOR","1",1);
             }
         }
-        if (!startup.fixed_gl && startup.mesa && !startup.compatibility && view_width>0 && view_height>0) {
+        if (!ready && !startup.fixed_gl && startup.mesa && !startup.compatibility && view_width>0 && view_height>0) {
             record_stage(env, &startup, 12);
             ready=open_mesa(&window,native_window,root);
             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Zink EGL initialized=%d",ready);
@@ -546,7 +579,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     if (attach_sdl) attach_sdl(&target,input);
                 }
                 __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","backend=%s terrain=%d",
-                    startup.mesa ? "Zink" : startup.ng ? "NGGL4ES" : startup.fixed_gl ? "GL4ES" :
+                    os.context ? "OSMesa" : startup.mesa ? "Zink" : startup.ng ? "NGGL4ES" : startup.fixed_gl ? "GL4ES" :
                     startup.modern ? "MG201" : "MG", terrain && !startup.mesa);
                 int vectors=0;
                 if (terrain && !startup.mesa && !startup.compatibility) {
@@ -579,13 +612,13 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                     ? "shared" : "renderer-local");
                     }
                     if (terrain && !startup.mesa && !startup.compatibility &&
-                            instance && !strncmp(instance,"/1.18.2-",8)) {
+                            instance && !sodium121) {
                         if (vectors>0 && vectors<=256 && !test_compact_region(vectors)) {
                             int created=seed_legacy_config(working_directory);
                             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
-                                "1.18.2 low-uniform fresh instance mixin config=%d",created);
+                                "%s low-uniform fresh instance mixin config=%d",instance+1,created);
                         }
-                        if (test_compact_region(vectors)) {
+                        if (!strncmp(instance,"/1.18.2-",8) && test_compact_region(vectors)) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
                             region118=shader_driver!=NULL;
                         }
@@ -616,7 +649,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
             }
             if (glfw != NULL) dlclose(glfw);
         }
-        cheems_window_close(&window);
+        if (os.context) {
+            mesa_proc=NULL;
+            offscreen_close(&os);
+            unsetenv("GALLIUM_DRIVER");
+            unsetenv("MESA_SHADER_CACHE_DIR");
+        } else cheems_window_close(&window);
         ANativeWindow_release(native_window);
     }
     return result;

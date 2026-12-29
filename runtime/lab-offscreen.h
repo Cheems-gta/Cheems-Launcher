@@ -1,0 +1,105 @@
+#ifndef CHEEMS_LAB_OFFSCREEN_H
+#define CHEEMS_LAB_OFFSCREEN_H
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <dlfcn.h>
+#include <android/log.h>
+#include <android/native_window.h>
+
+// Desktop GL on an offscreen framebuffer; Android owns the displayed buffer.
+// Never keep a locked native buffer across JVM calls, resize or thread handoff.
+typedef struct {
+    void *library, *context, *pixels;
+    int width, height;
+    ANativeWindow *native;
+    unsigned char (*current)(void *,void *,unsigned,int,int);
+    void (*destroy)(void *);
+    void (*finish)(void);
+    void (*store)(int,int);
+    void (*(*proc)(const char *))(void);
+} LabOffscreen;
+
+static bool offscreen_bind(LabOffscreen *o, bool bind) {
+    if (!bind) return o->current(NULL,NULL,0,0,0)!=0;
+    return o->current(o->context,o->pixels,0x1401,o->width,o->height)!=0;
+}
+
+static void offscreen_close(LabOffscreen *o) {
+    if (o->context) {
+        offscreen_bind(o,false);
+        o->destroy(o->context);
+    }
+    free(o->pixels);
+    if (o->library) dlclose(o->library);
+    *o=(LabOffscreen){0};
+}
+
+static bool offscreen_present(LabOffscreen *o) {
+    ANativeWindow_Buffer dst;
+    o->finish();
+    if (ANativeWindow_lock(o->native,&dst,NULL)) return false;
+    bool ok=dst.bits && dst.width==o->width && dst.height==o->height &&
+            dst.stride>=o->width && dst.format==WINDOW_FORMAT_RGBA_8888;
+    if (ok) {
+        const size_t width=(size_t)o->width*4;
+        for (int y=0;y<o->height;y++)
+            memcpy((uint8_t *)dst.bits+(size_t)y*dst.stride*4,
+                   (const uint8_t *)o->pixels+(size_t)y*width,width);
+    }
+    return ANativeWindow_unlockAndPost(o->native)==0 && ok;
+}
+
+static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *native,
+                           int width, int height, bool legacy, const char *driver) {
+    if (width<1 || height<1 || width>8192 || height>8192 ||
+            (size_t)width*height>16777216) return false;
+    char path[2048];
+    int n=snprintf(path,sizeof(path),"%s/graphics/libOSMesa_8.so",root);
+    if (n<=0 || (size_t)n>=sizeof(path)) return false;
+    setenv("GALLIUM_DRIVER",driver,1);
+    setenv("MESA_SHADER_CACHE_DIR",root,1);
+    o->library=dlopen(path,RTLD_LOCAL|RTLD_NOW);
+    if (!o->library) {
+        __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","OSMesa load: %s",dlerror());
+        goto fail;
+    }
+    void *(*create)(const int *,void *)=dlsym(o->library,"OSMesaCreateContextAttribs");
+    const unsigned char *(*string)(unsigned)=dlsym(o->library,"glGetString");
+    o->current=dlsym(o->library,"OSMesaMakeCurrent");
+    o->destroy=dlsym(o->library,"OSMesaDestroyContext");
+    o->store=dlsym(o->library,"OSMesaPixelStore");
+    o->finish=dlsym(o->library,"glFinish");
+    o->proc=dlsym(o->library,"OSMesaGetProcAddress");
+    if (!create || !string || !o->current || !o->destroy || !o->store || !o->finish || !o->proc) goto fail;
+    // 1.16.5 still calls fixed-function GL. Modern Sodium needs GL 3.3 core.
+    const int attributes[]={0x22,0x1908,0x30,24,0x31,8,0x33,legacy?0x35:0x34,
+                            0x36,legacy?2:3,0x37,legacy?1:3,0};
+    o->context=create(attributes,NULL);
+    if (!o->context) goto fail;
+    o->width=width;
+    o->height=height;
+    o->native=native;
+    o->pixels=calloc((size_t)width*height,4);
+    if (!o->pixels || !offscreen_bind(o,true)) goto fail;
+    o->store(0x11,0); // OSMESA_Y_UP false, same orientation as Android.
+    const char *version=(const char *)string(0x1f02);
+    const char *gpu=(const char *)string(0x1f01);
+    int major=0,minor=0;
+    if (!gpu || !version || sscanf(version,"%d.%d",&major,&minor)!=2 ||
+        (major<3 || (major==3 && minor<(legacy?2:3))) ||
+        (legacy && strstr(version,"Core Profile"))) goto fail;
+    if (ANativeWindow_setBuffersGeometry(native,width,height,WINDOW_FORMAT_RGBA_8888)) goto fail;
+    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","OSMesa %s %s %dx%d %s",gpu,version,width,height,
+                        legacy?"legacy":"core");
+    return true;
+fail:
+    __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","OSMesa %s initialization failed",driver);
+    offscreen_close(o);
+    unsetenv("GALLIUM_DRIVER");
+    unsetenv("MESA_SHADER_CACHE_DIR");
+    return false;
+}
+#endif

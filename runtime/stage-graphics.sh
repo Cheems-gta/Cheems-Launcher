@@ -59,3 +59,17 @@ if [[ "${3:-probe}" == probe ]]; then
 fi
 
 bash "$(dirname "$0")/stage-ng-gl4es.sh" "$staging" "$abi" "${3:-probe}"
+
+# Cheems Lab only. Use the standalone Mesa binary, never launcher classes.
+if [[ "${LAB:-false}" == true && "${3:-probe}" == device ]]; then
+  case "$abi" in
+    arm64-v8a) mesa_sha=4038d4c8d04a0aa41fb8683286010eeddd2fd0b892926c4e09806e0f971373c1 ;;
+    x86_64) mesa_sha=140540eb2dffafb01697c21beadeddffeed956fccf99ca9ebc28e12fd9879a91 ;;
+    *) exit 2 ;;
+  esac
+  curl -fsSL --retry 3 --max-time 150 "https://raw.githubusercontent.com/ZalithLauncher/ZalithLauncher2/38c3e644389bd7f6659ec62c0234910e9d63f768/ZalithLauncher/src/main/jniLibs/$abi/libOSMesa_8.so" -o "$staging/graphics/libOSMesa_8.so"
+  echo "$mesa_sha  $staging/graphics/libOSMesa_8.so" | sha256sum -c -
+elif [[ -e "$staging/graphics/libOSMesa_8.so" ]]; then
+  echo 'OSMesa is Lab only. Use a clean staging directory.' >&2
+  exit 1
+fi

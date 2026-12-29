@@ -5,8 +5,8 @@ import runpy
 import sys
 
 game = sys.argv[1]
-assert game in ('1.16.5','1.18.2','1.21.1')
-sys.argv = ['audit/forge_modern_emulator.py', game, '--qa']
+assert game in ('1.16.5', '1.18.2', '1.21.1', '1.17.1', '1.18', '1.18.1', '1.19.2', '1.19.4')
+sys.argv = ['audit/forge_modern_emulator.py', game, '--qa', '--iris']
 fixture = runpy.run_path(sys.argv[0])
 replace = fixture['replace']
 ui = fixture['ui']

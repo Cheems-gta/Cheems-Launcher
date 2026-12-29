@@ -20,6 +20,11 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
         {"/1.16.5-fabric","iris-mc1.16.5-1.4.5.jar","sodium-fabric-mc1.16.5-0.2.0+build.4.jar"},
         {"/1.16.5-forge","oculus-mc1.16.5-1.4.8.jar","rubidium-mc1.16.5-0.2.13.jar"},
         {"/1.21.1-fabric","iris-fabric-1.8.8+mc1.21.1.jar","sodium-fabric-0.6.13+mc1.21.1.jar"},
+        {"/1.17.1-fabric","iris-mc1.17.1-1.2.7.jar","sodium-fabric-mc1.17.1-0.3.4+build.13.jar"},
+        {"/1.18-fabric","iris-mc1.18.1-1.1.3.jar","sodium-fabric-mc1.18-0.4.0-alpha5+build.9.jar"},
+        {"/1.18.1-fabric","iris-mc1.18.1-1.2.0-pre.jar","sodium-fabric-mc1.18.1-0.4.0-alpha6+build.14.jar"},
+        {"/1.19.2-fabric","iris-mc1.19.2-1.6.11.jar","sodium-fabric-mc1.19.2-0.4.4+build.18.jar"},
+        {"/1.19.4-fabric","iris-mc1.19.4-1.6.11.jar","sodium-fabric-mc1.19.4-0.4.10+build.24.jar"},
         {"/1.18.2-fabric","iris-mc1.18.2-1.6.11.jar","sodium-fabric-mc1.18.2-0.4.1+build.15.jar"},
         {"/1.18.2-forge","oculus-mc1.18.2-1.6.4.jar","rubidium-0.5.6.jar"}
     };

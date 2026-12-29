@@ -6,7 +6,7 @@ import sys
 game=sys.argv[1]
 alternate='--alternate' in sys.argv[2:]
 oculus=alternate and game in ('1.16.5','1.18.2')
-if game == '1.21.1' and not alternate:
+if (game == '1.21.1' or '--iris' in sys.argv) and not alternate:
     # pickvanilla never invokes the pickforge12 branch below.
     version=None
 elif game in ('1.13.2','1.16.5','1.18.2'):
