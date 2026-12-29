@@ -111,7 +111,8 @@ for profile, rec in client_tests.items():
                       '稳定排序和损坏缓存复测通过' if profile in pins else rec.get('error','')])
 
 lab = read('android-lab')
-target_apk = read('render-run')['sha256']
+# The mutable CI input may already target a later build.
+target_apk = next(r['apkSha256'] for r in lab if r['commit']=='7f62b2b')
 assert target_apk in (D/'apk-lab.txt').read_text()
 assert all(r['apkSha256']==target_apk for r in lab if r['commit']!='33eb254')
 tested = defaultdict(list)

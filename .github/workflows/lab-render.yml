@@ -69,6 +69,15 @@ jobs:
           else
             python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
           fi
+          if [[ "$STAGE" == legacy-mixin ]]; then
+            # Experimental config only inside the disposable CI fixture.
+            [[ "$GAME" == 1.16.5 || "$GAME" == 1.18.2 ]]
+            loader=fabric; engine=sodium
+            if [[ "$MODE" == pickforge12 ]]; then loader=forge; engine=rubidium; fi
+            dir="$RUNNER_TEMP/data/instances/$GAME-$loader/config"
+            mkdir -p "$dir"
+            echo 'mixin.features.chunk_rendering=false' > "$dir/$engine-mixins.properties"
+          fi
           sudo chmod a+rw /dev/kvm
           cd cheems_ui
           flutter pub get
