@@ -16,11 +16,17 @@ src=src.replace(old,'''    ui["quit_game"](parent,n)
     import gzip,hashlib
     assert pkg=="win.cheems.launcher.lab"
     save=levels[0].rsplit("/",1)[0]
-    level=gzip.decompress(subprocess.check_output(["adb","exec-out","cat",shlex.quote(levels[0])],timeout=20))
-    assert level.startswith(b"\\x0a") and b"LevelName" in level and b"DataVersion" in level and b"Player" in level
-    region=adb("find",shlex.quote(save+"/region"),"-name","'*.mca'","-size","+8192c").splitlines()
-    players=adb("find",shlex.quote(save+"/playerdata"),"-name","'*.dat'","-size","+0c").splitlines()
-    assert region and players and all(x.startswith(save+"/") for x in region+players)
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)/"world"
+        # adb pull uses the sync protocol. No shell-escaped arguments or
+        # error text mixed with the gzip stream for names containing spaces.
+        subprocess.run(["adb","pull",save,str(folder)],check=True,timeout=120)
+        level=gzip.decompress((folder/"level.dat").read_bytes())
+        assert level.startswith(b"\\x0a") and b"LevelName" in level and b"DataVersion" in level and b"Player" in level
+        region=[p for p in (folder/"region").glob("*.mca") if p.stat().st_size>8192]
+        players=[p for p in (folder/"playerdata").glob("*.dat") if p.stat().st_size>0]
+        assert region and players
     print("Verified persisted NBT",hashlib.sha256(level).hexdigest(),"regions",len(region),"players",len(players),flush=True)
     return levels[0]''')
 local.write_text(src)
