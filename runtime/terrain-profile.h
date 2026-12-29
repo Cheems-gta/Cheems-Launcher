@@ -10,6 +10,9 @@
 // Narrow opt-in for the exact pairs installed by the component picker.
 // Never write to the instance, shared MG settings, or its shader packs.
 static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
+#if !defined(CHEEMS_TERRAIN_LAB) || !CHEEMS_TERRAIN_LAB
+    return false;
+#endif
     if (!dir || compatibility) return false;
     const char *instance = strrchr(dir, '/');
     if (!instance) return false;

@@ -16,8 +16,12 @@ class TerrainProfile(unittest.TestCase):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root=Path(temp.name)
-        library=self.root/'fixture.so'
-        subprocess.run(['cc','-x','c','-','-std=c11','-Wall','-Wextra','-Werror','-fPIC',
+        self.load_profile(True)
+
+    def load_profile(self, lab):
+        library=self.root/('fixture.so' if lab else 'regular.so')
+        flags=['-DCHEEMS_TERRAIN_LAB=1'] if lab else []
+        subprocess.run(['cc',*flags,'-x','c','-','-std=c11','-Wall','-Wextra','-Werror','-fPIC',
                         '-shared','-I',str(ROOT/'runtime'),'-o',str(library)],
                        input=b'''#include "terrain-profile.h"
 bool use(const char *dir, bool compatibility, bool fixed) {
@@ -55,6 +59,16 @@ bool config(const char *root, char *out, size_t size) {
                 self.assertFalse(self.use(name,False,not fixed))
                 files[0].rename(files[0].with_suffix('.jar.disabled'))
                 self.assertFalse(self.use(name,False,fixed))
+
+    def test_regular_build_does_not_enable_unverified_profiles(self):
+        self.load_profile(False)
+        data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
+        for profile in ['1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
+            instance=self.root/profile
+            (instance/'mods').mkdir(parents=True)
+            for rec in data[profile]:
+                (instance/'mods'/rec['file']['filename']).write_bytes(b'x')
+            self.assertFalse(self.use(bytes(instance),False,profile.startswith('1.16.5-')))
 
     def test_renderer_directory_is_private(self):
         settings=self.root/'mg201/config.json'

@@ -29,4 +29,7 @@ bash runtime/stage-graphics.sh "$directory" "$abi" device
 bash runtime/build-glfw.sh "$directory" "$ndk" "$abi"
 "$compiler" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/mesa-properties.c -landroid -Wl,-soname,libcutils.so -o "$directory/graphics/libcutils.so"
 python3 runtime/build-forge.py "$directory"
-"$compiler" -I"$directory" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c   -landroid -llog -ldl -o "$directory/libcheemsprobe.so"
+# Keep experimental renderer routing out of regular builds until device sign-off.
+terrain=()
+if [[ "${LAB:-false}" == true ]]; then terrain=(-DCHEEMS_TERRAIN_LAB=1); fi
+"$compiler" "${terrain[@]}" -I"$directory" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c   -landroid -llog -ldl -o "$directory/libcheemsprobe.so"
