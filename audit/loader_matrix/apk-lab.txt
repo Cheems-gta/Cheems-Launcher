@@ -1,0 +1,28 @@
+package: name='win.cheems.launcher.lab' versionCode='1429' versionName='1.3.9.25-lab.117' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+application-label:'Cheems Lab'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verified official TouchController core, Android layout, notices, sources and component pins
+assets/runtime/arm64-v8a-25.zip verified 340 entries 351404f1868527b748ea85a8a052e10b0c2aac15186cd0f3bf7692db2461a70c
+assets/runtime/arm64-v8a.zip verified 287 entries 61df4797dcb7632af5ca2ce17ffc030988ef8c87293cf39f0bd39bc3e9eca794
+assets/runtime/x86_64-25.zip verified 341 entries 6e976715e1de1c0e39a96d8b357601f61314a79663ab866ff5e8eb31d73c17cf
+assets/runtime/x86_64.zip verified 287 entries 0c86017492266f0595645ad4bf0f4d8831ea895078c3d9cb0e7b737155b0cb81
+Verified Cheems host and HMCL arguments. No matching FCL signatures in APK or nested runtime entries.
+merged-manifest.xml: native heap pointer tagging opt-out and private :game process verified
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 3f1018c3e0464cdf6dffb5c7afd2920eeefab05c9d16739f10171efada679d73
+Signer #1 certificate SHA-1 digest: c9689fbdb55efe8207e5c3ab8c05bbd69565a18d
+Signer #1 certificate MD5 digest: 28e3723688a9e566d40a48f2f2292d62
+Signer #1 key algorithm: RSA
+x86_64 verified 4 full client pins and JarSplitter outputs
+arm64-v8a verified 4 full client pins and JarSplitter outputs
+Build 7f62b2b / job 162124466613 / artifact 18099890501
+b624e8a7939b1f8150b71c6ac172fe45b650428918bd0c92dc17dd921351556b  artifact.zip
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  Cheems-Lab-117-bf478223.apk

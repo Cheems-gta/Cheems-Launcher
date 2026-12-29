@@ -1,0 +1,4 @@
+1.17.1-forge 1252 identical entries, upstream --stable SHA256 verified
+1.17.1-forge-37.0.103 1258 identical entries, upstream --stable SHA256 verified
+1.17.1-forge-37.0.127 1252 identical entries, upstream --stable SHA256 verified
+1.17.1-forge-37.1.0 1252 identical entries, upstream --stable SHA256 verified

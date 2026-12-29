@@ -1,0 +1,165 @@
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52409193753/job/162116700130
+Unchanged updater: cheems_ui/lib/app_update.dart
+Unchanged updater: cheems_ui/lib/update_routes.dart
+Unchanged updater: cheems_ui/lib/build_info.dart
+Unchanged updater: cheems_ui/test/app_update_test.dart
+Unchanged updater: host/java/AppUpdate.java
+Unchanged updater: host/java/CheemsActivity.java
+Unchanged updater: host/AndroidManifest.xml
+Unchanged updater: host/update_paths.xml
+Ran 30 tests in 0.048s
+189 loader profiles, 1632 unique download paths
+86 shader profiles, 96 unique JARs
+00:00 +1: All tests passed!
+Verified 1.19.2 43.2.14 69 files and offline cache
+Verified 1.19.4 45.1.0 73 files and offline cache
+Verified 1.20.1 47.2.18 75 files and offline cache
+Verified 1.20.4 49.0.31 55 files and offline cache
+Verified 1.21.1 52.0.16 57 files and offline cache
+Verified 1.21.11 61.0.8 62 files and offline cache
+Verified 1.21.3 53.0.25 60 files and offline cache
+Verified 1.21.4 54.0.34 60 files and offline cache
+Verified 1.7.10 10.13.4.1614-1.7.10 19 files and offline cache
+Verified 1.8.9 11.15.1.2318-1.8.9 20 files and offline cache
+Verified 1.14.2 26.0.63 44 files and offline cache
+Verified 1.14.3 27.0.60 44 files and offline cache
+Verified 1.14.4 28.2.30 48 files and offline cache
+Verified 1.15 29.0.4 46 files and offline cache
+Verified 1.15.1 30.0.51 46 files and offline cache
+Verified 1.15.2 31.2.62 48 files and offline cache
+Verified 1.16.1 32.0.108 48 files and offline cache
+Verified 1.16.2 33.0.61 48 files and offline cache
+Verified 1.16.3 34.1.42 48 files and offline cache
+Verified 1.16.4 35.1.37 49 files and offline cache
+Verified 1.17.1 37.1.1 75 files and offline cache
+Verified 1.17.1 37.1.0 74 files and offline cache
+Verified 1.17.1 37.0.127 74 files and offline cache
+Verified 1.17.1 37.0.103 74 files and offline cache
+Verified 1.18 38.0.17 70 files and offline cache
+Verified 1.18 38.0.14 69 files and offline cache
+Verified 1.18.1 39.1.2 70 files and offline cache
+Verified 1.18.1 39.1.0 70 files and offline cache
+Verified 1.13.2 25.0.223 46 files and offline cache
+Verified 1.13.2 25.0.222 46 files and offline cache
+Verified 1.16.5 36.2.42 64 files and offline cache
+Verified 1.16.5 36.2.41 64 files and offline cache
+Verified 1.18.2 40.3.12 65 files and offline cache
+Verified 1.18.2 40.3.11 65 files and offline cache
+Verified 1.18.2 40.2.9 73 files and offline cache
+01:26 +35: All tests passed!
+00:13 +75: test/app_update_test.dart: home checks quietly, shows release once and opens an inline update
+00:13 +77: test/app_update_test.dart: automatic home update policy: wifi
+00:19 +108: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:19 +109: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:19 +110: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:19 +111: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:20 +112: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:20 +113: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:20 +114: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:21 +115: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:21 +116: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:23 +117: test/microsoft_auth_test.dart: device authorization rejection exposes only the numeric Microsoft error
+00:24 +118: test/microsoft_auth_test.dart: device authorization reports persistent transport failures safely
+00:31 +119: test/microsoft_auth_test.dart: device token retry recovers from socket before polling approval
+00:34 +120: test/microsoft_auth_test.dart: device token retry recovers from gateway before polling approval
+00:37 +121: test/microsoft_auth_test.dart: device token TLS failure is classified without retry or private details
+00:38 +122: test/microsoft_auth_test.dart: failed request for a device code keeps the status and safe error number
+00:38 +123: test/microsoft_auth_test.dart: device authorization rejects foreign verification hosts
+00:38 +124: test/microsoft_auth_test.dart: cancelled device authorization does not poll
+00:38 +125: test/microsoft_auth_test.dart: registration is mandatory
+00:38 +126: test/microsoft_auth_test.dart: PKCE/state and full ordered entitlement/profile chain
+00:38 +127: test/microsoft_auth_test.dart: wrong state and callback origin rejected before network
+00:38 +128: test/microsoft_auth_test.dart: fail closed: no_ownership
+00:38 +129: test/microsoft_auth_test.dart: fail closed: xsts_denied
+00:38 +130: test/microsoft_auth_test.dart: fail closed: xsts_profile
+00:38 +131: test/microsoft_auth_test.dart: fail closed: xsts_header
+00:38 +132: test/microsoft_auth_test.dart: fail closed: xsts_invalid_reference
+00:38 +133: test/microsoft_auth_test.dart: fail closed: xbox_denied
+00:38 +134: test/microsoft_auth_test.dart: fail closed: unapproved_app
+00:38 +135: test/microsoft_auth_test.dart: fail closed: redirect
+00:38 +136: All tests passed!
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52411520431/job/162124467061
+Unchanged updater: cheems_ui/lib/app_update.dart
+Unchanged updater: cheems_ui/lib/update_routes.dart
+Unchanged updater: cheems_ui/lib/build_info.dart
+Unchanged updater: cheems_ui/test/app_update_test.dart
+Unchanged updater: host/java/AppUpdate.java
+Unchanged updater: host/java/CheemsActivity.java
+Unchanged updater: host/AndroidManifest.xml
+Unchanged updater: host/update_paths.xml
+Ran 30 tests in 0.036s
+189 loader profiles, 1632 unique download paths
+86 shader profiles, 96 unique JARs
+00:00 +1: All tests passed!
+Verified 1.19.2 43.2.14 69 files and offline cache
+Verified 1.19.4 45.1.0 73 files and offline cache
+Verified 1.20.1 47.2.18 75 files and offline cache
+Verified 1.20.4 49.0.31 55 files and offline cache
+Verified 1.21.1 52.0.16 57 files and offline cache
+Verified 1.21.11 61.0.8 62 files and offline cache
+Verified 1.21.3 53.0.25 60 files and offline cache
+Verified 1.21.4 54.0.34 60 files and offline cache
+Verified 1.7.10 10.13.4.1614-1.7.10 19 files and offline cache
+Verified 1.8.9 11.15.1.2318-1.8.9 20 files and offline cache
+Verified 1.14.2 26.0.63 44 files and offline cache
+Verified 1.14.3 27.0.60 44 files and offline cache
+Verified 1.14.4 28.2.30 48 files and offline cache
+Verified 1.15 29.0.4 46 files and offline cache
+Verified 1.15.1 30.0.51 46 files and offline cache
+Verified 1.15.2 31.2.62 48 files and offline cache
+Verified 1.16.1 32.0.108 48 files and offline cache
+Verified 1.16.2 33.0.61 48 files and offline cache
+Verified 1.16.3 34.1.42 48 files and offline cache
+Verified 1.16.4 35.1.37 49 files and offline cache
+Verified 1.17.1 37.1.1 75 files and offline cache
+Verified 1.17.1 37.1.0 74 files and offline cache
+Verified 1.17.1 37.0.127 74 files and offline cache
+Verified 1.17.1 37.0.103 74 files and offline cache
+Verified 1.18 38.0.17 70 files and offline cache
+Verified 1.18 38.0.14 69 files and offline cache
+Verified 1.18.1 39.1.2 70 files and offline cache
+Verified 1.18.1 39.1.0 70 files and offline cache
+Verified 1.13.2 25.0.223 46 files and offline cache
+Verified 1.13.2 25.0.222 46 files and offline cache
+Verified 1.16.5 36.2.42 64 files and offline cache
+Verified 1.16.5 36.2.41 64 files and offline cache
+Verified 1.18.2 40.3.12 65 files and offline cache
+Verified 1.18.2 40.3.11 65 files and offline cache
+Verified 1.18.2 40.2.9 73 files and offline cache
+01:02 +35: All tests passed!
+00:11 +75: test/app_update_test.dart: home checks quietly, shows release once and opens an inline update
+00:12 +76: test/app_update_test.dart: home checks quietly, shows release once and opens an inline update
+00:12 +78: test/app_update_test.dart: automatic home update policy: wifi
+00:12 +79: test/app_update_test.dart: automatic home update policy: metered
+00:12 +80: test/app_update_test.dart: automatic home update policy: running
+00:12 +81: test/app_update_test.dart: offline check stays quiet with a manual check available
+00:17 +108: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:17 +109: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:17 +110: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:17 +111: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:18 +112: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:18 +113: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:18 +114: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:18 +115: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:18 +116: test/microsoft_auth_test.dart: device authorization recovers from a dropped poll and waits for approval
+00:21 +117: test/microsoft_auth_test.dart: device authorization rejection exposes only the numeric Microsoft error
+00:22 +118: test/microsoft_auth_test.dart: device authorization reports persistent transport failures safely
+00:29 +119: test/microsoft_auth_test.dart: device token retry recovers from socket before polling approval
+00:32 +120: test/microsoft_auth_test.dart: device token retry recovers from gateway before polling approval
+00:35 +121: test/microsoft_auth_test.dart: device token TLS failure is classified without retry or private details
+00:36 +122: test/microsoft_auth_test.dart: failed request for a device code keeps the status and safe error number
+00:36 +123: test/microsoft_auth_test.dart: device authorization rejects foreign verification hosts
+00:36 +124: test/microsoft_auth_test.dart: cancelled device authorization does not poll
+00:36 +125: test/microsoft_auth_test.dart: registration is mandatory
+00:36 +126: test/microsoft_auth_test.dart: PKCE/state and full ordered entitlement/profile chain
+00:36 +127: test/microsoft_auth_test.dart: wrong state and callback origin rejected before network
+00:36 +128: test/microsoft_auth_test.dart: fail closed: no_ownership
+00:36 +129: test/microsoft_auth_test.dart: fail closed: xsts_denied
+00:36 +130: test/microsoft_auth_test.dart: fail closed: xsts_profile
+00:36 +131: test/microsoft_auth_test.dart: fail closed: xsts_header
+00:36 +132: test/microsoft_auth_test.dart: fail closed: xsts_invalid_reference
+00:36 +133: test/microsoft_auth_test.dart: fail closed: xbox_denied
+00:36 +134: test/microsoft_auth_test.dart: fail closed: unapproved_app
+00:36 +135: test/microsoft_auth_test.dart: fail closed: redirect
+00:36 +136: All tests passed!

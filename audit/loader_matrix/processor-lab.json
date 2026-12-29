@@ -1,0 +1,370 @@
+{
+  "1.18.2-forge": {
+    "count": 65,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ],
+    "expected": [
+      "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ]
+  },
+  "1.18.2-forge-40.3.11": {
+    "count": 65,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ],
+    "expected": [
+      "39af2632e30b0f0b1cc2782c46d5647a9897327f",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ]
+  },
+  "1.16.5-forge": {
+    "count": 64,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "427f13ce6f486c182c9693e94e907e2eb049773f",
+      "4aef4168f94d97bc73bf510213b2518942f931d1"
+    ],
+    "expected": [
+      "427f13ce6f486c182c9693e94e907e2eb049773f",
+      "4aef4168f94d97bc73bf510213b2518942f931d1"
+    ]
+  },
+  "1.13.2-forge": {
+    "count": 46,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+      "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+    ],
+    "expected": [
+      "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+      "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+    ]
+  },
+  "1.16.5-forge-36.2.41": {
+    "count": 64,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "427f13ce6f486c182c9693e94e907e2eb049773f",
+      "4aef4168f94d97bc73bf510213b2518942f931d1"
+    ],
+    "expected": [
+      "427f13ce6f486c182c9693e94e907e2eb049773f",
+      "4aef4168f94d97bc73bf510213b2518942f931d1"
+    ]
+  },
+  "1.13.2-forge-25.0.222": {
+    "count": 46,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+      "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+    ],
+    "expected": [
+      "30e3b32e4122b26c18720f50bc29ff96e1a50ada",
+      "938487f223e08b48c7b40dc7aa40a34b9dea2520"
+    ]
+  },
+  "1.14.2-forge": {
+    "count": 44,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "628c4282ee00363af2a18fd054c196fdff85db20",
+      "8e7c4fa876381116984795af4a43aee35906a227"
+    ],
+    "expected": [
+      "628c4282ee00363af2a18fd054c196fdff85db20",
+      "8e7c4fa876381116984795af4a43aee35906a227"
+    ]
+  },
+  "1.14.3-forge": {
+    "count": 44,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "73fa26976207532d88f1acf4ca40b499b8fc91ca",
+      "e0a45cca33d23f63b149b4546978ee0e4d858167"
+    ],
+    "expected": [
+      "73fa26976207532d88f1acf4ca40b499b8fc91ca",
+      "e0a45cca33d23f63b149b4546978ee0e4d858167"
+    ],
+    "error": "首次测试夹具缺少原版 JSON，补入 Mojang 描述和 Realms 库后重测通过"
+  },
+  "1.14.4-forge": {
+    "count": 48,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "1f5ed70ae997e1a9fcd970664820e95f4c03f968",
+      "3f12711925698a9c5c057dd1183bd5fe7cd7ffc9"
+    ],
+    "expected": [
+      "1f5ed70ae997e1a9fcd970664820e95f4c03f968",
+      "3f12711925698a9c5c057dd1183bd5fe7cd7ffc9"
+    ]
+  },
+  "1.15-forge": {
+    "count": 46,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "344a07265d5da8f5f08f01bc502c3877bd550760",
+      "27f3081cf4b12be72bcbeadc192e495a27270b8d"
+    ],
+    "expected": [
+      "344a07265d5da8f5f08f01bc502c3877bd550760",
+      "27f3081cf4b12be72bcbeadc192e495a27270b8d"
+    ]
+  },
+  "1.15.1-forge": {
+    "count": 46,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "06e012aa5c76bf4f3522e87aad130ffe93e87a17",
+      "bc24174766356ee865aee522eb6629042b7c2cd9"
+    ],
+    "expected": [
+      "06e012aa5c76bf4f3522e87aad130ffe93e87a17",
+      "bc24174766356ee865aee522eb6629042b7c2cd9"
+    ]
+  },
+  "1.15.2-forge": {
+    "count": 48,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "52b5ed088a0d319feb337b56c576e230d540644f",
+      "f41c6b1e3ebe4c897239170639b9a76742a282e2"
+    ],
+    "expected": [
+      "52b5ed088a0d319feb337b56c576e230d540644f",
+      "f41c6b1e3ebe4c897239170639b9a76742a282e2"
+    ]
+  },
+  "1.16.1-forge": {
+    "count": 48,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "bc3684d01135fb2c139929607481305c8df4097e",
+      "39dea0232fd046c5ff8b24c9fce119994d80db14"
+    ],
+    "expected": [
+      "bc3684d01135fb2c139929607481305c8df4097e",
+      "39dea0232fd046c5ff8b24c9fce119994d80db14"
+    ]
+  },
+  "1.16.2-forge": {
+    "count": 48,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "2e956b028bd14a3bc25f1e64f603bc0e603e4a1d",
+      "d1e4ec66603575c325567c6b4709852c895bcdb1"
+    ],
+    "expected": [
+      "2e956b028bd14a3bc25f1e64f603bc0e603e4a1d",
+      "d1e4ec66603575c325567c6b4709852c895bcdb1"
+    ]
+  },
+  "1.16.3-forge": {
+    "count": 48,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "df0a4d2091de117d2e6d35500d321c19437d21fc",
+      "78ea966a7126730ed3fd2259bc3e7d9901e80392"
+    ],
+    "expected": [
+      "df0a4d2091de117d2e6d35500d321c19437d21fc",
+      "78ea966a7126730ed3fd2259bc3e7d9901e80392"
+    ]
+  },
+  "1.16.4-forge": {
+    "count": 49,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "2ddf5399864183efa1ea7d084c688522f163bac1",
+      "f32d6b0489ebbf01002437567511309b96eb4612"
+    ],
+    "expected": [
+      "2ddf5399864183efa1ea7d084c688522f163bac1",
+      "f32d6b0489ebbf01002437567511309b96eb4612"
+    ]
+  },
+  "1.18-forge": {
+    "count": 70,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "16863abe029a2cbcc9f5c9dd5359c6f8092a58e0",
+      "2fd3815039378c97789174a24554df694244e33f"
+    ],
+    "expected": [
+      "16863abe029a2cbcc9f5c9dd5359c6f8092a58e0",
+      "2fd3815039378c97789174a24554df694244e33f"
+    ]
+  },
+  "1.18.1-forge": {
+    "count": 70,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+      "c991d06afa4d01eb1176e42aff23866995ec3dfa"
+    ],
+    "expected": [
+      "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+      "c991d06afa4d01eb1176e42aff23866995ec3dfa"
+    ]
+  },
+  "1.18-forge-38.0.14": {
+    "count": 69,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "6adfef5abb004e32edbe06c9152394182337837b",
+      "2fd3815039378c97789174a24554df694244e33f"
+    ],
+    "expected": [
+      "6adfef5abb004e32edbe06c9152394182337837b",
+      "2fd3815039378c97789174a24554df694244e33f"
+    ]
+  },
+  "1.18.1-forge-39.1.0": {
+    "count": 70,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+      "c991d06afa4d01eb1176e42aff23866995ec3dfa"
+    ],
+    "expected": [
+      "3b0c9a08371e5d15bbe85d10cfe23a1fb229bd43",
+      "c991d06afa4d01eb1176e42aff23866995ec3dfa"
+    ]
+  },
+  "1.18.2-forge-40.2.9": {
+    "count": 73,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "1f535fcd73f7c4960f51f6b40b618851a37287cc",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ],
+    "expected": [
+      "1f535fcd73f7c4960f51f6b40b618851a37287cc",
+      "52e1b15676c03b5e1b769f5bd7d89426e9807c89"
+    ]
+  },
+  "1.19.2-forge-43.2.14": {
+    "count": 69,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "de01898f48bac5b589e7261b64eab9d52a4e3ec0",
+      "b78d6d3c3160407bd7a6da30b345dd2b8b29da34"
+    ],
+    "expected": [
+      "de01898f48bac5b589e7261b64eab9d52a4e3ec0",
+      "b78d6d3c3160407bd7a6da30b345dd2b8b29da34"
+    ]
+  },
+  "1.19.4-forge-45.1.0": {
+    "count": 73,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "7a543880cf870cb6df9efeae479f7ca0fdfd1bc4",
+      "d44f321e27611c58f14f835bcac46d6fea32c936"
+    ],
+    "expected": [
+      "7a543880cf870cb6df9efeae479f7ca0fdfd1bc4",
+      "d44f321e27611c58f14f835bcac46d6fea32c936"
+    ]
+  },
+  "1.20.1-forge-47.2.18": {
+    "count": 75,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "4df46970eb52e99f777c26fd6d3654eeb71f4051",
+      "8c5a95cbce940cfdb304376ae9fea47968d02587"
+    ],
+    "expected": [
+      "4df46970eb52e99f777c26fd6d3654eeb71f4051",
+      "8c5a95cbce940cfdb304376ae9fea47968d02587"
+    ]
+  },
+  "1.20.4-forge-49.0.31": {
+    "count": 55,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "f0f5f623af6f107e98b88f6dfccde759ce182e8d"
+    ],
+    "expected": [
+      "f0f5f623af6f107e98b88f6dfccde759ce182e8d"
+    ]
+  },
+  "1.21.1-forge-52.0.16": {
+    "count": 57,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "6c36393218d727c2f796192aaf553087825fde92"
+    ],
+    "expected": [
+      "6c36393218d727c2f796192aaf553087825fde92"
+    ]
+  },
+  "1.21.11-forge-61.0.8": {
+    "count": 62,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "ab4f66334d2efc4d8141e06a9d54abaad5a9c918"
+    ],
+    "expected": [
+      "ab4f66334d2efc4d8141e06a9d54abaad5a9c918"
+    ]
+  },
+  "1.21.3-forge-53.0.25": {
+    "count": 60,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "0c2ea02e6d7ef9161f7b669fd85aabf0176d9bca"
+    ],
+    "expected": [
+      "0c2ea02e6d7ef9161f7b669fd85aabf0176d9bca"
+    ]
+  },
+  "1.21.4-forge-54.0.34": {
+    "count": 60,
+    "missing": [],
+    "cache": true,
+    "actual": [
+      "4febbb2daa65dd46415bc4ec8b7f2907d596c732"
+    ],
+    "expected": [
+      "4febbb2daa65dd46415bc4ec8b7f2907d596c732"
+    ]
+  }
+}

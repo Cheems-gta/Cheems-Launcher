@@ -1,0 +1,358 @@
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52408616497/job/162114796697
+TouchOptions passed
+MenuSwipe passed
+Hotbar passed
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.7MB)
+b846c1188694e67627beb31bebf1308fb2d9c601db089ce97db3320824856685  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.17.1
+Verified in-app download without Microsoft 1.17.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Runtime loader log verified Forge 37.1.1
+Quit row 606 108
+Clean return to Cheems 1
+Passed Android check pickforge12
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52408616497/job/162114797204
+TouchOptions passed
+MenuSwipe passed
+Hotbar passed
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.7MB)
+ce86cbce6cf9279386f04e31360d25734ddddcbd4b3516411629536bf5ecf3c1  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.16.5
+Verified in-app download without Microsoft 1.16.5
+Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Open mod archives: True True
+Runtime loader log verified Forge 36.2.41
+World creation buttons [484]
+Observed Builder joined the game
+[23:42:26] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
+AssertionError
+[23:45:24] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+[23:45:24] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+ [23:45:24] [Render thread/WARN]: Shader compilation log for centerDepthSmooth.fsh: ERROR: 0:55: 'texture2D' : no matching overloaded function found
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52408616497/job/162114797163
+TouchOptions passed
+MenuSwipe passed
+Hotbar passed
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.7MB)
+254fb6437a4b2a9fab1953be7ad84b68c03e9b98b36605f715f77f9427c22e23  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+Verified in-app download without Microsoft 1.18.2
+Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Open mod archives: True True
+Runtime loader log verified Forge 40.3.11
+World creation buttons [484]
+Observed Builder joined the game
+[23:44:32] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (91, 90, 73) (91, 90, 73)
+AssertionError
+12-28 23:43:57.757  5929  5956 I CheemsRenderer: Mesa display
+12-28 23:43:58.232  5929  5956 I CheemsRenderer: Mesa config
+12-28 23:43:58.232  5929  5956 I CheemsRenderer: Mesa surface 2
+12-28 23:43:58.232  5929  5956 I CheemsRenderer: Mesa context
+12-28 23:43:58.232  5929  5956 I CheemsRenderer: core context unavailable: 3009
+12-28 23:43:58.232  5929  5956 W CheemsRenderer: desktop context unavailable: 3009
+12-28 23:43:58.232  5929  5956 I CheemsRenderer: Zink EGL initialized=0
+ [23:49:04] [Render thread/WARN]: Program link log for sodium:chunk_shader: Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52408616497/job/162114797082
+TouchOptions passed
+MenuSwipe passed
+Hotbar passed
+✓ Built build/app/outputs/flutter-apk/app-release.apk (350.7MB)
+8b8f620532a6703b5c0831e40023c1911d7fe00d597593611936593132cfc17b  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+Verified in-app download without Microsoft 1.21.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Runtime loader log verified 原版
+World creation buttons [673]
+Observed Builder joined the game
+Controls visible True in gameplay
+Hotbar selection 5 [5]
+Hotbar selection 9 [9]
+Hotbar selection 1 [1]
+raise RuntimeError("Missing UI: " + label)
+RuntimeError: Missing UI: 疾跑
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52411520431/job/162127978081
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.17.1
+Verified in-app download without Microsoft 1.17.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Runtime loader log verified Forge 37.1.1
+Quit row 606 108
+Clean return to Cheems 1
+Passed Android check pickforge12
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52411520431/job/162127978073
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+Verified in-app download without Microsoft 1.21.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Runtime loader log verified 原版
+World creation buttons [673]
+Observed Builder joined the game
+Controls visible True in gameplay
+Hotbar selection 5 [5]
+Hotbar selection 9 [9]
+Hotbar selection 1 [1]
+raise RuntimeError("Missing UI: " + label)
+RuntimeError: Missing UI: 按键
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52411520431/job/162127978103
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.16.5
+Verified in-app download without Microsoft 1.16.5
+Verified Oculus and Rubidium installed ['oculus-mc1.16.5-1.4.8.jar', 'rubidium-mc1.16.5-0.2.13.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Open mod archives: True True
+Runtime loader log verified Forge 36.2.41
+World creation buttons [484]
+Observed Builder joined the game
+[00:02:33] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
+AssertionError
+[00:05:46] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+[00:05:46] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+Renderer trace
+[00:02:33] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Caused by: java.lang.RuntimeException: Shader compilation failed, see log for details
+assert "CheemsTest.zip" in proof and "shader compilation failed" not in proof.lower()
+[00:05:46] [Render thread/WARN]: Shader compilation log for centerDepthSmooth.fsh: ERROR: 0:55: 'texture2D' : no matching overloaded function found
+[00:05:46] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+java.lang.RuntimeException: Failed to compile FRAGMENT shader for program centerDepthSmooth.fsh
+12-29 00:05:51.428  5780  5807 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x288 in tid 5807 (Render thread), pid 5780 (uncher.lab:game)
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52411520431/job/162127978134
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+Verified in-app download without Microsoft 1.18.2
+Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Open mod archives: True True
+Runtime loader log verified Forge 40.3.11
+World creation buttons [484]
+Observed Builder joined the game
+12-29 00:01:57.759  5729  5750 I CheemsRenderer: Mesa display
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa config
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa surface 2
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa context
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: core context unavailable: 3009
+12-29 00:01:58.029  5729  5750 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Zink EGL initialized=0
+[00:02:18] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (91, 90, 73) (91, 90, 73)
+AssertionError
+12-29 00:01:57.759  5729  5750 I CheemsRenderer: Mesa display
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa config
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa surface 2
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa context
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: core context unavailable: 3009
+12-29 00:01:58.029  5729  5750 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Zink EGL initialized=0
+Renderer trace --------- beginning of main
+12-29 00:01:57.759  5729  5750 I CheemsRenderer: Mesa display
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa config
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa surface 2
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Mesa context
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: core context unavailable: 3009
+12-29 00:01:58.029  5729  5750 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:01:58.029  5729  5750 I CheemsRenderer: Zink EGL initialized=0
+[00:02:18] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (91, 90, 73) (91, 90, 73)
+[00:05:17] [Render thread/ERROR]: Unreported exception thrown!
+[00:05:17] [Render thread/WARN]: Program link log for sodium:chunk_shader: Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+java.lang.RuntimeException: Shader program linking failed, see log for details
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52412645698/job/162128240701
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+Verified in-app download without Microsoft 1.18.2
+Verified Oculus and Rubidium installed ['oculus-mc1.18.2-1.6.4.jar', 'rubidium-0.5.6.jar']
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Open mod archives: True True
+Runtime loader log verified Forge 40.3.11
+World creation buttons [484]
+Observed Builder joined the game
+12-29 00:02:20.185  5710  5731 I CheemsRenderer: Mesa display
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa config
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa surface 2
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa context
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:20.582  5710  5731 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Zink EGL initialized=0
+[00:02:44] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (91, 90, 73) (91, 90, 73)
+AssertionError
+12-29 00:02:20.185  5710  5731 I CheemsRenderer: Mesa display
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa config
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa surface 2
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa context
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:20.582  5710  5731 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Zink EGL initialized=0
+Renderer trace --------- beginning of main
+12-29 00:02:20.185  5710  5731 I CheemsRenderer: Mesa display
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa config
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa surface 2
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Mesa context
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:20.582  5710  5731 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:20.582  5710  5731 I CheemsRenderer: Zink EGL initialized=0
+[00:02:44] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Shader check final pass pixels (91, 90, 73) (91, 90, 73)
+[00:06:18] [Render thread/ERROR]: Unreported exception thrown!
+[00:06:18] [Render thread/WARN]: Program link log for sodium:chunk_shader: Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+java.lang.RuntimeException: Shader program linking failed, see log for details
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52412645698/job/162128241095
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.16.5
+Verified in-app download without Microsoft 1.16.5
+Airplane mode enabled before launch
+Observed Setting user: Builder
+AssertionError: Original game PID no longer active
+[00:02:44] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Verified installed Iris files ['iris-mc1.16.5-1.4.5.jar', 'sodium-fabric-mc1.16.5-0.2.0+build.4.jar']
+[00:02:44] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+[00:02:44] [Render thread/INFO]: GPU: Android Emulator OpenGL ES Translator (Google SwiftShader) (Supports OpenGL 2.1 gl4es wrapper 1.1.5)
+12-29 00:02:46.119  5828  5851 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 5851 (Render thread), pid 5828 (uncher.lab:game)
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52412645698/job/162128241097
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+Verified in-app download without Microsoft 1.21.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+[00:03:16] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Runtime loader log verified Fabric 0.16.14
+World creation buttons [673]
+Observed Builder joined the game
+12-29 00:02:58.363  5804  5831 I CheemsRenderer: Mesa display
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa config
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa context
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.905  5804  5831 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Zink EGL initialized=0
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+Pause rows [235, 307, 451, 523]
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric/saves/New World/level.dat
+Quit row 606 108
+Clean return to Cheems 1
+Passed Android check pickrender
+12-29 00:02:58.363  5804  5831 I CheemsRenderer: Mesa display
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa config
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa context
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.905  5804  5831 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Zink EGL initialized=0
+Verified installed Iris files ['iris-fabric-1.8.8+mc1.21.1.jar', 'sodium-fabric-0.6.13+mc1.21.1.jar']
+[00:03:16] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Renderer trace --------- beginning of main
+12-29 00:02:58.363  5804  5831 I CheemsRenderer: Mesa display
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa config
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Mesa context
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.905  5804  5831 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.905  5804  5831 I CheemsRenderer: Zink EGL initialized=0
+Shader check final pass pixels (255, 0, 255) (0, 255, 255)
+Shader check world entered, shader final pass confirmed
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52412645698/job/162128241110
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.18.2
+Verified in-app download without Microsoft 1.18.2
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+[00:03:13] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Runtime loader log verified Fabric 0.16.14
+World creation buttons [484]
+Observed Builder joined the game
+12-29 00:02:58.560  5774  5796 I CheemsRenderer: Mesa display
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa config
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Mesa context
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.962  5774  5796 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Zink EGL initialized=0
+AssertionError
+12-29 00:02:58.560  5774  5796 I CheemsRenderer: Mesa display
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa config
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Mesa context
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.962  5774  5796 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Zink EGL initialized=0
+Verified installed Iris files ['iris-mc1.18.2-1.6.11.jar', 'sodium-fabric-mc1.18.2-0.4.1+build.15.jar']
+[00:03:13] [Render thread/INFO]: Using shaderpack: CheemsTest.zip
+Renderer trace --------- beginning of main
+12-29 00:02:58.560  5774  5796 I CheemsRenderer: Mesa display
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa config
+12-29 00:02:58.961  5774  5796 I CheemsRenderer: Mesa surface 2
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Mesa context
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: core context unavailable: 3009
+12-29 00:02:58.962  5774  5796 W CheemsRenderer: desktop context unavailable: 3009
+12-29 00:02:58.962  5774  5796 I CheemsRenderer: Zink EGL initialized=0
+[00:07:04] [Render thread/ERROR]: Unreported exception thrown!
+assert "shader program linking failed" not in proof.lower()
+[00:07:04] [Render thread/WARN]: Program link log for sodium:chunk_shader: Vertex shader active uniforms exceed GL_MAX_VERTEX_UNIFORM_VECTORS (256)
+java.lang.RuntimeException: Shader program linking failed, see log for details
+
+https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52413840566/job/162132369940
+bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f  output/Cheems-Launcher-cheems.39.25.apk
+Verified official game files for 1.21.1
+Verified in-app download without Microsoft 1.21.1
+Airplane mode enabled before launch
+Observed Setting user: Builder
+Observed Created:
+Runtime loader log verified 原版
+World creation buttons [673]
+Observed Builder joined the game
+Controls visible True in gameplay
+Hotbar selection 5 [5]
+Hotbar selection 9 [9]
+Hotbar selection 1 [1]
+Controls visible True in menu
+Controls visible False in menu
+Controls visible True in gameplay
+Pause rows [235, 307, 451, 523]
+Saved ordinary world /data/user/0/win.cheems.launcher.lab/files/instances/1.21.1/saves/New World/level.dat
+Quit row 606 0
+Clean return to Cheems 1
+Passed Android check pickvanilla
