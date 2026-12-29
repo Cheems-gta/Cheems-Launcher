@@ -136,6 +136,12 @@ jobs:
           path: fixture/
           if-no-files-found: error
           retention-days: 1
+      - name: Reject shader markers over missing terrain
+        if: matrix.mode == 'pickrender' || (matrix.mode == 'pickforge12' && matrix.game != '1.17.1')
+        run: |
+          python3 -m venv "$RUNNER_TEMP/terrain"
+          "$RUNNER_TEMP/terrain/bin/pip" install --only-binary=:all: Pillow==12.2.0
+          "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/$MODE" "${STAGE:-default}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

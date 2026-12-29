@@ -374,6 +374,12 @@ jobs:
           script: |
             (cd device && bash host/independent-test.sh) || { bash audit/loader_matrix/graphics-log.sh; exit 1; }
             bash audit/loader_matrix/graphics-log.sh
+      - name: Reject shader markers over missing terrain
+        if: matrix.mode == 'pickrender' || (matrix.mode == 'pickforge12' && matrix.target != '1.17.1')
+        run: |
+          python3 -m venv "$RUNNER_TEMP/terrain"
+          "$RUNNER_TEMP/terrain/bin/pip" install --only-binary=:all: Pillow==12.2.0
+          "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/$MODE" "${STAGE:-default}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
