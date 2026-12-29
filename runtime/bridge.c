@@ -7,7 +7,6 @@
 #include "chunk-draw.h"
 #include "lab-mixins.h"
 #include "lab-offscreen.h"
-#include <sys/system_properties.h>
 
 #include <android/native_window_jni.h>
 #include <android/log.h>
@@ -48,13 +47,6 @@ static void record_stage(JNIEnv *env, const GameStartup *startup, int stage) {
 
 // The isolated game process owns one render surface until the JVM exits.
 static LabOffscreen os;
-#if defined(__x86_64__)
-static void read_lab_driver(void *output,const char *name,const char *value,uint32_t serial) {
-    (void)name;
-    (void)serial;
-    *(bool *)output=!strcmp(value,"softpipe");
-}
-#endif
 static bool bind_surface(void *handle, bool current) {
     if (os.context) return offscreen_bind(&os,current);
     CheemsWindow *window = handle;
@@ -465,17 +457,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         int target_width = view_width;
         int target_height = view_height;
         bool ready = false;
-        const char *id=working_directory ? strrchr(working_directory,'/') : NULL;
-        bool sodium121=pair && id && !strcmp(id,"/1.21.1-fabric");
-        if (pair && (sodium121 || startup.fixed_gl) && !startup.ng &&
+        bool sodium121=lab_sodium_121(working_directory,startup.compatibility,startup.fixed_gl);
+        if ((sodium121 || (pair && startup.fixed_gl)) && !startup.ng &&
             view_width>0 && view_height>0) {
-            const char *driver="zink";
-#if defined(__x86_64__)
-            bool software=false;
-            const prop_info *property=__system_property_find("debug.cheems.lab");
-            if (property) __system_property_read_callback(property,read_lab_driver,&software);
-            if (software) driver="softpipe";
-#endif
+            // The Android Zink library can fault before returning from context
+            // creation on unsupported Vulkan devices. Keep it off this path.
+            const char *driver="softpipe";
             record_stage(env,&startup,12);
             ready=offscreen_open(&os,root,native_window,view_width,view_height,
                                  startup.fixed_gl,driver);

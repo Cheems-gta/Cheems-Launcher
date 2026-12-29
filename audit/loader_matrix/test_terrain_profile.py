@@ -27,6 +27,7 @@ class TerrainProfile(unittest.TestCase):
 bool use(const char *dir, bool compatibility, bool fixed) {
     return terrain_pair(dir,compatibility,fixed);
 }
+bool sodium(const char *dir) { return lab_sodium_121(dir,false,false); }
 bool config(const char *root, char *out, size_t size) {
     return terrain_settings(root,out,size);
 }
@@ -35,9 +36,25 @@ bool config(const char *root, char *out, size_t size) {
         self.use=native.use
         self.use.argtypes=[ctypes.c_char_p,ctypes.c_bool,ctypes.c_bool]
         self.use.restype=ctypes.c_bool
+        self.sodium=native.sodium
+        self.sodium.argtypes=[ctypes.c_char_p]
+        self.sodium.restype=ctypes.c_bool
         self.config=native.config
         self.config.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_size_t]
         self.config.restype=ctypes.c_bool
+
+    def test_sodium_without_iris_is_lab_only(self):
+        instance=self.root/'1.21.1-fabric'
+        mods=instance/'mods'
+        mods.mkdir(parents=True)
+        jar=mods/'sodium-fabric-0.6.13+mc1.21.1.jar'
+        jar.touch()
+        self.assertFalse(self.sodium(bytes(instance)))
+        jar.write_bytes(b'x')
+        self.assertTrue(self.sodium(bytes(instance)))
+        self.assertFalse(self.use(bytes(instance),False,False))
+        self.load_profile(False)
+        self.assertFalse(self.sodium(bytes(instance)))
 
     def test_active_pair_only(self):
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())

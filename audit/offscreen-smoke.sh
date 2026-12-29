@@ -30,6 +30,16 @@ cat > "$work/check.c" <<'C'
 #include "lab-offscreen.h"
 int main(int argc,char **argv) {
     assert(argc==4);
+    if (getenv("CHECK_VULKAN_HANDLE")) {
+        setenv("VULKAN_PTR","stale",1);
+        assert(offscreen_vulkan());
+        char *end=NULL;
+        void *handle=(void *)(uintptr_t)strtoumax(getenv("VULKAN_PTR"),&end,16);
+        assert(handle && end && !*end);
+        assert(dlsym(handle,"vkGetInstanceProcAddr") && dlsym(handle,"vkGetDeviceProcAddr"));
+        unsetenv("VULKAN_PTR");
+        puts("PASS Vulkan handle hex round-trip and both entry points");
+    }
     LabOffscreen o={0};
     uint32_t pixels[16][36]={0};
     ANativeWindow win={.buffer={.stride=36,.bits=pixels}};

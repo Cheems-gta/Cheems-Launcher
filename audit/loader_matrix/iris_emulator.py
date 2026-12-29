@@ -29,3 +29,8 @@ replace(local, '        proof=adb("cat",log)\n        assert "CheemsTest.zip"',
         print("Renderer trace",adb("logcat","-d","-s","CheemsRenderer:I")[-950:],flush=True)
         assert "shader program linking failed" not in proof.lower()
         assert "CheemsTest.zip"''')
+
+if game=='1.21.1':
+    # Wait for actual game controls. A server join does not mean terrain is ready.
+    replace(local,'    time.sleep(16)\n    capture(f"joined-{n}")',
+            '    time.sleep(16)\n    wait_ui("疾跑",160)\n    capture(f"joined-{n}")')

@@ -46,6 +46,23 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
     return false;
 }
 
+// A Sodium-only control must not fall back to a different renderer when
+// Iris is disabled. Do not broaden terrain_pair or seed any mixin settings.
+static bool lab_sodium_121(const char *dir, bool compatibility, bool fixed) {
+#if !defined(CHEEMS_TERRAIN_LAB) || !CHEEMS_TERRAIN_LAB
+    (void)dir; (void)compatibility; (void)fixed;
+    return false;
+#else
+    const char *id=dir ? strrchr(dir,'/') : NULL;
+    if (fixed || compatibility || !id || strcmp(id,"/1.21.1-fabric")) return false;
+    char file[4096];
+    struct stat st;
+    int n=snprintf(file,sizeof(file),"%s/mods/sodium-fabric-0.6.13+mc1.21.1.jar",dir);
+    return n>0 && (size_t)n<sizeof(file) && !stat(file,&st) &&
+           S_ISREG(st.st_mode) && st.st_size>0 && !access(file,R_OK);
+#endif
+}
+
 static bool terrain_settings(const char *root, char *out, size_t size) {
     char file[4096], temp[4096];
     int n=snprintf(out,size,"%s/mg-terrain-v1",root);
