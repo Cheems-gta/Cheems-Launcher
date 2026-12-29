@@ -3,6 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Lab 119 lost terrain on Iris and Rubidium failed to bind the uniform
+// block. Keep the experiment reproducible but off in all shipped presets.
+static int test_compact_region(int vectors) {
+#if defined(CHEEMS_TERRAIN_LAB) && CHEEMS_TERRAIN_LAB && defined(CHEEMS_REGION_PROBE) && CHEEMS_REGION_PROBE
+    return vectors > 0 && vectors <= 256;
+#else
+    (void)vectors;
+    return 0;
+#endif
+}
+
 // Only for the known 1.18.2 8x4x8 RenderRegion layout. The source game
 // still binds its uniform block. Its first entry is the zero origin; all
 // other offsets can be derived exactly from the packed index. Do not use

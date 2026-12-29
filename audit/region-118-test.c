@@ -2,6 +2,12 @@
 #include <assert.h>
 #include <stdio.h>
 int main(void) {
+    assert(!test_compact_region(0) && !test_compact_region(257));
+#ifdef EXPECT_PROBE
+    assert(test_compact_region(256));
+#else
+    assert(!test_compact_region(256));
+#endif
     char code[65537]={0};
     int n=(int)fread(code,1,sizeof(code)-1,stdin);
     char *test=compact_region(code,n);

@@ -535,7 +535,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                     }
                     if (terrain && !startup.mesa && !startup.compatibility &&
                             instance && !strncmp(instance,"/1.18.2-",8)) {
-                        if (vectors>0 && vectors<=256) {
+                        if (test_compact_region(vectors)) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
                             region118=shader_driver!=NULL;
                         }
