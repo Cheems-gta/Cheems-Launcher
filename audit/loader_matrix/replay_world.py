@@ -9,7 +9,7 @@ mode = os.environ['MODE']
 assert os.environ['GAME'] == '1.21.1'
 assert (stage,mode) in [('vanilla','pickvanilla'), ('loader','pickbarefabric'),
                         ('before','pickrender'), ('after','pickrender'), ('disabled','pickrender'), ('staging','pickrender'),
-                        ('angle','pickrender'), ('culling','pickrender')]
+                        ('sodium','pickrender'), ('angle','pickrender'), ('culling','pickrender')]
 base = Path('device/host')
 local = base/'local-singleplayer.py'
 ui = base/'independent-test.py'
@@ -36,7 +36,7 @@ if stage=='loader':
     patch(ui,'"pickbarefabric":"Fabric 0.19.5"', '"pickbarefabric":"Fabric 0.16.14"')
     patch(local,'if mode in ("pickrender","pickrenderforge","pickfabric",',
                 'if mode in ("pickbarefabric","pickrender","pickrenderforge","pickfabric",')
-if stage=='disabled':
+if stage in ('disabled','sodium'):
     patch(shell,"printf 'enableShaders=true", "printf 'enableShaders=false")
     patch(local,'        assert "CheemsTest.zip" in adb("cat",log)',
           '''        assert "Using shaderpack: CheemsTest.zip" not in adb("cat",log)
@@ -81,3 +81,15 @@ if stage in ('staging','culling'):
 
     patch(local,'            join(pid,2)', '''            print("Sodium config",adb("cat",instance+"/config/sodium-options.json"),flush=True)
             join(pid,2)''')
+
+if stage=='sodium':
+    # Only after verifying both downloaded JARs, in the disposable Lab sandbox.
+    patch(local,'    offline()\n    assert adb("find",instance+"/saves"', '''    offline()
+    assert instance=="/data/user/0/win.cheems.launcher.lab/files/instances/1.21.1-fabric"
+    iris=instance+"/mods/iris-fabric-1.8.8+mc1.21.1.jar"
+    adb("mv",iris,iris+".disabled")
+    assert adb("ls",instance+"/mods/*.jar")==instance+"/mods/sodium-fabric-0.6.13+mc1.21.1.jar"
+    assert adb("find",instance+"/saves"''')
+    patch(local, 'assert "iris 1.8.8" in proof and "sodium 0.6.13" in proof',
+          '''assert "iris 1.8.8" not in proof and "sodium 0.6.13" in proof
+                print("Confirmed only Sodium 0.6.13, Iris disabled",flush=True)''')

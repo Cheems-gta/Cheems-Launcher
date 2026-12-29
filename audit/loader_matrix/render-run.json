@@ -6,12 +6,7 @@
     {
       "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "angle"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "culling"
+      "stage": "sodium"
     }
   ],
   "world": 52456070562,
