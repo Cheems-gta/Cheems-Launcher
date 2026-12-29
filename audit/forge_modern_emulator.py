@@ -28,6 +28,21 @@ def replace(filename, old, new):
 
 ui='independent-test.py'
 local='local-singleplayer.py'
+# The emulator IME can insert an extra dot. Retry only a malformed
+# search query in the disposable fixture, never a game launch.
+replace(ui,'    enter_text(version)\n    assert click(version)',
+        '''    enter_text(version)
+    if not click(version):
+        adb("uiautomator","dump","/sdcard/query.xml")
+        node=next(n for n in ET.fromstring(adb("cat","/sdcard/query.xml")).iter("node")
+                  if n.get("class")=="android.widget.EditText")
+        assert node.get("text")!=version, "Exact game ID not listed"
+        print("Retry malformed search input",repr(node.get("text")),flush=True)
+        x,y,r,b=map(int,re.findall(r"\\d+",node.get("bounds")))
+        tap((x+r)//2,(y+b)//2)
+        adb("input","keyevent","KEYCODE_MOVE_END",*(["KEYCODE_DEL"]*24))
+        enter_text(version)
+        assert click(version)''')
 # A search for 1.15 also finds 1.15.2. Match the entire game ID.
 replace(ui,'        if label not in node.get("content-desc", "")',
         '''        if label==version and not re.search(r"(?<![\\d.])"+re.escape(version)+r"(?![\\d.])",node.get("content-desc","")+node.get("text","")):

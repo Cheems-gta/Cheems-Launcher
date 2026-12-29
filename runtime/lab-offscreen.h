@@ -2,6 +2,7 @@
 #define CHEEMS_LAB_OFFSCREEN_H
 #include <stdbool.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -52,6 +53,20 @@ static bool offscreen_present(LabOffscreen *o) {
     return ANativeWindow_unlockAndPost(o->native)==0 && ok;
 }
 
+// The Android Zink build resolves vkGet*ProcAddr from a hex dlopen
+// handle supplied by its host (ZalithLauncher2, jni/egl_bridge.c).
+// Keep libvulkan loaded in this disposable game process. Never accept
+// a pointer from a previous run or present a null value to its parser.
+static bool offscreen_vulkan(void) {
+    static void *vulkan;
+    if (!vulkan) vulkan=dlopen("libvulkan.so",RTLD_NOW|RTLD_LOCAL);
+    if (!vulkan || !dlsym(vulkan,"vkGetInstanceProcAddr") ||
+            !dlsym(vulkan,"vkGetDeviceProcAddr")) return false;
+    char handle[2*sizeof(uintptr_t)+1];
+    int n=snprintf(handle,sizeof(handle),"%" PRIxPTR,(uintptr_t)vulkan);
+    return n>0 && (size_t)n<sizeof(handle) && !setenv("VULKAN_PTR",handle,1);
+}
+
 static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *native,
                            int width, int height, bool legacy, const char *driver) {
     if (width<1 || height<1 || width>8192 || height>8192 ||
@@ -59,7 +74,8 @@ static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *nat
     char path[2048];
     int n=snprintf(path,sizeof(path),"%s/graphics/libOSMesa_8.so",root);
     if (n<=0 || (size_t)n>=sizeof(path)) return false;
-    setenv("GALLIUM_DRIVER",driver,1);
+    if (!strcmp(driver,"zink") && !offscreen_vulkan()) goto fail;
+    if (setenv("GALLIUM_DRIVER",driver,1)) goto fail;
     setenv("MESA_SHADER_CACHE_DIR",root,1);
     o->library=dlopen(path,RTLD_LOCAL|RTLD_NOW);
     if (!o->library) {
@@ -98,6 +114,7 @@ static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *nat
 fail:
     __android_log_print(ANDROID_LOG_WARN,"CheemsRenderer","OSMesa %s initialization failed",driver);
     offscreen_close(o);
+    unsetenv("VULKAN_PTR");
     unsetenv("GALLIUM_DRIVER");
     unsetenv("MESA_SHADER_CACHE_DIR");
     return false;

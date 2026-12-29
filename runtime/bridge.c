@@ -652,6 +652,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         if (os.context) {
             mesa_proc=NULL;
             offscreen_close(&os);
+            unsetenv("VULKAN_PTR");
             unsetenv("GALLIUM_DRIVER");
             unsetenv("MESA_SHADER_CACHE_DIR");
         } else cheems_window_close(&window);

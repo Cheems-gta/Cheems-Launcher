@@ -20,8 +20,11 @@ class ChunkDraw(unittest.TestCase):
                                 '-DCHEEMS_TERRAIN_LAB='+str(lab),'-I',ROOT/'runtime',
                                 ROOT/'audit/chunk-draw-test.c','-o',binary],check=True)
                 subprocess.run([binary],check=True)
-                for loader,mod in [('fabric','sodium'),('forge','rubidium')]:
-                    instance=folder/('1.18.2-'+loader)
+                profiles=[(v+'-fabric','sodium') for v in
+                          ('1.17.1','1.18','1.18.1','1.18.2','1.19.2','1.19.4')]
+                profiles.extend([('1.18.2-forge','rubidium'),('1.18.2-forge-40.3.11','rubidium')])
+                for profile,mod in profiles:
+                    instance=folder/profile
                     instance.mkdir(exist_ok=True)
                     self.assertEqual(seed(instance),lab)
                     target=instance/'config'/(mod+'-mixins.properties')
@@ -36,7 +39,18 @@ class ChunkDraw(unittest.TestCase):
                     (instance/'saves').mkdir()
                     self.assertEqual(seed(instance),0)
                     self.assertFalse(target.exists())
-            other=folder/'1.21.1-fabric'
-            other.mkdir()
-            self.assertEqual(seed(other),0)
-            self.assertFalse((other/'config').exists())
+                    (instance/'saves').rmdir()
+                    options=instance/'config'/(mod+'-options.json')
+                    options.touch()
+                    self.assertEqual(seed(instance),0)
+                    self.assertFalse(target.exists())
+                    options.unlink()
+                    target.parent.rmdir()
+                    target.parent.symlink_to(folder, target_is_directory=True)
+                    self.assertEqual(seed(instance),-1)
+                    self.assertFalse((folder/target.name).exists())
+            for profile in ('1.21.1-fabric','1.19.3-fabric','1.18.1-forge','1.16.5-fabric'):
+                other=folder/profile
+                other.mkdir()
+                self.assertEqual(seed(other),0)
+                self.assertFalse((other/'config').exists())
