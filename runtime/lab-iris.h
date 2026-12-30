@@ -5,10 +5,36 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Iris 1.7.6 TransformPatcher raises even #version 120 to 410, while
+// 1.8.8 uses 330. Retarget only its generated core programs on desktop
+// GLSL 3.30. No version override, validation bypass or error suppression.
+// Leave version-dependent sources, other profiles and extensions alone.
+static inline char *iris_core330_source(const char *source,int length) {
+    if (!source) return NULL;
+    size_t n=length<0 ? strlen(source) : (size_t)length;
+    const char prefix[]="#version 410 core";
+    if (n<sizeof(prefix) || n>4*1024*1024 || memchr(source,0,n) ||
+            memcmp(source,prefix,sizeof(prefix)-1) ||
+            !isspace((unsigned char)source[sizeof(prefix)-1])) return NULL;
+    char *text=malloc(n+1);
+    if (!text) return NULL;
+    memcpy(text,source,n);
+    text[n]=0;
+    if (!strstr(text,"iris_") || strstr(text,"__VERSION__") || strstr(text,"#extension") ||
+            strstr(text+1,"#version") ||
+            strstr(text,"gl_Tess") || strstr(text,"subroutine") ||
+            strstr(text,"gl_InvocationID") || strstr(text,"double")) {
+        free(text);
+        return NULL;
+    }
+    memcpy(text+sizeof("#version ")-1,"330",3);
+    return text;
+}
+
 // Older Iris emits overloads for removed GLSL functions. GLES still reserves
 // those names. Give the generated functions and their calls private names,
 // leaving their actual sampling operations and the original JAR/pack intact.
-static char *iris_legacy_source(const char *source,int length) {
+static inline char *iris_legacy_source(const char *source,int length) {
     if (!source) return NULL;
     size_t size=length<0 ? strlen(source) : (size_t)length;
     if (size<80 || size>4*1024*1024 || memchr(source,0,size)) return NULL;

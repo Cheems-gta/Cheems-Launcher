@@ -83,12 +83,13 @@ static void set_interval(void *handle, int interval) {
 
 typedef void (*ShaderSource)(unsigned int, int, const char *const *, const int *);
 static ShaderSource shader_driver;
-static bool region118, legacy_iris;
+static bool region118, legacy_iris, iris330;
 static void submit_shader(unsigned int shader, int count, const char *const *source, const int *length) {
     char *fixed = NULL;
     if (count==1 && source) {
         int n=length ? *length : -1;
-        fixed=legacy_iris ? iris_legacy_source(*source,n) : region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
+        fixed=iris330 ? iris_core330_source(*source,n) :
+              legacy_iris ? iris_legacy_source(*source,n) : region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
     }
     if (!fixed) {
         shader_driver(shader, count, source, length);
@@ -98,7 +99,8 @@ static void submit_shader(unsigned int shader, int count, const char *const *sou
     int bytes=(int)strlen(text);
     shader_driver(shader, 1, &text, &bytes);
     free(fixed);
-    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",legacy_iris ? "Iris legacy GLSL overloads namespaced" : region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
+    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",iris330 ? "Iris generated core program submitted to GLSL 330" :
+                        legacy_iris ? "Iris legacy GLSL overloads namespaced" : region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
 }
 
 static DrawOps chunks;
@@ -484,6 +486,10 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 if (os.fragment_color)
                     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                         "Oculus GL3 color conversion via built-in fragment shader");
+                if (profile && os.glsl330 && !strcmp(profile,"/1.20.1-fabric")) {
+                    shader_driver=(ShaderSource)os.proc("glShaderSource");
+                    iris330=shader_driver!=NULL;
+                }
                 if (newer_sodium) {
                     int defaults=lab_view_defaults(working_directory);
                     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Softpipe view defaults=%d",defaults);
@@ -650,6 +656,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                         }
                     }
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                    iris330=false;
                     legacy_iris=false;
                     region118=false;
                     shader_driver = NULL;

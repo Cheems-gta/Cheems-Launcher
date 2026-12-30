@@ -75,6 +75,32 @@ def color():
         result=check(z.read('colorSpace.vsh'),frag)
         print('GLSL 330 fragment conversion compile and link',result)
         assert result=='PASS'
+    # Compile both stages on a real GL 3.3 driver. The invalid program must
+    # still produce a compiler error, not a substituted or cached program.
+    with tempfile.TemporaryDirectory() as tmp:
+        so=Path(tmp)/'core.so'
+        subprocess.run(['cc','-shared','-fPIC','-I',str(ROOT/'runtime'),'-x','c','-','-o',str(so)],
+                       input=b'#include "lab-iris.h"\nchar *fix(const char *s,int n){return iris_core330_source(s,n);}',check=True)
+        adapt=c.CDLL(str(so)).fix
+        adapt.restype=VOID
+        def transform(s):
+            out=adapt(s,len(s))
+            if out:
+                fixed=c.string_at(out)
+                c.CDLL(None).free(VOID(out))
+                return fixed
+        v=b'#version 410 core\nin vec4 iris_Position;void main(){gl_Position=iris_Position;}'
+        f=b'#version 410 core\nout vec4 iris_FragData0;void main(){iris_FragData0=vec4(1.);}'
+        for other in (v[:10],v+b'\0',v+b'\n#if __VERSION__>330\n#endif',v+b'\n#extension GL_ARB_gpu_shader5 : require',
+                      v.replace(b'iris_',b'user_'),v.replace(b'410',b'430'),v.replace(b'core',b'compatibility')):
+            assert transform(other) is None
+        assert transform(v)==v.replace(b'410',b'330')
+        assert transform(f)==f.replace(b'410',b'330')
+        before=check(v,f)
+        after=check(transform(v),transform(f))
+        negative=check(transform(v),transform(f+b'\nvoid broken('))
+        print('Core fixture',before.splitlines()[0],'retargeted',after,'invalid',negative.splitlines()[0])
+        assert '4.10' in before and after=='PASS' and 'error' in negative.lower()
     lib.OSMesaDestroyContext(VOID(ctx))
 
 

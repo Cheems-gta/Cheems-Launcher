@@ -15,7 +15,7 @@
 typedef struct {
     void *library, *context, *pixels;
     int width, height;
-    bool fragment_color;
+    bool fragment_color, glsl330;
     ANativeWindow *native;
     unsigned char (*current)(void *,void *,unsigned,int,int);
     void (*destroy)(void *);
@@ -115,6 +115,7 @@ static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *nat
     int glsl_major=0,glsl_minor=0;
     o->fragment_color=glsl && sscanf(glsl,"%d.%d",&glsl_major,&glsl_minor)==2 &&
         (glsl_major<4 || (glsl_major==4 && glsl_minor<30));
+    o->glsl330=glsl_major==3 && glsl_minor==30;
     if (ANativeWindow_setBuffersGeometry(native,width,height,WINDOW_FORMAT_RGBA_8888)) goto fail;
     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","OSMesa %s %s %dx%d %s",gpu,version,width,height,
                         legacy?"legacy":"core");

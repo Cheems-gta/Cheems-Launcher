@@ -80,3 +80,16 @@ class Lab124(unittest.TestCase):
         self.assertEqual(result.count(b'return texture(sampler, vec2(coord));'),2)
         self.assertEqual(result.count(b'return texture(sampler, coord);'),1)
         self.assertEqual(len(result),len(source)+12)
+
+    def test_iris330_profile_guards(self):
+        lib=self.build('#include "lab-iris.h"\nchar *core(const char *s,int n){return iris_core330_source(s,n);}')
+        lib.core.restype=ctypes.c_void_p
+        original=b'#version 410 core\nin vec4 iris_Position;void main(){gl_Position=iris_Position;}'
+        for bad in (original[:5], original.replace(b'iris_',b'custom_'),original+b'\n#if __VERSION__>330',
+                    original+b'\n#extension GL_ARB_gpu_shader5 : require',original.replace(b'410',b'430'),
+                    original+b'\x00data',original+b'\n#version 330'):
+            self.assertFalse(lib.core(bad,len(bad)))
+        ptr=lib.core(original+b'ignored',len(original))
+        self.assertTrue(ptr)
+        self.assertEqual(ctypes.string_at(ptr),original.replace(b'410',b'330'))
+        ctypes.CDLL(None).free(ctypes.c_void_p(ptr))

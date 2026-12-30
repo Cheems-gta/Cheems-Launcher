@@ -56,12 +56,19 @@ change('    capture(f"joined-{n}")','''    capture(f"initial-{n}")
     capture(f"joined-{n}")''')
 change('    capture(f"look-{n}")','''    time.sleep(6)
     capture(f"look-{n}")
-    # Perspective key assigned in the CI instance only. Capture the player
-    # model, then restore the original camera before pausing.
+    # Keep real world views separate from the player model in the
+    # inventory. Old clients may reset key bindings on first startup.
     for camera in ("behind","front","restored"):
         tap(1100,634)
         time.sleep(5)
-        capture(f"{camera}-{n}")''')
+        capture(f"{camera}-{n}")
+    tap(998,634)
+    time.sleep(8)
+    capture(f"inventory-{n}")
+    tap(102,72)
+    time.sleep(8)
+    capture(f"resumed-{n}")
+    controls_visible(True,playing=True)''')
 change('''    tap(102,72)
     time.sleep(4)
     capture(f"pause-{n}")
