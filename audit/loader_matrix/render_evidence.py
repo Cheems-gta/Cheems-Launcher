@@ -40,6 +40,14 @@ def gate(folder, stage):
     print(json.dumps(frames,sort_keys=True))
     if not world_pair(frames,stage not in ('disabled','sodium')):
         raise SystemExit('Missing distinct world views, shader marker or textured terrain')
+    if stage=='reopen':
+        for i in ('1','2'):
+            pair={k:v for k,v in frames.items() if k.endswith('-'+i+'.png')}
+            if not world_pair(pair):
+                raise SystemExit('Missing shader or terrain on visit '+i)
+            for key in ('initial','behind','front','restored','pause','saved','quit'):
+                if not (folder/f'{key}-{i}.png').is_file():
+                    raise SystemExit('Missing '+key+' image on visit '+i)
     print('Frame checks passed. Visual review still required.')
 
 
