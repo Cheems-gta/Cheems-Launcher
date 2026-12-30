@@ -51,6 +51,7 @@ def verify(file,cache):
 
 def run(cache,dest):
     cache.mkdir(parents=True,exist_ok=True)
+    metadata=json.loads((ASSETS/'shader-metadata.json').read_text())
     routes=[]
     files={}
     for source in ('shaders','neoculus'):
@@ -62,7 +63,30 @@ def run(cache,dest):
                 if a['id'] in files:
                     assert file['hashes']==files[a['id']]['hashes']
                 files[a['id']]=file
-            routes.append(dict(game=game,loader=loader,engine=engine,files=[a['id'] for a in recipe]))
+            # File integrity alone is not an installation route. Report why
+            # the catalog must withhold incompatible packages and pins.
+            versions={a['project_id']:a['id'] for a in recipe}
+            issues=[]
+            if source=='shaders':
+                for a in recipe:
+                    release=metadata[a['id']]
+                    assert release['sha512']==a['file']['hashes']['sha512']
+                    assert release['project_id']==a['project_id']
+                    supported=release['loaders']
+                    if game not in release['game_versions']:
+                        issues.append(a['id']+' 未标注 '+game)
+                    bridge=(loader=='quilt' and a['project_id'] in ('P7dR8mSH','AANobbMI')
+                            and 'fabric' in supported)
+                    if not bridge and loader not in supported:
+                        issues.append(a['id']+' 未标注 '+loader)
+                    for d in release['dependencies']:
+                        v=versions.get(d['project_id'])
+                        match=v and (not d.get('version_id') or v==d['version_id'])
+                        if d['dependency_type']=='required' and not match:
+                            issues.append(a['id']+' 需要 '+(d.get('version_id') or d['project_id']))
+                        elif d['dependency_type']=='incompatible' and match:
+                            issues.append(a['id']+' 冲突 '+v)
+            routes.append(dict(game=game,loader=loader,engine=engine,files=[a['id'] for a in recipe],issues=issues))
     with ThreadPoolExecutor(4) as pool:
         records=dict(zip(files,pool.map(lambda f:verify(f,cache),files.values())))
     dest.write_text(json.dumps(dict(files=records,routes=routes),ensure_ascii=False,indent=2)+'\n')

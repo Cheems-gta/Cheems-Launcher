@@ -123,6 +123,9 @@ jobs:
               cd ..
               if [[ "$STAGE" == reopen ]]; then
                 python3 audit/loader_matrix/player_fixture.py
+                if [[ "$MODE" == pickforge12 ]] && jq -e '.verifiedForgeCache' audit/loader_matrix/render-run.json >/dev/null; then
+                  python3 audit/loader_matrix/forge_render_cache.py
+                fi
               fi
               if [[ -f fixture/checksum ]]; then
                 sha256sum -c fixture/checksum

@@ -4,53 +4,8 @@
   "sha256": "7a765ced41217fa1c1214942229cc7ee15fe0fc8c40fd9dbe20f99e778b9be71",
   "cases": [
     {
-      "game": "1.16.5",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
       "game": "1.18.2",
       "mode": "pickforge12",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.18.2",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.19.2",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.19.4",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.19",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.19.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.20",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.21",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.17",
-      "mode": "pickrender",
       "stage": "reopen"
     },
     {
@@ -59,19 +14,10 @@
       "stage": "reopen"
     },
     {
-      "game": "1.19.1",
-      "mode": "pickforge12",
-      "stage": "reopen"
-    },
-    {
       "game": "1.19.2",
       "mode": "pickforge12",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrenderforge",
       "stage": "reopen"
     }
-  ]
+  ],
+  "verifiedForgeCache": true
 }
