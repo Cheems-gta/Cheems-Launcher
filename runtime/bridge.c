@@ -7,6 +7,7 @@
 #include "chunk-draw.h"
 #include "lab-mixins.h"
 #include "lab-softpipe.h"
+#include "lab-iris.h"
 #include "lab-offscreen.h"
 
 #include <android/native_window_jni.h>
@@ -82,12 +83,12 @@ static void set_interval(void *handle, int interval) {
 
 typedef void (*ShaderSource)(unsigned int, int, const char *const *, const int *);
 static ShaderSource shader_driver;
-static bool region118;
+static bool region118, legacy_iris;
 static void submit_shader(unsigned int shader, int count, const char *const *source, const int *length) {
     char *fixed = NULL;
     if (count==1 && source) {
         int n=length ? *length : -1;
-        fixed=region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
+        fixed=legacy_iris ? iris_legacy_source(*source,n) : region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
     }
     if (!fixed) {
         shader_driver(shader, count, source, length);
@@ -97,7 +98,7 @@ static void submit_shader(unsigned int shader, int count, const char *const *sou
     int bytes=(int)strlen(text);
     shader_driver(shader, 1, &text, &bytes);
     free(fixed);
-    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
+    __android_log_print(ANDROID_LOG_INFO, "CheemsRenderer", "%s",legacy_iris ? "Iris legacy GLSL overloads namespaced" : region118 ? "1.18.2 compact region offsets" : "Oculus GL3 depth sampling adapted");
 }
 
 static DrawOps chunks;
@@ -618,6 +619,11 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                                 "%s low-uniform fresh instance mixin config=%d",instance+1,created);
                         }
+                        if (!strcmp(instance,"/1.17.1-fabric") || !strcmp(instance,"/1.18-fabric") ||
+                                !strcmp(instance,"/1.18.1-fabric")) {
+                            shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
+                            legacy_iris=shader_driver!=NULL;
+                        }
                         if (!strncmp(instance,"/1.18.2-",8) && test_compact_region(vectors)) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
                             region118=shader_driver!=NULL;
@@ -637,6 +643,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                         }
                     }
                     result = run_jvm(root, env, classpath, arguments, log_option, working_directory, entry_check, &startup);
+                    legacy_iris=false;
                     region118=false;
                     shader_driver = NULL;
                     scoped_renderer = NULL;

@@ -50,3 +50,19 @@ class Lab124(unittest.TestCase):
         (folder/'saves').mkdir()
         self.assertEqual(seed(path),0)
         self.assertEqual(options.read_bytes(),original)
+
+    def test_legacy_iris_sampling(self):
+        lib=self.build('#include "lab-iris.h"\nchar *adapt(const char *s,int n){return iris_legacy_source(s,n);}')
+        lib.adapt.restype=ctypes.c_void_p
+        signature=b'vec4 texture2D(sampler2D sampler, vec2 coord) { return texture(sampler, coord); }'
+        call=b'\nvoid main(){frag=texture2D(a,b);} // mytexture2D texture2DLod texture2D_foo'
+        original=signature+call
+        self.assertFalse(lib.adapt(call,-1))
+        self.assertFalse(lib.adapt(original,32))
+        self.assertFalse(lib.adapt(original+b'\x00x',len(original)+2))
+        ptr=lib.adapt(original+b'trailing',len(original))
+        self.assertTrue(ptr)
+        result=ctypes.string_at(ptr)
+        ctypes.CDLL(None).free(ctypes.c_void_p(ptr))
+        self.assertEqual(result,original.replace(b'texture2D(',b'chIrise2D('))
+        self.assertFalse(lib.adapt(result,-1))
