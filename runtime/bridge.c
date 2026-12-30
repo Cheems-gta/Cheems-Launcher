@@ -6,6 +6,7 @@
 #include "region-118.h"
 #include "chunk-draw.h"
 #include "lab-mixins.h"
+#include "lab-softpipe.h"
 #include "lab-offscreen.h"
 
 #include <android/native_window_jni.h>
@@ -468,6 +469,10 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                  startup.fixed_gl,driver);
             if (ready) {
                 mesa_proc=os.proc;
+                if (sodium121) {
+                    int defaults=lab_view_defaults(working_directory);
+                    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","1.21.1 Softpipe view defaults=%d",defaults);
+                }
                 startup.fixed_gl=false;
             }
         }
