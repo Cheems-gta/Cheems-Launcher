@@ -465,9 +465,10 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         const char *profile=pair ? strrchr(working_directory,'/') : NULL;
         // Sodium 0.5 and 0.6 no longer ship the 0.4 chunk-rendering mixin.
         // Extend the Lab CPU backend only to exact, paired and tested files.
+        bool neo_color=profile && !strcmp(profile,"/1.21.1-neoforge");
         bool newer_sodium=sodium121 || (profile &&
             (!strcmp(profile,"/1.20.1-fabric") || !strcmp(profile,"/1.21-fabric")));
-        if ((newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
+        if ((neo_color || newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
             view_width>0 && view_height>0) {
             // The Android Zink library can fault before returning from context
             // creation on unsupported Vulkan devices. Keep it off this path.
@@ -477,9 +478,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                  startup.fixed_gl,driver);
             if (ready) {
                 mesa_proc=os.proc;
-                // Only the pinned Forge/Oculus pair needs this capability fix.
-                os.fragment_color=os.fragment_color && pair &&
-                    !strncmp(strrchr(working_directory,'/'),"/1.16.5-forge",13);
+                // Only the matched Oculus family uses this GLSL capability fix.
+                os.fragment_color=os.fragment_color && (neo_color ||
+                    (profile && !strncmp(profile,"/1.16.5-forge",13)));
                 if (os.fragment_color)
                     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                         "Oculus GL3 color conversion via built-in fragment shader");
@@ -624,7 +625,8 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                                 "%s low-uniform fresh instance mixin config=%d",instance+1,created);
                         }
-                        if (!strcmp(instance,"/1.17.1-fabric") || !strcmp(instance,"/1.18-fabric") ||
+                        if (!strcmp(instance,"/1.19-forge") || !strcmp(instance,"/1.19.1-forge") ||
+                                !strcmp(instance,"/1.17-fabric") || !strcmp(instance,"/1.17.1-fabric") || !strcmp(instance,"/1.18-fabric") ||
                                 !strcmp(instance,"/1.18.1-fabric")) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
                             legacy_iris=shader_driver!=NULL;

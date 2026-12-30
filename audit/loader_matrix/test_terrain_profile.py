@@ -56,9 +56,23 @@ bool config(const char *root, char *out, size_t size) {
         self.load_profile(False)
         self.assertFalse(self.sodium(bytes(instance)))
 
+    def test_iris_embedded_sodium(self):
+        instance=self.root/'1.17-fabric'
+        mods=instance/'mods'
+        mods.mkdir(parents=True)
+        jar=mods/'iris-mc1.17-1.1.1.jar'
+        jar.touch()
+        self.assertFalse(self.use(bytes(instance),False,False))
+        jar.write_bytes(b'fixture')
+        self.assertTrue(self.use(bytes(instance),False,False))
+        self.assertFalse(self.use(bytes(instance),True,False))
+        self.load_profile(False)
+        self.assertFalse(self.use(bytes(instance),False,False))
+
     def test_active_pair_only(self):
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
-        for profile in ['1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
+        data.update(json.loads((ROOT/'cheems_ui/assets/forge/neoculus.json').read_text()))
+        for profile in ['1.21.1-neoforge','1.19-forge','1.19.1-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
             with self.subTest(profile=profile):
                 instance=self.root/profile
                 mods=instance/'mods'
@@ -80,7 +94,8 @@ bool config(const char *root, char *out, size_t size) {
     def test_regular_build_does_not_enable_unverified_profiles(self):
         self.load_profile(False)
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
-        for profile in ['1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
+        data.update(json.loads((ROOT/'cheems_ui/assets/forge/neoculus.json').read_text()))
+        for profile in ['1.21.1-neoforge','1.19-forge','1.19.1-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
             instance=self.root/profile
             (instance/'mods').mkdir(parents=True)
             for rec in data[profile]:

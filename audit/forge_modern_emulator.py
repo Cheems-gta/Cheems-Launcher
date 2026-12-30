@@ -5,10 +5,13 @@ import sys
 
 game=sys.argv[1]
 alternate='--alternate' in sys.argv[2:]
-oculus=alternate and game in ('1.16.5','1.18.2')
+extra_oculus=alternate and game in ('1.19','1.19.1','1.19.2')
+oculus=extra_oculus or (alternate and game in ('1.16.5','1.18.2'))
 if (game == '1.21.1' or '--iris' in sys.argv) and not alternate:
     # pickvanilla never invokes the pickforge12 branch below.
     version=None
+elif extra_oculus:
+    version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][0]
 elif game in ('1.13.2','1.16.5','1.18.2'):
     version=json.loads(Path('audit/loader_matrix/inventory-39.25.json').read_text())[game+'/Forge']['routes'][int(alternate)]
 else:
@@ -78,11 +81,14 @@ replace(local,'        proof = adb("cat",log).lower()', '''        proof = adb("
 replace(ui,'[606,534]', '[606,534,570,624,576,510]')
 
 if oculus:
-    # Exercise the two added shader-engine recipes through the actual picker.
-    # Do not install a shader pack or change any rendering options.
-    items=[item for item in json.loads(Path('audit/loader_matrix/oculus-39.25.json').read_text()) if item['mc']==game]
-    assert sorted(x['mod'] for x in items)==['oculus','rubidium']
-    names=sorted(x['file'] for x in items)
+    if extra_oculus:
+        recipe=json.loads(Path('cheems_ui/assets/forge/shaders.json').read_text())[game+'-forge']
+        names=sorted(i['file']['filename'] for i in recipe)
+        assert len(names)==2 and names[0].startswith('oculus-') and names[1].startswith('rubidium-')
+    else:
+        items=[item for item in json.loads(Path('audit/loader_matrix/oculus-39.25.json').read_text()) if item['mc']==game]
+        assert sorted(x['mod'] for x in items)==['oculus','rubidium']
+        names=sorted(x['file'] for x in items)
     replace(ui,'        if mode in ("pickoculus","pickrenderforge"):', '        if mode in ("pickoculus","pickrenderforge","pickforge12"):')
     replace(ui,'''            assert click("光影加载器")
             xml=wait_ui("可单独安装光影加载器")

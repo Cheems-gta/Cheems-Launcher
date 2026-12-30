@@ -2,8 +2,8 @@
 from pathlib import Path
 import os
 
-assert os.environ['MODE']=='pickrender' or (
-    os.environ['MODE']=='pickforge12' and os.environ['GAME'] in ('1.16.5','1.18.2'))
+assert os.environ['MODE'] in ('pickrender','pickrenderforge') or (
+    os.environ['MODE']=='pickforge12' and os.environ['GAME'] in ('1.16.5','1.18.2','1.19','1.19.1','1.19.2'))
 base=Path('device/host')
 p=base/'local-singleplayer.py'
 source=p.read_text()
@@ -15,12 +15,47 @@ def change(old,new):
     source=source.replace(old,new)
 
 
+# Accessibility onboarding is a different screen even if the title has
+# already been logged. Match both lower rows before tapping Continue.
+change('    capture(f"menu-{n}")','''    capture(f"menu-{n}")
+    xs=[438,453,467,478,490,797,811,825,836,844]
+    entry=buttons(xs)
+    if any(570<y<610 for y in entry) and any(655<y<686 for y in entry):
+        print("Observed onboarding",entry,flush=True)
+        tap(632,entry[-1])
+        for _ in range(30):
+            time.sleep(1)
+            assert ui["same_process"](pid)
+            if any(abs(y-354)<10 or abs(y-309)<10 for y in buttons(xs)):
+                break
+        else: raise AssertionError("No title after accessibility setup")
+        capture(f"after-onboarding-{n}")''')
+
 # Save the initial frame even when world meshes arrive late. Use independent
 # screenshots after warmup; never overwrite or discard the initial frame.
 change('    capture(f"joined-{n}")','''    capture(f"initial-{n}")
-    time.sleep(16)
+    # Server join precedes the first rendered client frame, especially
+    # on software rasterizers. Keep the original independent final checks.
+    deadline=time.monotonic()+130
+    while True:
+        assert ui["same_process"](pid)
+        raw=subprocess.check_output(["adb","exec-out","screencap"],timeout=20)
+        offset=len(raw)-1280*720*4
+        assert offset in (12,16)
+        def pixel(x):
+            i=offset+4*(1280*360+x)
+            return raw[i:i+3]
+        a,b=pixel(304),pixel(336)
+        if min(a[0],a[2],b[1],b[2])>220 and max(a[1],b[0])<40:
+            print("Observed shader frame",n,round(130+time.monotonic()-deadline,2),flush=True)
+            time.sleep(20)
+            break
+        if time.monotonic()>=deadline:
+            break
+        time.sleep(3)
     capture(f"joined-{n}")''')
-change('    capture(f"look-{n}")','''    capture(f"look-{n}")
+change('    capture(f"look-{n}")','''    time.sleep(6)
+    capture(f"look-{n}")
     # Perspective key assigned in the CI instance only. Capture the player
     # model, then restore the original camera before pausing.
     for camera in ("behind","front","restored"):

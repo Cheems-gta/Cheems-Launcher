@@ -17,7 +17,7 @@ static int seed_legacy_config(const char *dir) {
     if (!name) return 0;
     const char *file;
     if (!strcmp(name,"/1.18.2-fabric") ||
-        !strcmp(name,"/1.17.1-fabric") ||
+        !strcmp(name,"/1.17-fabric") || !strcmp(name,"/1.17.1-fabric") ||
         !strcmp(name,"/1.18-fabric") ||
         !strcmp(name,"/1.18.1-fabric") ||
         !strcmp(name,"/1.19-fabric") ||
@@ -26,7 +26,8 @@ static int seed_legacy_config(const char *dir) {
         !strcmp(name,"/1.20-fabric") ||
         !strcmp(name,"/1.19.2-fabric") ||
         !strcmp(name,"/1.19.4-fabric")) file="sodium-mixins.properties";
-    else if (!strcmp(name,"/1.18.2-forge") || !strcmp(name,"/1.18.2-forge-40.3.11"))
+    else if (!strcmp(name,"/1.19-forge") || !strcmp(name,"/1.19.1-forge") ||
+        !strcmp(name,"/1.19.2-forge") || !strcmp(name,"/1.18.2-forge") || !strcmp(name,"/1.18.2-forge-40.3.11"))
         file="rubidium-mixins.properties";
     else return 0;
     int root=open(dir,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);

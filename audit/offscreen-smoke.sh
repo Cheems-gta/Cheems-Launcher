@@ -45,7 +45,7 @@ int main(int argc,char **argv) {
     ANativeWindow win={.buffer={.stride=36,.bits=pixels}};
     assert(!offscreen_open(&o,argv[1],&win,8192,8192,false,argv[2]));
     assert(offscreen_open(&o,argv[1],&win,32,16,atoi(argv[3]),argv[2]));
-    assert(o.fragment_color==(!strcmp(argv[2],"softpipe") && atoi(argv[3])!=0));
+    assert(o.fragment_color==(!strcmp(argv[2],"softpipe")));
     assert(offscreen_bind(&o,false));
     assert(offscreen_bind(&o,true));
     void (*color)(float,float,float,float)=(void *)o.proc("glClearColor");

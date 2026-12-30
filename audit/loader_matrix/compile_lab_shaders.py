@@ -1,7 +1,7 @@
 """Host GL checks for pinned Modrinth JARs. No Android or game grade is inferred.
 
 python compile_lab_shaders.py DIRECTORY /absolute/path/libOSMesa.so.8
-DIRECTORY contains <game>-fabric.jar and 1.16.5-forge.jar, from shaders.json.
+DIRECTORY contains <game>-<loader>.jar from shaders.json, named by recipe key.
 """
 from pathlib import Path
 from hashlib import sha512
@@ -99,9 +99,10 @@ def iris():
         adapt=c.CDLL(str(so)).fix
         adapt.restype=VOID
         failures=[]
-        for game in ('1.17.1','1.18','1.18.1'):
-            with jar(game+'-fabric') as z:
-                cls=z.read('net/coderbot/iris/pipeline/newshader/TriforcePatcher.class')
+        for game in ('1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.17-fabric','1.19-forge','1.19.1-forge'):
+            with jar(game) as z:
+                name,=[n for n in z.namelist() if n.endswith('/TriforcePatcher.class')]
+                cls=z.read(name)
             funcs=re.findall(rb'(?:[iu]?vec4) (?:texture|texelFetch|shadow)\w+\([^\n{}]+\) \{ return [^{}]+; \}',cls)
             assert len(funcs)>=3
             vertex=b'#version 300 es\nvoid main(){gl_Position=vec4(0.);}'

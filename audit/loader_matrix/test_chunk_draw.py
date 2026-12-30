@@ -21,7 +21,8 @@ class ChunkDraw(unittest.TestCase):
                                 ROOT/'audit/chunk-draw-test.c','-o',binary],check=True)
                 subprocess.run([binary],check=True)
                 profiles=[(v+'-fabric','sodium') for v in
-                          ('1.17.1','1.18','1.18.1','1.18.2','1.19','1.19.1','1.19.3','1.20','1.19.2','1.19.4')]
+                          ('1.17','1.17.1','1.18','1.18.1','1.18.2','1.19','1.19.1','1.19.3','1.20','1.19.2','1.19.4')]
+                profiles.extend((v+'-forge','rubidium') for v in ('1.19','1.19.1','1.19.2'))
                 profiles.extend([('1.18.2-forge','rubidium'),('1.18.2-forge-40.3.11','rubidium')])
                 for profile,mod in profiles:
                     instance=folder/profile

@@ -23,6 +23,12 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
         {"/1.17.1-fabric","iris-mc1.17.1-1.2.7.jar","sodium-fabric-mc1.17.1-0.3.4+build.13.jar"},
         {"/1.18-fabric","iris-mc1.18.1-1.1.3.jar","sodium-fabric-mc1.18-0.4.0-alpha5+build.9.jar"},
         {"/1.18.1-fabric","iris-mc1.18.1-1.2.0-pre.jar","sodium-fabric-mc1.18.1-0.4.0-alpha6+build.14.jar"},
+        {"/1.21.1-neoforge","neoculus-mc1.21.1-1.8.7.jar","embeddium-1.0.15+mc1.21.1.jar"},
+        // This release embeds its Sodium fork inside the Iris JAR.
+        {"/1.17-fabric","iris-mc1.17-1.1.1.jar",NULL},
+        {"/1.19-forge","oculus-mc1.19-1.2.5.jar","rubidium-0.6.1.jar"},
+        {"/1.19.1-forge","oculus-mc1.19-1.2.5a.jar","rubidium-0.6.1.jar"},
+        {"/1.19.2-forge","oculus-mc1.19.2-1.6.9a.jar","rubidium-mc1.19.2-0.6.2c.jar"},
         {"/1.19-fabric","iris-mc1.19.2-1.6.11.jar","sodium-fabric-mc1.19.2-0.4.4+build.18.jar"},
         {"/1.19.1-fabric","iris-mc1.19.2-1.6.11.jar","sodium-fabric-mc1.19.2-0.4.4+build.18.jar"},
         {"/1.19.3-fabric","iris-mc1.19.3-1.5.2.jar","sodium-fabric-mc1.19.3-0.4.9+build.23.jar"},
@@ -40,7 +46,7 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
         if (fixed != (strncmp(instance,"/1.16.5-",8)==0)) continue;
         if (*tail && strcmp(instance,"/1.18.2-forge-40.3.11") &&
                 strcmp(instance,"/1.16.5-forge-36.2.41")) continue;
-        for (int i=1; i<=2; ++i) {
+        for (int i=1; i<=2 && pairs[row][i]; ++i) {
             char path[4096];
             struct stat st;
             int n=snprintf(path,sizeof(path),"%s/mods/%s",dir,pairs[row][i]);
