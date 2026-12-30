@@ -7,14 +7,15 @@
 #include <unistd.h>
 
 // Software rasterization shares CPU time with chunk building. Bound the initial
-// work queue on new 1.21.1 Lab instances only. Never rewrite existing choices.
+// work queue on new matched Lab instances only. Never rewrite existing choices.
 static int lab_view_defaults(const char *dir) {
 #if !defined(CHEEMS_TERRAIN_LAB) || !CHEEMS_TERRAIN_LAB
     (void)dir;
     return 0;
 #else
     const char *id=dir ? strrchr(dir,'/') : NULL;
-    if (!id || strcmp(id,"/1.21.1-fabric")) return 0;
+    if (!id || (strcmp(id,"/1.21.1-fabric") && strcmp(id,"/1.21-fabric") &&
+                strcmp(id,"/1.20.1-fabric"))) return 0;
     int root=open(dir,O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW|O_RDONLY);
     if (root<0) return -1;
     int result=0;

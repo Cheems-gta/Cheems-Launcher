@@ -5,7 +5,7 @@ import runpy
 import sys
 
 game = sys.argv[1]
-assert game in ('1.16.5', '1.18.2', '1.21.1', '1.17.1', '1.18', '1.18.1', '1.19.2', '1.19.4')
+assert game in ('1.19','1.19.1','1.19.3','1.20','1.20.1','1.21','1.16.5', '1.18.2', '1.21.1', '1.17.1', '1.18', '1.18.1', '1.19.2', '1.19.4')
 sys.argv = ['audit/forge_modern_emulator.py', game, '--qa', '--iris']
 fixture = runpy.run_path(sys.argv[0])
 replace = fixture['replace']
@@ -30,7 +30,7 @@ replace(local, '        proof=adb("cat",log)\n        assert "CheemsTest.zip"',
         assert "shader program linking failed" not in proof.lower()
         assert "CheemsTest.zip"''')
 
-if game=='1.21.1':
+if game in ('1.21.1','1.21','1.20.1'):
     # Wait for actual game controls. A server join does not mean terrain is ready.
     replace(local,'    time.sleep(16)\n    capture(f"joined-{n}")',
             '    time.sleep(16)\n    wait_ui("疾跑",160)\n    capture(f"joined-{n}")')

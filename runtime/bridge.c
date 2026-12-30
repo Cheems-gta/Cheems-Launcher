@@ -462,7 +462,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         int target_height = view_height;
         bool ready = false;
         bool sodium121=lab_sodium_121(working_directory,startup.compatibility,startup.fixed_gl);
-        if ((sodium121 || (pair && startup.fixed_gl)) && !startup.ng &&
+        const char *profile=pair ? strrchr(working_directory,'/') : NULL;
+        // Sodium 0.5 and 0.6 no longer ship the 0.4 chunk-rendering mixin.
+        // Extend the Lab CPU backend only to exact, paired and tested files.
+        bool newer_sodium=sodium121 || (profile &&
+            (!strcmp(profile,"/1.20.1-fabric") || !strcmp(profile,"/1.21-fabric")));
+        if ((newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
             view_width>0 && view_height>0) {
             // The Android Zink library can fault before returning from context
             // creation on unsupported Vulkan devices. Keep it off this path.
@@ -478,9 +483,9 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                 if (os.fragment_color)
                     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                         "Oculus GL3 color conversion via built-in fragment shader");
-                if (sodium121) {
+                if (newer_sodium) {
                     int defaults=lab_view_defaults(working_directory);
-                    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","1.21.1 Softpipe view defaults=%d",defaults);
+                    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Softpipe view defaults=%d",defaults);
                 }
                 startup.fixed_gl=false;
             }
@@ -613,7 +618,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                     ? "shared" : "renderer-local");
                     }
                     if (terrain && !startup.mesa && !startup.compatibility &&
-                            instance && !sodium121) {
+                            instance && !newer_sodium) {
                         if (vectors>0 && vectors<=256 && !test_compact_region(vectors)) {
                             int created=seed_legacy_config(working_directory);
                             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",

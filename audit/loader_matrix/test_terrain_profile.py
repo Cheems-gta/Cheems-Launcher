@@ -58,7 +58,7 @@ bool config(const char *root, char *out, size_t size) {
 
     def test_active_pair_only(self):
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
-        for profile in ['1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
+        for profile in ['1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
             with self.subTest(profile=profile):
                 instance=self.root/profile
                 mods=instance/'mods'
@@ -80,7 +80,7 @@ bool config(const char *root, char *out, size_t size) {
     def test_regular_build_does_not_enable_unverified_profiles(self):
         self.load_profile(False)
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
-        for profile in ['1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
+        for profile in ['1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
             instance=self.root/profile
             (instance/'mods').mkdir(parents=True)
             for rec in data[profile]:

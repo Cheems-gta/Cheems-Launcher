@@ -20,6 +20,10 @@ static int seed_legacy_config(const char *dir) {
         !strcmp(name,"/1.17.1-fabric") ||
         !strcmp(name,"/1.18-fabric") ||
         !strcmp(name,"/1.18.1-fabric") ||
+        !strcmp(name,"/1.19-fabric") ||
+        !strcmp(name,"/1.19.1-fabric") ||
+        !strcmp(name,"/1.19.3-fabric") ||
+        !strcmp(name,"/1.20-fabric") ||
         !strcmp(name,"/1.19.2-fabric") ||
         !strcmp(name,"/1.19.4-fabric")) file="sodium-mixins.properties";
     else if (!strcmp(name,"/1.18.2-forge") || !strcmp(name,"/1.18.2-forge-40.3.11"))

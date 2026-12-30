@@ -21,7 +21,7 @@ class ChunkDraw(unittest.TestCase):
                                 ROOT/'audit/chunk-draw-test.c','-o',binary],check=True)
                 subprocess.run([binary],check=True)
                 profiles=[(v+'-fabric','sodium') for v in
-                          ('1.17.1','1.18','1.18.1','1.18.2','1.19.2','1.19.4')]
+                          ('1.17.1','1.18','1.18.1','1.18.2','1.19','1.19.1','1.19.3','1.20','1.19.2','1.19.4')]
                 profiles.extend([('1.18.2-forge','rubidium'),('1.18.2-forge-40.3.11','rubidium')])
                 for profile,mod in profiles:
                     instance=folder/profile
@@ -49,7 +49,7 @@ class ChunkDraw(unittest.TestCase):
                     target.parent.symlink_to(folder, target_is_directory=True)
                     self.assertEqual(seed(instance),-1)
                     self.assertFalse((folder/target.name).exists())
-            for profile in ('1.21.1-fabric','1.19.3-fabric','1.18.1-forge','1.16.5-fabric'):
+            for profile in ('1.21.1-fabric','1.20.1-fabric','1.21-fabric','1.18.1-forge','1.16.5-fabric'):
                 other=folder/profile
                 other.mkdir()
                 self.assertEqual(seed(other),0)
