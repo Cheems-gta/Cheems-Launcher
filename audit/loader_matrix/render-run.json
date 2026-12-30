@@ -4,20 +4,20 @@
   "sha256": "7a765ced41217fa1c1214942229cc7ee15fe0fc8c40fd9dbe20f99e778b9be71",
   "cases": [
     {
-      "game": "1.18.2",
-      "mode": "pickforge12",
+      "game": "1.17",
+      "mode": "pickrender",
       "stage": "reopen"
     },
     {
-      "game": "1.19",
-      "mode": "pickforge12",
+      "game": "1.18",
+      "mode": "pickrender",
       "stage": "reopen"
     },
     {
-      "game": "1.19.2",
-      "mode": "pickforge12",
+      "game": "1.20.1",
+      "mode": "pickrender",
       "stage": "reopen"
     }
   ],
-  "verifiedForgeCache": true
+  "chunkControl": true
 }
