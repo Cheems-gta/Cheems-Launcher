@@ -72,7 +72,7 @@ bool config(const char *root, char *out, size_t size) {
     def test_active_pair_only(self):
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
         data.update(json.loads((ROOT/'cheems_ui/assets/forge/neoculus.json').read_text()))
-        for profile in ['1.21.1-neoforge','1.19-forge','1.19.1-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
+        for profile in ['1.21.1-neoforge','1.19-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.17.1-fabric','1.18-fabric','1.18.1-fabric','1.19.2-fabric','1.19.4-fabric','1.18.2-fabric','1.18.2-forge','1.16.5-forge','1.16.5-fabric']:
             with self.subTest(profile=profile):
                 instance=self.root/profile
                 mods=instance/'mods'
@@ -91,11 +91,19 @@ bool config(const char *root, char *out, size_t size) {
                 files[0].rename(files[0].with_suffix('.jar.disabled'))
                 self.assertFalse(self.use(name,False,fixed))
 
+    def test_1191_mismatched_rubidium_pin_is_not_a_profile(self):
+        data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
+        instance=self.root/'1.19.1-forge'
+        (instance/'mods').mkdir(parents=True)
+        for rec in data[instance.name]:
+            (instance/'mods'/rec['file']['filename']).write_bytes(b'x')
+        self.assertFalse(self.use(bytes(instance),False,False))
+
     def test_regular_build_does_not_enable_unverified_profiles(self):
         self.load_profile(False)
         data=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())
         data.update(json.loads((ROOT/'cheems_ui/assets/forge/neoculus.json').read_text()))
-        for profile in ['1.21.1-neoforge','1.19-forge','1.19.1-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
+        for profile in ['1.21.1-neoforge','1.19-forge','1.19.2-forge','1.19-fabric','1.19.1-fabric','1.19.3-fabric','1.20-fabric','1.20.1-fabric','1.21-fabric','1.21.1-fabric','1.16.5-forge','1.18.2-fabric']:
             instance=self.root/profile
             (instance/'mods').mkdir(parents=True)
             for rec in data[profile]:

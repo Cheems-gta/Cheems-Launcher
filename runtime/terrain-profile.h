@@ -27,7 +27,6 @@ static bool terrain_pair(const char *dir, bool compatibility, bool fixed) {
         // This release embeds its Sodium fork inside the Iris JAR.
         {"/1.17-fabric","iris-mc1.17-1.1.1.jar",NULL},
         {"/1.19-forge","oculus-mc1.19-1.2.5.jar","rubidium-0.6.1.jar"},
-        {"/1.19.1-forge","oculus-mc1.19-1.2.5a.jar","rubidium-0.6.1.jar"},
         {"/1.19.2-forge","oculus-mc1.19.2-1.6.9a.jar","rubidium-mc1.19.2-0.6.2c.jar"},
         {"/1.19-fabric","iris-mc1.19.2-1.6.11.jar","sodium-fabric-mc1.19.2-0.4.4+build.18.jar"},
         {"/1.19.1-fabric","iris-mc1.19.2-1.6.11.jar","sodium-fabric-mc1.19.2-0.4.4+build.18.jar"},

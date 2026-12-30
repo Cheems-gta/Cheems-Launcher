@@ -470,7 +470,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         bool neo_color=profile && !strcmp(profile,"/1.21.1-neoforge");
         bool newer_sodium=sodium121 || (profile &&
             (!strcmp(profile,"/1.20.1-fabric") || !strcmp(profile,"/1.21-fabric")));
-        if ((neo_color || newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
+        // The embedded Sodium 0.3.0 fork requires WorldRendererExtended,
+        // and 0.4.0-alpha5 loses terrain with the low-uniform mixin policy.
+        // Keep their native chunk renderer; do not apply the alpha6 profile.
+        bool early_sodium=profile && (!strcmp(profile,"/1.17-fabric") ||
+                                     !strcmp(profile,"/1.18-fabric"));
+        if ((neo_color || early_sodium || newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
             view_width>0 && view_height>0) {
             // The Android Zink library can fault before returning from context
             // creation on unsupported Vulkan devices. Keep it off this path.
@@ -631,7 +636,7 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                             __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
                                 "%s low-uniform fresh instance mixin config=%d",instance+1,created);
                         }
-                        if (!strcmp(instance,"/1.19-forge") || !strcmp(instance,"/1.19.1-forge") ||
+                        if (!strcmp(instance,"/1.19-forge") ||
                                 !strcmp(instance,"/1.17-fabric") || !strcmp(instance,"/1.17.1-fabric") || !strcmp(instance,"/1.18-fabric") ||
                                 !strcmp(instance,"/1.18.1-fabric")) {
                             shader_driver=(ShaderSource)glXGetProcAddress("glShaderSource");
