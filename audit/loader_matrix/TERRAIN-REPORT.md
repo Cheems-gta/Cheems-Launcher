@@ -2,7 +2,11 @@
 
 分支 `cheems-loaders-39-25`，起点 `8150829`。本次没有增加加载器、改动更新源或发布正式版。下载包属于独立的 `win.cheems.launcher.lab`。这些 Lab 构建使用不同的 Android 调试证书，不能相互覆盖。若已有同包名测试版且证书不符，请保留原安装和存档，另用空白测试设备。
 
-## 最新交付 · Lab 120
+## 最新交付 · Lab 123
+
+[渲染回归、失败项与实机限制](LAB123.md) · [保留 560 条原始记录的对照表](compatibility-lab123.xlsx)
+
+## 历史交付 · Lab 120
 
 [APK 对应源码 79fc701](https://github.com/Cheems-gta/Cheems-Launcher/commit/79fc701) · [构建与七组回归](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52501358520) · [同档开关光影对照 3cde1ba](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52503009185)
 

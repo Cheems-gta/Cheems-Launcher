@@ -45,11 +45,12 @@ def frame(root, case, keys):
     return ''
 
 
-def render(root):
+def render(root, *, groups=None, intro=None):
     runs=json.loads((root/'render-results.json').read_text())
-    groups=['1.21.1','1.18.2','1.16.5','1.17.1']
+    groups=groups or ['1.21.1','1.18.2','1.16.5','1.17.1']
     assert set(groups)=={r['game'] for r in runs}
-    out=[HEADER,'<nav>']
+    header=HEADER if intro is None else HEADER.rsplit('<p>',1)[0]+'<p>'+escape(intro)+'</p>'
+    out=[header,'<nav>']
     for game,count in Counter(r['game'] for r in runs).items():
         out.append(f'<a href="#mc{game}">{game} · {count} 组</a>')
     out.append('</nav></header>')
@@ -59,6 +60,8 @@ def render(root):
         if game=='1.21.1':
             out.append('<p>“同档已核验”的各组在进入游戏前核对了同一份 level.dat。其余组使用各自的世界或在进入世界前中断。</p>')
         cases.sort(key=lambda r:(not bool(r['seed']),r['review']!='通过',-int(r['build'])))
+        if intro:
+            cases.sort(key=lambda r:-int(r['build']))
         for r in cases:
             ok=' ok' if r['review']=='通过' else ''
             title=f"Lab {r['build']} · {escape(r['label'])}"
@@ -71,6 +74,15 @@ def render(root):
             b=frame(root,r,['ground','look-1','look-2','after-failure','last'])
             if a or b:
                 out.append(f'<div class="pair">{a}{b}</div>')
+            if r.get('stage') in ('tap','hold'):
+                early=frame(root,r,['pause-first'])
+                late=frame(root,r,['pause-1','pause-2'])
+                if early and late:
+                    out.append(f'<div>Esc 后首次采样及最终复查</div><div class="pair">{early}{late}</div>')
+                saved=frame(root,r,['saved-1'])
+                quit_frame=frame(root,r,['quit-1'])
+                if saved and quit_frame:
+                    out.append(f'<div>退出期间及返回启动器</div><div class="pair">{saved}{quit_frame}</div>')
             log=escape((root/r['log']).read_text())
             out.append(f'<details><summary>日志摘录 · {r["job"]}</summary><pre>{log}</pre></details></section>')
     (root/'Cheems-Worlds.html').write_text('\n'.join(out)+ '</main></html>')
