@@ -95,6 +95,9 @@ jobs:
           else
             python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
           fi
+          if [[ "$STAGE" == tap || "$STAGE" == hold ]]; then
+            python3 audit/loader_matrix/probe_pause.py
+          fi
           if [[ "$GAME" == 1.16.5 ]]; then
             python3 audit/loader_matrix/replay_legacy.py
           fi

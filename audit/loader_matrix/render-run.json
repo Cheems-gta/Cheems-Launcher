@@ -4,12 +4,16 @@
   "sha256": "f76417dcd3d310a6aca998bba09d5326dde161453d58ecc198e22cc45993415c",
   "cases": [
     {
-      "game": "1.16.5",
+      "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "savedata"
+      "stage": "tap"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "hold"
     }
   ],
-  "world": 52456070562,
   "baseline": {
     "run": 52411520431,
     "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f"
