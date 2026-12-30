@@ -1,21 +1,42 @@
 {
-  "run": 52511011307,
-  "commit": "50e13f2df25242ddefc58b97e4dcce42d47019fa",
-  "sha256": "f76417dcd3d310a6aca998bba09d5326dde161453d58ecc198e22cc45993415c",
+  "run": 52763373088,
+  "commit": "774bc6a80a5efac0874479c3e1da2bf8a5464473",
+  "sha256": "7a765ced41217fa1c1214942229cc7ee15fe0fc8c40fd9dbe20f99e778b9be71",
   "cases": [
     {
       "game": "1.21.1",
       "mode": "pickrender",
-      "stage": "tap"
+      "stage": "reopen"
     },
     {
-      "game": "1.21.1",
+      "game": "1.16.5",
+      "mode": "pickforge12",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.17.1",
       "mode": "pickrender",
-      "stage": "hold"
+      "stage": "reopen"
+    },
+    {
+      "game": "1.18",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.18.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.20.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.19.3",
+      "mode": "pickrender",
+      "stage": "reopen"
     }
-  ],
-  "baseline": {
-    "run": 52411520431,
-    "sha256": "bf47822337fd4d01033e28d8769950ed8f0fb856c1b3ba9ec3531120e5263f8f"
-  }
+  ]
 }

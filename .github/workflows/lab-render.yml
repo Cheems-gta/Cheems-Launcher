@@ -90,7 +90,9 @@ jobs:
           cp output/*.apk device/
           if [[ "$MODE" == pickrender ]]; then
             python3 audit/loader_matrix/iris_emulator.py "$GAME"
-          elif [[ "$MODE" == pickvanilla || "$MODE" == pickbarefabric ]]; then
+          elif [[ "$MODE" == pickrenderforge ]]; then
+            python3 audit/loader_matrix/neo_shader_emulator.py
+          elif [[ "$MODE" == pickvanilla || "$MODE" == pickbarefabric || ( "$MODE" == pickforge12 && "$GAME" == 1.17.1 ) ]]; then
             python3 audit/forge_modern_emulator.py "$GAME" --qa
           else
             python3 audit/forge_modern_emulator.py "$GAME" --qa --alternate
@@ -100,6 +102,9 @@ jobs:
           fi
           if [[ "$GAME" == 1.16.5 ]]; then
             python3 audit/loader_matrix/replay_legacy.py
+          fi
+          if [[ "$STAGE" == reopen ]]; then
+            python3 audit/loader_matrix/reopen_shader.py
           fi
           if [[ "$STAGE" == legacy-mixin ]]; then
             # Experimental config only inside the disposable CI fixture.
@@ -116,6 +121,9 @@ jobs:
           for attempt in 1 2 3; do
             if dart run tool/stage_demo.dart "$RUNNER_TEMP/data" "$GAME"; then
               cd ..
+              if [[ "$STAGE" == reopen ]]; then
+                python3 audit/loader_matrix/player_fixture.py
+              fi
               if [[ -f fixture/checksum ]]; then
                 sha256sum -c fixture/checksum
                 python3 audit/loader_matrix/replay_world.py
@@ -144,7 +152,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Reject shader markers over missing terrain
-        if: matrix.mode == 'pickrender' || (matrix.mode == 'pickforge12' && matrix.game != '1.17.1')
+        if: startsWith(matrix.mode, 'pickrender') || (matrix.mode == 'pickforge12' && matrix.game != '1.17.1')
         run: |
           python3 -m venv "$RUNNER_TEMP/terrain"
           "$RUNNER_TEMP/terrain/bin/pip" install --only-binary=:all: Pillow==12.2.0
