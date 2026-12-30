@@ -66,3 +66,17 @@ class Lab124(unittest.TestCase):
         ctypes.CDLL(None).free(ctypes.c_void_p(ptr))
         self.assertEqual(result,original.replace(b'texture2D(',b'chIrise2D('))
         self.assertFalse(lib.adapt(result,-1))
+
+    def test_integer_sampler_coordinates(self):
+        lib=self.build('#include "lab-iris.h"\nchar *adapt(const char *s,int n){return iris_legacy_source(s,n);}')
+        lib.adapt.restype=ctypes.c_void_p
+        source=(b'vec4 texture2D(sampler2D sampler, vec2 coord) { return texture(sampler, coord); }\n'
+                b'ivec4 texture2D(isampler2D sampler, ivec2 coord) { return texture(sampler, coord); }\n'
+                b'uvec4 texture2D(usampler2D sampler, uvec2 coord) { return texture(sampler, coord); }')
+        ptr=lib.adapt(source,-1)
+        self.assertTrue(ptr)
+        result=ctypes.string_at(ptr)
+        ctypes.CDLL(None).free(ctypes.c_void_p(ptr))
+        self.assertEqual(result.count(b'return texture(sampler, vec2(coord));'),2)
+        self.assertEqual(result.count(b'return texture(sampler, coord);'),1)
+        self.assertEqual(len(result),len(source)+12)

@@ -21,6 +21,24 @@ static char *iris_legacy_source(const char *source,int length) {
         free(text);
         return NULL;
     }
+    // Iris 1.2.7's two integer sampler wrappers pass integer vectors to texture().
+    // Desktop GLSL permits the implicit conversion to vec2 but GLES does not.
+    // Keep normalized sampling, including the existing sampler state.
+    const char *integer[]={
+        "ivec4 texture2D(isampler2D sampler, ivec2 coord) { return texture(sampler, coord); }",
+        "uvec4 texture2D(usampler2D sampler, uvec2 coord) { return texture(sampler, coord); }"
+    };
+    for (int i=0;i<2;++i) {
+        char *hit=strstr(text,integer[i]);
+        if (!hit) continue;
+        size_t offset=(size_t)(hit-text)+strlen(integer[i])-strlen("coord); }");
+        char *expanded=realloc(text,size+7);
+        if (!expanded) { free(text); return NULL; }
+        text=expanded;
+        memmove(text+offset+11,text+offset+5,size-offset-5+1);
+        memcpy(text+offset,"vec2(coord)",11);
+        size+=6;
+    }
     static const char *const names[]={
         "texture2D","texture3D","texture2DLod","texture3DLod","texture2DGrad",
         "texture2DGradARB","texture3DGrad","shadow2D","shadow2DLod",

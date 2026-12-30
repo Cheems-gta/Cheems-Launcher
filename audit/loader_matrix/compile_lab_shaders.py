@@ -1,0 +1,127 @@
+"""Host GL checks for pinned Modrinth JARs. No Android or game grade is inferred.
+
+python compile_lab_shaders.py DIRECTORY /absolute/path/libOSMesa.so.8
+DIRECTORY contains <game>-fabric.jar and 1.16.5-forge.jar, from shaders.json.
+"""
+from pathlib import Path
+from hashlib import sha512
+import ctypes as c
+import json
+import os
+import re
+import sys
+import subprocess
+import tempfile
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[2]
+INT,VOID,STR=c.c_int,c.c_void_p,c.c_char_p
+
+
+def jar(key):
+    records=json.loads((ROOT/'cheems_ui/assets/forge/shaders.json').read_text())[key]
+    f,=[r['file'] for r in records if r['file']['filename'].startswith(('iris','oculus'))]
+    p=Path(sys.argv[1])/(key+'.jar')
+    assert sha512(p.read_bytes()).hexdigest()==f['hashes']['sha512']
+    print(f['filename'],'SHA512 verified')
+    return zipfile.ZipFile(p)
+
+
+def gl(name,ret,*params):
+    return c.CFUNCTYPE(ret,*params)(proc(name.encode()))
+
+
+def check(vertex,fragment):
+    program=gl('glCreateProgram',INT)()
+    for kind,src in [(0x8B31,vertex),(0x8B30,fragment)]:
+        shader=gl('glCreateShader',INT,INT)(kind)
+        gl('glShaderSource',None,INT,INT,VOID,VOID)(shader,1,c.byref(STR(src)),None)
+        gl('glCompileShader',None,INT)(shader)
+        status=INT()
+        gl('glGetShaderiv',None,INT,INT,VOID)(shader,0x8B81,c.byref(status))
+        if not status.value:
+            buf=c.create_string_buffer(4096)
+            gl('glGetShaderInfoLog',None,INT,INT,VOID,VOID)(shader,len(buf),None,buf)
+            return buf.value.decode()
+        gl('glAttachShader',None,INT,INT)(program,shader)
+    gl('glLinkProgram',None,INT)(program)
+    gl('glGetProgramiv',None,INT,INT,VOID)(program,0x8B82,c.byref(status))
+    if not status.value:
+        buf=c.create_string_buffer(4096)
+        gl('glGetProgramInfoLog',None,INT,INT,VOID,VOID)(program,len(buf),None,buf)
+        return buf.value.decode()
+    return 'PASS'
+
+
+def driver():
+    print(*[gl('glGetString',STR,INT)(i).decode() for i in (0x1F01,0x1F02,0x8B8C)])
+
+
+def color():
+    global proc
+    os.environ['GALLIUM_DRIVER']='softpipe'
+    lib=c.CDLL(sys.argv[2])
+    proc=lib.OSMesaGetProcAddress
+    proc.restype=VOID
+    lib.OSMesaCreateContextExt.restype=VOID
+    ctx=lib.OSMesaCreateContextExt(0x1908,24,8,0,None)
+    pixels=(INT*64)()
+    assert ctx and lib.OSMesaMakeCurrent(VOID(ctx),pixels,0x1401,8,8)
+    driver()
+    with jar('1.16.5-forge') as z:
+        src=z.read('colorSpace.csh')
+        assert b'#version 430 core' in src
+        frag=b'#version 330 core\n#define CURRENT_COLOR_SPACE 2\n#define SRGB 0\n#define DISPLAY_P3 2\n'+src.split(b'#version 330 core\n#endif',1)[1]
+        result=check(z.read('colorSpace.vsh'),frag)
+        print('GLSL 330 fragment conversion compile and link',result)
+        assert result=='PASS'
+    lib.OSMesaDestroyContext(VOID(ctx))
+
+
+def iris():
+    global proc
+    e=c.CDLL('libEGL.so.1')
+    e.eglGetPlatformDisplay.restype=e.eglCreateContext.restype=VOID
+    display=VOID(e.eglGetPlatformDisplay(0x31DD,None,None))
+    assert e.eglInitialize(display,None,None)
+    attrs=(INT*5)(0x3033,1,0x3040,64,0x3038)
+    config,count=VOID(),INT()
+    assert e.eglChooseConfig(display,attrs,c.byref(config),1,c.byref(count)) and count.value
+    ctx=VOID(e.eglCreateContext(display,config,None,(INT*3)(0x3098,3,0x3038)))
+    assert ctx and e.eglMakeCurrent(display,None,None,ctx)
+    proc=e.eglGetProcAddress
+    proc.restype=VOID
+    driver()
+    with tempfile.TemporaryDirectory() as tmp:
+        so=Path(tmp)/'adapt.so'
+        subprocess.run(['cc','-shared','-fPIC','-I',str(ROOT/'runtime'),'-x','c','-','-o',str(so)],
+                       input=b'#include "lab-iris.h"\nchar *fix(const char *src){return iris_legacy_source(src,-1);}',check=True)
+        adapt=c.CDLL(str(so)).fix
+        adapt.restype=VOID
+        failures=[]
+        for game in ('1.17.1','1.18','1.18.1'):
+            with jar(game+'-fabric') as z:
+                cls=z.read('net/coderbot/iris/pipeline/newshader/TriforcePatcher.class')
+            funcs=re.findall(rb'(?:[iu]?vec4) (?:texture|texelFetch|shadow)\w+\([^\n{}]+\) \{ return [^{}]+; \}',cls)
+            assert len(funcs)>=3
+            vertex=b'#version 300 es\nvoid main(){gl_Position=vec4(0.);}'
+            src=b'#version 300 es\nprecision highp float;\nprecision highp sampler3D;\nprecision highp sampler2DShadow;\nprecision highp isampler2D;\nprecision highp usampler2D;\n'
+            src+=b'\n'.join(funcs)+b'\nuniform sampler2D image;out vec4 frag;void main(){frag=texture2D(image,vec2(.5));}'
+            ptr=adapt(src)
+            assert ptr
+            fixed=c.string_at(ptr)
+            c.CDLL(None).free(VOID(ptr))
+            result=check(vertex,fixed)
+            original=check(vertex,src)
+            print(game,len(funcs),'helpers, original:',original.splitlines()[0],'adapted:',result[:420])
+            if result!='PASS':
+                failures.append(game)
+    assert not failures,failures
+
+
+if __name__=='__main__':
+    if len(sys.argv)==4 and sys.argv[3]=='egl':
+        iris()
+    else:
+        color()
+        subprocess.run([sys.executable,*sys.argv,'egl'],check=True)
