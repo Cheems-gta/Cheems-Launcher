@@ -15,6 +15,7 @@
 typedef struct {
     void *library, *context, *pixels;
     int width, height;
+    bool fragment_color;
     ANativeWindow *native;
     unsigned char (*current)(void *,void *,unsigned,int,int);
     void (*destroy)(void *);
@@ -107,6 +108,13 @@ static bool offscreen_open(LabOffscreen *o, const char *root, ANativeWindow *nat
     if (!gpu || !version || sscanf(version,"%d.%d",&major,&minor)!=2 ||
         (major<3 || (major==3 && minor<(legacy?2:3))) ||
         (legacy && strstr(version,"Core Profile"))) goto fail;
+    // OSMesa returns dispatch stubs even on GL 3.3. Oculus 1.4.8 uses
+    // pointer presence as a proxy for the ability to compile #version 430.
+    // Determine the actual language version while the context is current.
+    const char *glsl=(const char *)string(0x8b8c);
+    int glsl_major=0,glsl_minor=0;
+    o->fragment_color=legacy && glsl && sscanf(glsl,"%d.%d",&glsl_major,&glsl_minor)==2 &&
+        (glsl_major<4 || (glsl_major==4 && glsl_minor<30));
     if (ANativeWindow_setBuffersGeometry(native,width,height,WINDOW_FORMAT_RGBA_8888)) goto fail;
     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","OSMesa %s %s %dx%d %s",gpu,version,width,height,
                         legacy?"legacy":"core");

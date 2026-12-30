@@ -142,6 +142,7 @@ static void (*find_graphics_proc(void *handle, const char *name))(void) {
     CheemsWindow *window = handle;
     if (chunks.fallback && !strcmp(name,"glMultiDrawElementsBaseVertex")) return (CheemsGraphicsProc)chunk_batch;
     if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
+    if (os.fragment_color && !strcmp(name,"glDispatchCompute")) return NULL;
     if (os.context) return os.proc(name);
     if (window->fixed_gl) {
         PFNEGLGETPROCADDRESSPROC lookup = dlsym(window->fixed_gl, "glXGetProcAddress");
@@ -160,6 +161,7 @@ static void *scoped_renderer;
 void (*glXGetProcAddress(const char *name))(void) {
     if (chunks.fallback && !strcmp(name,"glMultiDrawElementsBaseVertex")) return (CheemsGraphicsProc)chunk_batch;
     if (shader_driver && !strcmp(name,"glShaderSource")) return (CheemsGraphicsProc)submit_shader;
+    if (os.fragment_color && !strcmp(name,"glDispatchCompute")) return NULL;
     if (scoped_renderer) return cheems_renderer_proc(scoped_renderer, name);
     return mesa_proc ? mesa_proc(name) : NULL;
 }
@@ -469,6 +471,12 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
                                  startup.fixed_gl,driver);
             if (ready) {
                 mesa_proc=os.proc;
+                // Only the pinned Forge/Oculus pair needs this capability fix.
+                os.fragment_color=os.fragment_color && pair &&
+                    !strncmp(strrchr(working_directory,'/'),"/1.16.5-forge",13);
+                if (os.fragment_color)
+                    __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer",
+                        "Oculus GL3 color conversion via built-in fragment shader");
                 if (sodium121) {
                     int defaults=lab_view_defaults(working_directory);
                     __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","1.21.1 Softpipe view defaults=%d",defaults);
