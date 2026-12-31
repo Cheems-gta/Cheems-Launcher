@@ -81,8 +81,17 @@ def collect(r,raw,root,notes):
     if loader=='Forge' and r['game']=='1.17.1':
         shader=''
     driver=re.search(r'backend=(\w+)',log)
-    driver='OSMesa Softpipe' if 'OSMesa softpipe' in log else driver[1] if driver else '未确认'
-    if r['group']=='128geometry':
+    if 'OSMesa softpipe' in log:
+        driver='OSMesa Softpipe'
+    elif driver:
+        driver=driver[1]
+    elif 'OpenGL Renderer: softpipe' in log:
+        driver='Softpipe'
+    elif 'MobileGlues 2.0.1)' in log:
+        driver='MG201'
+    else:
+        driver='未确认'
+    if r['group'].endswith('geometry') and r['mode']=='pickrender':
         assert 'Verified geometry shader fixture' in log,job
     review,detail,*entity=notes[job]
     pair=[world_pair({k:v for k,v in frames.items() if k.endswith(f'-{i}.png')},bool(shader)) for i in (1,2)]
@@ -139,7 +148,7 @@ def workbook(cases,root):
                         '、'.join(s['issues']) or '未发现清单冲突'])
     make_table(w,'87 条文件配方',['版本','Mod 加载器','引擎','文件名','文件检查','元数据限制'],
                [12,17,16,64,16,44],recipes,2)
-    make_table(w,'Lab 124–128 说明',['项目','范围','结论与限制'],[23,45,84],[
+    make_table(w,'Lab 124–129 说明',['项目','范围','结论与限制'],[23,45,84],[
         ['设备','Android API 37 · x86_64 模拟器','ARM64 手机未实测。原表及 560 条兼容记录原值全部保留。'],
         ['通过','两次地形、测试光影、冷启动重进与再次保存','仅指本次模拟器测试。实体单列，Mod 与光影等级不变。'],
         ['光影标记','CheemsTest.zip 的绿色滤色和双色标记','色块不足以证明地形正常。两次均核对不同视角、纹理和存档。'],
@@ -147,7 +156,7 @@ def workbook(cases,root):
         ['文件与运行','87 条配方，98 份不同文件','完整性检查不等于安装成功。Forge 预缓存与普通在线安装分别记录。'],
         ['历史页','从 Lab 121–123 模拟器 开始','旧表内的本轮和前次字段以原交付时间为准。'],
         *[[f'Lab {b}',f'{len(rs)} 次记录','，'.join(k+' '+str(n) for k,n in Counter(r['review'] for r in rs).items()) or '无游戏任务，联网回归未过']
-          for b in ['124','125','126','127','128'] for rs in [[r for r in cases if r['build']==b]]]
+          for b in ['124','125','126','127','128','129'] for rs in [[r for r in cases if r['build']==b]]]
     ],0)
     for s in list(w)[:4]:
         for row in list(s.rows)[1:]:
@@ -163,8 +172,13 @@ def workbook(cases,root):
         assert list(copy[name].values)==values,name
 
 
-def gallery(cases,root):
-    out=[HEADER.rsplit('<p>',1)[0]+'<p>通过仅指两次世界画面和保存复查，实体证据单列。所有兼容等级冻结。</p><nav>']
+def gallery(cases,root,*,latest=False):
+    if latest:
+        cases=[r for r in cases if r['build']=='129']
+        assert len(cases)==10
+    out=[HEADER.rsplit('<p>',1)[0]+'<p>绿色滤色与双色标记来自测试光影。通过仅指两次世界画面和保存复查，实体证据单列。所有兼容等级冻结。</p><nav>']
+    if latest:
+        out[0]=out[0].replace('<h1>世界画面复核</h1>','<h1>Lab 129 · 世界画面复核</h1>')
     groups=list(dict.fromkeys(['1.21.1','1.16.5','1.17.1','1.18','1.18.1']+[r['game'] for r in cases]))
     for g in groups:
         out.append(f'<a href="#mc{g}">{g}</a>')
@@ -182,11 +196,16 @@ def gallery(cases,root):
                 b=frame(root,r,['front-'+n,'look-'+n] if r['stage']=='reopen' else ['look-'+n])
                 if a or b:
                     out.append(f'<h4>{title}</h4><div class="pair">{a}{b}</div>')
+                    if latest:
+                        side=frame(root,r,['behind-'+n])
+                        player=frame(root,r,['inventory-'+n])
+                        out.append(f'<details><summary>查看背面视角和背包人物</summary><div class="pair">{side}{player}</div></details>')
             if r['ci']=='failure' and not r['saved']:
                 out.append(frame(root,r,['after-failure','last']))
             log=escape((root/r['log']).read_text())
             out.append(f'<details><summary>日志摘录 · {r["job"]}</summary><pre>{log}</pre></details></section>')
-    (root.parent/'Cheems-Worlds.html').write_text('\n'.join(out)+'</main></html>')
+    target='Cheems-Lab-129-Worlds.html' if latest else 'Cheems-Worlds.html'
+    (root.parent/target).write_text('\n'.join(out)+'</main></html>')
 
 
 if __name__=='__main__':
@@ -202,10 +221,14 @@ if __name__=='__main__':
         (root/'render-results.json').write_text(json.dumps(cases,ensure_ascii=False,indent=2)+'\n')
         workbook(cases,root)
         gallery(cases,root)
+        if any(r['build']=='129' for r in cases):
+            gallery(cases,root,latest=True)
     assert cases and len(cases)==len({r['job'] for r in cases})
     assert {r['job'] for r in cases}=={r['job'] for r in read(root/'index.json') if 'game' in r}
-    digest=(root/'logs/build-128/sha256.txt').read_text().split()[0]
-    assert all(r['apk']==digest for r in cases if r['build']=='128')
+    for b in ('128','129'):
+        if any(r['build']==b for r in cases):
+            digest=(root/f'logs/build-{b}/sha256.txt').read_text().split()[0]
+            assert all(r['apk']==digest for r in cases if r['build']==b)
     for build in {r['build'] for r in cases}:
         assert len({r['apk'] for r in cases if r['build']==build})==1
     print(Counter((r['build'],r['review']) for r in cases),sum(len(r['frames']) for r in cases))
