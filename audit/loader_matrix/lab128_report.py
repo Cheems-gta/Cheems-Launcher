@@ -49,6 +49,8 @@ def checks(case, root):
             assert any(k.endswith('/'+kind+'-'+n+'.png') for k in frames)
         if '背包' in case['entity']:
             assert any(k.endswith('/inventory-'+n+'.png') for k in frames)
+    if case['game'] in ('1.16.5','1.17'):
+        assert log.count('Verified persisted NBT')>=2
 
 
 def collect(r,raw,root,notes):
@@ -80,9 +82,11 @@ def collect(r,raw,root,notes):
         shader=''
     driver=re.search(r'backend=(\w+)',log)
     driver='OSMesa Softpipe' if 'OSMesa softpipe' in log else driver[1] if driver else '未确认'
+    if r['group']=='128geometry':
+        assert 'Verified geometry shader fixture' in log,job
     review,detail,*entity=notes[job]
     pair=[world_pair({k:v for k,v in frames.items() if k.endswith(f'-{i}.png')},bool(shader)) for i in (1,2)]
-    condition='区块参数对照' if 'Verified chunk control' in log else 'Forge 预缓存' if 'Verified Forge render cache' in log else '常规'
+    condition='地形实体程序' if 'Verified geometry shader fixture' in log else '区块参数对照' if 'Verified chunk control' in log else 'Forge 预缓存' if 'Verified Forge render cache' in log else '常规'
     result=dict(r,log=path,frames=frames,apk=re.search(r'([a-f0-9]{64})  output/',log)[1],
                 loader=loader,shader=shader,loaderGrade='',shaderGrade='',driver=driver,
                 condition=condition,pair=pair,review=review,result=detail,entity=entity[0] if entity else '未独立确认',
@@ -117,7 +121,7 @@ def workbook(cases,root):
         routes=[s for s in data['routes'] if (s['game'],s['engine'])==(game,engine)]
         files={key:data['files'][key] for s in routes for key in s['files']}
         tested=[r for r in cases if (r['game'],r['shader'])==(game,engine)]
-        state='\n'.join(f"{r['build']} {r['loader']} · {r['review']}" for r in tested)
+        state='\n'.join(f"{r['build']} {r['loader']} {r['condition']} · {r['review']}" for r in tested)
         if not state:
             if engine=='OptiFine' and row[7]!='—': state='本地文件入口，未执行游戏验证'
             elif files: state='仅校验文件，未运行'
@@ -148,6 +152,9 @@ def workbook(cases,root):
     for s in list(w)[:4]:
         for row in list(s.rows)[1:]:
             s.row_dimensions[row[0].row].height=max(68,19*(1+max(str(c.value).count('\n') for c in row)))
+    for row in list(w['178 条光影复核'].rows)[1:]:
+        w['178 条光影复核'].row_dimensions[row[0].row].height=max(
+            86,24*(1+max(str(c.value).count('\n') for c in row)))
     w.active=0
     out=root.parent/'Cheems-Compatibility.xlsx'
     w.save(out)
@@ -196,6 +203,9 @@ if __name__=='__main__':
         workbook(cases,root)
         gallery(cases,root)
     assert cases and len(cases)==len({r['job'] for r in cases})
+    assert {r['job'] for r in cases}=={r['job'] for r in read(root/'index.json') if 'game' in r}
+    digest=(root/'logs/build-128/sha256.txt').read_text().split()[0]
+    assert all(r['apk']==digest for r in cases if r['build']=='128')
     for build in {r['build'] for r in cases}:
         assert len({r['apk'] for r in cases if r['build']==build})==1
     print(Counter((r['build'],r['review']) for r in cases),sum(len(r['frames']) for r in cases))

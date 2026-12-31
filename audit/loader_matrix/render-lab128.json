@@ -1,0 +1,5653 @@
+[
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900000,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900000",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.16.5, pickforge12, reopen)",
+    "game": "1.16.5",
+    "mode": "pickforge12",
+    "stage": "reopen",
+    "artifact": 18298215024,
+    "zipSha256": "626f7cdd4854bfc368ea940729089dc5569a38a21b52584615df4393b4a09dc9",
+    "log": "logs/163721900000.txt",
+    "frames": {
+      "frames/163721900000/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 58,
+        "sha256": "8a20da8389762ec395ded063407444428f2b364174f611015660ca1b31bd297a"
+      },
+      "frames/163721900000/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 56,
+        "sha256": "b27687e4d8e8d032cf3454544863f40acda79beb90cbc295bbb293229c42978b"
+      },
+      "frames/163721900000/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "0fc67c11b19f4e65cb6cdecfc23646f9cc427fe645c21d15a92e209d43eae866"
+      },
+      "frames/163721900000/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 66,
+        "sha256": "f77acc6d470408ceba1fe0582e1b4c0624c4f56134678b34dd7a47c9fa4011a1"
+      },
+      "frames/163721900000/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 76,
+        "sha256": "ec524f322fe622e9e222b4e94ffb2217607c9436c88bb350f83d4c6dadc5ff5d"
+      },
+      "frames/163721900000/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 15,
+        "sha256": "0061a5758f6994923685ac4cbe8137ce882edaa148c43ce9c46daa01593702e3"
+      },
+      "frames/163721900000/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 79,
+        "sha256": "24cd65fa8658721d31bc4c93417daf71e7899c7f099fd3a1588d09194553f7fc"
+      },
+      "frames/163721900000/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "9c7bb227d32156299670b66c48485ecfbf87c52d42273fa5f7c445093c1235ff"
+      },
+      "frames/163721900000/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 5,
+        "sha256": "f321973f40d4d9412d760d5f9b1ed9e4d9cd8503f2406e87e6cf9cb1da86d77a"
+      },
+      "frames/163721900000/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "77f7acb09de8395a3f226f1d70202225bb4a92f0bf526eefab772fd3e1fe168d"
+      },
+      "frames/163721900000/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 84,
+        "sha256": "d686db7d7f238b1b30365b62238b6504d1f81954b8e36638047aa7aa3bb0a4d0"
+      },
+      "frames/163721900000/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6b9dc9bd8b1c8fe84946a49503d6ea6c3ee58a1e25303f15696f4fd9668fa8ad"
+      },
+      "frames/163721900000/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "5cdf8b25e82394408964c793f3e7f3e3607549da2847cb53cebdd5e88f0ee37e"
+      },
+      "frames/163721900000/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "5cdf8b25e82394408964c793f3e7f3e3607549da2847cb53cebdd5e88f0ee37e"
+      },
+      "frames/163721900000/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 82,
+        "sha256": "0b5a5a36e9320d1f1176674032f7dab49235c68b4ccb9bba2659a3325485d59c"
+      },
+      "frames/163721900000/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 89,
+        "sha256": "4423122af68d01c569b21f0a56bcf1035269547e06d4a71ba6b5a8ea2062ce56"
+      },
+      "frames/163721900000/menu-1.png": {
+        "samples": [
+          [
+            24,
+            49,
+            33
+          ],
+          [
+            42,
+            23,
+            17
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e5aaf32d99b953431e046b13cce1671c3b11731d25fc23487b65993603638183"
+      },
+      "frames/163721900000/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "e4cab9a22c8a7c9eaffe04647021ed4d6f5929fb1a8103b6050b6308111ba8d5"
+      },
+      "frames/163721900000/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "4ffe7f15efa7171aa528ed975757259c865f6cb3971811aaaaf7ac8b4a2d8259"
+      },
+      "frames/163721900000/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "e4cab9a22c8a7c9eaffe04647021ed4d6f5929fb1a8103b6050b6308111ba8d5"
+      },
+      "frames/163721900000/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "4ffe7f15efa7171aa528ed975757259c865f6cb3971811aaaaf7ac8b4a2d8259"
+      },
+      "frames/163721900000/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "efaa6fbe771c2ba7fc632038ef2513d47c3ebf3c1702f31485310bb8628fa0d1"
+      },
+      "frames/163721900000/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6b9dc9bd8b1c8fe84946a49503d6ea6c3ee58a1e25303f15696f4fd9668fa8ad"
+      },
+      "frames/163721900000/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 82,
+        "sha256": "fe3734d2bc99cb7a9049b336e7ba73e0721fe3af2debbf565814676cf43702d6"
+      },
+      "frames/163721900000/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 89,
+        "sha256": "3429e585a09946e6dca15180971d89d0ec553fd9542e172414460909f523664f"
+      },
+      "frames/163721900000/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "efaa6fbe771c2ba7fc632038ef2513d47c3ebf3c1702f31485310bb8628fa0d1"
+      },
+      "frames/163721900000/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 84,
+        "sha256": "418e28e27229fed90d1620540ecadb4f8ecfce9bda8cf7db4a02f5db01a85ba3"
+      },
+      "frames/163721900000/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 89,
+        "sha256": "b911b832163814179eb1c05348f31caf245d6e5c9ba607eacb681ab29267aa21"
+      },
+      "frames/163721900000/saved-1.png": {
+        "samples": [
+          [
+            43,
+            17,
+            14
+          ],
+          [
+            74,
+            11,
+            6
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "22095281108685c363a57cdc9a0a997df2a6188eefdd44722670f3fa1a6dc501"
+      },
+      "frames/163721900000/saved-2.png": {
+        "samples": [
+          [
+            52,
+            17,
+            14
+          ],
+          [
+            41,
+            22,
+            17
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "cb45bcebd21cb0e947ef1776ad1922a19e2375d1319544eaf8caa051db3f4f88"
+      },
+      "frames/163721900000/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "346406b4423fee2b9cf97f547bae9580840fc356ecdcc1418487c965aebbc168"
+      },
+      "frames/163721900000/title.png": {
+        "samples": [
+          [
+            46,
+            32,
+            23
+          ],
+          [
+            36,
+            20,
+            14
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "3cca8908545ff634b5af64dd54311730f4fb681767c377729de91f8489fc761c"
+      },
+      "frames/163721900000/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "561d98d39c0b8b8db6d1284df82915187c6ea0b37fbef887da4eb2dbc32e00df"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Forge",
+    "shader": "Oculus",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "OSMesa Softpipe",
+    "condition": "Forge 预缓存",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "针叶林和起伏地表均可见，已预校验 Forge 依赖。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900027,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900027",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.21.1, pickrender, reopen)",
+    "game": "1.21.1",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18296887581,
+    "zipSha256": "3ab307c12b39bb1e9eaec9e732305336e7e060a1d2e5dfa9f92ff8845668269f",
+    "log": "logs/163721900027.txt",
+    "frames": {
+      "frames/163721900027/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "c6ae231712d392b5c9aa552845b03464f7e426938cfa1ab83b490b7abae89670"
+      },
+      "frames/163721900027/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "6cc04dc40c059ef1b6c02f16a51cf855b707346f5c102b2a70036b5604f65b0c"
+      },
+      "frames/163721900027/create-world.png": {
+        "samples": [
+          [
+            55,
+            28,
+            15
+          ],
+          [
+            115,
+            115,
+            115
+          ]
+        ],
+        "marker": false,
+        "textured": 51,
+        "sha256": "9814d3c3324bd515ba0f22c25fcfb69b3ff048000829309c13e16fc3806abd00"
+      },
+      "frames/163721900027/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "cdc3cbf18807d2222d5ccad8849f77b87ecb4451c3f240c001c3d474f5a01f3f"
+      },
+      "frames/163721900027/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 89,
+        "sha256": "57b3be2e3c85d52d290d85cf7171eb1d78fc7a551e72ed7e954fd3a839fd3e99"
+      },
+      "frames/163721900027/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "e259fa8e0cca3a5a12bc532b4df3f50c79979c04dc9901f8539629bdd63910c1"
+      },
+      "frames/163721900027/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "b0323a432790319f7fc00274b376c7509988423746a552ab0dad1abbc7af87bf"
+      },
+      "frames/163721900027/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "8ab1c14bd53636a3508c91fda160b093527ecbd72e78c6fc1c8c3b3e58831259"
+      },
+      "frames/163721900027/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "a7cf597b2b55e82924e9165cce981883740bd7c2d8cf7a4e082351c5c55c140a"
+      },
+      "frames/163721900027/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "3898cfc54a60f92b260191f1bf339861b5157d89a0c7b43a3e4d2664e30d1774"
+      },
+      "frames/163721900027/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "c83e0ea35235c3f0fcce1b365d3b3edf75ff92c64b0be33a66362c8620a92a1a"
+      },
+      "frames/163721900027/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "a55d81cb7f11fdaba1ed34d6871d97dd076e0d496023a33c5fe99e7fbf2be7c1"
+      },
+      "frames/163721900027/loading-1.png": {
+        "samples": [
+          [
+            55,
+            28,
+            16
+          ],
+          [
+            115,
+            115,
+            115
+          ]
+        ],
+        "marker": false,
+        "textured": 53,
+        "sha256": "3198ffe73ac2e5fc3f2e6454796c6ecf6ff94801f670b5700a35b11ed9eb6a23"
+      },
+      "frames/163721900027/loading-2.png": {
+        "samples": [
+          [
+            58,
+            30,
+            16
+          ],
+          [
+            72,
+            36,
+            21
+          ]
+        ],
+        "marker": false,
+        "textured": 40,
+        "sha256": "9fb8546efcc3acdbc889a661ddb284012473f1d187a68bcd35e2b70b088f0cb5"
+      },
+      "frames/163721900027/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "9c33de57b89622be840eb2e20dbd01c650caed52382ae2f2ca3a3025549fbd47"
+      },
+      "frames/163721900027/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "4874197ffafccdcc66d71de122ddfffca15fb67847ea5cde803be5bef9033fc0"
+      },
+      "frames/163721900027/menu-1.png": {
+        "samples": [
+          [
+            52,
+            24,
+            12
+          ],
+          [
+            77,
+            35,
+            19
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "5c5e927dde01e386e285f990414a0c0c52ac9486152cd6f03719a51768f6b473"
+      },
+      "frames/163721900027/pause-1.png": {
+        "samples": [
+          [
+            191,
+            0,
+            191
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "4c8d80d90b5d8a9fb4bb89830a57a1cd8fd33e1f3af436086b39f366d65687eb"
+      },
+      "frames/163721900027/pause-2.png": {
+        "samples": [
+          [
+            191,
+            0,
+            191
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "23cd47332fbd00cf7a20aaec4b8a4b95cbd2896bccb8e1b8a8527d2f490f2462"
+      },
+      "frames/163721900027/pause-first-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "42fd035a708c40571a7e80e8bdab104ffced56b0ff45357a91421a9ff572ce2b"
+      },
+      "frames/163721900027/pause-first-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "4874197ffafccdcc66d71de122ddfffca15fb67847ea5cde803be5bef9033fc0"
+      },
+      "frames/163721900027/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "5e3141aba54b5f7b093d27f2f1d4b7ae47840c1208d278ebd0cf74f1b88174b9"
+      },
+      "frames/163721900027/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "a55d81cb7f11fdaba1ed34d6871d97dd076e0d496023a33c5fe99e7fbf2be7c1"
+      },
+      "frames/163721900027/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "cde895b9ff21476aa7963dcbc5c6e0b27b6af0f1248e8ef273a4f6cf7b682f46"
+      },
+      "frames/163721900027/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "4874197ffafccdcc66d71de122ddfffca15fb67847ea5cde803be5bef9033fc0"
+      },
+      "frames/163721900027/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "5e3141aba54b5f7b093d27f2f1d4b7ae47840c1208d278ebd0cf74f1b88174b9"
+      },
+      "frames/163721900027/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "79b37ae8a7ce1e54447a24795eb9ab372f9e5d8f4edec006e7cae68dc4a10e04"
+      },
+      "frames/163721900027/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "4874197ffafccdcc66d71de122ddfffca15fb67847ea5cde803be5bef9033fc0"
+      },
+      "frames/163721900027/saved-1.png": {
+        "samples": [
+          [
+            100,
+            51,
+            30
+          ],
+          [
+            54,
+            29,
+            22
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "3017b451680a79795a1bf71872ea25f0fae7928fed5bb0238141497b3f3e2bf6"
+      },
+      "frames/163721900027/saved-2.png": {
+        "samples": [
+          [
+            100,
+            51,
+            29
+          ],
+          [
+            72,
+            39,
+            29
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "87a20a42d143bf6eb701adcbc2ca9141adfb253f442dc7837356f6459a43e7da"
+      },
+      "frames/163721900027/selected-world.png": {
+        "samples": [
+          [
+            31,
+            16,
+            9
+          ],
+          [
+            40,
+            20,
+            12
+          ]
+        ],
+        "marker": false,
+        "textured": 41,
+        "sha256": "80eca0ed1359ec2b28f6e7d9befc0f28dbeb7b693b879f3571fafa0d41cf2dc4"
+      },
+      "frames/163721900027/title.png": {
+        "samples": [
+          [
+            52,
+            24,
+            12
+          ],
+          [
+            77,
+            35,
+            19
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "5c5e927dde01e386e285f990414a0c0c52ac9486152cd6f03719a51768f6b473"
+      },
+      "frames/163721900027/world-list.png": {
+        "samples": [
+          [
+            31,
+            16,
+            9
+          ],
+          [
+            40,
+            20,
+            12
+          ]
+        ],
+        "marker": false,
+        "textured": 41,
+        "sha256": "da61eea7c389ce7a7cb2f3a3bd535592db381c9b8b9f3732ebf97f3f4d007c6c"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "OSMesa Softpipe",
+    "condition": "常规",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "两次均可见树林、巨型蘑菇、地表和玩家，重启前后 NBT 一致，再次保存成功。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900040,
+    "ci": "failure",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900040",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.17, pickrender, reopen)",
+    "game": "1.17",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18296523944,
+    "zipSha256": "47d487b90ca2c2b82142dc1fb3813a1981daffd5a5f9b2e263011706ded8d258",
+    "log": "logs/163721900040.txt",
+    "frames": {
+      "frames/163721900040/after-failure.png": {
+        "samples": [
+          [
+            31,
+            27,
+            23
+          ],
+          [
+            63,
+            56,
+            43
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "01d0659bbc7912463ead5c14802533d1fc3807773775f4319e7d881afe249db9"
+      },
+      "frames/163721900040/behind-1.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "11cd92fb1dba33f3a2b733c4961f436f39bb658068c21098cab389a8b55305fd"
+      },
+      "frames/163721900040/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "ffde19c6bac5cbef5a164569b912b411f9db5272ccf4500058fd57aca05f6645"
+      },
+      "frames/163721900040/front-1.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "d8cc13bc81e24206ae5ba7cb458dd219ae187343bdab9b5f586ae09161e2b72e"
+      },
+      "frames/163721900040/inventory-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "08e210dd0c7f085c1c839f9fec381d1dba81988d73cb92d762aff7d886335728"
+      },
+      "frames/163721900040/initial-1.png": {
+        "samples": [
+          [
+            247,
+            0,
+            247
+          ],
+          [
+            0,
+            250,
+            250
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "0e3b5bb52139cecbf63e98886b5963d3b2be179d0df1e9def32fa8174c0967db"
+      },
+      "frames/163721900040/joined-1.png": {
+        "samples": [
+          [
+            252,
+            0,
+            252
+          ],
+          [
+            0,
+            253,
+            253
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "29564b89ed9e848d9573856ae54baa97f24bbe3cf7ec4bfda925bcf3b458e1d7"
+      },
+      "frames/163721900040/last.png": {
+        "samples": [
+          [
+            219,
+            120,
+            34
+          ],
+          [
+            26,
+            25,
+            25
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e5b1aa07d2bb43d882a0e1be0467ac47cb9719b9cd7ad10749c6ea58240555a0"
+      },
+      "frames/163721900040/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "58499b3d641466bf7bbb86c4ef58f6b7c9ecaca134f943212cc5d348513c7a91"
+      },
+      "frames/163721900040/look-1.png": {
+        "samples": [
+          [
+            253,
+            0,
+            253
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "48e063bf2872475a4fe7240c30c1f5f244546bc915a82033e0cceeaafa9d67db"
+      },
+      "frames/163721900040/menu-1.png": {
+        "samples": [
+          [
+            56,
+            45,
+            34
+          ],
+          [
+            56,
+            45,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "ce1b106b3bfe0072e5a9a7166ffd0cb202f7cfcc34998ef886f077e3010ea6fe"
+      },
+      "frames/163721900040/pause-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "e39fa13edad885d9e9b7eea631cfab1650f81488cb04d811444e7b72866b5786"
+      },
+      "frames/163721900040/pause-first-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "e39fa13edad885d9e9b7eea631cfab1650f81488cb04d811444e7b72866b5786"
+      },
+      "frames/163721900040/restored-1.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "10f74a0fd2ca80e5470831dd0edac3ff635a463068c4f97992a5560910fa5b52"
+      },
+      "frames/163721900040/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "ef18723bd1c3955ce088086d1961815531a2b4f6c88322d88d82936bd8a2eaf5"
+      },
+      "frames/163721900040/title.png": {
+        "samples": [
+          [
+            56,
+            45,
+            34
+          ],
+          [
+            56,
+            45,
+            34
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "ce1b106b3bfe0072e5a9a7166ffd0cb202f7cfcc34998ef886f077e3010ea6fe"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "OSMesa Softpipe",
+    "condition": "常规",
+    "pair": [
+      false,
+      false
+    ],
+    "review": "地形缺失",
+    "result": "切至 Softpipe 后光影标记可见，主画面为黑色。已返回标题，未检出保存完成事件，未复核重进。",
+    "entity": "仅背包玩家可见",
+    "reopen": false,
+    "saved": false
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900061,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900061",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.19.2, pickforge12, reopen)",
+    "game": "1.19.2",
+    "mode": "pickforge12",
+    "stage": "reopen",
+    "artifact": 18297232540,
+    "zipSha256": "91d2f53790b9a267dfc4ef882e64c1abdc0ed05821b8627ceda968e1b6a2cad9",
+    "log": "logs/163721900061.txt",
+    "frames": {
+      "frames/163721900061/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "a0c4c3640f04979050ac56a5386d86569b15c4f062ed699be9835bec9c0c0b0d"
+      },
+      "frames/163721900061/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "460dfd9c63d959dcdede592fefadb89d47617ac157eae3d7949ebabe245ff6ec"
+      },
+      "frames/163721900061/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "0fc67c11b19f4e65cb6cdecfc23646f9cc427fe645c21d15a92e209d43eae866"
+      },
+      "frames/163721900061/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "be93ad0af6572d58be45c264a5a2cf6d9e5f27193f4331d4eebf98c5c1ae722d"
+      },
+      "frames/163721900061/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 57,
+        "sha256": "50d6d04ad23b41d486c931175118a8b78dc61c397ead4ff6b3cbd66dcd69dbb5"
+      },
+      "frames/163721900061/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "b669eae0943c4e26ac0f64103727cd1afffa9db9da2b92039884e0d8f79a8638"
+      },
+      "frames/163721900061/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "cb1fbdbb41e3e77fe90d144a9ca5649cefc0f5046b7db4d9f5b7e5c2bd3e94e0"
+      },
+      "frames/163721900061/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "7da349b113dec12f6e05a3bf9d82cf3f5883eb4eb8b4db545cc948fadd508a98"
+      },
+      "frames/163721900061/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "9611c7bdbd746692f38caceff63da7350b9f034e89b84c1ee4df4866bd4aca5d"
+      },
+      "frames/163721900061/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "6fa25ca55854c02dc2cf3bea2f994ce5afe26c5e62f35494f4ef7a2b4bf9f30e"
+      },
+      "frames/163721900061/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "bd7db2ab3700d55b19f3dc4e5d573bbc73f9d058e171772cb948fa0c2c9bbaba"
+      },
+      "frames/163721900061/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "e3e39a4f9818a6ede86ef7baedbd8aea21501a5bf736d2f539af057864264f18"
+      },
+      "frames/163721900061/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "50ef08e407ad6d168ad772635d9c0fc9d925c27d9cab0f584ed406e0ee4600cc"
+      },
+      "frames/163721900061/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "50ef08e407ad6d168ad772635d9c0fc9d925c27d9cab0f584ed406e0ee4600cc"
+      },
+      "frames/163721900061/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "9c045547492a2e1581a9ab35b60201bf9d9f8891afe59daab9cd07412dcf1c26"
+      },
+      "frames/163721900061/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 95,
+        "sha256": "ca9fcd6514a7c07138cbd56e24b479445b3dd659d70e1189b5268e6ae390a0a8"
+      },
+      "frames/163721900061/menu-1.png": {
+        "samples": [
+          [
+            27,
+            46,
+            43
+          ],
+          [
+            28,
+            46,
+            43
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "9198cf5eae39c988a8d519238a1219a8c246bed24f4afe23d4e35d9b9e441d32"
+      },
+      "frames/163721900061/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "1ec0f3f135bee676bb6833cab0de2bebfece5ee36512079c8b555a85d2cc1f8a"
+      },
+      "frames/163721900061/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "ecaee44838b2b9e8da9a744e9f6b1cced224438cb3d5c9ec9fc3dee242be5dab"
+      },
+      "frames/163721900061/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "1ec0f3f135bee676bb6833cab0de2bebfece5ee36512079c8b555a85d2cc1f8a"
+      },
+      "frames/163721900061/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "ecaee44838b2b9e8da9a744e9f6b1cced224438cb3d5c9ec9fc3dee242be5dab"
+      },
+      "frames/163721900061/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "539d4b756a9e69cb45607a8d18b65ba6fabe4cff0cb779133c213aad5ba3fc61"
+      },
+      "frames/163721900061/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "e3e39a4f9818a6ede86ef7baedbd8aea21501a5bf736d2f539af057864264f18"
+      },
+      "frames/163721900061/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "cd813576200c8dd6263cf18f6018e9e43e0783c26344faceb72d03f073639e7f"
+      },
+      "frames/163721900061/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 95,
+        "sha256": "b3232b058cbb1f4d491b48efde7f44260d6a2c9ff84e57f68d29008c89aa53bf"
+      },
+      "frames/163721900061/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "539d4b756a9e69cb45607a8d18b65ba6fabe4cff0cb779133c213aad5ba3fc61"
+      },
+      "frames/163721900061/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "b62790238a39c5cce7ff46fe488fca469350389aa3f252a52bd12093ac157423"
+      },
+      "frames/163721900061/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 95,
+        "sha256": "2aff0aa43e9540eb55a5afb0ca49c96ff0d9c5b73ed364a9010ee46d0965be4c"
+      },
+      "frames/163721900061/saved-1.png": {
+        "samples": [
+          [
+            36,
+            80,
+            53
+          ],
+          [
+            36,
+            62,
+            53
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "9fe251a8884f0ab17ebd872ef3231fdd62a4efe280e65512427363e903943cb4"
+      },
+      "frames/163721900061/saved-2.png": {
+        "samples": [
+          [
+            37,
+            75,
+            59
+          ],
+          [
+            44,
+            58,
+            47
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "53cd9e2d90519b210cb89b07a55573c46e83cdec7ee549951d11d4f78da0d783"
+      },
+      "frames/163721900061/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "80d4220e17e944e797a3cc24e7e92a3ce844a2ca2764c72a513c2e0aff5467a0"
+      },
+      "frames/163721900061/title.png": {
+        "samples": [
+          [
+            35,
+            72,
+            52
+          ],
+          [
+            36,
+            62,
+            57
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "83657d52209f803ea45c690bbfa7ee6a645c90baa4e0929a0c5e9cb5a6d3c797"
+      },
+      "frames/163721900061/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "b5e6716dfed9a3bf005d9164007a27f86a7a451a26d2356781439f014a699340"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Forge",
+    "shader": "Oculus",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "MG201",
+    "condition": "Forge 预缓存",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "预校验 Forge 依赖，草坡、树与人物均可见。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900062,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900062",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.18.1, pickrender, reopen)",
+    "game": "1.18.1",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18297511318,
+    "zipSha256": "49bca90481759d7555182c8446c50e279e314607923c49ddd32361ea5a6e93eb",
+    "log": "logs/163721900062.txt",
+    "frames": {
+      "frames/163721900062/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 84,
+        "sha256": "6e963cf982954ff39d032d1c4f5743416962820d61140ac63afe0aeb11870b86"
+      },
+      "frames/163721900062/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "0fc67c11b19f4e65cb6cdecfc23646f9cc427fe645c21d15a92e209d43eae866"
+      },
+      "frames/163721900062/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "23b94aada521ca67d3b56b6c8c10e33325642122e9bee17d06e7f1276b43b63f"
+      },
+      "frames/163721900062/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 87,
+        "sha256": "fa06a272b1aee917d8be915689590504fcf703264441b163c1213fdf84736bb1"
+      },
+      "frames/163721900062/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 90,
+        "sha256": "d7ad19b72f099668a398ff43c293525ae53e1c7c1efd5146c249eeb8df197681"
+      },
+      "frames/163721900062/initial-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "b714845b868d0c32241bcc323ffa06678be868654c1c0b34fdf1c74c3b4fba0f"
+      },
+      "frames/163721900062/initial-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "b714845b868d0c32241bcc323ffa06678be868654c1c0b34fdf1c74c3b4fba0f"
+      },
+      "frames/163721900062/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "efe7af0bcf0f36f592cfa6ee505b26ba34610e854ed2487face126d06c6445df"
+      },
+      "frames/163721900062/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "5664360aaa420615581d56f47a359d194051d60e45c6c4600f387a9c590411a9"
+      },
+      "frames/163721900062/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 80,
+        "sha256": "8398e0fafbd86d03e1e780b1b26bfbf9a486efd4166a65235be48e23dff1149f"
+      },
+      "frames/163721900062/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "d096632417f1763564d08d6b024f2ab1689f6a66009e19d942880e0533628e1a"
+      },
+      "frames/163721900062/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "4c924d00df3fe799b71f1debd1d6f37b0b26e88c8058dd3e3ff02d539974ff6a"
+      },
+      "frames/163721900062/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "324559a755187c7f25dcb239cb8043e0839310c0a24fc6f9c8afefd21c1a8131"
+      },
+      "frames/163721900062/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "e3b203950f09943309802cd303cc881d295884784925c34648d2885cfcd8beac"
+      },
+      "frames/163721900062/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "aa1a8f8593c2f82250c53b93af0b9c7790020edee360dc7194a6629b7cba0be4"
+      },
+      "frames/163721900062/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 87,
+        "sha256": "3891fc3f58e866d2cfb43bf7db94741a0ff0bf43f08d78693f7a273e8dedf150"
+      },
+      "frames/163721900062/menu-1.png": {
+        "samples": [
+          [
+            50,
+            64,
+            42
+          ],
+          [
+            29,
+            30,
+            22
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "b4597bd1414f64a68bb0300a30b94eff89ccc3e0fe33bb89ea9e2c161a0b9baf"
+      },
+      "frames/163721900062/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 84,
+        "sha256": "49c29067c83729b2740f59ddb75a7c2e6bb9b94a971cc88aab9ecbfc537ab2a6"
+      },
+      "frames/163721900062/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "8d1684dba7210a8b24a8f67650ed0e3da787c4c12c50230b5833ea888ba08fbe"
+      },
+      "frames/163721900062/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 84,
+        "sha256": "49c29067c83729b2740f59ddb75a7c2e6bb9b94a971cc88aab9ecbfc537ab2a6"
+      },
+      "frames/163721900062/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "8d1684dba7210a8b24a8f67650ed0e3da787c4c12c50230b5833ea888ba08fbe"
+      },
+      "frames/163721900062/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6cba0eb5c007cd8204c574830bec1c77ac3ad9568b0b5aa86a43ec1018e1e2c6"
+      },
+      "frames/163721900062/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "4c924d00df3fe799b71f1debd1d6f37b0b26e88c8058dd3e3ff02d539974ff6a"
+      },
+      "frames/163721900062/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "18a2e005ac9acc01d15854d2f9062366d8707b996dbf1c690d8559c5599c42fe"
+      },
+      "frames/163721900062/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6cba0eb5c007cd8204c574830bec1c77ac3ad9568b0b5aa86a43ec1018e1e2c6"
+      },
+      "frames/163721900062/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 87,
+        "sha256": "903cd1ec3e189d7e77dc404ce6c81bc0117d23deef023854ab9789815337bbd4"
+      },
+      "frames/163721900062/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "9cab53cb07520e541165232c923b5f2d933b0ece8a849f036bb11d7fd7eb756c"
+      },
+      "frames/163721900062/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 87,
+        "sha256": "9e665cfff99ffc2b457aae0a9465bf110c5da6746c6203c00b5a346f0cf39e4c"
+      },
+      "frames/163721900062/saved-1.png": {
+        "samples": [
+          [
+            41,
+            53,
+            35
+          ],
+          [
+            30,
+            21,
+            20
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "a27ec15e64d65c4359592e11e4a26cbaa784b0708cdf5cf51f057f44641ebb37"
+      },
+      "frames/163721900062/saved-2.png": {
+        "samples": [
+          [
+            35,
+            32,
+            27
+          ],
+          [
+            33,
+            34,
+            31
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "3f35bafb3e115c557587a0e0f78dd0bd70c8fe98093f636ec4f3d11a3d173e02"
+      },
+      "frames/163721900062/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "bb205fe2d0b42719b050ecaf13f2660309671351a999688fe16326cb00024506"
+      },
+      "frames/163721900062/title.png": {
+        "samples": [
+          [
+            46,
+            60,
+            40
+          ],
+          [
+            45,
+            59,
+            38
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "0f6b6ff28b7ebe7062ef8cdebf01115b5b9bece6508050f11e1e9903f4842ec8"
+      },
+      "frames/163721900062/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "b6a48095061a5464f433c7871267ca8db8ec49da052119d63e041d91792cfbc8"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "MG201",
+    "condition": "常规",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "两次进世界均可见沙地、灌木和玩家。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900067,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900067",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.19.1, pickrender, reopen)",
+    "game": "1.19.1",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18296818087,
+    "zipSha256": "ef6351efba7249d91b29de9338d3b7654283ed990621dcb501d734791065a1e1",
+    "log": "logs/163721900067.txt",
+    "frames": {
+      "frames/163721900067/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "fb986a98b0c9b63dab84f3c155cadca92a5b6fcd0e5e5ca578c57e93b4570a1c"
+      },
+      "frames/163721900067/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "cfc68cf31770fb13dd3b13b3e513697ca752e0a8424a2a4ac7e0183882233c42"
+      },
+      "frames/163721900067/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "0fc67c11b19f4e65cb6cdecfc23646f9cc427fe645c21d15a92e209d43eae866"
+      },
+      "frames/163721900067/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "9595e824c2aa87f3c56fcc520ac5d649a5224c0374e10c9964bd47e84ab2524a"
+      },
+      "frames/163721900067/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 86,
+        "sha256": "ac7dade8cfe85bf85218ad019d64eaf12f6f08146be33cf3d6bb9471cef4bc2d"
+      },
+      "frames/163721900067/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 33,
+        "sha256": "61e4b93df641e29986ba25d014e3a6d94641ca5d263ebe5e72a19172f2220d60"
+      },
+      "frames/163721900067/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 62,
+        "sha256": "a89d21d9dfc85323419097aa2afac1e66adadf61b348af56da91e553493f41d6"
+      },
+      "frames/163721900067/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 3,
+        "sha256": "678ae91435d6d6c6ab9e3995ac69ec5aaa97cc4d73fc60c548438cb80a9b3a25"
+      },
+      "frames/163721900067/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 3,
+        "sha256": "e2b759351ccdbba87d20d7c5aab1f473ffb2147e131ac76c45dd90a7c471b069"
+      },
+      "frames/163721900067/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 38,
+        "sha256": "a9440387cdfa623fd32fbb64adbde930f260a985798e4d20814ade21100116b7"
+      },
+      "frames/163721900067/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 62,
+        "sha256": "871b80ceb7cf54946de098e5b432f2fc927afd239823651726394dd56555fe8b"
+      },
+      "frames/163721900067/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "de21525fad19b76135facbe5d527d0815664dbb519f460c6bcd3894e07b43921"
+      },
+      "frames/163721900067/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "50ef08e407ad6d168ad772635d9c0fc9d925c27d9cab0f584ed406e0ee4600cc"
+      },
+      "frames/163721900067/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "50ef08e407ad6d168ad772635d9c0fc9d925c27d9cab0f584ed406e0ee4600cc"
+      },
+      "frames/163721900067/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "4af54111333caac4febbf1782980c09f1c88bd2ca36ced89e91e01299f1b4c00"
+      },
+      "frames/163721900067/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 62,
+        "sha256": "4c7c4c932868dc32cbee602a3e29737858d68cb452751d90ca3937bd0df5f817"
+      },
+      "frames/163721900067/menu-1.png": {
+        "samples": [
+          [
+            29,
+            55,
+            50
+          ],
+          [
+            34,
+            59,
+            54
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "5624d81f014f313a65660ff585c85097aceedafaf719b39a3e3bb58e08cdc0d8"
+      },
+      "frames/163721900067/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 81,
+        "sha256": "54a333e64d48e8b8655a89489132c2d51bc479c9a6ef0b337137ff3488a728de"
+      },
+      "frames/163721900067/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "2e2cfba40447510644d1df67c5e2b71bf643e44a730b567f757dd5d3c697d4ae"
+      },
+      "frames/163721900067/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 81,
+        "sha256": "54a333e64d48e8b8655a89489132c2d51bc479c9a6ef0b337137ff3488a728de"
+      },
+      "frames/163721900067/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 83,
+        "sha256": "2e2cfba40447510644d1df67c5e2b71bf643e44a730b567f757dd5d3c697d4ae"
+      },
+      "frames/163721900067/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "30854a1702029160b4674d9306e7c48bca118aeb50cf6c8c7f814b6fcaf2aff5"
+      },
+      "frames/163721900067/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "de21525fad19b76135facbe5d527d0815664dbb519f460c6bcd3894e07b43921"
+      },
+      "frames/163721900067/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 62,
+        "sha256": "8831d59d301d0ee34eb85cf7abb6d7b3030f1378ec125ad41f8cd640e34d49ce"
+      },
+      "frames/163721900067/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "55bb75593815e0ade6b9ff74ca512596e2b77121191c143e3a1bdcc5d5548bba"
+      },
+      "frames/163721900067/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "30854a1702029160b4674d9306e7c48bca118aeb50cf6c8c7f814b6fcaf2aff5"
+      },
+      "frames/163721900067/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 62,
+        "sha256": "ad05b526927a657e066c01629e26fffca0778f8cfda8abb8cfb5c2a8f2f044a2"
+      },
+      "frames/163721900067/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "4903b2b563d026fab5522fde890f3fee2cb6a2914f444b5aa64419966ce63823"
+      },
+      "frames/163721900067/saved-1.png": {
+        "samples": [
+          [
+            34,
+            71,
+            50
+          ],
+          [
+            39,
+            63,
+            54
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "38b38a535265734fde27905a1b12b26fcf051fa5bbe8dff2c2fc334c45c04299"
+      },
+      "frames/163721900067/saved-2.png": {
+        "samples": [
+          [
+            32,
+            64,
+            50
+          ],
+          [
+            41,
+            65,
+            54
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "89161915bd67817a69d30cc1085a99e9d39e0d97093ccae812e6a0be4683c4b1"
+      },
+      "frames/163721900067/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "9dc7ea2abc7169bf38561b74cc7746cf6bde06b75306e4dbb806e8e93c1bc951"
+      },
+      "frames/163721900067/title.png": {
+        "samples": [
+          [
+            36,
+            61,
+            56
+          ],
+          [
+            32,
+            58,
+            53
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "7144d6105260372c41f45cf2b012c91d0aee2eb4747a2a765a0a6b1fc2e2a67b"
+      },
+      "frames/163721900067/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "e274d443919f0bf02c793b410006bb2e01512b05a22bf9fc9dc49293686a2828"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "MG201",
+    "condition": "常规",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "近处树叶与玩家，读档后可以看到远处树木。与 Lab 127 使用不同存档。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900087,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900087",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.18.2, pickforge12, reopen)",
+    "game": "1.18.2",
+    "mode": "pickforge12",
+    "stage": "reopen",
+    "artifact": 18298300364,
+    "zipSha256": "3d77d8c8c9e0128b60fe2d2baf5f40f87d8b1f89332a9ca15c7c436be662cde4",
+    "log": "logs/163721900087.txt",
+    "frames": {
+      "frames/163721900087/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 89,
+        "sha256": "36a7bd0d24fab74450d4f2d3883380b484dd73a68830a537c39c91769810a1ae"
+      },
+      "frames/163721900087/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 94,
+        "sha256": "5f42913c4f8a3cc48457480ff4ac7aea434490bb6a882461dc9b449d3e0cccba"
+      },
+      "frames/163721900087/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "0fc67c11b19f4e65cb6cdecfc23646f9cc427fe645c21d15a92e209d43eae866"
+      },
+      "frames/163721900087/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 3,
+        "sha256": "aeaee428d3a2c4d7dcb326076bd2f6f7cf3a95bd43220d9e42efa134df392f84"
+      },
+      "frames/163721900087/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 26,
+        "sha256": "ac5117bf524163f9c7cb4170abd03293d287121d1275d3ea97ab5184b0ceae65"
+      },
+      "frames/163721900087/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 90,
+        "sha256": "7f9c30eb5cbea1cb7b548a2bbab322a16fa0203702dca3899de99e12506a882b"
+      },
+      "frames/163721900087/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "4ba8af84749ccfc53325900e764b4f1fb573a2ae352898eeaeb51d1f2988377e"
+      },
+      "frames/163721900087/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "9a96c81866029bb36675505bde43a1dfb9e25a6e220e9b07736ab94d5e6b5a8a"
+      },
+      "frames/163721900087/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 3,
+        "sha256": "32621d61678d791d605a71f4e846a0adc6c4a5b8aaa3fca38894ba37f0c19683"
+      },
+      "frames/163721900087/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "c12fc5e970d132eb6a2bf6831a627049bb177bf6295d4c76108f75d99868c7f5"
+      },
+      "frames/163721900087/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "2fe9913ec5e2a901696f1de37a5586f78d4df81648dc061c3796355468b06097"
+      },
+      "frames/163721900087/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6ee07f8d4bb23a85622187c6b7162feb87f3af2b31e46c3267ecffda29558242"
+      },
+      "frames/163721900087/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "aa5f26be0f02f1d145cceea509f919dab8bb4df5d184ff98eea52b1cb16ef709"
+      },
+      "frames/163721900087/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "6bf7301fc3275d5c555dac236ede186cefd6ac1a0905a317b9f3e56856d7b880"
+      },
+      "frames/163721900087/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "4f5252ceff43a60c334d03db93a4dea7ccb14540a55172f266cf34e88aea5cad"
+      },
+      "frames/163721900087/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 86,
+        "sha256": "5df73074de49ea518d9d04bf00f4a4129a55d3897814238d013568b6fe915c69"
+      },
+      "frames/163721900087/menu-1.png": {
+        "samples": [
+          [
+            23,
+            42,
+            16
+          ],
+          [
+            7,
+            14,
+            5
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e2d09c035b53e3095f1cd07185df7f76112b7aff166d4f7eca5ad8fdbe909f3b"
+      },
+      "frames/163721900087/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "d5bebfb2815e1a6dfab23e82cc79cb7744287c89435ba81394be500e1b0f5234"
+      },
+      "frames/163721900087/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "3f6e78f4ce249c3125e48aca1988af74904e8136c295d252d3c1993b44f4ad40"
+      },
+      "frames/163721900087/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "d5bebfb2815e1a6dfab23e82cc79cb7744287c89435ba81394be500e1b0f5234"
+      },
+      "frames/163721900087/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "3f6e78f4ce249c3125e48aca1988af74904e8136c295d252d3c1993b44f4ad40"
+      },
+      "frames/163721900087/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "4fd2f79cdd953d20b04d4a285183243faece655e6a7fca05219420e54282c7c6"
+      },
+      "frames/163721900087/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "6ee07f8d4bb23a85622187c6b7162feb87f3af2b31e46c3267ecffda29558242"
+      },
+      "frames/163721900087/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "a4ddf16ebd9b9673e1adc6b0846830e97a8baa5841a1a26b21e9ee9843f701cd"
+      },
+      "frames/163721900087/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 86,
+        "sha256": "e66249cfe57e166339319aab8f4aa0158b5ae41a9e1312856c4fc4cdbcb5a9f9"
+      },
+      "frames/163721900087/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "4fd2f79cdd953d20b04d4a285183243faece655e6a7fca05219420e54282c7c6"
+      },
+      "frames/163721900087/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 85,
+        "sha256": "b40b5e080511fe965e89c56b34e57a21349f26da72c3e6c0a410b344ad8a8bb9"
+      },
+      "frames/163721900087/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 86,
+        "sha256": "3d2cff74baf99613c0a4e797846daaaf2f025c82aebe29d1cd73236f7288ce38"
+      },
+      "frames/163721900087/saved-1.png": {
+        "samples": [
+          [
+            43,
+            56,
+            37
+          ],
+          [
+            37,
+            54,
+            31
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "9b43dbab62ab13ea6857372f5fd4ee6b3b18df224f4c48977e7df22b19022954"
+      },
+      "frames/163721900087/saved-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "f7503e1b6cbacc9c9267a43a1211f31dd46a92b712795279fa7d31fd161093cc"
+      },
+      "frames/163721900087/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "dc9e570b4e0f0f235f813326425e5e51bf6a721d7384fecc175a31e3e3620e02"
+      },
+      "frames/163721900087/title.png": {
+        "samples": [
+          [
+            38,
+            49,
+            32
+          ],
+          [
+            40,
+            48,
+            33
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "c2c2e916dfd4d28a8c231f81a46ffa8462bb7d6057ffbc02bdffc1bceb7b61f6"
+      },
+      "frames/163721900087/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "f17e0874750ad988855a63e1e5beb57cca90895e6e4ab3368a207e6df2319af5"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Forge",
+    "shader": "Oculus",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "MG201",
+    "condition": "Forge 预缓存",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "预校验 57 个 Forge 依赖，近处草方块和草丛、玩家可见。127 曾有并发修改异常，仍需稳定性验证。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900107,
+    "ci": "success",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900107",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.17.1, pickrender, reopen)",
+    "game": "1.17.1",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18297139670,
+    "zipSha256": "841dacb23c4691983c876679183a6ccf16c9179314f6f12c08509bfe8f2d4391",
+    "log": "logs/163721900107.txt",
+    "frames": {
+      "frames/163721900107/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 91,
+        "sha256": "3237a4584e8d0b70654382d4b344dff7357f1dc34315e17920cefe7a89c61cf1"
+      },
+      "frames/163721900107/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 95,
+        "sha256": "16bb0aac13a777058feefc44f31c3f419449579e0217f663b5c18153580957fa"
+      },
+      "frames/163721900107/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "ffde19c6bac5cbef5a164569b912b411f9db5272ccf4500058fd57aca05f6645"
+      },
+      "frames/163721900107/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 92,
+        "sha256": "084a7ed5a7045134ebc59ba3bf8e3b9f9de8e04c6fb6453caf44f7d4c7db4be0"
+      },
+      "frames/163721900107/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 84,
+        "sha256": "e07d3b7382883a8bf3a994080307f7da83d0ca8a7030d8432043e19c84dc1dda"
+      },
+      "frames/163721900107/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 95,
+        "sha256": "2d03f61a9d9927016f9da79294f67e09edd8301eb4fe2313a9be889c43f448c0"
+      },
+      "frames/163721900107/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "bb11c5a94e6058f3a964395aca665ea310ebdbd5ce2cb7f7b24f8da4787a4036"
+      },
+      "frames/163721900107/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "1f565460fe3a20846e533699f09505980abe6a00ed60766eee693abe49598790"
+      },
+      "frames/163721900107/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 6,
+        "sha256": "c865527779693062c836478cec17b5294126487a5c2decd2d3b1ed0894e38d04"
+      },
+      "frames/163721900107/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "ebd35b1624716c24cf6688e796c2df939377e24b3e4e07ec45a63a8ea0669597"
+      },
+      "frames/163721900107/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "ab761b76e13f50553dfac1c05b154718edd4c4f07c816d70a01c3f8467453b3d"
+      },
+      "frames/163721900107/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "34a5ea30e561f60193fce71ae51c6b410140833bb09ca19a1fae9127e4f17947"
+      },
+      "frames/163721900107/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "5cdf8b25e82394408964c793f3e7f3e3607549da2847cb53cebdd5e88f0ee37e"
+      },
+      "frames/163721900107/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "ec33412cf8a68c62da89d496b60ffa4fae39cc6f2301942f90fa697a719111f7"
+      },
+      "frames/163721900107/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "27e3aee77662b6e85fd784c0e90b4871f8f5f792171f5e7f04ddce878fe111b5"
+      },
+      "frames/163721900107/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "13f0fb1d48775e36c7f22177ddd35977f1c3191de73f34cf4bbc6dbb8312a124"
+      },
+      "frames/163721900107/menu-1.png": {
+        "samples": [
+          [
+            57,
+            46,
+            34
+          ],
+          [
+            72,
+            47,
+            40
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "c27f8ddaac1625095425e28709f29248056a1457ea51c6ee0172faad28ef6943"
+      },
+      "frames/163721900107/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "7defb3df00dadd7f25119866d576831ac52642d8fc09fa033f1b9c022d0e2f2d"
+      },
+      "frames/163721900107/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "0d1dd031860139124724e90ae887594912a65e2797055aea50b94e0a5e988c6e"
+      },
+      "frames/163721900107/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "7defb3df00dadd7f25119866d576831ac52642d8fc09fa033f1b9c022d0e2f2d"
+      },
+      "frames/163721900107/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "0d1dd031860139124724e90ae887594912a65e2797055aea50b94e0a5e988c6e"
+      },
+      "frames/163721900107/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "645b668e55df873a21827998825c71084d6fe1db6fba88ea753cbabbeed770b5"
+      },
+      "frames/163721900107/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "34a5ea30e561f60193fce71ae51c6b410140833bb09ca19a1fae9127e4f17947"
+      },
+      "frames/163721900107/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "afac768ab7f8db21e5273d4fe91006a103cc9e497aa5f729a7613f890a31070b"
+      },
+      "frames/163721900107/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "2a984466cab39971a0e41defc6e823bfd1e371f6b02d60abcc0ed044da309f26"
+      },
+      "frames/163721900107/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "645b668e55df873a21827998825c71084d6fe1db6fba88ea753cbabbeed770b5"
+      },
+      "frames/163721900107/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 96,
+        "sha256": "d8ce415b53d8182c26792ff8231062a70c16020910542b1cfdc7cfa8b76941ae"
+      },
+      "frames/163721900107/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 93,
+        "sha256": "db571c2c4529424a10f22fda24a7287bb58e5c2409314fc2eff296b0c873dcff"
+      },
+      "frames/163721900107/saved-1.png": {
+        "samples": [
+          [
+            47,
+            28,
+            41
+          ],
+          [
+            51,
+            32,
+            45
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "de2e0d18892aff5d1c5200e4d2940d6764f7afbe9c7ae3266db4796c5654645e"
+      },
+      "frames/163721900107/saved-2.png": {
+        "samples": [
+          [
+            50,
+            31,
+            44
+          ],
+          [
+            56,
+            35,
+            47
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "bca14ed19aa8f9af8689af0e6344935a1d1213e07c8547aa449d0cdfe4000b6f"
+      },
+      "frames/163721900107/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "c12812d62639824bfea74e714871679488f8a94815e8eb05189e32a29b580686"
+      },
+      "frames/163721900107/title.png": {
+        "samples": [
+          [
+            59,
+            48,
+            36
+          ],
+          [
+            47,
+            27,
+            38
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "c423a7cb31c2c93e1fb4a6cfed590c854c715baca8b1ef3ff7a56ca18a6a20f3"
+      },
+      "frames/163721900107/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "5c22d62f9a7c1880d839dcf377a64452d565f76ec4b37cf15a55dcc2b5f21fba"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "MG201",
+    "condition": "常规",
+    "pair": [
+      true,
+      true
+    ],
+    "review": "通过",
+    "result": "林地与白桦，人物和背包模型可辨。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900177,
+    "ci": "failure",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900177",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.20.1, pickrender, reopen)",
+    "game": "1.20.1",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18296149480,
+    "zipSha256": "7a9075c33b04d80e0ad6e2388004711aa638e921c2c66297e99173ce0ba4495c",
+    "log": "logs/163721900177.txt",
+    "frames": {
+      "frames/163721900177/behind-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 20,
+        "sha256": "5d73dfb8aa8d4533cab22ed55c22eab04b2dfa924fd2a7ab5ea353479b919b3e"
+      },
+      "frames/163721900177/behind-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 20,
+        "sha256": "9333e561d892419bef4680c4e0ec55c85767ad87e199453cca18bb55d88993fc"
+      },
+      "frames/163721900177/create-world.png": {
+        "samples": [
+          [
+            45,
+            32,
+            22
+          ],
+          [
+            118,
+            118,
+            118
+          ]
+        ],
+        "marker": false,
+        "textured": 58,
+        "sha256": "35c9b6e155bb2215b426a486fb5b7fc06cabd7e50ace30487c304033af7cbbcf"
+      },
+      "frames/163721900177/front-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 17,
+        "sha256": "a5876397d1f3284ab08d40cc05d4af3dab2dcccd707d154fdf1b824c93ba8463"
+      },
+      "frames/163721900177/front-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 16,
+        "sha256": "1501f30e7c1b2d7b0773bade133835b7d0059f7fc8d49d65e77fb5b296a8ba20"
+      },
+      "frames/163721900177/initial-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 5,
+        "sha256": "9240aa1366deb5191161b5548f3643add7db1f75863d5cdc45ef27aa05c71fb5"
+      },
+      "frames/163721900177/initial-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 4,
+        "sha256": "77ad13845af9751a91713a6413bb54ca298e505902d18cd60e37e2e18aa52693"
+      },
+      "frames/163721900177/inventory-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "211ed7ec58265efacf59c38310bd2cc7fc3aa0d3acf1fb7e90d50643957731fc"
+      },
+      "frames/163721900177/inventory-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 0,
+        "sha256": "0c491dd3e94a863038ecd44a70e6942a008753aa43fcdc6b772df78a7b1c228f"
+      },
+      "frames/163721900177/joined-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 6,
+        "sha256": "a2129b6898afb7a347591a92f9e3f4aa56b4f3dc047d465bdc63000ff5efd129"
+      },
+      "frames/163721900177/joined-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 4,
+        "sha256": "2aaa751f42d7d109903100f607d9f7fb03128c800d0384682a453e3ceaac20ef"
+      },
+      "frames/163721900177/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "77ce3a768dceae7a689c0db1e8cec4dc1bb0745c6ab3181a8bbaf9253f5d3746"
+      },
+      "frames/163721900177/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            18
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "e5122aaeab9c69965a98cc7d42f0ef25e30237bbf2a78941bac9e026b6218491"
+      },
+      "frames/163721900177/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            18
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "65cbe4893d9b2113582470255f9b42a32679cdd8b25aecbdbc29f9a0e387f717"
+      },
+      "frames/163721900177/look-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 1,
+        "sha256": "f266ebf658963914774dc6290ece7ee32028dbb48b1e119c6635898d8ed878c6"
+      },
+      "frames/163721900177/look-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "91d24ce84998dc4ef692bdf6bc131d9a9b95caa87547ee11405bb7f47b65a7e2"
+      },
+      "frames/163721900177/menu-1.png": {
+        "samples": [
+          [
+            35,
+            43,
+            27
+          ],
+          [
+            26,
+            25,
+            18
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "e1be2a5f002c56c5caad2c1f766986f44f9f02023bea8320efc0fddc13795694"
+      },
+      "frames/163721900177/pause-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "45a01e18c8e5e3ad0931516299d8ee77e6c28efdbe45fba591dd8aa3e1efe309"
+      },
+      "frames/163721900177/pause-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "85f781e1b5c146d532bdb4a7049956b739d715aaabaa9eddecbcc1fd0b23504d"
+      },
+      "frames/163721900177/pause-first-2.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "85f781e1b5c146d532bdb4a7049956b739d715aaabaa9eddecbcc1fd0b23504d"
+      },
+      "frames/163721900177/pause-first-1.png": {
+        "samples": [
+          [
+            68,
+            13,
+            68
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "45a01e18c8e5e3ad0931516299d8ee77e6c28efdbe45fba591dd8aa3e1efe309"
+      },
+      "frames/163721900177/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "34d2c8ed7b43b0bc69978eb5ff3cc54ae52192e1393adbe3dda1474c409a1e9d"
+      },
+      "frames/163721900177/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "77ce3a768dceae7a689c0db1e8cec4dc1bb0745c6ab3181a8bbaf9253f5d3746"
+      },
+      "frames/163721900177/restored-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 2,
+        "sha256": "2de6dbdc9c2b84eb5cc31d7dc107b8278b71662f666a3eab7f4ac0c4c9021852"
+      },
+      "frames/163721900177/restored-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "d0dfc62a1f795456ce77182f2a9878226c133786374d97bb3cf8f035cc70c81d"
+      },
+      "frames/163721900177/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "34d2c8ed7b43b0bc69978eb5ff3cc54ae52192e1393adbe3dda1474c409a1e9d"
+      },
+      "frames/163721900177/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 1,
+        "sha256": "4a9f98888feccf1fc4c84a9f3c7509fbdabd7107e5efc7569b71541feaffc837"
+      },
+      "frames/163721900177/resumed-2.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "ee9a38461fede7dfa78fe37c3ebb977df030b7c46ab6a4840f23256a17777df3"
+      },
+      "frames/163721900177/saved-1.png": {
+        "samples": [
+          [
+            45,
+            59,
+            36
+          ],
+          [
+            34,
+            35,
+            24
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "438fe77b76a2dad729807b146893e07c645789402fca49ec88d782154abc8387"
+      },
+      "frames/163721900177/saved-2.png": {
+        "samples": [
+          [
+            26,
+            31,
+            20
+          ],
+          [
+            29,
+            33,
+            22
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "90e2d54256fcf2345367af25500804da3a17c70d8e946cfaa340501558203c7d"
+      },
+      "frames/163721900177/selected-world.png": {
+        "samples": [
+          [
+            15,
+            11,
+            7
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "1f65db5b9d0e17784632b92b1117452205e564106e021d18e0953ba43265c9e6"
+      },
+      "frames/163721900177/world-list.png": {
+        "samples": [
+          [
+            15,
+            11,
+            7
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "d90c82145b751b9d9c4087985acd2bb0c66c3110c400f5f01697a797bf6f028f"
+      },
+      "frames/163721900177/title.png": {
+        "samples": [
+          [
+            28,
+            28,
+            21
+          ],
+          [
+            29,
+            22,
+            19
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "7155080bfb2cae0ebe04dff897a38901c8333b61885b165cc5012ae7ba722dd3"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "OSMesa Softpipe",
+    "condition": "常规",
+    "pair": [
+      false,
+      false
+    ],
+    "review": "地形缺失",
+    "result": "光影标记与人物可见，地形缺失。两次保存完成，不能判通过。",
+    "entity": "世界与背包玩家可见",
+    "reopen": true,
+    "saved": true
+  },
+  {
+    "build": "128",
+    "group": "128main",
+    "job": 163721900180,
+    "ci": "failure",
+    "url": "https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/52884709003/job/163721900180",
+    "sha": "ff93d91dc944eb0af32afcae924c34608b0b9f09",
+    "name": "shader (1.18, pickrender, reopen)",
+    "game": "1.18",
+    "mode": "pickrender",
+    "stage": "reopen",
+    "artifact": 18297786387,
+    "zipSha256": "2a279279e8e9f4abdfaa7d625e202be6a3a715a29e6565012a317b0f6cafbb98",
+    "log": "logs/163721900180.txt",
+    "frames": {
+      "frames/163721900180/behind-1.png": {
+        "samples": [
+          [
+            253,
+            0,
+            253
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "d3c608297e200c8b47c0c1956ca3b29c004f5057a00221add6a5c3cccd910e87"
+      },
+      "frames/163721900180/behind-2.png": {
+        "samples": [
+          [
+            252,
+            0,
+            252
+          ],
+          [
+            0,
+            253,
+            253
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "e914e58dd2cd0aa117eb85eeff0f8f2247dc64ada0984d98483d37547df09807"
+      },
+      "frames/163721900180/create-world.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 90,
+        "sha256": "ffde19c6bac5cbef5a164569b912b411f9db5272ccf4500058fd57aca05f6645"
+      },
+      "frames/163721900180/front-1.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "a4af09998e3c7921278ed71f58013be4dc1724432d20e3b8641a3e3a9ce526fc"
+      },
+      "frames/163721900180/front-2.png": {
+        "samples": [
+          [
+            253,
+            0,
+            253
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "f71660bb2db65290d188d4a32e4a11b4d82b187bb48510097dcf9482fb681287"
+      },
+      "frames/163721900180/initial-1.png": {
+        "samples": [
+          [
+            246,
+            0,
+            246
+          ],
+          [
+            0,
+            249,
+            249
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "a2b5c1c405eaee1286e6736d0cb6bf800adb7e5542c1ed2897f314b481ce4793"
+      },
+      "frames/163721900180/initial-2.png": {
+        "samples": [
+          [
+            245,
+            0,
+            245
+          ],
+          [
+            0,
+            249,
+            249
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "f77274e75c7567af0841940eeb065e003fdb6ab1be6fdb7db27afe1ba54936cc"
+      },
+      "frames/163721900180/inventory-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            13,
+            68,
+            68
+          ]
+        ],
+        "marker": false,
+        "textured": 2,
+        "sha256": "f3e804822424b8fdef003808ee24a0ae03e309a9b464f58e0da0f7758ea13193"
+      },
+      "frames/163721900180/inventory-2.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            13,
+            67,
+            67
+          ]
+        ],
+        "marker": false,
+        "textured": 2,
+        "sha256": "99575ebbacb3560ab1ba778b3ecf6f4acaf2e2bbf9716a1eb78635da7a976ede"
+      },
+      "frames/163721900180/joined-1.png": {
+        "samples": [
+          [
+            251,
+            0,
+            251
+          ],
+          [
+            0,
+            253,
+            253
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "509e312840f415e2339b95b05a65facc98ddfe422de4b4a707e943afae76af6d"
+      },
+      "frames/163721900180/joined-2.png": {
+        "samples": [
+          [
+            250,
+            0,
+            250
+          ],
+          [
+            0,
+            252,
+            252
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "3276547e0dad483a0059497b8e7c70a069b97ea8e27e5b899db2aeb66aa6cab6"
+      },
+      "frames/163721900180/last.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "7d2308427cccb50cd53b85ae6a9db861cfa44a0c71bf623935ae987970122b5d"
+      },
+      "frames/163721900180/loading-1.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "23316bc531db135e4d673916f1d0cc75faf8fb2c4cf3a8738dad6b18526b483b"
+      },
+      "frames/163721900180/loading-2.png": {
+        "samples": [
+          [
+            38,
+            27,
+            19
+          ],
+          [
+            30,
+            21,
+            15
+          ]
+        ],
+        "marker": false,
+        "textured": 10,
+        "sha256": "50ef08e407ad6d168ad772635d9c0fc9d925c27d9cab0f584ed406e0ee4600cc"
+      },
+      "frames/163721900180/look-1.png": {
+        "samples": [
+          [
+            253,
+            0,
+            253
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "2e390f4eaffbc39556863e6b44394144d9eee768f5596c27d7d8dbf2ff4360b4"
+      },
+      "frames/163721900180/look-2.png": {
+        "samples": [
+          [
+            252,
+            0,
+            252
+          ],
+          [
+            0,
+            253,
+            253
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "b50e75d5ef5bf53fd196315fe9721cdf1a0be618d4359fb83ccc49a01ff46f42"
+      },
+      "frames/163721900180/menu-1.png": {
+        "samples": [
+          [
+            45,
+            59,
+            39
+          ],
+          [
+            23,
+            22,
+            17
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "03f6a43a476b7db45af68b16fc085b5a42727066ee65cb45a9a49fdf842f123b"
+      },
+      "frames/163721900180/pause-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "f0fbb3418db4f174a942b2c4a4ce0f4a532fb3853505e71a62dfaef2872c41c7"
+      },
+      "frames/163721900180/pause-2.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "8fa2666b9c3bdbb0d2604cf994a58b5197711ac2f6cc151f6bf4a7b0233d1056"
+      },
+      "frames/163721900180/pause-first-1.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "f0fbb3418db4f174a942b2c4a4ce0f4a532fb3853505e71a62dfaef2872c41c7"
+      },
+      "frames/163721900180/pause-first-2.png": {
+        "samples": [
+          [
+            67,
+            13,
+            67
+          ],
+          [
+            168,
+            168,
+            168
+          ]
+        ],
+        "marker": false,
+        "textured": 80,
+        "sha256": "8fa2666b9c3bdbb0d2604cf994a58b5197711ac2f6cc151f6bf4a7b0233d1056"
+      },
+      "frames/163721900180/quit-2.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "7d2308427cccb50cd53b85ae6a9db861cfa44a0c71bf623935ae987970122b5d"
+      },
+      "frames/163721900180/restored-1.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "0bc0b621b4a58b7eec1f9a06903b20c0b0051c6e3344499c4dcafb858eae6869"
+      },
+      "frames/163721900180/restored-2.png": {
+        "samples": [
+          [
+            253,
+            0,
+            253
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "75aaafe34f5b72513119bff681f6212a098f0954520942ed9e38b4569040a69f"
+      },
+      "frames/163721900180/quit-1.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "e6e51786cd8a5b968e9caa87ee6ecf9eb5942555969acd6a709830e9e684efa7"
+      },
+      "frames/163721900180/resumed-1.png": {
+        "samples": [
+          [
+            255,
+            0,
+            255
+          ],
+          [
+            0,
+            255,
+            255
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "5be5e5c1ef6ee120366cbc125a4dea59da44941741db3abc52cc712d70365542"
+      },
+      "frames/163721900180/restored-after-save.png": {
+        "samples": [
+          [
+            228,
+            225,
+            183
+          ],
+          [
+            228,
+            225,
+            183
+          ]
+        ],
+        "marker": false,
+        "textured": 65,
+        "sha256": "e6e51786cd8a5b968e9caa87ee6ecf9eb5942555969acd6a709830e9e684efa7"
+      },
+      "frames/163721900180/resumed-2.png": {
+        "samples": [
+          [
+            254,
+            0,
+            254
+          ],
+          [
+            0,
+            254,
+            254
+          ]
+        ],
+        "marker": true,
+        "textured": 0,
+        "sha256": "746d879b93ccacaaa5f0a167bba47deebe8183573c34f431b04a4c981f20548e"
+      },
+      "frames/163721900180/saved-1.png": {
+        "samples": [
+          [
+            34,
+            24,
+            23
+          ],
+          [
+            38,
+            45,
+            31
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "c9d3bf63cbe4f1850ac0f42344d4cf47615bd47eff453ba1e957d1d575e5367e"
+      },
+      "frames/163721900180/saved-2.png": {
+        "samples": [
+          [
+            31,
+            32,
+            24
+          ],
+          [
+            36,
+            43,
+            30
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "0eaa2c09733a120236b7feb164378478e2654d3f615728f1ee96d6fff476fd3b"
+      },
+      "frames/163721900180/selected-world.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "d006c8b483ff3f2dfe7881f92ee77e1e4699e20c22f9e3c0e4485d71b8d7d04a"
+      },
+      "frames/163721900180/world-list.png": {
+        "samples": [
+          [
+            19,
+            14,
+            9
+          ],
+          [
+            15,
+            11,
+            7
+          ]
+        ],
+        "marker": false,
+        "textured": 32,
+        "sha256": "5f38a656361272c367af94cbee619deec6ed9f922ec3330035b36d929879885a"
+      },
+      "frames/163721900180/title.png": {
+        "samples": [
+          [
+            48,
+            62,
+            40
+          ],
+          [
+            45,
+            59,
+            38
+          ]
+        ],
+        "marker": false,
+        "textured": 96,
+        "sha256": "1738ceb1d22017167e9ee4ffddd63876f313274c47e421a30bc5cf4469ea8969"
+      }
+    },
+    "apk": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+    "loader": "Fabric",
+    "shader": "Iris",
+    "loaderGrade": "",
+    "shaderGrade": "",
+    "driver": "OSMesa Softpipe",
+    "condition": "常规",
+    "pair": [
+      false,
+      false
+    ],
+    "review": "地形缺失",
+    "result": "光影标记、背包和状态条可见，地形及世界玩家缺失。两次保存退出均完成。",
+    "entity": "仅背包玩家可见",
+    "reopen": true,
+    "saved": true
+  }
+]
