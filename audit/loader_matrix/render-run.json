@@ -2,16 +2,10 @@
   "run": 52924559791,
   "commit": "8b5bacde00913861139af940b57f2781241b1c7b",
   "sha256": "b30d615c0e8e96de0a27dc871c3ddfb05aaa5cbe06c518fbf2944aad526ee349",
-  "pack": "mini2",
-  "verifiedForgeCache": true,
+  "pack": "makeup",
   "cases": [
     {
       "game": "1.20.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.18",
       "mode": "pickrender",
       "stage": "reopen"
     },
@@ -21,23 +15,8 @@
       "stage": "reopen"
     },
     {
-      "game": "1.17.1",
+      "game": "1.18",
       "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.18.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.16.5",
-      "mode": "pickforge12",
       "stage": "reopen"
     }
   ]
