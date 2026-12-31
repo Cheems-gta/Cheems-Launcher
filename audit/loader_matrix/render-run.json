@@ -1,10 +1,11 @@
 {
-  "run": 52768452156,
-  "commit": "8c614d134bdc069f25bcc2d2d3ba0ff5e5abdd20",
-  "sha256": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+  "run": 52888853424,
+  "commit": "1cc8292f71615577923dd18270b8b609f05621dc",
+  "sha256": "ed777cb3a1fcbf70c2698dc6049daed34cc4948698edcfa33461e545cbf35105",
+  "geometry": true,
   "cases": [
     {
-      "game": "1.17",
+      "game": "1.20.1",
       "mode": "pickrender",
       "stage": "reopen"
     },
@@ -14,7 +15,12 @@
       "stage": "reopen"
     },
     {
-      "game": "1.20.1",
+      "game": "1.17",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.17.1",
       "mode": "pickrender",
       "stage": "reopen"
     },
@@ -28,6 +34,5 @@
       "mode": "pickrender",
       "stage": "reopen"
     }
-  ],
-  "geometry": true
+  ]
 }
