@@ -15,3 +15,9 @@ if [[ "${STAGE:-}" == seed ]]; then
   tar tf fixture/world.tar | grep -x 'New World/level.dat'
   sha256sum fixture/world.tar | tee fixture/checksum
 fi
+# Only inspect the disposable offline test device.
+if [[ "${STAGE:-}" == reopen ]]; then
+  adb shell "tail -2000 $base/instances/*/logs/latest.log" |
+    grep -Ei 'Caused by:|ClassCastException|ConcurrentModificationException|ClassMetadataNotFoundException|Unsupported class file major|ShaderCompileException|Program link log|GL_INVALID_|Unable to compile|OutOfMemoryError|\[Render thread/FATAL\]' |
+    cut -c1-260 | sort -u | head -30 || true
+fi

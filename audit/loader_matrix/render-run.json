@@ -1,7 +1,8 @@
 {
-  "run": 52763373088,
-  "commit": "774bc6a80a5efac0874479c3e1da2bf8a5464473",
-  "sha256": "7a765ced41217fa1c1214942229cc7ee15fe0fc8c40fd9dbe20f99e778b9be71",
+  "run": 52768452156,
+  "commit": "8c614d134bdc069f25bcc2d2d3ba0ff5e5abdd20",
+  "sha256": "f9cbb01166120e0196327f6727e9eec1d3a6a7b8abfcfe322ee7e4c335d98f23",
+  "verifiedForgeCache": true,
   "cases": [
     {
       "game": "1.17",
@@ -14,10 +15,44 @@
       "stage": "reopen"
     },
     {
+      "game": "1.17.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.18.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.19.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
       "game": "1.20.1",
       "mode": "pickrender",
       "stage": "reopen"
+    },
+    {
+      "game": "1.16.5",
+      "mode": "pickforge12",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.18.2",
+      "mode": "pickforge12",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.19.2",
+      "mode": "pickforge12",
+      "stage": "reopen"
     }
-  ],
-  "chunkControl": true
+  ]
 }
