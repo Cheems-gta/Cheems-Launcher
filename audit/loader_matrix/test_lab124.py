@@ -93,3 +93,24 @@ class Lab124(unittest.TestCase):
         self.assertTrue(ptr)
         self.assertEqual(ctypes.string_at(ptr),original.replace(b'410',b'330'))
         ctypes.CDLL(None).free(ctypes.c_void_p(ptr))
+
+    def test_sodium_light_attribute_guards(self):
+        lib=self.build('#include "lab-iris.h"\nchar *core(const char *s,int n){return iris_core330_source(s,n);}')
+        lib.core.restype=ctypes.c_void_p
+        declaration=b'in ivec4 a_LightAndData;'
+        source=(b'#version 410 core\nin vec3 iris_Position;\n'+declaration+
+                b'\nuint _draw_id;\nvoid main(){_draw_id=a_LightAndData[3];}')
+        for raw in (source, source.replace(b'uint _draw_id;',b'int _draw_id;'),
+                    source.replace(b'[3]',b'[2]'), source+b'\n'+declaration,
+                    source.replace(b'ivec4',b'uvec4'), source.replace(b'a_LightAndData',b'a_other')):
+            with self.subTest(raw=raw):
+                ptr=lib.core(raw+b'ignored',len(raw))
+                self.assertTrue(ptr)
+                try:
+                    expected=raw.replace(b'410',b'330')
+                    if raw==source:
+                        expected=expected.replace(b'ivec4',b'uvec4')
+                    self.assertEqual(ctypes.string_at(ptr),expected)
+                    self.assertFalse(lib.core(expected,-1))
+                finally:
+                    ctypes.CDLL(None).free(ctypes.c_void_p(ptr))
