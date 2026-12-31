@@ -1,0 +1,35 @@
+name: Cheems core integration lab
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['integration/**', '.github/workflows/core-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hmcl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: HMCL-dev/HMCL
+          ref: 6285800929141c1bdb559804e832ab5467e6d3f8
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash integration/hmcl/build.sh upstream
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Cheems-HMCLCore-JVM
+          path: |
+            upstream/HMCLCore/build/libs/*.jar
+            upstream/HMCLCore/build/test-results/test/*.xml
+            upstream/LICENSE
