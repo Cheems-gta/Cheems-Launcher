@@ -100,7 +100,7 @@ jobs:
           if [[ "$STAGE" == tap || "$STAGE" == hold ]]; then
             python3 audit/loader_matrix/probe_pause.py
           fi
-          if [[ "$GAME" == 1.16.5 ]]; then
+          if [[ "$GAME" == 1.16.5 || ( "$GAME" == 1.17 && "$STAGE" == reopen ) ]]; then
             python3 audit/loader_matrix/replay_legacy.py
           fi
           if [[ "$STAGE" == reopen ]]; then

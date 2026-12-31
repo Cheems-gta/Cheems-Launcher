@@ -39,3 +39,10 @@ if plan.get('chunkControl'):
     with fixture.open('x') as out:
         out.write(content)
     print('Verified chunk control',fixture.name,content,flush=True)
+
+if plan.get('geometry'):
+    assert os.environ['MODE']=='pickrender'
+    shader=Path('device/host/test-shader.py')
+    helpers=Path('audit/loader_matrix/geometry_fixture.py')
+    with shader.open('a') as script:
+        script.write('\n'+helpers.read_text())

@@ -1,8 +1,8 @@
-"""Version-specific save evidence on a disposable 1.16.5 Lab device only."""
+"""Version-specific save evidence on a disposable 1.16.5 or 1.17 Lab device only."""
 from pathlib import Path
 import os
 
-assert os.environ['GAME']=='1.16.5'
+assert os.environ['GAME'] in ('1.16.5','1.17')
 local=Path('device/host/local-singleplayer.py')
 src=local.read_text()
 old='    wait_for(pid,"All dimensions are saved",120)'
