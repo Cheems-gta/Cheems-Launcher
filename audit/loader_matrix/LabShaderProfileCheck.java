@@ -36,6 +36,19 @@ public class LabShaderProfileCheck {
                     assert LabShaderProfile.inspect(dir.toString())==0;
                 }
             }
+            for (String world : new String[]{"shaders/","shaders/world0/"}) {
+                try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(pack))) {
+                    for (String program : new String[]{"gbuffers_terrain","deferred"}) {
+                        for (String ext : new String[]{".vsh",".fsh"}) {
+                            out.putNextEntry(new ZipEntry(world+program+ext));
+                            out.write(1);
+                            out.closeEntry();
+                        }
+                    }
+                }
+                Files.writeString(settings,"shaderPack=test.zip\n");
+                assert LabShaderProfile.needsGeometry(dir.toString()) == version.equals("1.18.1");
+            }
             Files.writeString(settings,"shaderPack=link.zip\n");
             Files.createSymbolicLink(packs.resolve("link.zip"),pack);
             assert LabShaderProfile.inspect(dir.toString())==0;

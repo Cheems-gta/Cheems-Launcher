@@ -134,7 +134,7 @@ jobs:
             # Alter only the ephemeral build. No update feed, stable manifest
             # or signing material is changed by this job.
             sed -e 's/win.cheems.launcher.autonomous.stable/win.cheems.launcher.lab/g' \
-                -e 's/1.3.9.25-cheems.39.25/1.3.9.25-lab.131/g' \
+                -e 's/1.3.9.25-cheems.39.25/1.3.9.25-lab.132/g' \
                 -e '/^cp host\/AndroidManifest.xml /a sed -i \'"'"'s/android:label="Cheems Launcher"/android:label="Cheems Lab"/'"'"' "$main/AndroidManifest.xml"' \
                 host/build.sh > "$RUNNER_TEMP/build-lab.sh"
             bash "$RUNNER_TEMP/build-lab.sh" "$RUNNER_TEMP/app"
@@ -154,7 +154,7 @@ jobs:
           "$tools_dir/aapt" dump badging "$apk" > output/badging.txt
           if [[ "$LAB" == true ]]; then
             grep -F "package: name='win.cheems.launcher.lab'" output/badging.txt
-            grep -F "versionName='1.3.9.25-lab.131'" output/badging.txt
+            grep -F "versionName='1.3.9.25-lab.132'" output/badging.txt
             grep -F "application-label:'Cheems Lab'" output/badging.txt
             sha256sum "$apk" | tee output/sha256.txt
           else

@@ -56,6 +56,15 @@ final class LabShaderProfile {
                     }
                     return (geometry ? 0 : 1) | (bundled && !sky ? 2 : 0);
                 }
+                // MakeUp 9.0a on 1.17.1 completed two visits on MG201. Routing its
+                // deferred pipeline through Softpipe delayed input on the second
+                // visit. Limit this adapter to non-deferred programs on 1.17.1.
+                if (root.getName().equals("1.17.1-fabric")) {
+                    for (String world : new String[]{"shaders/", "shaders/world0/"}) {
+                        if (zip.getEntry(world + "deferred.fsh") != null ||
+                                zip.getEntry(world + "deferred.vsh") != null) return 0;
+                    }
+                }
                 for (String world : new String[]{"shaders/", "shaders/world0/"}) {
                     for (String pass : new String[]{"terrain", "entities", "textured_lit"}) {
                         String path = world + "gbuffers_" + pass;

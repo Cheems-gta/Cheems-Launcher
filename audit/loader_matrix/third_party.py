@@ -3,6 +3,19 @@ from pathlib import Path
 from hashlib import sha512
 import os, json, subprocess, sys, zipfile, re
 
+# Iris 1.1 may log successful pack selection before the first world draw.
+# The old pipeline then reports a vanilla fallback without disabling the setting.
+FAILURE_WORDS = (
+    "shader compilation failed", "shader program linking failed", "failed to create shader rendering pipeline",
+    "failed to load shaderpack", "failed to compile shader", "shaderpack disabled", "using fallback",
+    "shaderpack has been disabled", "shaders disabled", "shaderpack is disabled", "failed to link shader",
+    "falling back to vanilla shaders", "couldn't load newworldrenderingpipeline", "couldn't compile vertex program",
+    "couldn't compile fragment program", "invalid shaders/core/", "shadercompileexception", "disabling shaders",
+    "source=shader compiler, type=error", "failed to compile program", "program link log for sodium:",
+    "unable to compile shader", "failed to link program",
+)
+
+
 def fetch(url, target):
     subprocess.run(['curl','-A','CheemsLauncher/AndroidLab (github.com/Cheems-gta/Cheems-Launcher)',
                     '-fsSL','--proto','=https','--retry','3','--max-time','75',url,'-o',str(target)],check=True)
@@ -55,14 +68,11 @@ def prepare(plan, base):
         digest=hashlib.sha512(subprocess.check_output(["adb","exec-out","cat",installed],timeout=30)).hexdigest()
         assert digest==PACK_DIGEST
         loaded=[l for l in proof.splitlines() if "Using shaderpack: "+filename in l]
-        bad=[l for l in proof.splitlines() if any(word in l.lower() for word in (
-            "shader compilation failed","shader program linking failed","failed to create shader rendering pipeline",
-            "failed to load shaderpack","failed to compile shader","shaderpack disabled","using fallback",
-            "shaderpack has been disabled","shaders disabled","shaderpack is disabled","failed to link shader"))]
+        bad=[l for l in proof.splitlines() if any(word in l.lower() for word in FAILURE_WORDS)]
         print("Author shader log",n,loaded,bad[:4],flush=True)
         assert loaded and not bad
         print("Verified active archive",n,filename,digest,flush=True)
-'''.replace('PACK_NAME',repr(name)).replace('PACK_DIGEST',repr(pin['sha512']))+s[b:]
+'''.replace('FAILURE_WORDS', repr(FAILURE_WORDS)).replace('PACK_NAME',repr(name)).replace('PACK_DIGEST',repr(pin['sha512']))+s[b:]
     compile(s,str(path),'exec')
     path.write_text(s)
 
