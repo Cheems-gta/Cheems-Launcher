@@ -5,5 +5,19 @@
     "filename": "MakeUp-UltraFast-9.0a.zip",
     "sha512": "2ed692c9b2fa354aa0e86b2e1f96494392f823dbd0c60e63de16424bc9de59d86a96029265278e5c7f03b3a2ef876ccd3e425543d9abe06e6eea52204990b842",
     "size": 357630
+  },
+  "mini2": {
+    "id": "LWmZ94RG",
+    "project_id": "UaS8ROxa",
+    "filename": "miniature-shader-2.19.zip",
+    "sha512": "bc2d9f3d135e8608f4735e5372b893e17cdc630b7536ec1e0b9a4d2734167d1a2102e60de60731d21d8a9741cec1a82530d03bf634b7e7cf9a0f107077c0e7fa",
+    "size": 43913
+  },
+  "bsl": {
+    "id": "WngcIzt8",
+    "project_id": "Q1vvjJYV",
+    "filename": "BSLOriginal_v8.3.zip",
+    "sha512": "89159008a13c6ac425085a12944ed97318c1780bacd06107f24accd9f1afaea9d1897e29da4e9299e034dbee03f8c5423ba4c562165ae54e7ea264a329f69f62",
+    "size": 1101937
   }
 }
