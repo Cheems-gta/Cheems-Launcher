@@ -8,6 +8,8 @@ package=win.cheems.launcher.coretest
 base=/data/user/0/$package
 adb shell wm size 1080x2160
 adb shell wm density 270
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
 adb shell mkdir -p "$base/files" "$base/shared_prefs"
 loader=""
 if [[ "$MODE" == iris ]]; then loader='<string name="flutter.cheems.loader.1.21.1">fabric@0.16.14</string>'; fi

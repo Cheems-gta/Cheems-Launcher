@@ -27,7 +27,13 @@ def tap(label):
             x,y,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
             print("Tapping",label,flush=True)
             adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
-            time.sleep(1)
+            if label=="开始游戏":
+                time.sleep(0.55)
+                screenshot("start")
+                time.sleep(1.4)
+                screenshot("feedback")
+            else:
+                time.sleep(1)
             return
         if i in (4,10,16):
             adb("shell","input","swipe","1080","739","1080","407","400")
@@ -35,7 +41,13 @@ def tap(label):
     raise RuntimeError("Cannot find "+label)
 
 def traces():
-    output=[]
+    output=adb("shell","dumpsys","activity","activities").splitlines()
+    output=[line for line in output if "mResumedActivity" in line or "topResumedActivity" in line]
+    output+=adb("shell","find",root+"/core-runtime/log","-type","f").splitlines()
+    for line in adb("logcat","-d","-v","brief").splitlines():
+        if re.search(r"Cheems|com.tungsten|org.jackhuang|Caused by|Exception|libpojav|JNI DETECTED|failed to|Unable to|dlopen",line,re.I):
+            output.append(line)
+
     for file in adb("shell","find",root,"-name","latest.log","-o","-name","latest_game.log","-o","-name","launcher.log").splitlines():
         if not re.fullmatch(root+r"/[a-zA-Z0-9./_+-]+",file): continue
         output.append(file)
@@ -54,6 +66,8 @@ try:
     for step in range(32):
         time.sleep(10)
         report=traces()
+        if step==2 and "CheemsActivity" in report and not ("GameBootstrap" in report or "latest.log" in report):
+            raise RuntimeError("Launcher remained in foreground, check feedback.png and diagnostics")
         if step in (0,2,6,12,21,31): screenshot(f"launch-{step:02d}")
         if re.search("FATAL EXCEPTION|Fatal signal [0-9]+|Crash report saved",report):
             raise RuntimeError("Game or host crash. See diagnostics")
