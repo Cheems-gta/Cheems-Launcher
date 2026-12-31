@@ -80,7 +80,7 @@ def color():
     with tempfile.TemporaryDirectory() as tmp:
         so=Path(tmp)/'core.so'
         subprocess.run(['cc','-shared','-fPIC','-I',str(ROOT/'runtime'),'-x','c','-','-o',str(so)],
-                       input=b'#include "lab-iris.h"\nchar *fix(const char *s,int n){return iris_core330_source(s,n);}',check=True)
+                       input=b'#include "lab-iris.h"\nchar *fix(const char *s,int n){return iris_core330_source(s,n);}\nchar *packed(const char *s,int n){return iris_packed_fallback(s,n);}',check=True)
         adapt=c.CDLL(str(so)).fix
         adapt.restype=VOID
         def transform(s):
@@ -110,6 +110,29 @@ def color():
         result=check(fixed,transform(f))
         print('Sodium draw ID fixture',wrong.splitlines()[0],'unsigned input',result)
         assert 'uint' in wrong and result=='PASS'
+        # Read actual UTF-8 shader constants from the already verified jar.
+        with jar('1.20.1-fabric') as z:
+            cls=z.read('net/irisshaders/iris/pipeline/SodiumTerrainPipeline.class')
+        programs=[]
+        for match in re.finditer(b'#version 330 core',cls):
+            at=match.start()
+            size=int.from_bytes(cls[at-2:at],'big')
+            assert cls[at-3]==1
+            programs.append(cls[at:at+size])
+        vert,=[s for s in programs if b'a_PosId' in s]
+        frag,=[s for s in programs if b'out_FragColor' in s]
+        adapt=c.CDLL(str(so)).packed
+        adapt.restype=VOID
+        packed=transform(vert)
+        assert packed and b'a_Position' in packed and b'a_LightAndData' in packed and b'a_PosId' not in packed
+        for src in (packed,frag,vert[:-500],vert.replace(b'a_PosId',b'a_Custom'),
+                    vert.replace(b'4.8828125E-4f',b'1.0'),vert+b'\0'):
+            assert transform(src) is None
+        result=check(packed,frag)
+        print('Iris fallback with packed terrain and original fragment',result)
+        assert result=='PASS'
+        adapt=c.CDLL(str(so)).fix
+        adapt.restype=VOID
         before=check(v,f)
         after=check(transform(v),transform(f))
         negative=check(transform(v),transform(f+b'\nvoid broken('))

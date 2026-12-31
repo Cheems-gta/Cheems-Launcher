@@ -5,6 +5,58 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Iris 1.7.6 embeds a separate 330 fallback for packs lacking a terrain
+// program. Its attribute names and layout predate the packed Sodium 0.5.12
+// beta. Limit the adaptation to that fallback, never replace pack stages.
+static inline char *iris_packed_fallback(const char *src,int length) {
+    if (!src) return NULL;
+    const size_t n=length<0 ? strlen(src) : (size_t)length;
+    static const char signature[]="#version 330 core\n\nin ivec2 a_LightCoord;\nin vec4 a_Color;\nin vec2 a_TexCoord;\nin uvec4 a_PosId;";
+    if (n<sizeof(signature) || n>16384 || memcmp(src,signature,sizeof(signature)-1) || memchr(src,0,n))
+        return NULL;
+    char *copy=malloc(n+1);
+    if (!copy) return NULL;
+    memcpy(copy,src,n);
+    copy[n]=0;
+    char *start=strstr(copy,"void _vert_init() {");
+    char *end=start ? strchr(start,'}') : NULL;
+    if (!end || !strstr(end,"_get_draw_translation(_draw_id)") ||
+            !strstr(end,"_sample_lightmap(_vert_tex_light_coord)") ||
+            !strstr(end,"iris_ProjectionMatrix * iris_ModelViewMatrix")) {
+        free(copy);
+        return NULL;
+    }
+    *end=0;
+    if (!strstr(start,"vec3(a_PosId.xyz) * 4.8828125E-4f") ||
+            !strstr(start,"_draw_id = (a_PosId.w >> 8u)") ||
+            !strstr(start,"_material_params = (a_PosId.w >> 0u)")) {
+        free(copy);
+        return NULL;
+    }
+    *end='}';
+    *start=0;
+    // Position: two 10-bit fields per axis. UV: top bit is edge bias.
+    // Keep the original lightmap, material, fog and fragment programs.
+    const char *decl="#version 330 core\n\nin uvec2 a_Position;\nin vec4 a_Color;\n"
+                     "in uvec2 a_TexCoord;\nin uvec4 a_LightAndData;";
+    const char *body=
+        "void _vert_init() {\n"
+        "    uvec3 shifts=uvec3(0,10,20);\n"
+        "    uvec3 upper=(a_Position.xxx >> shifts) & 1023u;\n"
+        "    uvec3 lower=(a_Position.yyy >> shifts) & 1023u;\n"
+        "    _vert_position=vec3((upper << 10u) | lower)/32768.0-8.0;\n"
+        "    _vert_tex_diffuse_coord=vec2(a_TexCoord & 32767u)/32768.0;\n"
+        "    _vert_tex_light_coord=ivec2(a_LightAndData.xy);\n"
+        "    _vert_color=a_Color;\n"
+        "    _draw_id=a_LightAndData.w;\n"
+        "    _material_params=a_LightAndData.z;\n";
+    const size_t capacity=n+strlen(decl)+strlen(body)+1;
+    char *result=malloc(capacity);
+    if (result) snprintf(result,capacity,"%s%s%s%s",decl,copy+sizeof(signature)-1,body,end);
+    free(copy);
+    return result;
+}
+
 // Iris 1.7.6 TransformPatcher raises even #version 120 to 410, while
 // 1.8.8 uses 330. Retarget only its generated core programs on desktop
 // GLSL 3.30. No version override, validation bypass or error suppression.

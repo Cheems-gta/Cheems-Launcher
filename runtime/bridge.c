@@ -88,7 +88,11 @@ static void submit_shader(unsigned int shader, int count, const char *const *sou
     char *fixed = NULL;
     if (count==1 && source) {
         int n=length ? *length : -1;
-        fixed=iris330 ? iris_core330_source(*source,n) :
+        if (iris330) {
+            fixed=iris_packed_fallback(*source,n);
+            if (fixed) __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Iris 1.7.6 packed terrain fallback");
+        }
+        if (!fixed) fixed=iris330 ? iris_core330_source(*source,n) :
               legacy_iris ? iris_legacy_source(*source,n) : region118 ? compact_region(*source,n) : cheems_depth_source(*source,n);
     }
     if (!fixed) {
@@ -475,6 +479,25 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         // Keep their native chunk renderer; do not apply the alpha6 profile.
         bool early_sodium=profile && (!strcmp(profile,"/1.17-fabric") ||
                                      !strcmp(profile,"/1.18-fabric"));
+#if defined(CHEEMS_TERRAIN_LAB) && CHEEMS_TERRAIN_LAB
+        // On MG201 these two pairs lose the block atlas and skin when the
+        // pack supplies gbuffer stages. Keep final-only packs on their
+        // validated renderer. Do not touch the pack or saved mixin choices.
+        if (profile && !startup.ng && (!strcmp(profile,"/1.17.1-fabric") ||
+                                       !strcmp(profile,"/1.18.1-fabric"))) {
+            jclass selector=(*env)->FindClass(env,"win/cheems/independent/LabShaderProfile");
+            jmethodID check=selector ? (*env)->GetStaticMethodID(env,selector,"needsGeometry","(Ljava/lang/String;)Z") : NULL;
+            jstring path=check ? (*env)->NewStringUTF(env,working_directory) : NULL;
+            if (path) early_sodium=(*env)->CallStaticBooleanMethod(env,selector,check,path);
+            if (path) (*env)->DeleteLocalRef(env,path);
+            if (selector) (*env)->DeleteLocalRef(env,selector);
+            if ((*env)->ExceptionCheck(env)) {
+                ANativeWindow_release(native_window);
+                return -17;
+            }
+            __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Legacy Iris geometry path=%d",early_sodium);
+        }
+#endif
         if ((neo_color || early_sodium || newer_sodium || (pair && startup.fixed_gl)) && !startup.ng &&
             view_width>0 && view_height>0) {
             // The Android Zink library can fault before returning from context
