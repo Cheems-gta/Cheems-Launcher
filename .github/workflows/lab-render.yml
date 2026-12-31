@@ -123,6 +123,9 @@ jobs:
               cd ..
               if [[ "$STAGE" == reopen ]]; then
                 python3 audit/loader_matrix/player_fixture.py
+                if jq -e .pack audit/loader_matrix/render-run.json >/dev/null; then
+                  python3 audit/loader_matrix/third_party.py
+                fi
                 if [[ "$MODE" == pickforge12 ]] && jq -e '.verifiedForgeCache' audit/loader_matrix/render-run.json >/dev/null; then
                   python3 audit/loader_matrix/forge_render_cache.py
                 fi
@@ -159,7 +162,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/terrain"
           "$RUNNER_TEMP/terrain/bin/pip" install --only-binary=:all: Pillow==12.2.0
-          "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/${DRIVER:+$DRIVER-}$MODE" "${STAGE:-default}"
+          if jq -e .pack audit/loader_matrix/render-run.json >/dev/null; then
+            "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/third_party.py "device/evidence/$MODE"
+          else
+            "$RUNNER_TEMP/terrain/bin/python" audit/loader_matrix/render_evidence.py --gate "device/evidence/${DRIVER:+$DRIVER-}$MODE" "${STAGE:-default}"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

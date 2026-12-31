@@ -5,24 +5,40 @@
   "verifiedForgeCache": true,
   "cases": [
     {
-      "game": "1.16.5",
-      "mode": "pickforge12",
-      "stage": "reopen"
-    },
-    {
       "game": "1.20.1",
-      "mode": "pickrender",
-      "stage": "reopen"
+      "stage": "reopen",
+      "mode": "pickrender"
     },
     {
-      "game": "1.21.1",
-      "mode": "pickrender",
-      "stage": "reopen"
+      "game": "1.17.1",
+      "stage": "reopen",
+      "mode": "pickrender"
+    },
+    {
+      "game": "1.18.1",
+      "stage": "reopen",
+      "mode": "pickrender"
     },
     {
       "game": "1.18",
-      "mode": "pickrender",
-      "stage": "reopen"
+      "stage": "reopen",
+      "mode": "pickrender"
+    },
+    {
+      "game": "1.17",
+      "stage": "reopen",
+      "mode": "pickrender"
+    },
+    {
+      "game": "1.21.1",
+      "stage": "reopen",
+      "mode": "pickrender"
+    },
+    {
+      "game": "1.16.5",
+      "stage": "reopen",
+      "mode": "pickforge12"
     }
-  ]
+  ],
+  "pack": "makeup"
 }
