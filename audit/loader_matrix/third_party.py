@@ -43,7 +43,8 @@ def prepare(plan, base):
     # archive digest on device, both load messages and distinct views instead.
     a=s.index('    deadline=time.monotonic()+130')
     b=s.index('    capture(f"joined-{n}")',a)
-    s=s[:a]+'''    time.sleep(45)
+    s=s[:a]+'''    wait_ui("疾跑",180)
+    time.sleep(30)
     assert ui["same_process"](pid)
 '''+s[b:]
     a=s.index('        raw=subprocess.check_output',s.index('    capture(f"joined-{n}")'))

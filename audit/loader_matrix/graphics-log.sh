@@ -8,7 +8,7 @@ adb logcat -d -b crash | grep -E 'Fatal signal|Abort message|#[0-9]+ pc ' | head
 adb shell "cat $base/cheems-runtime-*/mg*/latest.log $base/cheems-runtime-*/mobileglues/latest.log" 2>/dev/null |
   grep -iE 'multidraw|gl_version|renderer|glsl|unsupported|failed|error' | cut -c1-220 | tail -40 || true
 adb shell "tail -350 $base/instances/*/logs/latest.log" |
-  grep -Ei 'sodium|iris|rubidium|oculus|shader|gl_max|renderer|joined the game|stopping server' | cut -c1-240 | tail -42 || true
+  grep -Ei 'sodium|iris|rubidium|oculus|shader|gl_max|renderer|Cheems Lab supplied|joined the game|stopping server' | cut -c1-240 | tail -42 || true
 if [[ "${STAGE:-}" == seed ]]; then
   mkdir -p fixture
   adb exec-out "cd $base/instances/1.21.1/saves && tar cf - 'New World'" > fixture/world.tar
