@@ -2,7 +2,7 @@
   "run": 52927206758,
   "commit": "f43b6dbfb28be3eed4f8621b20c8e015f7dc6da8",
   "sha256": "a1cf5bcd332ed6a348a8d1da7415746af49c574fb0c15979f32ee7c0d7d46293",
-  "pack": "makeup",
+  "geometry": true,
   "cases": [
     {
       "game": "1.17.1",
