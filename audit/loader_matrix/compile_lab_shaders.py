@@ -96,6 +96,20 @@ def color():
             assert transform(other) is None
         assert transform(v)==v.replace(b'410',b'330')
         assert transform(f)==f.replace(b'410',b'330')
+        # Compiled on a real 3.3 context, including a negative control
+        # for the exact signed/unsigned error in the Android Iris trace.
+        draw=(b'#version 410 core\nin ivec4 a_LightAndData;\nuint _draw_id;\n'
+              b'in vec4 iris_Position;void main(){_draw_id = a_LightAndData[3];'
+              b'gl_Position=iris_Position+vec4(float(_draw_id));}')
+        wrong=check(draw.replace(b'410',b'330'),transform(f))
+        fixed=transform(draw)
+        assert fixed==draw.replace(b'410',b'330').replace(b'in ivec4',b'in uvec4')
+        assert b'in ivec4' in transform(draw.replace(b'[3]',b'[2]'))
+        assert b'in ivec4' in transform(draw.replace(b'uint _draw_id;',b'int _draw_id;'))
+        assert transform(fixed) is None
+        result=check(fixed,transform(f))
+        print('Sodium draw ID fixture',wrong.splitlines()[0],'unsigned input',result)
+        assert 'uint' in wrong and result=='PASS'
         before=check(v,f)
         after=check(transform(v),transform(f))
         negative=check(transform(v),transform(f+b'\nvoid broken('))

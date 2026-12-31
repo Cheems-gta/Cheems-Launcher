@@ -27,6 +27,17 @@ static inline char *iris_core330_source(const char *source,int length) {
         free(text);
         return NULL;
     }
+    // Iris 1.7.6 emits I32VEC4 here, while Sodium 0.5.12's
+    // chunk_vertex.glsl and Iris 1.8.8 both declare unsigned components.
+    // In 330 the implicit int -> uint assignment to _draw_id is invalid.
+    // Preserve the packed bits, all subsequent indexing and line numbers.
+    static const char attribute[]="in ivec4 a_LightAndData;";
+    char *input=strstr(text,attribute);
+    if (input && isspace((unsigned char)input[-1]) &&
+            !strstr(input+sizeof(attribute)-1,attribute) &&
+            strstr(text,"uint _draw_id;") && strstr(text,"a_LightAndData[3]")) {
+        input[3]='u';
+    }
     memcpy(text+sizeof("#version ")-1,"330",3);
     return text;
 }
