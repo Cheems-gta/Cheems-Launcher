@@ -133,6 +133,10 @@ def color():
         assert result=='PASS'
         adapt=c.CDLL(str(so)).fix
         adapt.restype=VOID
+        named=f.replace(b'void main()',b'float far_double=2.0;vec2 double_pixels=vec2(1.);void main()')
+        assert check(transform(v),transform(named))=='PASS'
+        assert transform(f+b'\ndouble exactValue;') is None
+        print('Identifier boundary and genuine double guard PASS')
         before=check(v,f)
         after=check(transform(v),transform(f))
         negative=check(transform(v),transform(f+b'\nvoid broken('))

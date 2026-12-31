@@ -57,6 +57,16 @@ static inline char *iris_packed_fallback(const char *src,int length) {
     return result;
 }
 
+// A pack may declare identifiers such as double_pixels and far_double.
+// Match the type token only, not substrings of ordinary identifiers.
+static inline int iris_has_double(const char *s) {
+    for (const char *p=s;(p=strstr(p,"double"));p+=6) {
+        if (p!=s && (isalnum((unsigned char)p[-1]) || p[-1]=='_')) continue;
+        if (!isalnum((unsigned char)p[6]) && p[6]!='_') return 1;
+    }
+    return 0;
+}
+
 // Iris 1.7.6 TransformPatcher raises even #version 120 to 410, while
 // 1.8.8 uses 330. Retarget only its generated core programs on desktop
 // GLSL 3.30. No version override, validation bypass or error suppression.
@@ -75,7 +85,7 @@ static inline char *iris_core330_source(const char *source,int length) {
     if (!strstr(text,"iris_") || strstr(text,"__VERSION__") || strstr(text,"#extension") ||
             strstr(text+1,"#version") ||
             strstr(text,"gl_Tess") || strstr(text,"subroutine") ||
-            strstr(text,"gl_InvocationID") || strstr(text,"double")) {
+            strstr(text,"gl_InvocationID") || iris_has_double(text)) {
         free(text);
         return NULL;
     }

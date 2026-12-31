@@ -31,5 +31,8 @@ bash runtime/build-glfw.sh "$directory" "$ndk" "$abi"
 python3 runtime/build-forge.py "$directory"
 # Keep experimental renderer routing out of regular builds until device sign-off.
 terrain=()
-if [[ "${LAB:-false}" == true ]]; then terrain=(-DCHEEMS_TERRAIN_LAB=1); fi
+if [[ "${LAB:-false}" == true ]]; then
+  terrain=(-DCHEEMS_TERRAIN_LAB=1)
+  bash runtime/lab-passes/build.sh "$directory/cheems-passes.jar"
+fi
 "$compiler" "${terrain[@]}" -I"$directory" -std=c11 -Wall -Wextra -Werror -shared -fPIC runtime/bridge.c runtime/window.c   -landroid -llog -ldl -o "$directory/libcheemsprobe.so"

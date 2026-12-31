@@ -84,6 +84,9 @@ static void set_interval(void *handle, int interval) {
 typedef void (*ShaderSource)(unsigned int, int, const char *const *, const int *);
 static ShaderSource shader_driver;
 static bool region118, legacy_iris, iris330;
+#if defined(CHEEMS_TERRAIN_LAB) && CHEEMS_TERRAIN_LAB
+static int lab_missing_passes;
+#endif
 static void submit_shader(unsigned int shader, int count, const char *const *source, const int *length) {
     char *fixed = NULL;
     if (count==1 && source) {
@@ -393,6 +396,18 @@ static jint run_jvm(const char *root, JNIEnv *android, const char *game_classpat
     }
     // Ornithe's Fabric metadata explicitly requests the historical game ID.
     const char *instance = strrchr(working, '/');
+#if defined(CHEEMS_TERRAIN_LAB) && CHEEMS_TERRAIN_LAB
+    char pass_jar[PATH_MAX+64], pass_mask[48];
+    if (startup->loader==1 && lab_missing_passes && os.context) {
+        int n=snprintf(pass_jar,sizeof(pass_jar),"-Dfabric.addMods=%s/cheems-passes.jar",root);
+        if (n>0 && (size_t)n<sizeof(pass_jar)) {
+            snprintf(pass_mask,sizeof(pass_mask),"-Dcheems.lab.missingPasses=%d",lab_missing_passes);
+            options[option_count++].optionString=pass_jar;
+            options[option_count++].optionString=pass_mask;
+            __android_log_print(ANDROID_LOG_INFO,"CheemsRenderer","Iris missing pass mask=%d",lab_missing_passes);
+        }
+    }
+#endif
     if (startup->loader == 1 && instance) {
         instance++;
         size_t len = strlen(instance);
@@ -483,12 +498,17 @@ static jint run_on_surface(JNIEnv *env, const char *root, jobject surface, const
         // On MG201 these two pairs lose the block atlas and skin when the
         // pack supplies gbuffer stages. Keep final-only packs on their
         // validated renderer. Do not touch the pack or saved mixin choices.
-        if (profile && !startup.ng && (!strcmp(profile,"/1.17.1-fabric") ||
+        lab_missing_passes=0;
+        if (profile && !startup.ng && (early_sodium || !strcmp(profile,"/1.17.1-fabric") ||
                                        !strcmp(profile,"/1.18.1-fabric"))) {
             jclass selector=(*env)->FindClass(env,"win/cheems/independent/LabShaderProfile");
-            jmethodID check=selector ? (*env)->GetStaticMethodID(env,selector,"needsGeometry","(Ljava/lang/String;)Z") : NULL;
+            jmethodID check=selector ? (*env)->GetStaticMethodID(env,selector,"inspect","(Ljava/lang/String;)I") : NULL;
             jstring path=check ? (*env)->NewStringUTF(env,working_directory) : NULL;
-            if (path) early_sodium=(*env)->CallStaticBooleanMethod(env,selector,check,path);
+            if (path) {
+                int mask=(*env)->CallStaticIntMethod(env,selector,check,path);
+                if (early_sodium) lab_missing_passes=mask & 3;
+                else early_sodium=(mask & 4)!=0;
+            }
             if (path) (*env)->DeleteLocalRef(env,path);
             if (selector) (*env)->DeleteLocalRef(env,selector);
             if ((*env)->ExceptionCheck(env)) {
