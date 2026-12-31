@@ -33,3 +33,84 @@ jobs:
             upstream/HMCLCore/build/libs/*.jar
             upstream/HMCLCore/build/test-results/test/*.xml
             upstream/LICENSE
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            abi: arm64-v8a
+            flutter: android-arm64
+          - arch: x86_64
+            abi: x86_64
+            flutter: android-x64
+    env:
+      CHEEMS_FLUTTER_ABI: ${{ matrix.flutter }}
+      ABI: ${{ matrix.abi }}
+      ARCH: ${{ matrix.arch }}
+      CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
+      OAUTH_API_KEY: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
+      CHEEMS_BUILD_ID: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 0c355388a69df01cac6dccb95d2a41f5f8ccbcda
+          lfs: false
+          persist-credentials: false
+      - name: Prepare pinned Android runtime and Cheems overlay
+        run: |
+          git -C baseline lfs install --local --skip-smudge
+          git -C baseline lfs pull --include="Cheems-FCL-base-source-cheems.17.tar.gz" --exclude=""
+          bash stability/prepare.sh baseline/Cheems-FCL-base-source-cheems.17.tar.gz "$RUNNER_TEMP/cheems-source"
+          python3 integration/android/overlay.py "$RUNNER_TEMP/cheems-source"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 ndk;27.0.12077973 cmake;3.22.1"
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          test -r "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -r "$ANDROID_HOME/ndk/27.0.12077973/source.properties"
+      - name: Build Cheems UI with FCL Android runtime
+        run: |
+          set -euo pipefail
+          test -n "$CHEEMS_MICROSOFT_CLIENT_ID"
+          cd "$RUNNER_TEMP/cheems-source"
+          bash cheems_ui/build-android-aar.sh "$RUNNER_TEMP/cheems-flutter-module"
+          chmod +x gradlew
+          ./gradlew -PcheemsFlutterRepo="$RUNNER_TEMP/cheems-flutter-module/build/host/outputs/repo" -Darch="$ARCH" :FCL:assembleFordebug --no-daemon
+      - name: Inspect signed test package and dependency closure
+        run: |
+          set -euo pipefail
+          mkdir output
+          mapfile -t apps < <(find "$RUNNER_TEMP/cheems-source/FCL/build/outputs/apk/fordebug" -name '*.apk')
+          test "${#apps[@]}" -eq 1
+          cp "${apps[0]}" output/Cheems-core-$ARCH.apk
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/apksigner" verify --print-certs output/*.apk >output/signature.txt
+          "$tools/aapt" dump badging output/*.apk >output/badging.txt
+          grep -F "package: name='win.cheems.launcher.coretest'" output/badging.txt
+          grep -F "'$ABI'" output/badging.txt
+          python3 integration/android/audit.py output/*.apk "$ABI" | tee output/inspection.txt
+          (cd output && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cheems-Core-${{ matrix.arch }}
+          path: output/
+          if-no-files-found: error
