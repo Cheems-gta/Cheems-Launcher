@@ -8,7 +8,7 @@ with ZipFile(sys.argv[1]) as z:
     for component in ['com/tungsten/fclcore/launch/DefaultLauncher','com/tungsten/fclauncher/FCLauncher',
                       'com/tungsten/fclauncher/bridge/FCLBridge','com/mio/manager/RendererManager',
                       'com/tungsten/fcl/activity/GameBootstrap','win/cheems/independent/InstanceRoute',
-                      'win/cheems/independent/CheemsHost']:
+                      'com/sun/nio/zipfs/ZipFileSystem','win/cheems/independent/CheemsHost']:
         assert any(('L'+component+';').encode() in d for d in dex),component
         print('DEX',component)
     assert not any(b'Lwin/cheems/independent/GameActivity;' in d for d in dex)

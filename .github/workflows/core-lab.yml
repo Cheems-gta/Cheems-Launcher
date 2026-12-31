@@ -85,10 +85,12 @@ jobs:
         with:
           packages: "platform-tools platforms;android-36 ndk;27.0.12077973 cmake;3.22.1"
       - name: Prepare Android SDK
+        # Build and test the same routing source used in the APK.
         shell: bash
         run: |
           test -r "$ANDROID_HOME/platforms/android-36/android.jar"
           test -r "$ANDROID_HOME/ndk/27.0.12077973/source.properties"
+      - run: bash integration/android/test-route.sh
       - name: Build Cheems UI with FCL Android runtime
         run: |
           set -euo pipefail
@@ -109,6 +111,7 @@ jobs:
           "$tools/aapt" dump badging output/*.apk >output/badging.txt
           grep -F "package: name='win.cheems.launcher.coretest'" output/badging.txt
           grep -F "'$ABI'" output/badging.txt
+          python3 stability/verify.py output/*.apk "$ARCH"
           python3 integration/android/audit.py output/*.apk "$ABI" | tee output/inspection.txt
           (cd output && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4

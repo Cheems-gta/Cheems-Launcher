@@ -9,7 +9,7 @@
                                         installVersion(profile, version, integrityCheck = true)
                                     }
                                     version
-                                } else ensureLoader(profile, version, loader, revision, null, repair = true)
+                                } else ensureLoader(profile, version, loader, revision, null, repair = false)
                                 withContext(Dispatchers.IO) {
                                     check(repo.hasVersion(id) && !Files.exists(pendingComponents(repo, id)))
                                     win.cheems.independent.InstanceRoute.bind(filesDir, id, version, loader)

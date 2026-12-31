@@ -92,3 +92,12 @@ edit(manifest,'<provider android:name="androidx.core.content.FileProvider"\n    
 for name in ('LICENSE','README.md'):
     shutil.copy(root/name,main/'assets'/('FCL-'+name))
 shutil.copy('host/hmcl/LICENSE',main/'assets/HMCL-LICENSE')
+
+# Flutter's path_provider uses filesDir on Android. Reuse verified vanilla
+# downloads, libraries and asset objects without exposing config or log paths.
+edit(paths,'SHARED_COMMON_DIR = SHARED_DIR + "/.minecraft";',
+     'SHARED_COMMON_DIR = com.tungsten.fcl.FCLApp.getAppContext().getFilesDir().getAbsolutePath();')
+edit(activity,'installationActive = call.method in listOf("install",',
+     'installationActive = call.method in listOf("resolveForLaunch", "install",')
+edit(activity,'call.method in listOf("install", "installLoader", "loaderVersions")',
+     'call.method in listOf("resolveForLaunch", "install", "installLoader", "loaderVersions")')
