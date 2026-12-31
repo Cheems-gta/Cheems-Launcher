@@ -7,7 +7,10 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/// Repository safety checks using the upstream manifest reader.
+@org.jetbrains.annotations.NotNullByDefault
 class CheemsCoreTest {
+    /// Attempt to reinstall over an existing version, then verify the original bytes.
     @Test void readAndProtectExisting(@TempDir Path root) throws Exception {
         Path dir=Files.createDirectories(root.resolve("versions/probe"));
         Path json=dir.resolve("probe.json");

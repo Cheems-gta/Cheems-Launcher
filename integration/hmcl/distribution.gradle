@@ -1,0 +1,14 @@
+// Upstream marks platform-specific JavaFX modules compileOnly. Ship the same
+// platform artifacts used by HMCLCore tests, without the JUnit dependencies.
+gradle.projectsEvaluated {
+    def core = gradle.rootProject.findProject(':HMCLCore')
+    if (core == null) return
+    core.tasks.register('cheemsRuntime', Sync) {
+        into core.layout.buildDirectory.dir('cheems-runtime')
+        from(core.tasks.named('jar'))
+        from(core.configurations.runtimeClasspath)
+        from(core.configurations.compileClasspath.filter { it.name.startsWith("javafx-") })
+        from(core.rootProject.file('LICENSE'))
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+}

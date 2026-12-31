@@ -12,5 +12,5 @@ for tree in main test; do
   cp "$here/$name.java" "$dest/"
 done
 cd "$repo"
-bash gradlew --no-daemon --max-workers=2 :HMCLCore:jar :HMCLCore:test \
+bash gradlew --no-daemon --max-workers=2 --init-script "$here/distribution.gradle" :HMCLCore:cheemsRuntime :HMCLCore:test \
   --tests 'win.cheems.core.*' --tests 'org.jackhuang.hmcl.game.*'

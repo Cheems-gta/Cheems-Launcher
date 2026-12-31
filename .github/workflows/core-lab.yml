@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   hmcl:
+    if: "!contains(github.event.head_commit.message, '[android only]')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,16 +25,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: bash integration/hmcl/build.sh upstream
+      - run: xvfb-run -a bash integration/hmcl/build.sh upstream
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Cheems-HMCLCore-JVM
           path: |
-            upstream/HMCLCore/build/libs/*.jar
+            upstream/HMCLCore/build/cheems-runtime/
             upstream/HMCLCore/build/test-results/test/*.xml
             upstream/LICENSE
   mobile:
+    if: "!contains(github.event.head_commit.message, '[jvm only]')"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
