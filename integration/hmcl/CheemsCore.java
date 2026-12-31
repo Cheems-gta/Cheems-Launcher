@@ -11,6 +11,7 @@ import org.jackhuang.hmcl.game.*;
 import org.jackhuang.hmcl.java.JavaRuntime;
 import org.jackhuang.hmcl.launch.DefaultLauncher;
 import org.jackhuang.hmcl.util.platform.ManagedProcess;
+import org.jackhuang.hmcl.util.CacheRepository;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,14 +22,28 @@ import java.nio.file.Path;
 /// Standalone OpenJDK backend. Android ART must not load these desktop classes.
 @NotNullByDefault
 public final class CheemsCore extends DefaultGameRepository {
-    /// One dependency manager per root, with no global download location.
+    /// HMCL fetch tasks capture a process-wide cache. Use a dedicated JVM per root.
+    private static @Nullable DefaultCacheRepository processCache;
+
+    /// Initialize once before any downloader captures the upstream singleton.
+    private static synchronized DefaultCacheRepository cacheFor(Path root) throws IOException {
+        if (processCache == null) {
+            processCache = new DefaultCacheRepository(root);
+            CacheRepository.setInstance(processCache);
+        } else if (!root.equals(processCache.getCommonDirectory()) || CacheRepository.getInstance() != processCache) {
+            throw new IOException("Use a separate backend process for a different game repository");
+        }
+        return processCache;
+    }
+
+    /// One dependency manager per repository view.
     private final DefaultDependencyManager manager;
 
     /// Open an isolated repository without borrowing the active Android instance.
     public CheemsCore(Path root) throws IOException {
         super(Files.createDirectories(root).toRealPath());
-        manager = new DefaultDependencyManager(this, new DownloadProvider(),
-                new DefaultCacheRepository(getBaseDirectory().resolve("cache")));
+        var cache = cacheFor(getBaseDirectory());
+        manager = new DefaultDependencyManager(this, new DownloadProvider(), cache);
         refresh();
     }
 
@@ -90,22 +105,32 @@ public final class CheemsCore extends DefaultGameRepository {
     public ManagedProcess launch(GameInstanceID id, MicrosoftSession session, JavaRuntime java) throws Exception {
         if (!session.hasProfileName() || session.notAfter() <= System.currentTimeMillis())
             throw new IllegalStateException("Expired or incomplete session");
-        return start(id,session.toAuthInfo(),java,false);
+        return start(id,session.toAuthInfo(),java,false,false);
     }
 
     /// The caller supplies a previously selected local account.
     public ManagedProcess launchOffline(GameInstanceID id, OfflineAccount account, JavaRuntime java) throws Exception {
-        return start(id,account.playOffline(),java,true);
+        return start(id,account.playOffline(),java,true,false);
+    }
+
+    /// The isolated lab exercises the official, time-limited demo with no access to user accounts.
+    ManagedProcess launchDemo(GameInstanceID id, JavaRuntime java) throws Exception {
+        return start(id,new AuthInfo("CoreLab",new java.util.UUID(0,1),"0",AuthInfo.USER_TYPE_LEGACY,"{}"),
+                java,true,true);
     }
 
     /// Apply upstream dependency checks and command construction to the same snapshot.
-    private synchronized ManagedProcess start(GameInstanceID id, AuthInfo auth, JavaRuntime java, boolean offline)
+    private synchronized ManagedProcess start(GameInstanceID id, AuthInfo auth, JavaRuntime java, boolean offline, boolean demo)
             throws Exception {
         var game=getInstance(id);
         var manifest=LaunchManifestNormalizer.repairForLaunch(game.getResolvedManifest());
-        if (!offline) manager.checkGameCompletionAsync(game,manifest,true).run();
+        if (!offline || demo) manager.checkGameCompletionAsync(game,manifest,true).run();
         var options=new LaunchOptions.Builder().setInstanceId(id).setGameDir(game.getRunDirectory())
-                .setProfileName("Cheems").setJava(java);
+                .setProfileName("Cheems").setJava(java).setJavaExecutable(java.getBinary());
+        if (demo) {
+            options.setMaxMemory(1536).setWidth(960).setHeight(540);
+            options.getGameArguments().add("--demo");
+        }
         if (offline) options.getGameArguments().add("--disableMultiplayer");
         return new DefaultLauncher(game,manifest,auth,options.create(),null,false).launch();
     }

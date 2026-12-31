@@ -18,6 +18,8 @@ class CheemsCoreTest {
         Files.writeString(json,source);
         var core=new CheemsCore(root);
         var id=new GameInstanceID("probe");
+        assertEquals(root.toRealPath(),org.jackhuang.hmcl.util.CacheRepository.getInstance().getCommonDirectory());
+        assertThrows(java.io.IOException.class,()->new CheemsCore(root.resolve("other")));
         assertEquals("probe.Main",core.getInstance(id).getResolvedManifest().mainClass());
         assertEquals(dir.toRealPath(),core.getInstance(id).getRunDirectory());
         assertThrows(java.io.IOException.class,()->core.install(id,"1.20.1",null,null));
