@@ -1,0 +1,70 @@
+name: Core lab Android smoke
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['audit/coretest/target.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [vanilla, iris]
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Stage verified Minecraft 1.21.1 files for an isolated official demo session
+        run: |
+          sudo chmod a+rw /dev/kvm
+          mkdir evidence
+          (cd cheems_ui && flutter pub get && dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1)
+          if [[ "$MODE" == iris ]]; then python3 audit/coretest/iris.py; fi
+      - name: Verify provenance and wait for the exact build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(jq -er .run audit/coretest/target.json)
+          sha=$(jq -er .sha audit/coretest/target.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" '.head_sha==$ref and .head_branch=="cheems-core-integration" and .path==".github/workflows/core-lab.yml"' >/dev/null
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          for i in {1..90}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
+            status=$(jq -r '.jobs[]|select(.name|startswith("mobile (x86_64"))|.conclusion' jobs.json)
+            case "$status" in success) exit 0;; null|"") sleep 15;; *) exit 1;; esac
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: Cheems-Core-x86_64
+          path: apk
+          run-id: ${{ steps.build.outputs.run }}
+          github-token: ${{ github.token }}
+      - run: cd apk && sha256sum -c SHA256SUMS
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: '37.0'
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 12288M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash audit/coretest/launch.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-evidence-${{ matrix.mode }}
+          path: evidence/
+          if-no-files-found: warn
