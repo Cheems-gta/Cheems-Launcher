@@ -2,35 +2,25 @@
   "run": 52888853424,
   "commit": "1cc8292f71615577923dd18270b8b609f05621dc",
   "sha256": "ed777cb3a1fcbf70c2698dc6049daed34cc4948698edcfa33461e545cbf35105",
-  "geometry": true,
+  "verifiedForgeCache": true,
   "cases": [
+    {
+      "game": "1.16.5",
+      "mode": "pickforge12",
+      "stage": "reopen"
+    },
     {
       "game": "1.20.1",
       "mode": "pickrender",
       "stage": "reopen"
     },
     {
-      "game": "1.18",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.17",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.17.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
-      "game": "1.18.1",
-      "mode": "pickrender",
-      "stage": "reopen"
-    },
-    {
       "game": "1.21.1",
+      "mode": "pickrender",
+      "stage": "reopen"
+    },
+    {
+      "game": "1.18",
       "mode": "pickrender",
       "stage": "reopen"
     }
