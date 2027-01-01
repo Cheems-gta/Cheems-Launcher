@@ -1,0 +1,39 @@
+name: Core lab JRE FreeType
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['.github/workflows/core-freetype.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [aarch64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/Android-OpenJDK-Build
+          ref: adf94a7ee6b782687ab59decb0e87d88790514ec
+          persist-credentials: false
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;27.1.12297006'
+      - run: |
+          export FCL_NDK_DIR="$ANDROID_HOME/ndk/27.1.12297006"
+          export TARGET_JDK=${{ matrix.arch }} NDK_PREBUILT_ARCH=${{ matrix.arch }}
+          export TARGET="$TARGET_JDK-linux-android"
+          printf '\nexport LDFLAGS+=" -Wl,-z,max-page-size=16384"\n' >>set_devkit_path.sh
+          chmod +x android-wrapped-clang*
+          source set_devkit_path.sh
+          bash get_libs.sh
+          bash build_libs.sh
+          cp "freetype-$BUILD_FREETYPE_VERSION/build_android-$TARGET_SHORT/lib/libfreetype.so" .
+          "$STRIP" libfreetype.so
+          readelf -Wl libfreetype.so | grep 'LOAD ' | awk '{if ($NF != "0x4000") exit 1}'
+          sha256sum libfreetype.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-jre-ft-${{ matrix.arch }}
+          path: libfreetype.so
