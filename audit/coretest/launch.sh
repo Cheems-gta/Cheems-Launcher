@@ -33,6 +33,10 @@ if [[ "$MODE" == *-zink ]]; then
   printf 'renderDistance:4\nsimulationDistance:5\n' >"$RUNNER_TEMP/data/instances/1.21.1-fabric/options.txt"
   loader+='<string name="flutter.coreLabMesa.1.21.1">zink</string>'
 fi
+if [[ "$MODE" == vanilla-16k ]]; then
+  # Use the rebuilt OSMesa, not a legacy 4 KiB GL translation library.
+  loader+='<string name="flutter.coreLabMesa.1.21.1">softpipe</string>'
+fi
 if [[ "$MODE" == *-softpipe ]]; then
   printf 'renderDistance:4\nsimulationDistance:5\n' >"$RUNNER_TEMP/data/instances/1.21.1-fabric/options.txt"
   loader+='<boolean name="flutter.coreLabSoftpipe.1.21.1" value="true"/>'

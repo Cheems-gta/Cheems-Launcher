@@ -16,7 +16,7 @@ def screenshot(name):
     with (evidence/(name+".png")).open("wb") as image:
         subprocess.run(["adb","exec-out","screencap","-p"], check=True, stdout=image,timeout=20)
 
-def acknowledge_page_warning(tree):
+def acknowledge_page_warning(tree, name='page-compatibility-warning'):
     # Acknowledge once for this disposable emulator only. Keep the warning
     # as a failed native compatibility check even if Android can emulate 4K.
     labels = {n.get("text","") for n in tree.iter("node")}
@@ -27,7 +27,7 @@ def acknowledge_page_warning(tree):
             not any("win.cheems.launcher.coretest/" in line and "ResumedActivity" in line
                     for line in adb("shell","dumpsys","activity","activities").splitlines())):
         raise RuntimeError("Not the expected 16 KiB fixture")
-    screenshot("page-compatibility-warning")
+    screenshot(name)
     print("16 KiB compatibility warning present. Not a native 16 KiB pass.",flush=True)
     for node in tree.iter("node"):
         if (node.get("text")=="OK" and node.get("enabled")=="true" and
@@ -183,6 +183,10 @@ try:
             if "coretest/" in report:
                 adb("shell","uiautomator","dump","/sdcard/state.xml")
                 state=adb("shell","cat","/sdcard/state.xml")
+                if (os.environ["MODE"] == "vanilla-16k" and "Android App Compatibility" in state
+                        and not (evidence/"page-compatibility-warning-game.png").exists()
+                        and acknowledge_page_warning(ElementTree.fromstring(state), "page-compatibility-warning-game")):
+                    continue
                 if "Cheems" in state:
                     safe=re.findall(r'(?:text|content-desc)="([^"]{2,100})"',state)
                     (evidence/f'ui-{step}.txt').write_text('\n'.join([x for x in safe if not re.search(r"token|bearer|https?|cookie|password",x,re.I)]))
