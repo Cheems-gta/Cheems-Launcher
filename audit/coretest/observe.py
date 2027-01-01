@@ -130,6 +130,8 @@ try:
         report=traces()
         if "Invalid instance path" in report or "Cheems game install failed" in report:
             raise RuntimeError("Instance preparation failed. See diagnostics.")
+        if re.search("Caused by: .*(NoClassDefFoundError|ClassNotFoundException|UnsupportedClassVersionError)|Exception in thread .main.",report) and 'Sound engine started' not in report:
+            raise RuntimeError("JVM error during game bootstrap")
         if step in (1,5,12):
             # Only capture the UI state of the isolated test app.
             if "coretest/" in report:
@@ -150,6 +152,10 @@ try:
                 raise RuntimeError("Shader or runtime error")
             if os.environ["MODE"]=="iris-softpipe" and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
                 raise RuntimeError("Softpipe not active")
+            if "CheemsHMCL resolved upstream=62858009" not in report:
+                raise RuntimeError("No upstream HMCLCore resolution marker")
+            if os.environ["MODE"]=="fabric" and ("with Fabric Loader 0.16.14" not in report or "iris 1.8.8" in report.lower()):
+                raise RuntimeError("Missing or incorrect unloaded Fabric control")
             print("Game engine markers observed. Testing world.",flush=True)
             check_world()
             break

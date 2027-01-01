@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [vanilla, iris, iris-softpipe]
+        mode: [vanilla, fabric, iris, iris-softpipe, vanilla-16k]
     env:
       MODE: ${{ matrix.mode }}
     steps:
@@ -31,7 +31,6 @@ jobs:
           mkdir evidence
           (cd cheems_ui && flutter pub get && dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1)
           if [[ "$MODE" == iris* ]]; then python3 audit/coretest/iris.py; fi
-          if [[ "$MODE" == iris-softpipe ]]; then bash audit/coretest/softpipe.sh; fi
       - name: Verify provenance and wait for the exact build
         id: build
         env:
@@ -56,9 +55,9 @@ jobs:
       - run: cd apk && sha256sum -c SHA256SUMS
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: '37.0'
+          api-level: ${{ matrix.mode == 'vanilla-16k' && '35' || '37.0' }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.mode == 'vanilla-16k' && 'google_apis_ps16k' || 'google_apis' }}
           ram-size: 6144M
           disk-size: 12288M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim

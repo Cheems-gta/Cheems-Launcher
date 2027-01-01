@@ -3,6 +3,11 @@ set -euo pipefail
 adb root
 adb wait-for-device
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
+echo "Page size $pages" | tee evidence/device.txt
+adb shell getprop ro.product.cpu.abi >>evidence/device.txt
+adb shell getprop ro.build.version.sdk >>evidence/device.txt
+if [[ "$MODE" == vanilla-16k ]]; then test "$pages" = 16384; fi
 adb install apk/Cheems-core-x86_64.apk
 package=win.cheems.launcher.coretest
 base=/data/user/0/$package
@@ -12,13 +17,10 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell mkdir -p "$base/files" "$base/shared_prefs"
 loader=""
-if [[ "$MODE" == iris* ]]; then loader='<string name="flutter.cheems.loader.1.21.1">fabric@0.16.14</string>'; fi
+if [[ "$MODE" == iris* || "$MODE" == fabric ]]; then loader='<string name="flutter.cheems.loader.1.21.1">fabric@0.16.14</string>'; fi
 if [[ "$MODE" == iris-softpipe ]]; then
-  adb install "$RUNNER_TEMP/cheems-softpipe/renderer.apk"
-  test ! -e "$RUNNER_TEMP/data/config.json"
-  printf '{"last":"CoreLab","configurations":{"CoreLab":{"gameDir":"%s/files","global":{},"rendererOverrides":{"1.21.1-fabric-0.16.14":"win.cheems.corelab.softpipe"}}}}' "$base" >"$RUNNER_TEMP/data/config.json"
   printf 'renderDistance:4\nsimulationDistance:5\n' >"$RUNNER_TEMP/data/instances/1.21.1-fabric/options.txt"
-  loader+='<boolean name="flutter.game_compatibility_graphics.1.21.1" value="true"/>'
+  loader+='<boolean name="flutter.coreLabSoftpipe.1.21.1" value="true"/>'
 fi
 # Only seed a disposable Google APIs emulator, never a connected phone.
 printf '<map><string name="flutter.cheems.home.installedSelection">1.21.1</string><boolean name="flutter.cheems_agreement_v2" value="true"/><string name="flutter.launcher_local_profile">CoreLab</string>%s</map>' "$loader" |
