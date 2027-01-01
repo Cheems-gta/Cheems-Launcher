@@ -15,12 +15,38 @@ def screenshot(name):
     with (evidence/(name+".png")).open("wb") as image:
         subprocess.run(["adb","exec-out","screencap","-p"], check=True, stdout=image,timeout=20)
 
+def acknowledge_page_warning(tree):
+    # Acknowledge once for this disposable emulator only. Keep the warning
+    # as a failed native compatibility check even if Android can emulate 4K.
+    labels = {n.get("text","") for n in tree.iter("node")}
+    if "Android App Compatibility" not in labels:
+        return False
+    if (adb("shell","getprop","ro.kernel.qemu").strip()!="1" or
+            adb("shell","getconf","PAGE_SIZE").strip()!="16384" or
+            not any("win.cheems.launcher.coretest/" in line and "ResumedActivity" in line
+                    for line in adb("shell","dumpsys","activity","activities").splitlines())):
+        raise RuntimeError("Not the expected 16 KiB fixture")
+    screenshot("page-compatibility-warning")
+    print("16 KiB compatibility warning present. Not a native 16 KiB pass.",flush=True)
+    for node in tree.iter("node"):
+        if (node.get("text")=="OK" and node.get("enabled")=="true" and
+                node.get("package") in ("android","com.android.systemui","win.cheems.launcher.coretest")):
+            x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
+            adb("shell","input","tap",str((x+r)//2),str((y+b)//2))
+            time.sleep(2)
+            return True
+    raise RuntimeError("Unexpected 16 KiB compatibility dialog")
+
 def tap(label):
     for i in range(22):
         adb("shell","uiautomator","dump","/sdcard/cheems.xml")
         try:
             tree=ElementTree.fromstring(adb("shell","cat","/sdcard/cheems.xml"))
         except ElementTree.ParseError:
+            continue
+        if (os.environ["MODE"]=="vanilla-16k" and label=="官方试玩"
+                and not (evidence/"page-compatibility-warning.png").exists()
+                and acknowledge_page_warning(tree)):
             continue
         for n in tree.iter("node"):
             if label not in (n.get("content-desc","")+n.get("text","")) or n.get("enabled")!="true":
