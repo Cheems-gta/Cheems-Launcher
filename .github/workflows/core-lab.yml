@@ -9,7 +9,7 @@ permissions:
   actions: read
 jobs:
   hmcl:
-    if: "!contains(github.event.head_commit.message, '[android only]')"
+    if: "!contains(github.event.head_commit.message, '[android only]') && !contains(github.event.head_commit.message, '[auth preflight]')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,8 +48,15 @@ jobs:
           cache: true
       - name: Test Microsoft integration with mock grant and ownership responses
         run: cd cheems_ui && flutter pub get && flutter test test/microsoft_auth_test.dart --reporter expanded
+      - name: Check Microsoft device authorization initiation only
+        if: contains(github.event.head_commit.message, '[auth preflight]')
+        env:
+          CHEEMS_MICROSOFT_CLIENT_ID: ${{ vars.CHEEMS_MICROSOFT_CLIENT_ID || secrets.CHEEMS_MICROSOFT_CLIENT_ID }}
+        run: |
+          cd cheems_ui
+          dart --packages=.dart_tool/package_config.json ../audit/coretest/login_preflight.dart
   mobile:
-    if: "!contains(github.event.head_commit.message, '[jvm only]')"
+    if: "!contains(github.event.head_commit.message, '[jvm only]') && !contains(github.event.head_commit.message, '[auth preflight]')"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
