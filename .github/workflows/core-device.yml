@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [sodium, sodium-softpipe]
+        mode: [vanilla, fabric, sodium, sodium-softpipe, iris, iris-softpipe, vanilla-16k]
     env:
       MODE: ${{ matrix.mode }}
     steps:
