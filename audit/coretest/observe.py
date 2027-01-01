@@ -1,6 +1,7 @@
 """Drive only the isolated app's public UI and retain redacted diagnostics."""
 import os, re, subprocess, time
 from pathlib import Path
+from demo_screen import welcome_visible
 from xml.etree import ElementTree
 
 evidence = Path("evidence")
@@ -96,12 +97,28 @@ def check_world():
             game_tap(915,500)
             adb("shell","input","mouse","tap","915","500")
     else: raise RuntimeError("No world join evidence")
-    time.sleep(10)
-    screenshot("welcome")
-    game_tap(1190,760)
+    # A server join can precede the first interactive frame by over a minute.
+    # Only tap Continue on the recognized welcome modal of the demo fixture.
+    for _ in range(36):
+        time.sleep(4)
+        screenshot("welcome")
+        if welcome_visible(evidence/"welcome.png"):
+            game_tap(1190,760)
+            break
+    else:
+        raise RuntimeError("No confirmed demo welcome dialog")
+    for _ in range(24):
+        time.sleep(4)
+        screenshot("after-welcome")
+        if not welcome_visible(evidence/"after-welcome.png"):
+            break
+    else:
+        raise RuntimeError("Welcome dialog did not close")
     for i in range(3):
-        time.sleep(19)
+        time.sleep(32 if os.environ["MODE"].endswith("-softpipe") else 19)
         screenshot(f"world-{i}")
+        if welcome_visible(evidence/f"world-{i}.png"):
+            raise RuntimeError("Expected a world frame, got the welcome dialog")
         if i==0 and os.environ["MODE"].endswith("-softpipe"):
             check_surface()
             adb("shell","input","swipe","1050","585","705","720","720")

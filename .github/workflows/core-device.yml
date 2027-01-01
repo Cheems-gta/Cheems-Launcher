@@ -68,6 +68,7 @@ jobs:
           run-id: ${{ needs.provenance.outputs.run }}
           github-token: ${{ github.token }}
       - run: cd apk && sha256sum -c SHA256SUMS
+      - run: python3 -m pip install 'Pillow==11.3.0'
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.mode == 'vanilla-16k' && '35' || '37.0' }}
@@ -79,7 +80,6 @@ jobs:
           script: bash audit/coretest/launch.sh
       - name: Reject all-sky fixture frames and retain metrics for human review
         run: |
-          python3 -m pip install 'Pillow==11.3.0'
           python3 audit/coretest/check_world.py evidence | tee evidence/visual.json
         shell: bash
       - if: always()
