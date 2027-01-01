@@ -59,6 +59,59 @@ def traces():
     (evidence/'diagnostics.txt').write_text(report)
     return report
 
+def game_tap(x, y):
+    # Coordinates measured in the 1920 x 1080 capture of the isolated lab.
+    # Never tap an unrecognised surface or an arbitrary connected device.
+    if adb("shell","getprop","ro.kernel.qemu").strip()!="1":
+        raise RuntimeError("Emulator expected")
+    focus=adb("shell","dumpsys","window","windows")
+    if not any("mCurrentFocus" in l and "win.cheems.launcher.coretest/" in l for l in focus.splitlines()):
+        focus=adb("shell","dumpsys","activity","activities")
+        if not any("ResumedActivity" in l and "win.cheems.launcher.coretest/" in l for l in focus.splitlines()):
+            raise RuntimeError("Test app no longer in foreground")
+    import struct
+    with (evidence/"menu.png").open("rb") as image:
+        image.seek(16)
+        w,h=struct.unpack(">II",image.read(8))
+    if (w,h)!=(1920,1080):
+        raise RuntimeError("Unexpected display size")
+    adb("shell","input","tap",str(x),str(y))
+
+def check_world():
+    screenshot("menu")
+    game_tap(915,500)
+    for i in range(50):
+        time.sleep(6)
+        report=traces()
+        if i in (1,5,11,20,35): screenshot(f"enter-{i:02d}")
+        if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal|Crash report saved",report,re.I):
+            raise RuntimeError("Shader or runtime error in world")
+        if "CoreLab joined the game" in report: break
+        if i==3 and not re.search("Starting integrated minecraft server|Preparing spawn area|Loaded [0-9]+ recipes",report):
+            # Retry with a physical mouse event in case the touch mode is relative.
+            game_tap(915,500)
+            adb("shell","input","mouse","tap","915","500")
+    else: raise RuntimeError("No world join evidence")
+    time.sleep(10)
+    screenshot("welcome")
+    game_tap(1190,760)
+    for i in range(3):
+        time.sleep(19)
+        screenshot(f"world-{i}")
+        report=traces()
+        if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal|Crash report saved",report,re.I):
+            raise RuntimeError("World rendering error")
+    game_tap(100,90)
+    time.sleep(4)
+    screenshot("pause")
+    game_tap(935,736)
+    for i in range(15):
+        time.sleep(5)
+        if "All dimensions are saved" in traces():
+            print("World join and save markers observed. Manual screenshot review required.")
+            return
+    raise RuntimeError("World join observed but no complete save evidence")
+
 try:
     tap("官方试玩")
     tap("CoreLab")
@@ -87,7 +140,8 @@ try:
                 raise RuntimeError("Unconfirmed shader selection or mod loading")
             if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal",report,re.I):
                 raise RuntimeError("Shader or runtime error")
-            print("Game engine markers observed. Screenshot review required. No world acceptance.")
+            print("Game engine markers observed. Testing world.",flush=True)
+            check_world()
             break
     else:
         raise RuntimeError("No confirmed engine startup within timeout")
