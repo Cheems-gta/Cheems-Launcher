@@ -71,7 +71,8 @@ jobs:
       - run: python3 -m pip install 'Pillow==11.3.0'
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.mode == 'vanilla-16k' && '35' || '37.0' }}
+          # Match API level on both images so only the memory page profile changes.
+          api-level: '37.0'
           arch: x86_64
           target: ${{ matrix.mode == 'vanilla-16k' && 'google_apis_ps16k' || 'google_apis' }}
           ram-size: 6144M
