@@ -24,5 +24,8 @@ if sodium_only:
     raise SystemExit(0)
 p = json.loads(Path('audit/loader_matrix/third-party-pins.json').read_text())['mini2']
 install('shaderpacks',p['filename'],'https://cdn.modrinth.com/data/{project_id}/versions/{id}/{filename}'.format(**p),p['size'],p['sha512'])
+# Only the test fixture selects a variant. The app must generate it itself.
+variant='-compat' in os.environ.get('MODE','')
+name='miniature-shader-2.19-cheems.zip' if variant else p['filename']
 (game/'config').mkdir(exist_ok=True)
-(game/'config/iris.properties').write_text('enableShaders=true\nshaderPack='+p['filename']+'\n')
+(game/'config/iris.properties').write_text('enableShaders=true\nshaderPack=' + name + '\n')

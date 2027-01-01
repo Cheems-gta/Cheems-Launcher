@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 evidence = Path("evidence")
 root = "/data/user/0/win.cheems.launcher.coretest/files"
 iris = os.environ["MODE"].startswith("iris")
+pack = "miniature-shader-2.19-cheems.zip" if "-compat" in os.environ["MODE"] else "miniature-shader-2.19.zip"
 def adb(*cmd):
     return subprocess.run(["adb",*cmd], timeout=30, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL).stdout.decode(errors="replace")
@@ -141,11 +142,11 @@ def check_world():
     else:
         raise RuntimeError("Welcome dialog did not close")
     for i in range(3):
-        time.sleep(32 if os.environ["MODE"].endswith("-softpipe") else 19)
+        time.sleep(32 if os.environ["MODE"].endswith(("-softpipe","-zink")) else 19)
         screenshot(f"world-{i}")
         if welcome_visible(evidence/f"world-{i}.png"):
             raise RuntimeError("Expected a world frame, got the welcome dialog")
-        if i==0 and os.environ["MODE"].endswith("-softpipe"):
+        if i==0 and os.environ["MODE"].endswith(("-softpipe","-zink")):
             check_surface()
             adb("shell","input","swipe","1050","585","705","720","720")
         report=traces()
@@ -154,7 +155,7 @@ def check_world():
     game_tap(100,90)
     # The compatibility scale changes the Minecraft GUI scale, not the
     # physical screenshot dimensions. Wait for the pause UI on CPU Mesa.
-    soft = os.environ["MODE"].endswith("-softpipe")
+    soft = os.environ["MODE"].endswith(("-softpipe","-zink"))
     time.sleep(16 if soft else 4)
     screenshot("pause")
     game_tap(935,782 if soft else 736)
@@ -188,13 +189,15 @@ try:
         if step in (0,2,6,12,21,31): screenshot(f"launch-{step:02d}")
         if re.search("FATAL EXCEPTION|Fatal signal [0-9]+|Crash report saved",report):
             raise RuntimeError("Game or host crash. See diagnostics")
-        if "Sound engine started" in report and "Created:" in report and (not iris or "miniature-shader-2.19.zip" in report):
+        if "Sound engine started" in report and "Created:" in report and (not iris or pack in report):
             time.sleep(15)
             report=traces()
-            if iris and not ("Using shaderpack: miniature-shader-2.19.zip" in report and "Sodium" in report and "iris 1.8.8" in report.lower()):
+            if iris and not ("Using shaderpack: "+pack in report and "Sodium" in report and "iris 1.8.8" in report.lower()):
                 raise RuntimeError("Unconfirmed shader selection or mod loading")
             if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal",report,re.I):
                 raise RuntimeError("Shader or runtime error")
+            if os.environ["MODE"].endswith("-zink") and not re.search("OpenGL Renderer: .*zink",report,re.I):
+                raise RuntimeError("Zink not active")
             if os.environ["MODE"].endswith("-softpipe") and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
                 raise RuntimeError("Softpipe not active")
             if "CheemsHMCL resolved upstream=62858009" not in report or "CheemsHMCL upstream game arguments=" not in report:

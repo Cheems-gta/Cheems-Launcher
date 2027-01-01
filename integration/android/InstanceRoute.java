@@ -35,6 +35,8 @@ public final class InstanceRoute {
         File key = child(routes, id);
         File target = child(child(files, "instances"), instance);
         Files.createDirectories(target.toPath());
+        try { MiniatureCompat.prepare(target); }
+        catch(IOException e) { System.err.println("Optional Miniature variant unavailable: "+e.getClass().getSimpleName()); }
         if (!loader.isEmpty()) ModLibrary.prepareInstanceMods(files,game,loader);
         Files.createDirectories(routes.toPath());
         byte[] bytes = instance.getBytes(StandardCharsets.US_ASCII);

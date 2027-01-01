@@ -42,6 +42,7 @@ for source in Path('host/java').glob('*.java'):
     if source.stem not in skip:
         shutil.copy(source,host)
 shutil.copy(here/'InstanceRoute.java',host)
+shutil.copy(here/'MiniatureCompat.java',host)
 shell=host/'CheemsHost.java'
 shell.write_text(Path('host/java/CheemsActivity.java').read_text().replace(
     'public final class CheemsActivity','public abstract class CheemsHost').replace('CheemsActivity.this','CheemsHost.this'))
@@ -114,47 +115,69 @@ edit(launcher,'        res.add(version.getMainClass());',
 # Use FCL's existing custom_gallium path, backed by a packaged library rather
 # than a separate Android plugin. Never alter the persisted global renderer.
 manager=java/'com/mio/manager/RendererManager.kt'
-edit(manager,'    private var isInit = false','''    private lateinit var cheemsMesa: Renderer
+edit(manager,'    private var isInit = false','''    private lateinit var cheemsZink: Renderer
+    private lateinit var cheemsMesa: Renderer
     private var isInit = false''')
 edit(manager,'        RendererPlugin.init(context)','''        cheemsMesa = Renderer("Cheems Softpipe", "Mesa 23.0.4 CPU",
             "libOSMesa_8.so", "libEGL.so", context.applicationInfo.nativeLibraryDir,
             null, listOf("GALLIUM_DRIVER=softpipe", "LIBGL_ALWAYS_SOFTWARE=1",
                 "LIB_MESA_NAME=libOSMesa_8.so"), "win.cheems.corelab.builtin.softpipe",
             pojavRendererId = "custom_gallium")
+        cheemsZink = Renderer("Cheems Mesa Zink", "Zalith Mesa 23.0.4 / Vulkan",
+            "libOSMesa_8.so", "libEGL.so", context.applicationInfo.nativeLibraryDir,
+            null, listOf("GALLIUM_DRIVER=zink", "MESA_LOADER_DRIVER_OVERRIDE=zink",
+                "LIB_MESA_NAME=libOSMesa_8.so"), "win.cheems.corelab.builtin.zink",
+            pojavRendererId = "custom_gallium")
         RendererPlugin.init(context)''')
 edit(manager,'        rendererList.add(RENDERER_MOBILEGLUES)',
-     '        rendererList.add(RENDERER_MOBILEGLUES)\n        rendererList.add(cheemsMesa)')
-edit(repository,'    public String getLaunchRendererId(String version) {','''    private volatile String cheemsCpuInstance;
-    public void useCheemsSoftpipe(String version) { cheemsCpuInstance = version; }
+     '        rendererList.add(RENDERER_MOBILEGLUES)\n        rendererList.add(cheemsMesa)\n        rendererList.add(cheemsZink)')
+edit(repository,'    public String getLaunchRendererId(String version) {','''    private volatile String cheemsMesaInstance;
+    private volatile String cheemsMesaId;
+    public void setCheemsMesa(String version, boolean zink, boolean software) {
+        cheemsMesaInstance = null;
+        cheemsMesaId = zink ? "win.cheems.corelab.builtin.zink" : "win.cheems.corelab.builtin.softpipe";
+        if (zink || software) cheemsMesaInstance = version;
+    }
     public String getLaunchRendererId(String version) {
-        if (version != null && version.equals(cheemsCpuInstance))
-            return "win.cheems.corelab.builtin.softpipe";''')
+        if (version != null && version.equals(cheemsMesaInstance)) return cheemsMesaId;''')
 bootstrap=fcl/'activity/GameBootstrap.kt'
-edit(bootstrap,'                val auth = authentication(call, gameVersion)','''                if (call.argument<Boolean>("cheemsCpu") == true && gameVersion == "1.21.1") {
-                    repo.useCheemsSoftpipe(version)
-                    lowResolution = true
+edit(bootstrap,'                val auth = authentication(call, gameVersion)','''                val software = gameVersion == "1.21.1" && call.argument<Boolean>("cheemsCpu") == true
+                val zink = gameVersion == "1.21.1" && call.argument<Boolean>("cheemsZink") == true
+                if (zink) {
+                    check(packageManager.hasSystemFeature(
+                        android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x00401000)) {
+                        "Mesa Zink requires Vulkan 1.1"
+                    }
                 }
+                repo.setCheemsMesa(version, zink, software)
+                if (software || zink) lowResolution = true
                 val auth = authentication(call, gameVersion)''')
 edit(launch,"    'compatibilityGraphics':prefs.getBool(graphicsKey(version.id)) ?? false,",
-     """    'cheemsCpu':version.id == '1.21.1' && (prefs.getBool('coreLabSoftpipe.1.21.1') ?? false),
+     """    'cheemsZink':version.id == '1.21.1' && (prefs.getString('coreLabMesa.1.21.1') == 'zink'),
+    'cheemsCpu':version.id == '1.21.1' && (prefs.getString('coreLabMesa.1.21.1') == 'softpipe' || (!prefs.containsKey('coreLabMesa.1.21.1') && (prefs.getBool('coreLabSoftpipe.1.21.1') ?? false))),
     'compatibilityGraphics':prefs.getBool(graphicsKey(version.id)) ?? false,""")
 settings=ui/'lib/game_start_settings.dart'
-edit(settings,'  bool saving = false;', '  bool saving = false;\n  bool cpu = false;')
+edit(settings,'  bool saving = false;', '  bool saving = false;\n  bool cpu = false;\n  bool zink = false;')
 edit(settings,'        compatibility = preferences.getBool(graphicsKey(widget.version)) ?? false;',
      """        compatibility = preferences.getBool(graphicsKey(widget.version)) ?? false;
-        cpu = widget.version == '1.21.1' && (preferences.getBool('coreLabSoftpipe.1.21.1') ?? false);""")
+        final mesa = preferences.getString('coreLabMesa.1.21.1');
+        zink = widget.version == '1.21.1' && mesa == 'zink';
+        cpu = widget.version == '1.21.1' && (mesa == 'softpipe' ||
+            (mesa == null && (preferences.getBool('coreLabSoftpipe.1.21.1') ?? false)));""")
 edit(settings,'Future<void> select(bool value)', 'Future<void> select(int mode)')
-edit(settings,'      if (!await preferences.setBool(graphicsKey(widget.version), value)) {',"""      if (widget.version == '1.21.1' && !await preferences.setBool('coreLabSoftpipe.1.21.1', mode == 2)) {
+edit(settings,'      if (!await preferences.setBool(graphicsKey(widget.version), value)) {',"""      if (widget.version == '1.21.1' && !await preferences.setString('coreLabMesa.1.21.1', mode == 3 ? 'zink' : mode == 2 ? 'softpipe' : 'off')) {
         throw StateError('renderer save failed');
       }
       final value = mode == 1;
-      if (mode != 2 && !await preferences.setBool(graphicsKey(widget.version), value)) {""")
-edit(settings,'setState(() => compatibility = value);','setState(() { compatibility = value; cpu = mode == 2; });')
-edit(settings,'subtitle: Text(compatibility',"""subtitle: Text(cpu ? 'Mesa Softpipe · CPU 软件渲染（实验）' : compatibility""")
+      if (mode < 2 && !await preferences.setBool(graphicsKey(widget.version), value)) {""")
+edit(settings,'setState(() => compatibility = value);','setState(() { compatibility = value; cpu = mode == 2; zink = mode == 3; });')
+edit(settings,'subtitle: Text(compatibility',"""subtitle: Text(zink ? 'Mesa Zink · Vulkan（实验）' : cpu ? 'Mesa Softpipe · CPU 软件渲染（实验）' : compatibility""")
 edit(settings,'showDialog<bool>', 'showDialog<int>')
 edit(settings,'Navigator.pop(dialog, false)','Navigator.pop(dialog, 0)')
 edit(settings,'Navigator.pop(dialog, true)','Navigator.pop(dialog, 1)')
 edit(settings,'        ]),',"""          if (widget.version == '1.21.1')
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 3), child: const Text('Mesa Zink（需要 Vulkan 1.1，实验）')),
+          if (widget.version == '1.21.1')
             SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 2), child: const Text('Mesa Softpipe（CPU 渲染，较慢）')),
         ]),""")
 
