@@ -35,3 +35,5 @@ with ZipFile(sys.argv[1]) as z:
     mesa=z.read('lib/'+sys.argv[2]+'/libOSMesa_8.so')
     assert hashlib.sha256(mesa).hexdigest() in z.read('assets/licenses/cheems-mesa/source.txt').decode()
     print("Verified upstream HMCLCore bundle, JVM bootstrap, ART adapter and Mesa")
+    if sys.argv[2]=='arm64-v8a':
+        assert 'lib/arm64-v8a/libshadowhook.so' in items

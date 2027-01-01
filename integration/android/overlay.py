@@ -71,8 +71,8 @@ edit(repository,entry,entry+'''
 build=root/'FCL/build.gradle.kts'
 edit(build,'applicationIdSuffix = ".debug"','applicationIdSuffix = ".coretest"')
 edit(build,'win.cheems.launcher.debug.provider','win.cheems.launcher.coretest.provider')
-edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.3')
-edit(build,'versionCode = 1376','versionCode = 1432')
+edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.4')
+edit(build,'versionCode = 1376','versionCode = 1433')
 edit(build,'signingConfig = signingConfigs.getByName("FCLDebugKey")','signingConfig = signingConfigs.getByName("debug")')
 manifest=main/'AndroidManifest.xml'
 for permission in ('MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE'):
@@ -157,3 +157,9 @@ edit(settings,'Navigator.pop(dialog, true)','Navigator.pop(dialog, 1)')
 edit(settings,'        ]),',"""          if (widget.version == '1.21.1')
             SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 2), child: const Text('Mesa Softpipe（CPU 渲染，较慢）')),
         ]),""")
+
+# NDK 27 does not default to flexible pages. Apply to source targets only;
+# prebuilt JREs and GPU libraries still require independent verification.
+edit(build,'arguments("-DANDROID_STL=c++_shared")',
+     'arguments("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")')
+edit(root/'gradle/libs.versions.toml','bytehook = "1.0.10"', 'bytehook = "1.1.2"')
