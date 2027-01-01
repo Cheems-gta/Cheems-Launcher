@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [aarch64, x86_64]
-        java: ['17', '25']
+        java: ${{ fromJSON(contains(github.event.head_commit.message, '[jdk17 only]') && '["17"]' || '["17","25"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +35,8 @@ jobs:
           CPU: ${{ matrix.arch }}
         run: |
           cd upstream
+          # Do not allow host libbz2 discovery during the Android cross build.
+          export EXTRA_ARGS=--with-bzip2=no
           if [[ $JRE == 25 ]]; then
             # Do not silently build against the moving head of jdk25u.
             echo 'git init openjdk && git -C openjdk fetch -q --depth 1 https://github.com/openjdk/jdk25u d17dc611d056e915062e13404c1f6c7a15dfe6e7 && git -C openjdk checkout --detach FETCH_HEAD' >clone_jdk.sh
