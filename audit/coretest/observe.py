@@ -59,7 +59,7 @@ def traces():
     (evidence/'diagnostics.txt').write_text(report)
     return report
 
-def game_tap(x, y):
+def check_surface():
     # Coordinates measured in the 1920 x 1080 capture of the isolated lab.
     # Never tap an unrecognised surface or an arbitrary connected device.
     if adb("shell","getprop","ro.kernel.qemu").strip()!="1":
@@ -75,6 +75,8 @@ def game_tap(x, y):
         w,h=struct.unpack(">II",image.read(8))
     if (w,h)!=(1920,1080):
         raise RuntimeError("Unexpected display size")
+def game_tap(x, y):
+    check_surface()
     adb("shell","input","tap",str(x),str(y))
 
 def check_world():
@@ -98,13 +100,19 @@ def check_world():
     for i in range(3):
         time.sleep(19)
         screenshot(f"world-{i}")
+        if i==0 and os.environ["MODE"]=="iris-softpipe":
+            check_surface()
+            adb("shell","input","swipe","1050","585","705","720","720")
         report=traces()
         if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal|Crash report saved",report,re.I):
             raise RuntimeError("World rendering error")
     game_tap(100,90)
-    time.sleep(4)
+    # The compatibility scale changes the Minecraft GUI scale, not the
+    # physical screenshot dimensions. Wait for the pause UI on CPU Mesa.
+    soft = os.environ["MODE"]=="iris-softpipe"
+    time.sleep(16 if soft else 4)
     screenshot("pause")
-    game_tap(935,736)
+    game_tap(935,782 if soft else 736)
     for i in range(15):
         time.sleep(5)
         if "All dimensions are saved" in traces():
