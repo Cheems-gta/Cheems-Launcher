@@ -1,0 +1,20 @@
+Cheems Core Lab test package. Source revisions and build recipes:
+https://github.com/Cheems-gta/Cheems-Launcher/tree/cheems-core-integration
+.github/workflows/core-{native,freetype,mesa}.yml, audit/coretest/rebuild-native.sh
+integration/android/native/stage.py and ABI-specific SHA256 manifests.
+
+LWJGL 3.3.3 and 3.4.1, BSD-3-Clause, see corresponding .md
+https://github.com/FCL-Team/lwjgl3/tree/b2c87770f477eed1c0b543a68d4c8b8f3ed34ef6
+https://github.com/FCL-Team/lwjgl3/tree/0d4e18f3144fa66da038a8135f1832b26c55677d
+shaderc (Apache-2.0)
+https://github.com/AngelAuraMC/shaderc/tree/7bcc56743fc0c50398dfe5cd1172defd3d2d4302
+https://github.com/FCL-Team/shaderc/tree/85e650864a44e2087ed96325937964aab41943c6
+FreeType 2.10.0 (FreeType License)
+Portions of this software are copyright © 2019 The FreeType Project
+(www.freetype.org). All rights reserved.
+https://github.com/freetype/freetype/tree/VER-2-10-0
+OpenJDK 21 Android port, GNU GPL v2 with Classpath Exception where specified.
+See the legal directory of the runtime and the following sources and patches:
+https://github.com/openjdk/jdk21u/tree/jdk-21.0.13.1-ga
+https://github.com/FCL-Team/Android-OpenJDK-Build/tree/adf94a7ee6b782687ab59decb0e87d88790514ec
+Mesa source and license are in the adjacent cheems-mesa directory.

@@ -45,3 +45,24 @@ with ZipFile(sys.argv[1]) as z:
             bh.flush()
             meta=subprocess.check_output(['readelf','-W','-d','--dyn-syms',bh.name])
             assert b'shadowhook' not in meta.lower()
+
+    # Check the final APK including archives nested inside the Java assets.
+    import csv
+    abi=sys.argv[2]
+    for line in (Path(__file__).parent/"native"/(abi+".sha256")).read_text().splitlines():
+        expected, rel=line.split()
+        if "/bin/out/" in rel:
+            entry="assets/app_runtime/lwjgl/"+rel.replace("/bin/out/",f"/natives/{abi}/")
+            if hashlib.sha256(z.read(entry)).hexdigest()!=expected:
+                raise ValueError("LWJGL packaging changed "+entry)
+    with Path(sys.argv[1]).with_name("native.csv").open() as report:
+        groups={"jre21/":0,"assets/app_runtime/lwjgl/":0,"lib/"+abi+"/libOSMesa_8.so":0}
+        for row in csv.DictReader(report):
+            for prefix in groups:
+                if row["path"].startswith(prefix):
+                    if row["PT_LOAD_16K"] != "True":
+                        raise ValueError("4K-only native file in rebuilt group "+row["path"])
+                    groups[prefix]+=1
+        if list(groups.values()) != [32,17,1]:
+            raise ValueError("Unexpected native closure: "+str(groups))
+        print("Verified PT_LOAD for rebuilt groups only",groups)

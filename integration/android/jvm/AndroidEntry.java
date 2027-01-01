@@ -15,7 +15,7 @@ public final class AndroidEntry {
     // Fixed protocol between the Android port and the isolated upstream loader.
     // No access token in a JVM property, manifest, or upstream parser.
     static final String[] FIELDS = {"auth_player_name", "auth_uuid", "version_name",
-            "game_directory", "assets_root", "assets_index_name", "version_type",
+            "game_directory", "assets_root", "version_type",
             "user_type", "clientid", "auth_xuid", "resolution_width", "resolution_height"};
     static String[] plan(Path dir, Path manifest, String game, String expected, String[] args) throws Exception {
         URL[] urls;

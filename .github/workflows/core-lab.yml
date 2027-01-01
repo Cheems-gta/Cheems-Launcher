@@ -93,7 +93,10 @@ jobs:
           git -C baseline lfs pull --include="Cheems-FCL-base-source-cheems.17.tar.gz" --exclude=""
           bash stability/prepare.sh baseline/Cheems-FCL-base-source-cheems.17.tar.gz "$RUNNER_TEMP/cheems-source"
           python3 integration/android/overlay.py "$RUNNER_TEMP/cheems-source"
-          bash integration/android/mesa.sh "$RUNNER_TEMP/cheems-source" "$ABI"
+      - name: Verify and install rebuilt Java 21, LWJGL, shaderc and OSMesa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash integration/android/native/prepare.sh "$RUNNER_TEMP/cheems-source" "$ABI"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

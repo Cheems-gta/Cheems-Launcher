@@ -66,7 +66,14 @@ public final class AndroidResolver {
         // Android keeps only platform JVM flags and session policy switches.
         if (normalized.arguments() == null || normalized.arguments().game() == null)
             throw new IllegalStateException("No upstream game arguments");
-        var args = Arguments.parseArguments(normalized.arguments().game(), bindings,
+        // Use HMCL's effective asset index after manifest normalization.
+        // The Android side only supplies the physical assets directory.
+        var index = normalized.getAssetIndex();
+        if (index == null || index.getId() == null || index.getId().isBlank())
+            throw new IllegalStateException("No asset index in resolved game");
+        var effective = new java.util.HashMap<>(bindings);
+        effective.put("${assets_index_name}", index.getId());
+        var args = Arguments.parseArguments(normalized.arguments().game(), effective,
                 java.util.Map.of("has_custom_resolution",sized, "is_demo_user",false));
         var plan = new java.util.ArrayList<String>();
         plan.add(normalized.mainClass());

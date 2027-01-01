@@ -72,8 +72,8 @@ edit(repository,entry,entry+'''
 build=root/'FCL/build.gradle.kts'
 edit(build,'applicationIdSuffix = ".debug"','applicationIdSuffix = ".coretest"')
 edit(build,'win.cheems.launcher.debug.provider','win.cheems.launcher.coretest.provider')
-edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.5')
-edit(build,'versionCode = 1376','versionCode = 1434')
+edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.6')
+edit(build,'versionCode = 1376','versionCode = 1435')
 edit(build,'signingConfig = signingConfigs.getByName("FCLDebugKey")','signingConfig = signingConfigs.getByName("debug")')
 manifest=main/'AndroidManifest.xml'
 for permission in ('MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE'):
@@ -123,7 +123,7 @@ edit(manager,'        RendererPlugin.init(context)','''        cheemsMesa = Rend
             null, listOf("GALLIUM_DRIVER=softpipe", "LIBGL_ALWAYS_SOFTWARE=1",
                 "LIB_MESA_NAME=libOSMesa_8.so"), "win.cheems.corelab.builtin.softpipe",
             pojavRendererId = "custom_gallium")
-        cheemsZink = Renderer("Cheems Mesa Zink", "Zalith Mesa 23.0.4 / Vulkan",
+        cheemsZink = Renderer("Cheems Mesa Zink", "Mesa 23.0.4 / Vulkan",
             "libOSMesa_8.so", "libEGL.so", context.applicationInfo.nativeLibraryDir,
             null, listOf("GALLIUM_DRIVER=zink", "MESA_LOADER_DRIVER_OVERRIDE=zink",
                 "LIB_MESA_NAME=libOSMesa_8.so"), "win.cheems.corelab.builtin.zink",
@@ -141,17 +141,15 @@ edit(repository,'    public String getLaunchRendererId(String version) {','''   
     public String getLaunchRendererId(String version) {
         if (version != null && version.equals(cheemsMesaInstance)) return cheemsMesaId;''')
 bootstrap=fcl/'activity/GameBootstrap.kt'
-edit(bootstrap,'                val auth = authentication(call, gameVersion)','''                val software = gameVersion == "1.21.1" && call.argument<Boolean>("cheemsCpu") == true
-                val zink = gameVersion == "1.21.1" && call.argument<Boolean>("cheemsZink") == true
-                if (zink) {
-                    check(packageManager.hasSystemFeature(
-                        android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x00401000)) {
-                        "Mesa Zink requires Vulkan 1.1"
-                    }
-                }
-                repo.setCheemsMesa(version, zink, software)
-                if (software || zink) lowResolution = true
-                val auth = authentication(call, gameVersion)''')
+# Extend FCL's probe for both Vulkan 1.0 and Features2 paths. Mesa's
+# check_base_requirements uses logicOp, fillModeNonSolid and shaderClipDistance.
+checker=main/'jni/vulkan_check/vulkan_checker.c'
+for line in ('    VkBool32 fillModeNonSolid = VK_FALSE;', '        fillModeNonSolid = feat2.features.fillModeNonSolid;',
+             '        fillModeNonSolid = feat.fillModeNonSolid;', '    PUT_FEAT("fillModeNonSolid", fillModeNonSolid);'):
+    edit(checker,line,'\n'.join(line.replace('fillModeNonSolid',name) for name in
+         ('fillModeNonSolid','logicOp','geometryShader','shaderClipDistance')))
+auth_line='                val auth = authentication(call, gameVersion)'
+edit(bootstrap,auth_line,(here/'zink.kt.inc').read_text()+auth_line)
 edit(launch,"    'compatibilityGraphics':prefs.getBool(graphicsKey(version.id)) ?? false,",
      """    'cheemsZink':version.id == '1.21.1' && (prefs.getString('coreLabMesa.1.21.1') == 'zink'),
     'cheemsCpu':version.id == '1.21.1' && (prefs.getString('coreLabMesa.1.21.1') == 'softpipe' || (!prefs.containsKey('coreLabMesa.1.21.1') && (prefs.getBool('coreLabSoftpipe.1.21.1') ?? false))),
