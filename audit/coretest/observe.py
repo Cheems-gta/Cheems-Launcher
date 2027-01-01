@@ -113,6 +113,35 @@ def game_tap(x, y):
     check_surface()
     adb("shell","input","tap",str(x),str(y))
 
+def repeat_world(soft):
+    # This is a second visit within the same demo process. Require new log
+    # markers after the previous save, not duplicate copies from logcat.
+    marker = re.compile(r"^\[\d\d:\d\d:\d\d\] \[Server thread/INFO\]: CoreLab joined the game$", re.M)
+    before = set(marker.findall(traces()))
+    if not before:
+        raise RuntimeError("First world join timestamp absent")
+    time.sleep(20 if soft else 8)
+    screenshot("return-menu")
+    game_tap(915,500)
+    for i in range(40):
+        time.sleep(6)
+        report = traces()
+        if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal|Crash report saved",report,re.I):
+            raise RuntimeError("Second world visit failed")
+        if set(marker.findall(report)) - before:
+            break
+    else:
+        raise RuntimeError("No distinct second join timestamp")
+    time.sleep(35 if soft else 18)
+    screenshot("return-arrival")
+    if welcome_visible(evidence/"return-arrival.png"):
+        game_tap(1190,760)
+    time.sleep(35 if soft else 18)
+    screenshot("return-world")
+    if welcome_visible(evidence/"return-world.png"):
+        raise RuntimeError("Second world visit still at welcome screen")
+    print("Distinct world re-entry observed. Inspect return-world.png.",flush=True)
+
 def check_world():
     screenshot("menu")
     game_tap(915,500)
@@ -167,6 +196,8 @@ def check_world():
         time.sleep(5)
         if "All dimensions are saved" in traces():
             print("World join and save markers observed. Manual screenshot review required.")
+            if os.environ["MODE"] in ("vanilla","iris-compat-softpipe"):
+                repeat_world(soft)
             return
     raise RuntimeError("World join observed but no complete save evidence")
 
@@ -178,6 +209,9 @@ try:
     for step in range(55):
         time.sleep(10)
         report=traces()
+        if os.environ["MODE"].endswith("-zink") and "Cheems Zink preflight:" in report:
+            screenshot("zink-incompatible")
+            raise RuntimeError("Zink rejected by device probe. No GPU pass.")
         if "Invalid instance path" in report or "Cheems game install failed" in report:
             raise RuntimeError("Instance preparation failed. See diagnostics.")
         if re.search("Caused by: .*(NoClassDefFoundError|ClassNotFoundException|UnsupportedClassVersionError)|Exception in thread .main.",report) and 'Sound engine started' not in report:
