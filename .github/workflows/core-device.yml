@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [iris-softpipe]
+        mode: [vanilla, iris, iris-softpipe]
     env:
       MODE: ${{ matrix.mode }}
     steps:
@@ -63,6 +63,11 @@ jobs:
           disk-size: 12288M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash audit/coretest/launch.sh
+      - name: Reject all-sky fixture frames and retain metrics for human review
+        run: |
+          python3 -m pip install 'Pillow==11.3.0'
+          python3 audit/coretest/check_world.py evidence | tee evidence/visual.json
+        shell: bash
       - if: always()
         uses: actions/upload-artifact@v4
         with:
