@@ -163,3 +163,13 @@ edit(settings,'        ]),',"""          if (widget.version == '1.21.1')
 edit(build,'arguments("-DANDROID_STL=c++_shared")',
      'arguments("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")')
 edit(root/'gradle/libs.versions.toml','bytehook = "1.0.10"', 'bytehook = "1.1.1"')
+
+# ShadowHook 1.1.1 has ARM-only Prefab libraries. AGP attempts to configure
+# every Prefab dependency, even unused ones. FCL calls bytehook_init via
+# native_hooks/exit_hook.c, never the Java ByteHook wrapper. The x86_64
+# ByteHook ELF has no ShadowHook symbols or DT_NEEDED. Keep it on ARM.
+edit(build, 'implementation(libs.bytehook)', '''implementation(libs.bytehook) {
+        if (System.getProperty("arch") == "x86_64") {
+            exclude(group = "com.bytedance.android", module = "shadowhook")
+        }
+    }''')

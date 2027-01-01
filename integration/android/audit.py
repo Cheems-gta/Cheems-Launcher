@@ -37,3 +37,11 @@ with ZipFile(sys.argv[1]) as z:
     print("Verified upstream HMCLCore bundle, JVM bootstrap, ART adapter and Mesa")
     if sys.argv[2]=='arm64-v8a':
         assert 'lib/arm64-v8a/libshadowhook.so' in items
+    if sys.argv[2]=='x86_64':
+        assert 'lib/x86_64/libshadowhook.so' not in items
+        import subprocess, tempfile
+        with tempfile.NamedTemporaryFile() as bh:
+            bh.write(z.read('lib/x86_64/libbytehook.so'))
+            bh.flush()
+            meta=subprocess.check_output(['readelf','-W','-d','--dyn-syms',bh.name])
+            assert b'shadowhook' not in meta.lower()
