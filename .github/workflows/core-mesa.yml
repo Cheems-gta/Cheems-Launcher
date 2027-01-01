@@ -1,0 +1,55 @@
+name: Core lab Mesa source
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['.github/workflows/core-mesa.yml']
+permissions:
+  contents: read
+jobs:
+  mesa:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: PojavLauncherTeam/qc-mesa-2304
+          ref: d1328db543513e69c001562c051cd1856f29170c
+          persist-credentials: false
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;27.2.12479018'
+      - name: Link Android OSMesa Zink and swrast using 16 KiB segments
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y meson ccache flex bison ninja-build gettext-base python3-mako libdrm-dev
+          python3 -m pip install mako
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.2.12479018"
+          envsubst <android-${{ matrix.arch }} >build-crossfile
+          cat >>build-crossfile <<'EOF'
+          [built-in options]
+          c_link_args = ['-Wl,-z,max-page-size=16384']
+          cpp_link_args = ['-Wl,-z,max-page-size=16384']
+          EOF
+          meson setup build-android --cross-file build-crossfile \
+            -Dplatforms=android -Dplatform-sdk-version=25 -Dandroid-stub=true \
+            -Dllvm=disabled -Dxlib-lease=disabled -Degl=disabled -Dgbm=disabled -Dglx=disabled \
+            -Dopengl=true -Dosmesa=true -Dvulkan-drivers= -Dgallium-drivers=swrast,zink \
+            -Dshared-glapi=false -Dbuildtype=release
+          ninja -C build-android -j4
+          mkdir output
+          cp "$(find build-android -type f -name 'libOSMesa.so.*' -print -quit)" output/libOSMesa_8.so
+          "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" output/libOSMesa_8.so
+          readelf -W -l -d output/libOSMesa_8.so | tee output/elf.txt
+          python3 - <<'PY'
+          loads=[l.split() for l in open("output/elf.txt") if l.strip().startswith("LOAD ")]
+          assert loads and all(int(r[-1],16)>=16384 and (int(r[1],16)-int(r[2],16))%16384==0 for r in loads)
+          PY
+          (cd output && sha256sum libOSMesa_8.so >SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-mesa-${{ matrix.arch }}
+          path: output
