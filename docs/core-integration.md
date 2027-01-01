@@ -27,7 +27,7 @@ ARM64 真机、真实微软账号、离线全流程、触控及长时间稳定�
 
 ## 构建清单及复核
 
-f02eae1 的 1.3.9.25-core.1 使用调试证书。两份 APK 的包内容、签名信息、运行库及 SHA-256 记录在交付验证包。
+f02eae1 的 1.3.9.25-core.1 使用调试证书。以下为已停用的旧包历史记录，当前交付包见后文。
 
 | ABI | SHA-256 |
 |---|---|
@@ -35,3 +35,35 @@ f02eae1 的 1.3.9.25-core.1 使用调试证书。两份 APK 的包内容、签�
 | x86_64 | 65721a93936a951d8b9b59381fda97594b2b816311435849bbb875d7f5b80e20 |
 
 用 GitHub 归档的完整 JVM 运行包再次下载及安装，运行 `python3 audit/coretest/verify_assets.py 测试根目录`。Mojang 本次官方元数据 SHA-1 为 46a0d7e24a0c94496e0390bbe6e6c416d1ee16be，索引 17 为 d58c0e6c86f5a4303bf7b25844021c5c8daf00be，客户端为 30c73b1c5da787909b2f73340419fdf13b9def88。内置元数据 0614beae96a61922fc396c3f51a5f9b46895ba6c 引用的索引修订不同，不应用其哈希检查另一份清单。两份元数据差异本身不足以证明安卓启动失败的原因。
+
+## core.2 实例路径修复
+
+[core.1 复测](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53056018959)在 Android API 37 x86_64 的原版和 Fabric 组都捕获到 `Invalid instance path`，调用栈为 InstanceRoute.bind 第 31 行到 child 第 23 行。此前进程在 Java 游戏启动前就中断。模拟器日志未显示系统路径的两个字符串，根因用别名根目录在主机上复现到同一调用栈。9fc517f 先规范化系统提供的私有根目录，再逐级校验子路径。拒绝实例子目录和路由文件中的符号链接，保留 Mod、配置和存档。通过 `bash integration/android/test-route.sh` 复测。fd0ce50 固定测试构建来源和 SHA，要求 Iris 日志明确记录启用指定光影包。
+
+1a98223 新增 `python3 audit/coretest/native.py APK文件 ABI`。它读取 ELF 载入段和 DT_NEEDED。初次覆盖 APK 的 lib/ 和内嵌 JRE，后续增加了每种 ABI 的 24 个 JNA 和 LWJGL 原生文件。最后一列含 Android 系统提供的库，不代表找不到文件。未验证 Android linker 命名空间、设备 GPU 驱动、ZIP 对齐、运行中动态加载或 16 KiB 兼容模式。Mesa、Zink 和 Turnip 等依赖中的 libcutils、libhardware 与 libsync 需按设备确认。
+
+### Linux x86_64 独立验证
+
+在独立目录使用工作流生成的 HMCLCore.jar 和完整依赖，官方限时模式，不使用用户账号。资源比对运行 `python3 audit/coretest/verify_assets.py 目录 --mode vanilla` 或 `--mode iris`。两组均实测校验客户端、索引和 3890 份资源，原版目录没有 Mod，光影组额外复核三个实际文件的长度与 SHA-512。Mesa 25.0.7、llvmpipe、OpenGL 4.5、JDK 21，960×540，视距 5。
+- 光影组 2026-12-31 23:37:59 UTC 进入，23:39:04 保存，23:39:40 再次进入，23:40:24 再保存。截图 terrain、renderer、lighting、rejoin 对应地形、调试信息、光照及重新进入。软件渲染帧率低，存在 fogMix 等警告。没有逐项验收水体、全部光影效果或 Android L4。
+- 原版组 2027-01-01 02:38:50 UTC 进入，02:39:22 日志显示全部维度已保存。首次截图 vanilla.png 只有天空和 HUD，保留这一异常。原版也有 Sampler2 和会话服务请求失败记录。重新启动 JVM 后于 02:41:33 重进同一存档，02:43:09 再次保存完成。三帧 replay-1 至 replay-3 间隔 18 秒，均能看到地形、树木和天空。尚不能区分首次截图采集过早和首次加载渲染异常。
+
+### 测试包 1.3.9.25-core.2
+
+[构建 53076155017](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53076155017)，提交 9fc517f0cdfe46bafb08ed1c287c93893c0d23ec，版本号 1431，应用 ID 为 win.cheems.launcher.coretest。用新调试证书签名，和正式版独立安装，不承诺可覆盖其他实验包。两份 APK 均通过 apksigner、包名、构建编号、架构、DEX、内嵌 Java 和 LWJGL 检查。下载后复核 GitHub 归档摘要与 APK 摘要。
+
+| ABI | SHA-256 | 4 KiB 合格 ELF | 16 KiB 合格 ELF |
+|---|---|---|---|
+| arm64-v8a | 701e6232263148a0a889431113b4b721799ca0387d02e9b55c95b524ef35aa09 | 193/193 | 51/193 |
+| x86_64 | ff433f7a61f387113c54812365f724015a6bbf3d82721d86905e9d2ed12d9b6c | 192/192 | 12/192 |
+
+两种架构的 JRE 17、21、25 的 libjli.so 和 libjvm.so 均未达到 16 KiB 载入段对齐要求。未通过 16 KiB 验收。用户原始记录是 4096 字节页，这一发现不能定为该次退出原因。详见验证归档两份 native.csv。
+
+### Android x86_64 回归
+
+[启动复测 53076216331](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53076216331) 使用 API 37 Google APIs，SwiftShader，6 GiB 模拟内存，1920×1080 实际截图。新建一次性模拟器，通过 Dart 安装器预置文件，使用隔离测试档案从 Cheems 首页选取官方限时入口并点击开始游戏。未模拟用户的个人账号与完整授权流程，未覆盖手机网络下载。两组都通过启动阶段，截图及日志相互印证。未再出现旧的实例路径异常。
+
+- 原版 02:43:49 UTC 记录声音引擎启动、纹理图集创建，最终截图为原版主菜单。
+- Fabric 0.16.14、Iris 1.8.8、Sodium 0.6.13 使用 Android JRE 21 和 LWJGL 3.3.3-snapshot。02:43:44 UTC 记录启用 miniature-shader-2.19.zip，02:43:54 启动声音引擎，02:43:55 创建主世界管线，最终截图为 Modded 主菜单。
+- 实际渲染后端为 NG-GL4ES / Krypton Wrapper 0.4.5。SwiftShader 暴露 GLES 3.0，低于后端建议的 3.1。仍有 Sampler2 警告、authlib-injector 更新失败、初次启动未找到按钮样式与部分背景文件等日志。未据此修改微软登录或更新服务。
+- Cacio 旧版和 17+ 的 Toolkit 与 GraphicsEnvironment、17+ 的 Java agent 已在两份 APK 内查验。每份包的 JNA 和 LWJGL 原生文件按 ABI 检查，逐项记录在 abi.log 和 native.csv。额外提取包内 FCL 第三方列表、许可证、独立 HMCLCore 依赖文件校验和到验证包，供进一步审查。

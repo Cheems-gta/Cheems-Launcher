@@ -33,6 +33,13 @@ def report(archive, abi):
             if name.startswith(f"lib/{abi}/") and name.endswith(".so"):
                 with apk.open(name) as f:
                     groups["app"].append(inspect(name, f, work))
+            if name.startswith("assets/app_runtime/") and name.endswith(".so"):
+                if "/natives/"+abi+"/" not in name:
+                    raise ValueError("Unexpected runtime ABI: "+name)
+                # Do not satisfy a library with another revision's dependency.
+                group=name.split("/natives/")[0]
+                with apk.open(name) as f:
+                    groups.setdefault(group,[]).append(inspect(name,f,work))
         for jre in [8,17,21,25]:
             path = f"assets/app_runtime/java/jre{jre}/bin-{arch}.tar.xz"
             members = groups[f"jre{jre}"] = []

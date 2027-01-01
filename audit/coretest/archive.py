@@ -38,3 +38,25 @@ with zipfile.ZipFile(apk) as z:
                     classes.update(dep.namelist())
         for name in ['org/lwjgl/glfw/GLFW.class','org/lwjgl/opengl/Display.class']:
             verify(rev+' '+name,name in classes)
+    for name in sorted(z.namelist()):
+        if name.startswith('assets/app_runtime/') and name.endswith('.so'):
+            with z.open(name) as f:
+                verify(name, '/natives/'+abi+'/' in name and elf(f.read(20)))
+    for group, prefix, expected in [
+        ('caciocavallo','net/java/openjdk/cacio/', ['ctc/CTCToolkit','ctc/CTCGraphicsEnvironment']),
+        ('caciocavallo17','com/github/caciocavallosilano/cacio/',
+         ['ctc/CTCToolkit','ctc/CTCGraphicsEnvironment','agent/CTCJavaAgent','peer/CacioToolkit'])
+    ]:
+        classes=set()
+        for name in z.namelist():
+            if name.startswith(f'assets/app_runtime/{group}/') and name.endswith('.jar'):
+                with zipfile.ZipFile(io.BytesIO(z.read(name))) as jar:
+                    verify(name+' CRC',jar.testzip() is None)
+                    classes.update(jar.namelist())
+        for cls in expected:
+            verify(group+' '+cls,prefix+cls+'.class' in classes)
+        if group=='caciocavallo':
+            verify(group+' CacioToolkit','sun/awt/peer/cacio/CacioToolkit.class' in classes)
+    for name in sorted(z.namelist()):
+        if name.startswith('assets/licenses/') or name in ('assets/FCL-LICENSE','assets/HMCL-LICENSE'):
+            print('NOTICE',name,hashlib.sha256(z.read(name)).hexdigest())
