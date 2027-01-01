@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [vanilla, iris]
+        mode: [iris-softpipe]
     env:
       MODE: ${{ matrix.mode }}
     steps:
@@ -30,7 +30,8 @@ jobs:
           sudo chmod a+rw /dev/kvm
           mkdir evidence
           (cd cheems_ui && flutter pub get && dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1)
-          if [[ "$MODE" == iris ]]; then python3 audit/coretest/iris.py; fi
+          if [[ "$MODE" == iris* ]]; then python3 audit/coretest/iris.py; fi
+          if [[ "$MODE" == iris-softpipe ]]; then bash audit/coretest/softpipe.sh; fi
       - name: Verify provenance and wait for the exact build
         id: build
         env:

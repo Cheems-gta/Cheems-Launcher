@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 evidence = Path("evidence")
 root = "/data/user/0/win.cheems.launcher.coretest/files"
-iris = os.environ["MODE"] == "iris"
+iris = os.environ["MODE"].startswith("iris")
 def adb(*cmd):
     return subprocess.run(["adb",*cmd], timeout=30, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL).stdout.decode(errors="replace")
@@ -117,7 +117,7 @@ try:
     tap("CoreLab")
     screenshot("selection")
     tap("开始游戏")
-    for step in range(32):
+    for step in range(55):
         time.sleep(10)
         report=traces()
         if "Invalid instance path" in report or "Cheems game install failed" in report:
@@ -140,6 +140,8 @@ try:
                 raise RuntimeError("Unconfirmed shader selection or mod loading")
             if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal",report,re.I):
                 raise RuntimeError("Shader or runtime error")
+            if os.environ["MODE"]=="iris-softpipe" and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
+                raise RuntimeError("Softpipe not active")
             print("Game engine markers observed. Testing world.",flush=True)
             check_world()
             break
