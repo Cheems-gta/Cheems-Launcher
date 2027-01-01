@@ -28,8 +28,8 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell mkdir -p "$base/files" "$base/shared_prefs"
 loader=""
-if [[ "$MODE" == iris* || "$MODE" == fabric ]]; then loader='<string name="flutter.cheems.loader.1.21.1">fabric@0.16.14</string>'; fi
-if [[ "$MODE" == iris-softpipe ]]; then
+if [[ "$MODE" == iris* || "$MODE" == sodium* || "$MODE" == fabric ]]; then loader='<string name="flutter.cheems.loader.1.21.1">fabric@0.16.14</string>'; fi
+if [[ "$MODE" == *-softpipe ]]; then
   printf 'renderDistance:4\nsimulationDistance:5\n' >"$RUNNER_TEMP/data/instances/1.21.1-fabric/options.txt"
   loader+='<boolean name="flutter.coreLabSoftpipe.1.21.1" value="true"/>'
 fi

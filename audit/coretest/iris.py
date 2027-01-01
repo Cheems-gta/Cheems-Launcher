@@ -11,9 +11,17 @@ def install(directory, name, url, count, sha):
         raise ValueError(name)
     print('Verified',name,sha)
 
+sodium_only = os.environ.get("MODE","").startswith("sodium")
 for item in json.loads(Path('cheems_ui/assets/forge/shaders.json').read_text())['1.21.1-fabric']:
     f = item['file']
+    if sodium_only and not f['filename'].startswith('sodium-fabric-0.6.13+mc1.21.1'):
+        continue
     install('mods',f['filename'],f['url'],f['size'],f['hashes']['sha512'])
+if sodium_only:
+    mods=list((game/'mods').glob('*.jar'))
+    if len(mods)!=1 or not mods[0].name.startswith('sodium-fabric-'):
+        raise ValueError("Expected exactly the selected Sodium release")
+    raise SystemExit(0)
 p = json.loads(Path('audit/loader_matrix/third-party-pins.json').read_text())['mini2']
 install('shaderpacks',p['filename'],'https://cdn.modrinth.com/data/{project_id}/versions/{id}/{filename}'.format(**p),p['size'],p['sha512'])
 (game/'config').mkdir(exist_ok=True)

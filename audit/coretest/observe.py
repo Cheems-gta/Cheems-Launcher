@@ -102,7 +102,7 @@ def check_world():
     for i in range(3):
         time.sleep(19)
         screenshot(f"world-{i}")
-        if i==0 and os.environ["MODE"]=="iris-softpipe":
+        if i==0 and os.environ["MODE"].endswith("-softpipe"):
             check_surface()
             adb("shell","input","swipe","1050","585","705","720","720")
         report=traces()
@@ -111,7 +111,7 @@ def check_world():
     game_tap(100,90)
     # The compatibility scale changes the Minecraft GUI scale, not the
     # physical screenshot dimensions. Wait for the pause UI on CPU Mesa.
-    soft = os.environ["MODE"]=="iris-softpipe"
+    soft = os.environ["MODE"].endswith("-softpipe")
     time.sleep(16 if soft else 4)
     screenshot("pause")
     game_tap(935,782 if soft else 736)
@@ -152,10 +152,13 @@ try:
                 raise RuntimeError("Unconfirmed shader selection or mod loading")
             if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal",report,re.I):
                 raise RuntimeError("Shader or runtime error")
-            if os.environ["MODE"]=="iris-softpipe" and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
+            if os.environ["MODE"].endswith("-softpipe") and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
                 raise RuntimeError("Softpipe not active")
             if "CheemsHMCL resolved upstream=62858009" not in report:
                 raise RuntimeError("No upstream HMCLCore resolution marker")
+            if os.environ["MODE"].startswith("sodium") and (
+                "sodium 0.6.13" not in report.lower() or "iris 1.8.8" in report.lower() or "Using shaderpack:" in report):
+                raise RuntimeError("Sodium control not isolated")
             if os.environ["MODE"]=="fabric" and ("with Fabric Loader 0.16.14" not in report or "iris 1.8.8" in report.lower()):
                 raise RuntimeError("Missing or incorrect unloaded Fabric control")
             print("Game engine markers observed. Testing world.",flush=True)
