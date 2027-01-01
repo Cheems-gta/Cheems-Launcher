@@ -1,0 +1,73 @@
+name: Core lab native rebuild
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['.github/workflows/core-native.yml', 'audit/coretest/rebuild-native.sh']
+permissions:
+  contents: read
+jobs:
+  jre21:
+    if: "!contains(github.event.head_commit.message, '[lwjgl only]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/Android-OpenJDK-Build
+          ref: adf94a7ee6b782687ab59decb0e87d88790514ec
+          path: upstream
+          persist-credentials: false
+      - run: bash audit/coretest/rebuild-native.sh jre21 ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-jre21-${{ matrix.arch }}
+          path: |
+            upstream/jre21-*.tar.xz
+            upstream/report.tsv
+          if-no-files-found: warn
+  lwjgl:
+    if: "!contains(github.event.head_commit.message, '[jre only]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+        version: ['3.3.3', '3.4.1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/lwjgl3
+          ref: ${{ matrix.version == '3.3.3' && 'b2c87770f477eed1c0b543a68d4c8b8f3ed34ef6' || '0d4e18f3144fa66da038a8135f1832b26c55677d' }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'ndk;28.2.13676358'
+      - run: bash audit/coretest/rebuild-native.sh lwjgl ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-lwjgl-${{ matrix.version }}-${{ matrix.arch }}
+          path: |
+            upstream/bin/out/*.so
+            upstream/report.tsv
+            upstream/LICENSE*
+          if-no-files-found: warn
