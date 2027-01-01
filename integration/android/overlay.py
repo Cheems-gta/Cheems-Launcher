@@ -162,4 +162,4 @@ edit(settings,'        ]),',"""          if (widget.version == '1.21.1')
 # prebuilt JREs and GPU libraries still require independent verification.
 edit(build,'arguments("-DANDROID_STL=c++_shared")',
      'arguments("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")')
-edit(root/'gradle/libs.versions.toml','bytehook = "1.0.10"', 'bytehook = "1.1.2"')
+edit(root/'gradle/libs.versions.toml','bytehook = "1.0.10"', 'bytehook = "1.1.1"')
