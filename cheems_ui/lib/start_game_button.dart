@@ -124,6 +124,8 @@ class _StartGameButtonState extends State<StartGameButton> {
       if (!embeddedRuntime) throw const LaunchPlanFailure('此安装包未包含游戏运行环境');
       final preferences = await SharedPreferences.getInstance();
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await BrowserSignIn.forLaunch();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       var offlineProfile = BrowserSignIn.session == null ? BrowserSignIn.offlineProfile(preferences) : null;
       if (BrowserSignIn.session == null && offlineProfile == null) {
         offlineProfile = await chooseOffline(context);

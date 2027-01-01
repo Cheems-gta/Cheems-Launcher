@@ -13,8 +13,52 @@ class BrowserSignIn {
   static const _offlineProfileKey = 'verified_offline_profile_v1';
 
   static VerifiedSession? get session {
-    if (_session?.isExpired == true) _session = null;
+    if (_session?.isExpired == true) return null;
     return _session;
+  }
+
+  static VerifiedSession? _renewing;
+  static Future<VerifiedSession>? _pending;
+
+  static Future<VerifiedSession?> forLaunch() async {
+    final current = _session;
+    if (current == null) return null;
+    if (current.expiresAt.isAfter(DateTime.now().add(const Duration(minutes: 2)))) return current;
+    if (!current.canRefresh) {
+      if (!current.isExpired) return current;
+      _session = null;
+      throw const AuthFailure('reauthorization_required');
+    }
+    if (identical(_renewing, current)) return await _pending!;
+    _renewing = current;
+    final pending = _renew(current);
+    _pending = pending;
+    try {
+      return await pending;
+    } finally {
+      if (identical(_pending, pending)) {
+        _pending = null;
+        _renewing = null;
+      }
+    }
+  }
+
+  static Future<VerifiedSession> _renew(VerifiedSession previous) async {
+    final client = http.Client();
+    try {
+      final next = await MicrosoftAuth(client:client, clientId:_id).refresh(previous);
+      if (!identical(previous, _session)) throw const AuthFailure('account_changed');
+      _session = next;
+      return next;
+    } on AuthFailure catch (e) {
+      if (identical(previous, _session) && const {
+        'refresh_http_400','refresh_http_401','refresh_identity_changed',
+        'java_ownership_not_verified','xbox_identity_mismatch',
+      }.contains(e.reason)) _session = null;
+      rethrow;
+    } finally {
+      client.close();
+    }
   }
 
   // Trial is an explicit, in-memory selection. A stale v1 trial flag must

@@ -16,6 +16,44 @@ Uri callback(OAuthAttempt a) => redirect.replace(queryParameters: {
   'code':'synthetic_code','state':a.authorizationUri.queryParameters['state']!,
 });
 void main() {
+  for (final revoked in [false,true]) {
+  test('refresh rotates and rejects ${revoked ? "lost ownership" : "profile substitution"}', () async {
+    var grants = 0;
+    var ownership = 0;
+    final auth = MicrosoftAuth(clientId:id, redirectUri:redirect, client: MockClient((req) async {
+      final path = req.url.path;
+      if (path == routes[0]) {
+        expect(req.followRedirects, isFalse);
+        expect(req.bodyFields['scope'], contains('offline_access'));
+        if (grants > 0) {
+          expect(req.bodyFields['grant_type'], 'refresh_token');
+          expect(req.bodyFields['refresh_token'], 'grant-$grants');
+        }
+        grants++;
+        return http.Response('{"access_token":"msa","refresh_token":"grant-$grants"}',200);
+      }
+      if (path == routes[1] || path == routes[2]) {
+        return http.Response('{"Token":"xbox","DisplayClaims":{"xui":[{"uhs":"123","xid":"99"}]}}',200);
+      }
+      if (path == routes[3]) return http.Response('{"access_token":"mc-$grants","expires_in":3600}',200);
+      expect(req.headers['Authorization'] ?? req.headers['authorization'], 'Bearer mc-$grants');
+      if (path == routes[4]) {
+        ownership++;
+        return http.Response(revoked && grants == 3 ? '{"items":[]}' : '{"items":[{"name":"game_minecraft"}]}',200);
+      }
+      return http.Response(jsonEncode({'id':grants==3 ? 'b'*32 : 'a'*32,'name':'Player'}),200);
+    }));
+    final request=auth.begin();
+    final first=await auth.complete(request,callback(request));
+    final second=await auth.refresh(first);
+    expect(second.accessTokenForLaunch(),'mc-2');
+    expect(second.offlineProfile.encode(),isNot(contains('grant-')));
+    expect(second.toString(),isNot(contains('grant-')));
+    await expectLater(auth.refresh(second),throwsA(isA<AuthFailure>().having((e)=>e.reason,'reason',revoked ? 'java_ownership_not_verified' : 'refresh_identity_changed')));
+    expect(ownership,3);
+  });
+  }
+
   test('device authorization recovers from a dropped poll and waits for approval', () async {
     var polls = 0;
     final seen = <String>[];

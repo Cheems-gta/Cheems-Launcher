@@ -92,8 +92,11 @@ class VerifiedSession {
   final String profileId;
   final String playerName;
   final String _accessToken;
+  // Process memory only. Never expose the refresh grant to the game or preferences.
+  final String? _refreshToken;
+  bool get canRefresh => _refreshToken != null;
   final DateTime expiresAt;
-  VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt, this.clientId, this.xboxUserId);
+  VerifiedSession._(this.profileId, this.playerName, this._accessToken, this.expiresAt, this.clientId, this.xboxUserId, this._refreshToken);
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
   OfflineGameProfile get offlineProfile => OfflineGameProfile._(profileId, playerName, OfflineKind.owned);
   String accessTokenForLaunch() {
@@ -109,7 +112,7 @@ class MicrosoftAuth {
   final String _clientId;
   final Uri? _redirect;
   final Object _owner = Object();
-  static const _scope = 'XboxLive.signin';
+  static const _scope = 'XboxLive.signin offline_access';
   static final _authorize = Uri.https('login.microsoftonline.com', '/consumers/oauth2/v2.0/authorize');
   static final _token = Uri.https('login.microsoftonline.com', '/consumers/oauth2/v2.0/token');
 
@@ -306,6 +309,25 @@ class MicrosoftAuth {
     return reason;
   }
 
+  Future<VerifiedSession> refresh(VerifiedSession previous) async {
+    final grant = previous._refreshToken;
+    if (previous.clientId != _clientId || grant == null) {
+      throw const AuthFailure('reauthorization_required');
+    }
+    final msa = await _request(_token, 'refresh', form: {
+      'client_id': _clientId, 'grant_type': 'refresh_token',
+      'refresh_token': grant, 'scope': _scope,
+    });
+    // Re-run Xbox, XSTS, Java entitlement and profile verification after rotation.
+    if (!msa.containsKey('refresh_token')) msa['refresh_token'] = grant;
+    final current = await _finish(msa);
+    if (current.profileId.toLowerCase() != previous.profileId.toLowerCase() ||
+        (previous.xboxUserId != null && current.xboxUserId != previous.xboxUserId)) {
+      throw const AuthFailure('refresh_identity_changed');
+    }
+    return current;
+  }
+
   Future<VerifiedSession> _finish(Map<String, dynamic> msa, {void Function(String)? onStage}) async {
     onStage?.call('xbox');
     final xbox = await _request(Uri.https('user.auth.xboxlive.com', '/user/authenticate'), 'xbox', json: {
@@ -348,8 +370,10 @@ class MicrosoftAuth {
     }
     if (!DateTime.now().isBefore(expiration)) throw const AuthFailure('session_expired');
     final xid = xsts['DisplayClaims']['xui'][0]['xid'];
+    final grant = msa['refresh_token'];
     return VerifiedSession._(id, name, token, expiration, _clientId,
-        xid is String && RegExp(r'^[0-9]+$').hasMatch(xid) ? xid : null);
+        xid is String && RegExp(r'^[0-9]+$').hasMatch(xid) ? xid : null,
+        grant is String && grant.isNotEmpty ? grant : null);
   }
 
   static String _requiredString(Map<String, dynamic> map, String key) {
