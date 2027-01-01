@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [iris-softpipe]
+        mode: [vanilla, iris, iris-softpipe]
     env:
       MODE: ${{ matrix.mode }}
     steps:

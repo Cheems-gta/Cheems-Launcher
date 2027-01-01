@@ -67,3 +67,27 @@ f02eae1 的 1.3.9.25-core.1 使用调试证书。以下为已停用的旧包历�
 - Fabric 0.16.14、Iris 1.8.8、Sodium 0.6.13 使用 Android JRE 21 和 LWJGL 3.3.3-snapshot。02:43:44 UTC 记录启用 miniature-shader-2.19.zip，02:43:54 启动声音引擎，02:43:55 创建主世界管线，最终截图为 Modded 主菜单。
 - 实际渲染后端为 NG-GL4ES / Krypton Wrapper 0.4.5。SwiftShader 暴露 GLES 3.0，低于后端建议的 3.1。仍有 Sampler2 警告、authlib-injector 更新失败、初次启动未找到按钮样式与部分背景文件等日志。未据此修改微软登录或更新服务。
 - Cacio 旧版和 17+ 的 Toolkit 与 GraphicsEnvironment、17+ 的 Java agent 已在两份 APK 内查验。每份包的 JNA 和 LWJGL 原生文件按 ABI 检查，逐项记录在 abi.log 和 native.csv。额外提取包内 FCL 第三方列表、许可证、独立 HMCLCore 依赖文件校验和到验证包，供进一步审查。
+
+### Android 世界内结果
+
+[运行 53077788011](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53077788011) 由 ed55bca 在临时 API 37 模拟器运行。自动化以系统点击触发游戏进入、暂停及保存退出。对主菜单无响应时允许重试鼠标事件，不能据此证明纯触控、多指和摇杆已全部通过。三帧世界截图间隔约 19 秒，只有一次进世界和保存，尚未在 Android 上重进存档。服务器时间 UTC。
+
+|同一 core.2 APK|进入世界|保存完成|画面复核|
+|---|---|---|---|
+|原版|02:51:34|02:52:58|可见草地、树叶、树干、手、摇杆和快捷栏，未验收所有地貌、实体或水体|
+|Fabric + Iris + Sodium + Miniature，NG-GL4ES|02:52:14|02:53:47|失败。02:50:49 选中光影包，02:52:15 再建主世界管线，三帧均缺地形，只有天空、少量粒子和 HUD|
+
+该次 CI 仅按日志判定进入和保存，所以呈绿色。不能推断光影生效或 ARM64 可玩。56fb7a7 给后续工作流加了有限的空白检测。运行 `python3 audit/coretest/check_world.py 截图目录`，用此前人工标记的两组三帧做回放。取下半屏避开操作区的两个 270×160 区域，灰度差至少 12 视为边缘。按这一批样本选用 1% 阈值，三帧两个区域均低于该值时拒绝。原版边缘占比约 21% 至 42%，Iris 组为 0 至 0.89%。此检测仅能拦截这类严重缺失，不能识别错误材质、光照、其他场景或证明通过。证据位于 world-vanilla 和 world-iris 的 visual.json、game-filtered.log 和 PNG。已保留失败样本及原 560 项记录。
+
+f0e48bc 在测试端为 FCL v1 插件接口制作独立的无代码 x86_64 渲染插件。使用 [Zalith Launcher 2 指定提交](https://github.com/ZalithLauncher/ZalithLauncher2/tree/38c3e644389bd7f6659ec62c0234910e9d63f768/ZalithLauncher/src/main/jniLibs) 的 libOSMesa_8.so，采用此前 runtime/stage-graphics.sh 同一 SHA-256，附带 Mesa 许可和来源。仅在一次性模拟器上给指定 Fabric 修订设置 rendererOverrides。软渲染组另用了兼容分辨率、4 区块视距和 5 区块模拟距离，不视作单变量因果实验。没有更换光影包或屏蔽编译错误。此插件不在手机 APK 内。
+
+### Softpipe 对照
+
+[首次测试 53078894148](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53078894148) 记录 `OpenGL Renderer: softpipe`，Mesa 23.0.4，OpenGL 3.3 Compatibility Profile。03:01:56 UTC 选中 Miniature，03:03:19 加入世界。三帧 world-softpipe 截图均有近处树叶、方块、天空和玩家手，初步排除该场景下整片地形为空的现象，视野受到近处树叶遮挡。可见 fogMix 使用前未初始化和云层 uniform 警告。没有确认水体、阴影及帧率达标。
+
+这次自动化最终失败。03:04:36 日志记录暂停，截图 last.png 仍在暂停菜单。启用兼容分辨率后，截图中「保存并退出」中心从原版测试的 y=736 移到 y=782，旧操作坐标落在按钮之外。未取得所有维度保存完成的记录。3ec1145 只调整测试步骤，增加转动视角、暂停等待和针对该分辨率的点击，不放宽成功条件。
+
+[Softpipe 复测 53080063238](https://github.com/Cheems-gta/Cheems-Launcher/actions/runs/53080063238) 成功完成进世界及保存步骤。仍使用 9fc517f 对应的 core.2 与独立渲染插件，未替换正式版。03:14:07 UTC 记录 softpipe，03:14:08 启用 Miniature，03:15:50 加入世界，03:16:17 重新建立主世界渲染管线，03:17:18 暂停，03:17:54 全部维度保存完成。CI 与本地重算的三张图片 SHA-256 和边缘指标一致。见 world-softpipe-retest。
+- 截图 0 以天空为主，右侧有少量树叶。滑动视角后截图 1、2 能辨认草地、树干、树叶、云层、玩家手及快捷栏。可见地形在分帧加载，画面左侧仍不完整。暂停截图时菜单尚未显示，保存完成由服务器日志确认。仍有明显操作延迟和 fogMix、云层 uniform 警告。
+- 该组仅证明 x86_64 模拟器实验配置可以加载该组合并显示部分地形。未证明水体、实体、阴影、全部区块、同档重开、持续游玩、ARM64 真机或其他 GPU 正常。没有据此提升兼容性等级。软渲染插件不能在 ARM64 APK 中直接使用。独立 APK 的默认 NG-GL4ES 路径仍有缺地形记录。
+- 后续工作流恢复原版、默认 Iris 和 Softpipe 三个对照组。回退测试不影响 core.2。新建一次性实例，不把插件强制设为全局默认，不迁移用户存档。正式分支、旧运行实现、更新流程、账号绑定及已有 560 条数据均保留。
