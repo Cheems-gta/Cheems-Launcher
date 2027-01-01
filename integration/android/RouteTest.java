@@ -6,7 +6,9 @@ import java.nio.file.Path;
 public final class RouteTest {
     public static void main(String[] args) throws Exception {
         var root = Files.createTempDirectory("routing-").toRealPath();
-        var files = root.toFile();
+        // Android may return /data/user/0/… while canonical paths use /data/data/….
+        var alias = Files.createSymbolicLink(root.resolveSibling(root.getFileName()+"-alias"),root);
+        var files = alias.toFile();
         var instance = root.resolve("instances/1.21.1-fabric");
         var mods = Files.createDirectories(instance.resolve("mods"));
         var mod = Files.writeString(mods.resolve("test.jar"), "unchanged");
@@ -18,6 +20,12 @@ public final class RouteTest {
             InstanceRoute.bind(files, id, "1.21.1", "fabric");
             assert InstanceRoute.lookup(files, id).toPath().equals(instance);
         }
+        assert InstanceRoute.lookup(root.toFile(),"1.21.1-fabric-0.16.14").toPath().equals(instance);
+        Files.createSymbolicLink(root.resolve("core-routes/alias"),root.resolve("core-routes/1.21.1"));
+        try {
+            InstanceRoute.lookup(files,"alias");
+            throw new AssertionError("route link followed");
+        } catch (IllegalStateException expected) {}
         assert Files.readString(mod).equals("unchanged");
         assert Files.readString(save).equals("level");
         assert Files.readString(config).equals("enableShaders=true");
@@ -33,6 +41,6 @@ public final class RouteTest {
             InstanceRoute.bind(files,"1.20.1","1.20.1","");
             throw new AssertionError("symlink followed");
         } catch (java.io.IOException expected) {}
-        System.out.println("PASS vanilla, Fabric revisions, config, saves, mods, invalid and symlink paths");
+        System.out.println("PASS aliased app root, vanilla, Fabric revisions, config, saves, mods, invalid and symlink paths");
     }
 }

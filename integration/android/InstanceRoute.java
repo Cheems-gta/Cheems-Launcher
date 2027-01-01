@@ -28,6 +28,9 @@ public final class InstanceRoute {
         String instance = checked(game) + (loader.isEmpty() ? "" : "-" + checked(loader));
         if (!id.equals(instance) && !id.startsWith(instance + "-"))
             throw new IOException("Unexpected installer target");
+        // Trust only the Android-supplied root. Android may alias /data/user/0
+        // to /data/data. Reject symlinks at every component below this root.
+        files = files.getCanonicalFile();
         File routes = child(files, "core-routes");
         File key = child(routes, id);
         File target = child(child(files, "instances"), instance);
@@ -49,6 +52,7 @@ public final class InstanceRoute {
 
     public static File lookup(File files, String id) {
         try {
+            files = files.getCanonicalFile();
             File key = child(child(files, "core-routes"),id);
             if (!key.exists()) return null;
             if (key.length()>160) throw new IOException("Invalid route");
