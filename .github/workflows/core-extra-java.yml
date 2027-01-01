@@ -1,0 +1,65 @@
+name: Core lab JRE 17 and 25
+on:
+  push:
+    branches: [cheems-core-integration]
+    paths: ['.github/workflows/core-extra-java.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+        java: ['17', '25']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: FCL-Team/Android-OpenJDK-Build
+          ref: ${{ matrix.java == '17' && '1474641f7cd2ec2f736d0ad51c93b7cacc041848' || 'e1f447b392150d1e2adeefb86e642c677246cbec' }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.java == '17'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build Android JRE and check each linked library
+        env:
+          JRE: ${{ matrix.java }}
+          CPU: ${{ matrix.arch }}
+        run: |
+          cd upstream
+          if [[ $JRE == 25 ]]; then
+            # Do not silently build against the moving head of jdk25u.
+            echo 'git init openjdk && git -C openjdk fetch -q --depth 1 https://github.com/openjdk/jdk25u d17dc611d056e915062e13404c1f6c7a15dfe6e7 && git -C openjdk checkout --detach FETCH_HEAD' >clone_jdk.sh
+          fi
+          printf '\nexport LDFLAGS+=" -Wl,-z,max-page-size=16384"\n' >>set_devkit_path.sh
+          bash "ci_build_arch_$CPU.sh"
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          files = sorted(pathlib.Path("jreout").rglob("*.so"))
+          assert files
+          bad = []
+          with open("report.tsv","w") as output:
+              for file in files:
+                  table = subprocess.check_output(["readelf","-Wl",str(file)],text=True)
+                  segments = [row.split() for row in table.splitlines() if row.strip().startswith("LOAD ")]
+                  aligned = bool(segments) and all(int(s[-1],16)>=16384 and (int(s[1],16)-int(s[2],16))%16384==0 for s in segments)
+                  print(file,aligned,sep="\t",file=output)
+                  if not aligned: bad.append(str(file))
+          if bad: sys.exit("Unaligned: "+", ".join(bad))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-jre${{ matrix.java }}-${{ matrix.arch }}
+          path: |
+            upstream/jre*-*.tar.xz
+            upstream/report.tsv
+          if-no-files-found: warn
