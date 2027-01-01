@@ -45,10 +45,11 @@ def traces():
     output=[line for line in output if "mResumedActivity" in line or "topResumedActivity" in line]
     output+=adb("shell","find",root+"/core-runtime/log","-type","f").splitlines()
     for line in adb("logcat","-d","-v","brief").splitlines():
-        if re.search(r"Cheems|com.tungsten|org.jackhuang|Caused by|Exception|libpojav|JNI DETECTED|failed to|Unable to|dlopen",line,re.I):
+        if "adbd service requested" in line: continue
+        if re.search(r"Cheems|com.tungsten|org.jackhuang|libpojav|JNI DETECTED|dlopen failed|System.err.*(Exception|Caused by|ERROR|Fatal|WARN|libjvm|JRE|renderer)",line,re.I):
             output.append(line)
 
-    for file in adb("shell","find",root,"-name","latest.log","-o","-name","latest_game.log","-o","-name","launcher.log").splitlines():
+    for file in adb("shell","find",root,"-name","latest.log","-o","-name","latest_game.log","-o","-name","fcl.log","-o","-name","launcher.log").splitlines():
         if not re.fullmatch(root+r"/[a-zA-Z0-9./_+-]+",file): continue
         output.append(file)
         output += adb("shell","tail","-n","650",file).splitlines()
@@ -66,16 +67,24 @@ try:
     for step in range(32):
         time.sleep(10)
         report=traces()
-        if step==2 and "CheemsActivity" in report and not ("GameBootstrap" in report or "latest.log" in report):
-            raise RuntimeError("Launcher remained in foreground, check feedback.png and diagnostics")
+        if "Invalid instance path" in report or "Cheems game install failed" in report:
+            raise RuntimeError("Instance preparation failed. See diagnostics.")
+        if step in (1,5,12):
+            # Only capture the UI state of the isolated test app.
+            if "coretest/" in report:
+                adb("shell","uiautomator","dump","/sdcard/state.xml")
+                state=adb("shell","cat","/sdcard/state.xml")
+                if "Cheems" in state:
+                    safe=re.findall(r'(?:text|content-desc)="([^"]{2,100})"',state)
+                    (evidence/f'ui-{step}.txt').write_text('\n'.join([x for x in safe if not re.search(r"token|bearer|https?|cookie|password",x,re.I)]))
         if step in (0,2,6,12,21,31): screenshot(f"launch-{step:02d}")
         if re.search("FATAL EXCEPTION|Fatal signal [0-9]+|Crash report saved",report):
             raise RuntimeError("Game or host crash. See diagnostics")
-        if "Sound engine started" in report and "Created:" in report:
+        if "Sound engine started" in report and "Created:" in report and (not iris or "miniature-shader-2.19.zip" in report):
             time.sleep(15)
             report=traces()
-            if iris and not ("miniature-shader-2.19.zip" in report and "Sodium" in report and "Iris" in report):
-                continue
+            if iris and not ("Using shaderpack: miniature-shader-2.19.zip" in report and "Sodium" in report and "iris 1.8.8" in report.lower()):
+                raise RuntimeError("Unconfirmed shader selection or mod loading")
             if re.search("shader program linking failed|failed to compile|failed to load shaderpack|FATAL EXCEPTION|Fatal signal",report,re.I):
                 raise RuntimeError("Shader or runtime error")
             print("Game engine markers observed. Screenshot review required. No world acceptance.")
