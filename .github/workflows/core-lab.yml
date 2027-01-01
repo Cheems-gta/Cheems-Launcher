@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   hmcl:
     if: "!contains(github.event.head_commit.message, '[android only]')"
@@ -34,6 +35,19 @@ jobs:
             upstream/HMCLCore/build/cheems-runtime/
             upstream/HMCLCore/build/test-results/test/*.xml
             upstream/LICENSE
+  authentication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - name: Test Microsoft integration with mock grant and ownership responses
+        run: cd cheems_ui && flutter pub get && flutter test test/microsoft_auth_test.dart --reporter expanded
   mobile:
     if: "!contains(github.event.head_commit.message, '[jvm only]')"
     runs-on: ubuntu-latest
@@ -72,6 +86,20 @@ jobs:
           git -C baseline lfs pull --include="Cheems-FCL-base-source-cheems.17.tar.gz" --exclude=""
           bash stability/prepare.sh baseline/Cheems-FCL-base-source-cheems.17.tar.gz "$RUNNER_TEMP/cheems-source"
           python3 integration/android/overlay.py "$RUNNER_TEMP/cheems-source"
+          bash integration/android/mesa.sh "$RUNNER_TEMP/cheems-source" "$ABI"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Package prior tested upstream HMCLCore with verified dependency set
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 52967846287 --name Cheems-HMCLCore-JVM --dir "$RUNNER_TEMP/hmcl-dist"
+          lib="$RUNNER_TEMP/hmcl-dist/HMCLCore/build/cheems-runtime"
+          (cd "$lib"; sha256sum *.jar) | diff -u integration/android/jvm/HMCLCore-jars.sha256 -
+          bash integration/android/jvm/package.sh "$lib" "$RUNNER_TEMP/cheems-source/FCL/src/main/assets/cheems-hmcl"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -111,6 +139,8 @@ jobs:
           "$tools/aapt" dump badging output/*.apk >output/badging.txt
           grep -F "package: name='win.cheems.launcher.coretest'" output/badging.txt
           grep -F "'$ABI'" output/badging.txt
+          "$tools/zipalign" -c -P 16 4 output/*.apk >output/zipalign-16k.txt
+          python3 audit/coretest/native.py output/*.apk "$ABI" >output/native.csv
           python3 stability/verify.py output/*.apk "$ARCH"
           python3 integration/android/audit.py output/*.apk "$ABI" | tee output/inspection.txt
           (cd output && sha256sum *.apk > SHA256SUMS)

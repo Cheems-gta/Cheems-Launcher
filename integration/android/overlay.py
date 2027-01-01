@@ -71,8 +71,8 @@ edit(repository,entry,entry+'''
 build=root/'FCL/build.gradle.kts'
 edit(build,'applicationIdSuffix = ".debug"','applicationIdSuffix = ".coretest"')
 edit(build,'win.cheems.launcher.debug.provider','win.cheems.launcher.coretest.provider')
-edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.2')
-edit(build,'versionCode = 1376','versionCode = 1431')
+edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.3')
+edit(build,'versionCode = 1376','versionCode = 1432')
 edit(build,'signingConfig = signingConfigs.getByName("FCLDebugKey")','signingConfig = signingConfigs.getByName("debug")')
 manifest=main/'AndroidManifest.xml'
 for permission in ('MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE'):
@@ -101,3 +101,59 @@ edit(activity,'installationActive = call.method in listOf("install",',
      'installationActive = call.method in listOf("resolveForLaunch", "install",')
 edit(activity,'call.method in listOf("install", "installLoader", "loaderVersions")',
      'call.method in listOf("resolveForLaunch", "install", "installLoader", "loaderVersions")')
+
+# Android retains its JNI/window adapter. Load the upstream core in the
+# embedded game JRE using a separate class loader, never through Android ART.
+shutil.copy(here/'HmclRuntime.java',host)
+launcher=java/'com/tungsten/fclcore/launch/DefaultLauncher.java'
+edit(launcher,'        classpath.add(FCLPath.MIO_LAUNCH_WRAPPER);',
+     '        classpath.add(FCLPath.MIO_LAUNCH_WRAPPER);\n'+(here/'launcher.java.inc').read_text())
+edit(launcher,'        res.add(version.getMainClass());',
+     '        res.add(upstream ? "win.cheems.bootstrap.AndroidEntry" : version.getMainClass());')
+
+# Use FCL's existing custom_gallium path, backed by a packaged library rather
+# than a separate Android plugin. Never alter the persisted global renderer.
+manager=java/'com/mio/manager/RendererManager.kt'
+edit(manager,'    private var isInit = false','''    private lateinit var cheemsMesa: Renderer
+    private var isInit = false''')
+edit(manager,'        RendererPlugin.init(context)','''        cheemsMesa = Renderer("Cheems Softpipe", "Mesa 23.0.4 CPU",
+            "libOSMesa_8.so", "libEGL.so", context.applicationInfo.nativeLibraryDir,
+            null, listOf("GALLIUM_DRIVER=softpipe", "LIBGL_ALWAYS_SOFTWARE=1",
+                "LIB_MESA_NAME=libOSMesa_8.so"), "win.cheems.corelab.builtin.softpipe",
+            pojavRendererId = "custom_gallium")
+        RendererPlugin.init(context)''')
+edit(manager,'        rendererList.add(RENDERER_MOBILEGLUES)',
+     '        rendererList.add(RENDERER_MOBILEGLUES)\n        rendererList.add(cheemsMesa)')
+edit(repository,'    public String getLaunchRendererId(String version) {','''    private volatile String cheemsCpuInstance;
+    public void useCheemsSoftpipe(String version) { cheemsCpuInstance = version; }
+    public String getLaunchRendererId(String version) {
+        if (version != null && version.equals(cheemsCpuInstance))
+            return "win.cheems.corelab.builtin.softpipe";''')
+bootstrap=fcl/'activity/GameBootstrap.kt'
+edit(bootstrap,'                val auth = authentication(call, gameVersion)','''                if (call.argument<Boolean>("cheemsCpu") == true && gameVersion == "1.21.1") {
+                    repo.useCheemsSoftpipe(version)
+                    lowResolution = true
+                }
+                val auth = authentication(call, gameVersion)''')
+edit(launch,"    'compatibilityGraphics':prefs.getBool(graphicsKey(version.id)) ?? false,",
+     """    'cheemsCpu':version.id == '1.21.1' && (prefs.getBool('coreLabSoftpipe.1.21.1') ?? false),
+    'compatibilityGraphics':prefs.getBool(graphicsKey(version.id)) ?? false,""")
+settings=ui/'lib/game_start_settings.dart'
+edit(settings,'  bool saving = false;', '  bool saving = false;\n  bool cpu = false;')
+edit(settings,'        compatibility = preferences.getBool(graphicsKey(widget.version)) ?? false;',
+     """        compatibility = preferences.getBool(graphicsKey(widget.version)) ?? false;
+        cpu = widget.version == '1.21.1' && (preferences.getBool('coreLabSoftpipe.1.21.1') ?? false);""")
+edit(settings,'Future<void> select(bool value)', 'Future<void> select(int mode)')
+edit(settings,'      if (!await preferences.setBool(graphicsKey(widget.version), value)) {',"""      if (widget.version == '1.21.1' && !await preferences.setBool('coreLabSoftpipe.1.21.1', mode == 2)) {
+        throw StateError('renderer save failed');
+      }
+      final value = mode == 1;
+      if (mode != 2 && !await preferences.setBool(graphicsKey(widget.version), value)) {""")
+edit(settings,'setState(() => compatibility = value);','setState(() { compatibility = value; cpu = mode == 2; });')
+edit(settings,'subtitle: Text(compatibility',"""subtitle: Text(cpu ? 'Mesa Softpipe · CPU 软件渲染（实验）' : compatibility""")
+edit(settings,'showDialog<bool>', 'showDialog<int>')
+edit(settings,'Navigator.pop(dialog, false)','Navigator.pop(dialog, 0)')
+edit(settings,'Navigator.pop(dialog, true)','Navigator.pop(dialog, 1)')
+edit(settings,'        ]),',"""          if (widget.version == '1.21.1')
+            SimpleDialogOption(onPressed: () => Navigator.pop(dialog, 2), child: const Text('Mesa Softpipe（CPU 渲染，较慢）')),
+        ]),""")

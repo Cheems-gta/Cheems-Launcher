@@ -21,3 +21,17 @@ with ZipFile(sys.argv[1]) as z:
     libraries=[n for n in items if n.startswith('lib/'+sys.argv[2]+'/')]
     assert libraries and not any('libcheemsprobe.so' in n for n in items)
     print(*libraries,sep='\n')
+
+    import hashlib
+    from pathlib import Path
+    prefix='assets/cheems-hmcl/'
+    for row in Path('integration/android/jvm/HMCLCore-jars.sha256').read_text().splitlines():
+        digest, jar = row.split()
+        if hashlib.sha256(z.read(prefix+'runtime/'+jar)).hexdigest()!=digest:
+            raise ValueError(jar)
+    for jar in ('runtime/CheemsAndroid.jar','bootstrap.jar','LICENSE'):
+        assert z.getinfo(prefix+jar).file_size>0
+    assert any(b'Lwin/cheems/independent/HmclRuntime;' in d for d in dex)
+    mesa=z.read('lib/'+sys.argv[2]+'/libOSMesa_8.so')
+    assert hashlib.sha256(mesa).hexdigest() in z.read('assets/licenses/cheems-mesa/source.txt').decode()
+    print("Verified upstream HMCLCore bundle, JVM bootstrap, ART adapter and Mesa")
