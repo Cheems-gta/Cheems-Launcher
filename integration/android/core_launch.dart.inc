@@ -28,6 +28,7 @@
     'version':id, 'profileId':player.profileId, 'name':player.playerName,
     'demo':player.demo,
     if (offlineProfile == null) ...{
+      'clientId':session!.clientId, if (session.xboxUserId != null) 'xuid':session.xboxUserId,
       'token':session!.accessTokenForLaunch(), 'expires':session!.expiresAt.millisecondsSinceEpoch,
     },
     'scenery':sceneryId(prefs.getString(sceneryKey)),

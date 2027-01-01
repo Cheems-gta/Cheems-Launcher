@@ -43,6 +43,11 @@ public final class AndroidResolver {
     }
 
     public static String resolve(String file, String game) throws Exception {
+        return plan(file,game,null,false)[0];
+    }
+
+    public static String[] plan(String file, String game, java.util.Map<String,String> bindings,
+                                  boolean sized) throws Exception {
         var json = JsonParser.parseString(Files.readString(Path.of(file))).getAsJsonObject();
         var manifest = GameInstanceManifest.fromJson(json, true);
         var repository = new SnapshotRepository(Path.of(file).getParent());
@@ -56,6 +61,16 @@ public final class AndroidResolver {
         for (var ignored:components) count++;
         System.out.println("CheemsHMCL resolved upstream=62858009 java="+Runtime.version().feature()
                 +" libraries="+normalized.libraries().size()+" components="+count);
-        return normalized.mainClass();
+        if (bindings == null) return new String[]{normalized.mainClass()};
+        // HMCL evaluates launcher rules and selects the actual game arguments.
+        // Android keeps only platform JVM flags and session policy switches.
+        if (normalized.arguments() == null || normalized.arguments().game() == null)
+            throw new IllegalStateException("No upstream game arguments");
+        var args = Arguments.parseArguments(normalized.arguments().game(), bindings,
+                java.util.Map.of("has_custom_resolution",sized, "is_demo_user",false));
+        var plan = new java.util.ArrayList<String>();
+        plan.add(normalized.mainClass());
+        plan.addAll(args);
+        return plan.toArray(String[]::new);
     }
 }

@@ -197,7 +197,7 @@ try:
                 raise RuntimeError("Shader or runtime error")
             if os.environ["MODE"].endswith("-softpipe") and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
                 raise RuntimeError("Softpipe not active")
-            if "CheemsHMCL resolved upstream=62858009" not in report:
+            if "CheemsHMCL resolved upstream=62858009" not in report or "CheemsHMCL upstream game arguments=" not in report:
                 raise RuntimeError("No upstream HMCLCore resolution marker")
             if os.environ["MODE"].startswith("sodium") and (
                 "sodium 0.6.13" not in report.lower() or "iris 1.8.8" in report.lower() or "Using shaderpack:" in report):

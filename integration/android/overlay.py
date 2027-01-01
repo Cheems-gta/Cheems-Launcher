@@ -71,8 +71,8 @@ edit(repository,entry,entry+'''
 build=root/'FCL/build.gradle.kts'
 edit(build,'applicationIdSuffix = ".debug"','applicationIdSuffix = ".coretest"')
 edit(build,'win.cheems.launcher.debug.provider','win.cheems.launcher.coretest.provider')
-edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.4')
-edit(build,'versionCode = 1376','versionCode = 1433')
+edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.5')
+edit(build,'versionCode = 1376','versionCode = 1434')
 edit(build,'signingConfig = signingConfigs.getByName("FCLDebugKey")','signingConfig = signingConfigs.getByName("debug")')
 manifest=main/'AndroidManifest.xml'
 for permission in ('MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE'):
@@ -173,3 +173,49 @@ edit(build, 'implementation(libs.bytehook)', '''implementation(libs.bytehook) {
             exclude(group = "com.bytedance.android", module = "shadowhook")
         }
     }''')
+
+# Preserve the verified Microsoft session metadata through the Android adapter.
+auth=java/'com/tungsten/fclcore/auth/AuthInfo.java'
+edit(auth,'    private final String username;', '''    private String cheemsClient = "0", cheemsXuid = "0";
+    public AuthInfo withCheemsIdentity(String client, String xuid) {
+        cheemsClient = client;
+        cheemsXuid = xuid;
+        return this;
+    }
+    public String getCheemsClient() { return cheemsClient; }
+    public String getCheemsXuid() { return cheemsXuid; }
+
+    private final String username;''')
+edit(bootstrap,'            return MicrosoftSession("Bearer", token, expires, null, null,','''            val client = requireNotNull(call.argument<String>("clientId"))
+            val xuid = call.argument<String>("xuid") ?: "0"
+            require(client.matches(Regex("[a-fA-F0-9-]{36}")) && xuid.matches(Regex("[0-9]{1,24}")))
+            return MicrosoftSession("Bearer", token, expires, null, null,''')
+edit(bootstrap,'MicrosoftSession.GameProfile(uuid, name)).toAuthInfo()',
+     'MicrosoftSession.GameProfile(uuid, name)).toAuthInfo().withCheemsIdentity(client, xuid)')
+edit(launcher,'        configuration.put("${classpath}", String.join(File.pathSeparator, classpath));','''        configuration.put("${clientid}", authInfo.getCheemsClient());
+        configuration.put("${auth_xuid}", authInfo.getCheemsXuid());
+        configuration.put("${classpath}", String.join(File.pathSeparator, classpath));''')
+# Use the wire field order defined in the actual bootstrap (one source of truth).
+import re
+fields=re.search(r'FIELDS = \{([^}]+)\}',(here/'jvm/AndroidEntry.java').read_text()).group(1)
+begin='        List<String> minecraftArguments = Arguments.parseStringArguments('
+end='        if (argumentsFromAuthInfo != null && argumentsFromAuthInfo.getGame()'
+text=launcher.read_text()
+original=text[text.index(begin):text.index(end)]
+edit(launcher,original,'''        Map<String, Boolean> features = getFeatures();
+        if (planGame) {
+            // The native Android JVM bootstrap still owns classpath and JVM flags.
+            // Keep this pair adjacent so FCLauncher redacts the game token.
+            res.add("--accessToken");
+            res.add(authInfo.getAccessToken());
+            for (String key : new String[]{'''+fields+'''}) {
+                String value = configuration.get("${" + key + "}");
+                if (value == null || value.isEmpty()) throw new IOException("Missing launch field " + key);
+                res.add(value);
+            }
+            res.add(Boolean.TRUE.equals(features.get("has_custom_resolution")) ? "1" : "0");
+        } else {
+'''+original.replace('        Map<String, Boolean> features = getFeatures();','')+'''        }
+''')
+edit(launcher,'throw new IllegalStateException("Illegal command line " + rawCommandLine);',
+     'throw new IllegalStateException("Empty launch argument");')
