@@ -16,6 +16,27 @@ case "$1" in
     export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
     export LDFLAGS="-Wl,-z,max-page-size=16384"
     bash ci_build_android.bash
+    # Upstream Ant copies a prebuilt shaderc.so, so relink that target from
+    # its corresponding Android fork instead of accepting 4 KiB segments.
+    dest="$PWD/bin/out"
+    if [[ $2 == x64 ]]; then abi=x86_64; else abi=arm64-v8a; fi
+    (
+      cd ../shaderc
+      python3 utils/git-sync-deps
+      if [[ $3 == 3.3.3 ]]; then
+        sed -i 's/android log/android -llog/g' third_party/spirv-tools/source/CMakeLists.txt
+        flags=""
+      else
+        flags="-Wl,--undefined=spvSoftwareVersionString -Wl,--undefined=spvSoftwareVersionDetailsString -Wl,--undefined=spvFuzzerOptionsCreate -Wl,--undefined=spvReducerOptionsCreate"
+      fi
+      cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DANDROID_PLATFORM=24 -DANDROID_ABI="$abi" \
+        -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+        -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_EXAMPLES=ON -DSHADERC_SKIP_EXECUTABLES=ON \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,max-page-size=16384 $flags"
+      cmake --build build --target shaderc_shared -j4
+      cp build/libshaderc/libshaderc_shared.so "$dest/libshaderc.so"
+      "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" "$dest/libshaderc.so"
+    )
     dir=bin/out
     ;;
   *) exit 1;;
