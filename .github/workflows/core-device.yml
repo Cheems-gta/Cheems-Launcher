@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       run: ${{ steps.build.outputs.run }}
+      modes: ${{ steps.build.outputs.modes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +26,10 @@ jobs:
           sha=$(jq -er .sha audit/coretest/target.json)
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" '.head_sha==$ref and .head_branch=="cheems-core-integration" and .path==".github/workflows/core-lab.yml"' >/dev/null
           echo "run=$run" >> "$GITHUB_OUTPUT"
+          # Retry infrastructure failures against the same signed artifact.
+          jq -er '(.retry // ["vanilla","fabric","sodium","sodium-softpipe","iris","iris-softpipe","vanilla-16k"]) |
+            if type=="array" and length>0 and all(.[]; IN("vanilla","fabric","sodium","sodium-softpipe","iris","iris-softpipe","vanilla-16k"))
+            then "modes="+tojson else error("unexpected emulator mode") end' audit/coretest/target.json >> "$GITHUB_OUTPUT"
           for i in {1..90}; do
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
             status=$(jq -r '.jobs[]|select(.name|startswith("mobile (x86_64"))|.conclusion' jobs.json)
@@ -38,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [vanilla, fabric, sodium, sodium-softpipe, iris, iris-softpipe, vanilla-16k]
+        mode: ${{ fromJSON(needs.provenance.outputs.modes) }}
     env:
       MODE: ${{ matrix.mode }}
     steps:
