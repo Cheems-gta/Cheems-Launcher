@@ -7,7 +7,32 @@ permissions:
   contents: read
   actions: read
 jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      run: ${{ steps.build.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify provenance and wait for the exact build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(jq -er .run audit/coretest/target.json)
+          sha=$(jq -er .sha audit/coretest/target.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" '.head_sha==$ref and .head_branch=="cheems-core-integration" and .path==".github/workflows/core-lab.yml"' >/dev/null
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          for i in {1..90}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
+            status=$(jq -r '.jobs[]|select(.name|startswith("mobile (x86_64"))|.conclusion' jobs.json)
+            case "$status" in success) exit 0;; null|"") sleep 15;; *) exit 1;; esac
+          done
+          exit 1
   emulator:
+    needs: provenance
     timeout-minutes: 40
     runs-on: ubuntu-latest
     strategy:
@@ -31,26 +56,11 @@ jobs:
           mkdir evidence
           (cd cheems_ui && flutter pub get && dart run tool/stage_demo.dart "$RUNNER_TEMP/data" 1.21.1)
           if [[ "$MODE" == iris* || "$MODE" == sodium* ]]; then python3 audit/coretest/iris.py; fi
-      - name: Verify provenance and wait for the exact build
-        id: build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          run=$(jq -er .run audit/coretest/target.json)
-          sha=$(jq -er .sha audit/coretest/target.json)
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" '.head_sha==$ref and .head_branch=="cheems-core-integration" and .path==".github/workflows/core-lab.yml"' >/dev/null
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          for i in {1..90}; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" >jobs.json
-            status=$(jq -r '.jobs[]|select(.name|startswith("mobile (x86_64"))|.conclusion' jobs.json)
-            case "$status" in success) exit 0;; null|"") sleep 15;; *) exit 1;; esac
-          done
-          exit 1
       - uses: actions/download-artifact@v4
         with:
           name: Cheems-Core-x86_64
           path: apk
-          run-id: ${{ steps.build.outputs.run }}
+          run-id: ${{ needs.provenance.outputs.run }}
           github-token: ${{ github.token }}
       - run: cd apk && sha256sum -c SHA256SUMS
       - uses: reactivecircus/android-emulator-runner@v2
