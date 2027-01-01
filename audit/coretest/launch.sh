@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-adb root
-adb wait-for-device
-test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+# Boot completion may precede the adb reconnect on API 37.
+# Check the emulator identity *before* requesting a privileged fixture shell.
+ready=false
+for attempt in {1..6}; do
+  if timeout 30 adb wait-for-device &&
+     [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] &&
+     timeout 20 adb root && timeout 30 adb wait-for-device &&
+     [[ "$(adb shell id -u | tr -d '\r')" == 0 ]]; then
+    ready=true
+    break
+  fi
+  sleep 4
+done
+if [[ "$ready" != true ]]; then echo 'Emulator fixture shell unavailable' >&2; exit 1; fi
 pages=$(adb shell getconf PAGE_SIZE | tr -d '\r')
 echo "Page size $pages" | tee evidence/device.txt
 adb shell getprop ro.product.cpu.abi >>evidence/device.txt

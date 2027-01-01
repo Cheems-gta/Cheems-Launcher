@@ -54,10 +54,12 @@ def traces():
         output.append(file)
         output += adb("shell","tail","-n","650",file).splitlines()
     output += adb("logcat","-d","-s","AndroidRuntime:E","flutter:E","libc:F","FCL:E","PojavLauncher:E").splitlines()
+    # Google Play Services can crash separately on the API 35 16K image.
+    # Keep those diagnostics but exclude its own libc fatal line from the app result.
     lines=[line[:420] for line in output if not re.search(r"token|bearer|oauth|profileid|password|session|arguments|authorization|https?://|cookie",line,re.I)]
     report='\n'.join(lines)
     (evidence/'diagnostics.txt').write_text(report)
-    return report
+    return "\n".join(line for line in lines if not ("Fatal signal" in line and ".gms.persistent)" in line))
 
 def check_surface():
     # Coordinates measured in the 1920 x 1080 capture of the isolated lab.
