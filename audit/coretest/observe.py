@@ -2,6 +2,7 @@
 import os, re, subprocess, time
 from pathlib import Path
 from demo_screen import welcome_visible
+from markers import argument_counts
 from xml.etree import ElementTree
 
 evidence = Path("evidence")
@@ -85,6 +86,9 @@ def traces():
     # Google Play Services can crash separately on the API 35 16K image.
     # Keep those diagnostics but exclude its own libc fatal line from the app result.
     lines=[line[:420] for line in output if not re.search(r"token|bearer|oauth|profileid|password|session|arguments|authorization|https?://|cookie",line,re.I)]
+    # Keep only the numeric count. The general filter must discard complete
+    # command lines and all other argument-related diagnostics.
+    lines.extend(argument_counts(output))
     report='\n'.join(lines)
     (evidence/'diagnostics.txt').write_text(report)
     return "\n".join(line for line in lines if not ("Fatal signal" in line and ".gms.persistent)" in line))
@@ -142,11 +146,11 @@ def check_world():
     else:
         raise RuntimeError("Welcome dialog did not close")
     for i in range(3):
-        time.sleep(32 if os.environ["MODE"].endswith(("-softpipe","-zink")) else 19)
+        time.sleep(32 if os.environ["MODE"].endswith(("-softpipe","-zink","-16k")) else 19)
         screenshot(f"world-{i}")
         if welcome_visible(evidence/f"world-{i}.png"):
             raise RuntimeError("Expected a world frame, got the welcome dialog")
-        if i==0 and os.environ["MODE"].endswith(("-softpipe","-zink")):
+        if i==0 and os.environ["MODE"].endswith(("-softpipe","-zink","-16k")):
             check_surface()
             adb("shell","input","swipe","1050","585","705","720","720")
         report=traces()
@@ -155,7 +159,7 @@ def check_world():
     game_tap(100,90)
     # The compatibility scale changes the Minecraft GUI scale, not the
     # physical screenshot dimensions. Wait for the pause UI on CPU Mesa.
-    soft = os.environ["MODE"].endswith(("-softpipe","-zink"))
+    soft = os.environ["MODE"].endswith(("-softpipe","-zink","-16k"))
     time.sleep(16 if soft else 4)
     screenshot("pause")
     game_tap(935,782 if soft else 736)
@@ -202,7 +206,7 @@ try:
                 raise RuntimeError("Shader or runtime error")
             if os.environ["MODE"].endswith("-zink") and not re.search("OpenGL Renderer: .*zink",report,re.I):
                 raise RuntimeError("Zink not active")
-            if os.environ["MODE"].endswith("-softpipe") and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
+            if os.environ["MODE"].endswith(("-softpipe","-16k")) and not re.search("OpenGL Renderer: .*softpipe",report,re.I):
                 raise RuntimeError("Softpipe not active")
             if "CheemsHMCL resolved upstream=62858009" not in report or "CheemsHMCL upstream game arguments=" not in report:
                 raise RuntimeError("No upstream HMCLCore resolution marker")
