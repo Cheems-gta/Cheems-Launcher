@@ -46,7 +46,7 @@ def tap(label):
             tree=ElementTree.fromstring(adb("shell","cat","/sdcard/cheems.xml"))
         except ElementTree.ParseError:
             continue
-        if (os.environ["MODE"]=="vanilla-16k" and label=="官方试玩"
+        if (os.environ["MODE"]=="vanilla-16k" and label=="玩家账号"
                 and not (evidence/"page-compatibility-warning.png").exists()
                 and acknowledge_page_warning(tree)):
             continue
@@ -56,7 +56,7 @@ def tap(label):
             x,y,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
             print("Tapping",label,flush=True)
             adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
-            if label=="开始游戏":
+            if label=="启动游戏":
                 time.sleep(0.55)
                 screenshot("start")
                 time.sleep(1.4)
@@ -202,10 +202,22 @@ def check_world():
     raise RuntimeError("World join observed but no complete save evidence")
 
 try:
+    # Only use Android UI actions. This fixture has one verified game, no real account.
+    tap("切换版本")
+    screenshot("console-games")
+    tap("1.21.1")
+    screenshot("console-home")
+    tap("资源中心")
+    screenshot("console-resources")
+    tap("主页")
+    tap("实例设置")
+    screenshot("console-instance")
+    tap("主页")
+    tap("玩家账号")
     tap("官方试玩")
     tap("CoreLab")
     screenshot("selection")
-    tap("开始游戏")
+    tap("启动游戏")
     for step in range(55):
         time.sleep(10)
         report=traces()

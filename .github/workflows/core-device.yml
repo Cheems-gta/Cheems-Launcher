@@ -1,7 +1,7 @@
 name: Core lab Android smoke
 on:
   push:
-    branches: [cheems-core-integration]
+    branches: [cheems-core-integration, cheems-ui-console]
     paths: ['audit/coretest/target.json']
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
         run: |
           run=$(jq -er .run audit/coretest/target.json)
           sha=$(jq -er .sha audit/coretest/target.json)
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" '.head_sha==$ref and .head_branch=="cheems-core-integration" and .path==".github/workflows/core-lab.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg ref "$sha" --arg branch "$GITHUB_REF_NAME" '.head_sha==$ref and .head_branch==$branch and .path==".github/workflows/core-lab.yml"' >/dev/null
           echo "run=$run" >> "$GITHUB_OUTPUT"
           # Retry infrastructure failures against the same signed artifact.
           jq -er '(.retry // ["vanilla","fabric","sodium","sodium-softpipe","iris","iris-softpipe","iris-compat","iris-compat-softpipe","iris-compat-zink","vanilla-16k"]) |
