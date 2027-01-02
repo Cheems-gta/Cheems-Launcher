@@ -72,8 +72,8 @@ edit(repository,entry,entry+'''
 build=root/'FCL/build.gradle.kts'
 edit(build,'applicationIdSuffix = ".debug"','applicationIdSuffix = ".coretest"')
 edit(build,'win.cheems.launcher.debug.provider','win.cheems.launcher.coretest.provider')
-edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.6')
-edit(build,'versionCode = 1376','versionCode = 1435')
+edit(build,'1.3.5.0-cheems.24','1.3.9.25-core.6-ui.1')
+edit(build,'versionCode = 1376','versionCode = 1436')
 edit(build,'signingConfig = signingConfigs.getByName("FCLDebugKey")','signingConfig = signingConfigs.getByName("debug")')
 manifest=main/'AndroidManifest.xml'
 for permission in ('MANAGE_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE'):

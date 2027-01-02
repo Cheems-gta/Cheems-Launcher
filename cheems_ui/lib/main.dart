@@ -1,3 +1,5 @@
+import 'console_home.dart';
+import 'download_tasks.dart';
 import 'optimization.dart';
 import 'error_history.dart';
 import 'app_update.dart';
@@ -43,7 +45,7 @@ Future<void> main() async {
 }
 class CheemsApp extends StatelessWidget {
   final LauncherAppearance appearance;
-  const CheemsApp({super.key, this.appearance = const LauncherAppearance('meadow')});
+  const CheemsApp({super.key, this.appearance = const LauncherAppearance('ridge')});
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: standaloneAppName, debugShowCheckedModeBanner: false,
@@ -56,16 +58,16 @@ class CheemsApp extends StatelessWidget {
 }
 class LauncherHome extends StatefulWidget {
   final LauncherAppearance appearance;
-  const LauncherHome({super.key, this.appearance = const LauncherAppearance('meadow')});
+  const LauncherHome({super.key, this.appearance = const LauncherAppearance('ridge')});
   @override
   State<LauncherHome> createState() => _LauncherHomeState();
 }
-class _LauncherHomeState extends State<LauncherHome> {
+class _LauncherHomeState extends State<LauncherHome> with WidgetsBindingObserver {
   int page = 0;
 
   GameVersion? selected;
   Catalog? catalog;
-  bool loading = true;
+  bool loading=true;
   OfflineGameProfile? offlineGameProfile;
   late String scenery = widget.appearance.scenery;
   late String? wallpaperPath = widget.appearance.wallpaperPath;
@@ -101,6 +103,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     if (!mounted || request != inventoryRequest) return;
     final confirmed = savedHomeVersion(prefs, found);
     setState(() {
+      inventoryReady=true;
       installed = found;
       selected = confirmed;
       if (confirmed == null) {
@@ -114,7 +117,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     }
   }
   @override
-  void initState() { super.initState(); restoreProfile(); refresh(); refreshInstalled(); }
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); restoreProfile(); refresh(); refreshInstalled(); refreshRunning(); }
   Future<void> restoreProfile() async {
     try {
       final profile = BrowserSignIn.offlineProfile(await SharedPreferences.getInstance());
@@ -157,18 +160,6 @@ class _LauncherHomeState extends State<LauncherHome> {
     } catch (_) { if (mounted) notify('无法导入图片，请尝试 JPG 或 PNG'); }
     finally { if (mounted) setState(() => pickingWallpaper = false); }
   }
-  Future<void> refresh() async {
-    setState(() => loading = true);
-    try {
-      final result = await fetchCatalog();
-      if (!mounted) return;
-      setState(() { catalog=result; loading=false; });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => loading = false);
-    }
-  }
-
   Future<void> selectVersion(GameVersion version) async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted || !installed.contains(version.id)) return;
@@ -192,68 +183,163 @@ class _LauncherHomeState extends State<LauncherHome> {
   Future<void> openDetails(GameVersion version) async {
     final uninstalled = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) =>
       VersionDetailsPage(version: version, installed: installed.contains(version.id),
-        onAccountChanged: refreshOfflineGameProfile)));
+      )));
     if (uninstalled == true) { removed(version); return; }
-    if (mounted) await refreshInstalled();
+    if (!mounted) return;
+    await refreshInstalled();
+    if (mounted && uninstalled==false && installed.contains(version.id)) {
+      await selectVersion(version);
+      if(mounted)navigateTo(0);
+    }
   }
-  Future<void> navigateTo(int index) async {
-    if (launching || changingLoader) return;
-    if (index != 2) {
-      setState(() {
-        page = index;
-        if (index == 1) { installedOnly = installed.isNotEmpty; }
-      });
-      return;
+  bool running = false;
+  bool inventoryReady = false;
+  String? resourceTarget;
+  bool get busy => changingLoader || launching || signingIn;
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshRunning();
+  }
+
+  Future<void> refreshRunning() async {
+    try {
+      final current = await const MethodChannel('win.cheems/game').invokeMethod<bool>('gameRunning');
+      if (mounted && current != null) setState(() => running = current);
+    } on PlatformException {
+      // Retain the last reported state when the host is unavailable.
+    } on MissingPluginException {
+      // Widget tests do not include an Android process.
     }
-    final version = selected;
-    if (version == null) {
-      setState(() => page = 1);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先选择游戏版本')));
-      return;
+  }
+
+  void navigateTo(int index) {
+    if (busy || page==index) return;
+    setState(() {
+      page = index;
+      if (index==1) installedOnly=installed.isNotEmpty;
+      if (index==2) resourceTarget=selected?.id;
+    });
+  }
+
+  Future<void> openAccount() async {
+    final action=await showDialog<String>(context:context,builder:(dialog)=>Dialog(
+      insetPadding:const EdgeInsets.symmetric(horizontal:22,vertical:15),
+      child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:470),
+        child:SingleChildScrollView(child:accountPanel((action)=>Navigator.pop(dialog,action))))));
+    if (!mounted || action==null) return;
+    if (action=='microsoft') {
+      await changeMicrosoftAccount();
+    } else {
+      await changeCachedAccount(forget: action=='forget',trial:action=='trial');
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ModCenter(
-        gameVersion: version.id, initialLoader: loader)));
+  }
+
+  void notice(String title,String message) {
+    showDialog<void>(context:context,builder:(dialog)=>AlertDialog(
+      scrollable:true,title:Text(title),content:Text(message),
+      actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('关闭'))]));
+  }
+
+  void controls()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const ControlsEditor()));
+
+  Future<void> openResources(GameVersion target,CatalogSection section) async {
     final prefs=await SharedPreferences.getInstance();
-    if(mounted)setState(()=>syncLoader(prefs,version.id));
+    if(!mounted || !installed.contains(target.id))return;
+    await Navigator.push(context, MaterialPageRoute<void>(builder:(_)=>ModCenter(
+      gameVersion:target.id,initialLoader:activeLoader(prefs,target.id),initialSection:section)));
+    if(mounted) await refreshInstalled();
+  }
+
+  Widget resources() {
+    final choices=displayedReleases(supported.where((v)=>installed.contains(v.id)).toList(),'');
+    final target=choices.where((v)=>v.id==resourceTarget).firstOrNull??choices.firstOrNull;
+    if(target==null)return Center(child:FilledButton.icon(icon:const Icon(Icons.download),
+      onPressed:()=>navigateTo(1),label:const Text('先到我的游戏下载版本')));
+    return ListView(padding:const EdgeInsets.all(14),children:[
+      Row(children:[const Text('目标游戏'),const SizedBox(width:18),Expanded(child:
+        DropdownButton<String>(value:target.id,isExpanded:true,
+          items:[for(final v in choices)DropdownMenuItem(value:v.id,child:Text('Minecraft ${v.id}'))],
+          onChanged:(value)=>setState(()=>resourceTarget=value)))]),
+      for(final section in const [CatalogSection.mods,CatalogSection.packs,CatalogSection.worlds,CatalogSection.shaders])
+        ListTile(leading:Icon(section.icon),title:Text(section==CatalogSection.mods?'模组':section.label),
+          trailing:const Icon(Icons.chevron_right),onTap:()=>openResources(target,section)),
+      for(final label in ['材质包','数据包'])
+        ListTile(enabled:false,title:Text(label),leading:const Icon(Icons.folder_outlined),trailing:const Text('暂未接入')),
+    ]);
+  }
+
+  Widget instanceSettings() {
+    final current=selected;
+    if(current==null)return Center(child:FilledButton(onPressed:()=>navigateTo(1),child:const Text('选择已安装的游戏')));
+    return ListView(padding:const EdgeInsets.symmetric(horizontal:12),children:[
+      ListTile(title:Text('实例设置 · ${current.id}',style:Theme.of(context).textTheme.titleLarge),
+        leading:BackButton(onPressed:()=>navigateTo(0))),
+      if (loadersFor(current.id).isNotEmpty) ...[
+        ListTile(leading:const Icon(Icons.layers_outlined),title:const Text('切换加载器'),
+          subtitle:Text(loaderLabel(current.id,loader,revision)),onTap:()=>chooseLoader(current)),
+        SwitchListTile(title:const Text('加载本地 Mod'),value:loader.isNotEmpty,
+          subtitle:const Text('各实例的 Mod 和存档分开保存'),onChanged:busy?null:(enable){
+            if(enable && preferred.isEmpty){chooseLoader(current);} else {updateLoader(current,enable?preferred:'');}
+          }),
+      ],
+      ListTile(leading:const Icon(Icons.extension_outlined),title:const Text('本地 Mod · 安装与卸载'),
+        onTap:()=>openLocalMods(current)),
+      ListTile(leading:const Icon(Icons.wb_sunny_outlined),title:const Text('光影管理'),
+        onTap:()=>openResources(current,CatalogSection.shaders)),
+      ListTile(leading:const Icon(Icons.public),title:const Text('世界存档'),
+        onTap:()=>showWorldLibrary(context,current.id)),
+      if(standaloneVersions.contains(current.id))GameStartSettings(key:ValueKey(current.id),version:current.id),
+      ListTile(leading:const Icon(Icons.build_outlined),title:const Text('安装组件与修复游戏文件'),
+        onTap:()=>openDetails(current)),
+      ListTile(leading:const Icon(Icons.history_rounded),title:const Text('报错记录'),
+        onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>const ErrorHistoryPage()))),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final size=MediaQuery.sizeOf(context);
-    final wide=size.width>=600 || size.width>size.height;
-    final compact=wide && size.height<430;
-    final body=Padding(padding:EdgeInsets.symmetric(horizontal:compact?6:12,vertical:compact?4:10),child:switch(page){0=>home(),1=>versions(),_=>settings()});
-    const destinations = [NavigationDestination(icon: Icon(Icons.home_outlined), label: '主页'),
-      NavigationDestination(icon: Icon(Icons.layers_outlined), label: '版本'),
-      NavigationDestination(icon: Icon(Icons.extension_outlined), label: '下载中心'),
-      NavigationDestination(icon: Icon(Icons.settings_outlined), label: '设置')];
-    final toolbarHeight = compact ? 38.0 : 52.0;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar:AppBar(toolbarHeight:toolbarHeight,
-        flexibleSpace: ColoredBox(color: Colors.white.withValues(alpha:.42)),
-        title:Row(children:[const Icon(Icons.terrain_rounded,color:Color(0xff397b60)),const SizedBox(width:8),Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:Text(standaloneAppName,style:TextStyle(fontSize:compact?16:20,fontWeight:FontWeight.w700))))]),
-        actions:[HomeUpdate(visible:page==0),IconButton(onPressed:()=>navigateTo(3),tooltip:'更换背景',icon:const Icon(Icons.wallpaper_outlined)),IconButton(onPressed:loading?null:refresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh))]),
-      body: Stack(fit: StackFit.expand, children: [
-        RepaintBoundary(child: LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath)),
-        SafeArea(child:wide?Row(children:[
-        SizedBox(width:compact?76:88,child:GlassPanel(radius:0,opacity:.46,child:ListView(padding:const EdgeInsets.symmetric(vertical:2),children:[
-          for(var i=0;i<destinations.length;i++)
-            Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:2),child:InkWell(
-              borderRadius:BorderRadius.circular(10),onTap:()=>navigateTo(i),
-              child:Container(padding:EdgeInsets.symmetric(vertical:compact?5:8),
-                decoration:BoxDecoration(borderRadius:BorderRadius.circular(10),
-                  color:page==i?Theme.of(context).colorScheme.secondaryContainer.withValues(alpha:.82):Colors.transparent),
-                child:Column(mainAxisSize:MainAxisSize.min,children:[
-                  destinations[i].icon,FittedBox(fit:BoxFit.scaleDown,child:Text(destinations[i].label,style:const TextStyle(fontSize:12))),
-                ])),
-            )),
+    final content=switch(page){
+      0=>home(),
+      1=>versions(),
+      2=>resources(),
+      3=>const Center(child:Text('Making 联机尚未接入此测试版')),
+      4=>settings(),
+      _=>instanceSettings(),
+    };
+    return PopScope(canPop:page==0,onPopInvokedWithResult:(popped,_){
+      if(!popped && page!=0)navigateTo(0);
+    },child:AnnotatedRegion<SystemUiOverlayStyle>(
+      value:(page==0?SystemUiOverlayStyle.light:SystemUiOverlayStyle.dark).copyWith(
+        statusBarColor:Colors.transparent,systemNavigationBarColor:Colors.transparent,
+        statusBarIconBrightness:Brightness.light),
+      child:Scaffold(backgroundColor:const Color(0xff192d32),body:Stack(fit:StackFit.expand,children:[
+        ConsoleBackground(scenery:scenery,wallpaperPath:wallpaperPath),
+        // Preserve existing automatic checks and prompts without a fourth toolbar action.
+        Offstage(child:HomeUpdate(visible:page==0)),
+        SafeArea(child:LayoutBuilder(builder:(context,b)=>Column(children:[
+          SizedBox(height:(b.maxHeight*.155).clamp(48.0,108.0),child:
+            ValueListenableBuilder(valueListenable:DownloadTasks.items,builder:(_,tasks,child)=>ConsoleNav(
+              page:page,navigate:busy?null:navigateTo,downloads:busy?null:()=>DownloadTasks.open(context),
+              activeDownload:tasks.any((t)=>t.active),settings:busy?null:()=>navigateTo(4),
+              account:busy?null:openAccount,player:BrowserSignIn.session?.playerName??offlineGameProfile?.playerName))),
+          Expanded(child:AnimatedSwitcher(duration:const Duration(milliseconds:220),
+            switchInCurve:Curves.easeOutCubic,switchOutCurve:Curves.easeInCubic,
+            layoutBuilder:(current,previous)=>Stack(fit:StackFit.expand,children:[
+              for(final old in previous)IgnorePointer(child:ExcludeSemantics(child:old)),
+              if(current!=null)current,
+            ]),
+            child:KeyedSubtree(key:ValueKey(page),child:page==0?content:
+              Padding(padding:EdgeInsets.fromLTRB(b.maxWidth*.038,3,b.maxWidth*.038,10),
+                child:GlassPanel(opacity:.91,child:Padding(padding:const EdgeInsets.all(6),child:content)))))),
         ]))),
-        Expanded(child:page==0?body:GlassPanel(radius:12,opacity:.76,child:body)),
-      ]):page==0?body:GlassPanel(radius:12,opacity:.76,child:body)),
-      ]),
-      bottomNavigationBar:wide?null:NavigationBar(selectedIndex:page,destinations:destinations,onDestinationSelected:navigateTo));
+      ]))));
   }
   Future<void> changeMicrosoftAccount() async {
     if(signingIn) return;
@@ -304,7 +390,7 @@ class _LauncherHomeState extends State<LauncherHome> {
     });
   }
 
-  Widget accountPanel() {
+  Widget accountPanel(ValueChanged<String> pick) {
     final online = BrowserSignIn.session?.playerName;
     final offline = offlineGameProfile?.playerName;
     return GlassPanel(opacity:.65,child:Padding(
@@ -325,17 +411,16 @@ class _LauncherHomeState extends State<LauncherHome> {
         ]),
         const SizedBox(height:8),
         Wrap(spacing:6,runSpacing:4,children:[
-          if (online == null)
-            OutlinedButton.icon(onPressed:signingIn ? null : changeMicrosoftAccount,
+          OutlinedButton.icon(onPressed:signingIn ? null : ()=>pick('microsoft'),
               icon:const Icon(Icons.account_circle_outlined,size:17),
-              label:Text(signingIn ? '正在授权' : '微软设备码登录')),
-          OutlinedButton.icon(onPressed:signingIn ? null : () => changeCachedAccount(forget: false),
+              label:Text(signingIn ? '正在授权' : online==null?'微软设备码登录':'切换微软账号')),
+          OutlinedButton.icon(onPressed:signingIn ? null : () => pick('offline'),
               icon:const Icon(Icons.wifi_off,size:17),label:const Text('离线登录')),
           if (online == null && (offline == null || offlineGameProfile?.kind == OfflineKind.local))
-            TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget:false, trial:true),
+            TextButton(onPressed:signingIn ? null : () => pick('trial'),
               child:const Text('官方试玩')),
           if (online != null || offline != null)
-            TextButton(onPressed:signingIn ? null : () => changeCachedAccount(forget: true),
+            TextButton(onPressed:signingIn ? null : () => pick('forget'),
               child:Text(offlineGameProfile?.demo == true ? '结束试玩' : '退出账号')),
 
         ]),
@@ -388,88 +473,57 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
 
   Widget home() {
-    final current = selected;
-    final busy = changingLoader || launching;
-    final gap = current == null ? null : runtimeGap(current.id);
-    final hasLoaders = current != null && loadersFor(current.id).isNotEmpty;
-    return Column(children:[
-      Expanded(child: LayoutBuilder(builder:(context,limits) {
-        final roomy = limits.maxWidth >= 530;
-        final hero = current == null ? const SizedBox.shrink() :
-          GlassPanel(opacity:.52,child:Padding(
-            padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),
-            child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-              const Text('MINECRAFT / JAVA EDITION',style:TextStyle(fontSize:10,letterSpacing:.8,fontWeight:FontWeight.w700,color:Color(0xff244d40))),
-              const SizedBox(height:4),
-              const Text('开启你的世界',style:TextStyle(fontSize:22,height:1.15,fontWeight:FontWeight.w800,color:Color(0xff173f33))),
-              TextButton.icon(onPressed:busy ? null : ()=>navigateTo(1),
-                icon:const Icon(Icons.layers_outlined,size:18),
-                label:Text('${current.id} · 已安装')),
-              if (!hasLoaders)
-                Text(gap == null ? '原版 · 兼容测试' : '仅下载 · $gap')
-              else ...[
-              OutlinedButton.icon(icon: const Icon(Icons.extension_outlined,size:16),
-                onPressed:busy ? null : () => chooseLoader(current),
-                label:Text(loader.isEmpty ? '原版 · 切换加载器' : loaderLabel(current.id,loader,revision))),
-              Row(children:[
-                Flexible(child:TextButton.icon(onPressed:busy ? null : () => openLocalMods(current),
-                  icon:const Icon(Icons.folder_open_outlined,size:18),label:const Text('本地 Mod'))),
-                const SizedBox(width:6),
-                Semantics(container:true,label:'加载本地 Mod',child:Switch(
-                  value:loader.isNotEmpty,
-                  onChanged:busy ? null : (enable) {
-                    if (enable && preferred.isEmpty) {
-                      chooseLoader(current);
-                    } else {
-                      updateLoader(current,enable ? preferred : '');
-                    }
-                  })),
-              ]),
-              const Text('关闭后用原版启动，存档与模组版分开。',style:TextStyle(fontSize:11,color:Color(0xff355546))),
-              ],
-            ])));
-        return ListView(padding:const EdgeInsets.all(4),children:[
-          if(roomy) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            SizedBox(width:limits.maxWidth*.40,child:hero),
-            const Spacer(),
-            SizedBox(width:limits.maxWidth*.42,child:accountPanel()),
-          ]) else ...[hero,const SizedBox(height:8),accountPanel()],
-        ]);
-      })),
-      const SizedBox(height:4),
-      Align(alignment:Alignment.centerRight,child:GlassPanel(opacity:.57,radius:14,child:Padding(
-        padding:const EdgeInsets.symmetric(horizontal:8,vertical:3),
-        child:SingleChildScrollView(scrollDirection:Axis.horizontal,reverse:true,child:Row(spacing:8,children:[
-          if (current == null)
-            FilledButton.icon(onPressed:()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('选择版本'))
-          else ...[
-            OutlinedButton.icon(onPressed:busy ? null : ()=>navigateTo(1),icon:const Icon(Icons.layers_outlined),label:const Text('版本')),
-            if (gap != null)
-              FilledButton.icon(onPressed:()=>openDetails(current),icon:const Icon(Icons.folder_outlined),label:const Text('管理文件'))
-            else StartGameButton(key:ValueKey(current.id), version:changingLoader ? null : current,
-              onAccountChanged:refreshOfflineGameProfile, onBusyChanged:(value)=>setState(()=>launching=value)),
-          ],
-        ])),
-      ))),
-    ]);
+    final current=selected;
+    final gap=current==null?null:runtimeGap(current.id);
+    final canLaunch=current!=null && gap==null && !running && !changingLoader && !signingIn;
+    final status=running?'游戏进程运行中':launching?'启动请求处理中':!inventoryReady?'正在读取本地版本':
+      current==null?(installed.isEmpty?'尚未安装游戏':'请选择已安装的版本'):
+      gap!=null?'仅下载 · $gap':'游戏文件已安装';
+    return ConsoleHero(
+      version:current==null?'未选择版本':'${current.id} · ${loaderLabel(current.id,loader,revision)}',
+      status:status,ready:current!=null && gap==null,
+      start:StartGameButton(key:ValueKey(current?.id),version:canLaunch?current:null,
+        onAccountChanged:refreshOfflineGameProfile,onBusyChanged:(value){
+          if(mounted)setState(()=>launching=value);
+          if(!value)refreshRunning();
+        }),
+      switchGame:busy?null:()=>navigateTo(1),
+      skin:busy?null:()=>notice('皮肤','此版本暂未接入皮肤编辑。可点击右上角头像切换玩家。'),
+      bedrock:busy?null:()=>notice('基岩版','已预留独立入口，暂不支持安装或启动基岩版。'),
+      controls:busy?null:controls,
+      instance:busy?null:()=>navigateTo(5),
+    );
   }
+
+  Future<void> refresh() async {
+    setState(() => loading = true);
+    try {
+      final result = await fetchCatalog();
+      if (!mounted) return;
+      setState(() { catalog=result; loading=false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => loading = false);
+    }
+  }
+
   // Keep the verified pins available offline and when Mojang republishes a metadata file.
   List<GameVersion> get supported {
     final remote = {for (final item in catalog?.versions ?? <GameVersion>[]) item.id: item};
     return [for (final v in allVersions) remote[v.id]?.sha1 == v.sha1 ? remote[v.id]! : v];
   }
 
-  Widget versions() => VersionList(versions:supported, installed:installed, onlyLocal:installedOnly, selectedId:selected?.id,
+  Widget versions() => VersionList(onRefresh:loading?null:(){refresh();refreshInstalled();},versions:supported, installed:installed, onlyLocal:installedOnly, selectedId:selected?.id,
     onToggle:(value) => setState(() => installedOnly=value),
     onDetails:openDetails, onRemoved:removed, onPick:(version) async {
-      if (!installedOnly || !installed.contains(version.id)) return openDetails(version);
+      if (!installed.contains(version.id)) return openDetails(version);
       await selectVersion(version);
       if (mounted) setState(() => page=0);
     });
 
   Future<void> manageInstalledMods() async {
     if (installed.isEmpty) {
-      notify('请先在「版本」下载游戏');
+      notify('请先在「我的游戏」下载版本');
       return;
     }
     final versions = displayedReleases(supported.where((v) => installed.contains(v.id)).toList(), '');
@@ -486,6 +540,7 @@ class _LauncherHomeState extends State<LauncherHome> {
   }
 
   Widget settings() => ListView(children: [
+    ListTile(title:Text('全局设置',style:Theme.of(context).textTheme.titleLarge),leading:BackButton(onPressed:()=>navigateTo(0))),
     ListTile(leading:const Icon(Icons.extension_outlined),title:const Text('管理与卸载 Mod'),
       subtitle:const Text('按游戏版本启用、停用或卸载单个 Mod'),
       trailing:const Icon(Icons.chevron_right),onTap:manageInstalledMods),
@@ -499,13 +554,13 @@ class _LauncherHomeState extends State<LauncherHome> {
     const Text('外观与背景',style:TextStyle(fontSize:22,fontWeight:FontWeight.w700)),
     const SizedBox(height:6),
     Wrap(spacing:8,runSpacing:6,children:[
-      for(final option in sceneryPresets)
+      for(final option in [('ridge','深色群山'),...sceneryPresets])
         ChoiceChip(label:Text(option.$2),selected:scenery==option.$1,onSelected:pickingWallpaper?null:(_)=>changeScenery(option.$1)),
       if(wallpaperPath!=null)ChoiceChip(label:const Text('我的图片'),selected:scenery=='custom',onSelected:pickingWallpaper?null:(_)=>changeScenery('custom')),
       OutlinedButton.icon(onPressed:pickingWallpaper?null:pickWallpaper,icon:const Icon(Icons.add_photo_alternate_outlined),label:Text(pickingWallpaper?'正在导入':'从相册选择')),
     ]),
     const SizedBox(height:8),
-    SizedBox(height:100,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:LauncherScenery(scenery:scenery,wallpaperPath:wallpaperPath))),
+    SizedBox(height:100,child:ClipRRect(borderRadius:BorderRadius.circular(14),child:ConsoleBackground(scenery:scenery,wallpaperPath:wallpaperPath))),
     ListTile(leading:const Icon(Icons.person_outline),title:const Text('离线档案'),
       subtitle:Text(offlineGameProfile?.playerName ?? '创建或选择本地玩家'),onTap:()=>changeCachedAccount(forget:false)),
     ListTile(title:const Text('用户协议'),onTap:()=>showPolicy(context,false)),
@@ -526,11 +581,12 @@ class VersionList extends StatefulWidget {
   final Set<String> installed;
   final bool onlyLocal;
   final String? selectedId;
+  final VoidCallback? onRefresh;
   final ValueChanged<bool>? onToggle;
   final ValueChanged<GameVersion> onDetails, onPick;
   final ValueChanged<GameVersion>? onRemoved;
   const VersionList({super.key, required this.versions, required this.installed,
-    required this.onlyLocal, this.selectedId, this.onToggle, this.onRemoved, required this.onDetails, required this.onPick});
+    required this.onlyLocal, this.selectedId, this.onRefresh, this.onToggle, this.onRemoved, required this.onDetails, required this.onPick});
   @override
   State<VersionList> createState() => _VersionListState();
 }
@@ -553,14 +609,15 @@ class _VersionListState extends State<VersionList> {
       return group==ReleaseGroup.all || groupOf(v)==group;
     }).toList();
     return Column(children:[
-      Wrap(spacing:8,children:[
+      SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(spacing:8,children:[
         if (widget.onToggle != null) ...[
           ChoiceChip(label:Text('已安装 (${widget.installed.length})'),selected:widget.onlyLocal,
             onSelected:(_) => widget.onToggle!(true)),
           ChoiceChip(label:Text('游戏下载 (${widget.versions.length})'),selected:!widget.onlyLocal,
             onSelected:(_) => widget.onToggle!(false)),
+          IconButton(onPressed:widget.onRefresh,tooltip:'刷新版本',icon:const Icon(Icons.refresh)),
         ],
-      ]),
+      ])),
       Row(children:[
         if (!widget.onlyLocal && widget.versions.any((v)=>v.kind=='snapshot')) ...[
           PopupMenuButton<ReleaseGroup>(tooltip:'版本分类',initialValue:group,

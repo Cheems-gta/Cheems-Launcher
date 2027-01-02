@@ -1,3 +1,4 @@
+import 'download_tasks.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -458,14 +459,18 @@ class _ModCenterState extends State<ModCenter> {
       ),
     );
     if (!mounted || target == null || installing) return;
+    final task=DownloadTasks.begin('$game · 光影 · ${file['filename']}');
     setState(() { installing = true; progress = null; message = '正在下载并校验光影包…'; });
     try {
       final zip = await client.download(version, file, (value) {
+        task.report('下载并校验光影包',value);
         if (mounted) setState(() => progress = value);
       }, extension: '.zip');
       await saveShaderPack(await getApplicationSupportDirectory(), game, target, zip);
+      task.finish();
       if (mounted) setState(() => message = target=='vanilla' ? '已保存到 $game 光影库。该版本暂无引擎，无法启用。' : '已保存到 $game / ${modLoaders[target]} / shaderpacks。可在「管理光影」查看。');
     } catch (failure) {
+      task.finish(success:false);
       if (mounted) setState(() => message = '光影包保存失败 · ${_errorText(failure)}');
     } finally {
       if (mounted) setState(() { installing = false; progress = null; });
@@ -580,6 +585,7 @@ class _ModCenterState extends State<ModCenter> {
       progress = null;
       message = '正在检查必需依赖…';
     });
+    final task=DownloadTasks.begin('$targetGame · ${modLoaders[targetLoader]} · 模组');
     try {
       final plan = await client.dependencyTree(
         version,
@@ -596,13 +602,16 @@ class _ModCenterState extends State<ModCenter> {
         );
         files.add(
           await client.download(item, jar, (value) {
+            task.report("下载并校验 ${jar['filename']}",(index+value)/plan.length);
             if (mounted)
               setState(() => progress = (index + value) / plan.length);
           }),
         );
       }
       await installFiles(files, targetLoader, targetGame: targetGame);
+      task.finish();
     } catch (failure) {
+      task.finish(success:false);
       if (mounted)
         setState(() {
           message = '安装失败：${_errorText(failure)}';
@@ -738,7 +747,8 @@ class _ModCenterState extends State<ModCenter> {
       actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('取消')),
         FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(version==null?'选择文件':'下载并安装'))]));
     if(ok!=true || !mounted || installing) return;
-    void status(String text) {if(mounted)setState((){message=text;progress=null;});}
+    final task=version==null?null:DownloadTasks.begin('$game · $kind');
+    void status(String text) {task?.report(text);if(mounted)setState((){message=text;progress=null;});}
     setState((){installing=true;message='准备$kind';progress=null;});
     Directory? staging;
     try {
@@ -750,15 +760,17 @@ class _ModCenterState extends State<ModCenter> {
         modrinthFileName(source.uri.pathSegments.last,extension:section.extension);
       } else {
         final file=primaryModFile(version,extension:section.extension)!;
-        source=await client.download(version,file,(v){if(mounted)setState(()=>progress=v);},
+        source=await client.download(version,file,(v){task?.report('下载并校验',v);if(mounted)setState(()=>progress=v);},
           extension:section.extension,world:world);
       }
       if (!mounted) return;
       final result=await installArchive(source,game,world,client,status);
+      task?.finish();
       status(result);
     } catch(e) {
       status('${kind}安装失败 · ${_errorText(e)}');
     } finally {
+      task?.finish(success:false);
       try {await staging?.delete(recursive:true);} on FileSystemException { /* isolated staging */ }
       if(mounted)setState((){installing=false;progress=null;});
     }
@@ -981,6 +993,7 @@ class _ModCenterState extends State<ModCenter> {
               ? null
               : BackButton(onPressed: disabled ? null : closeProject),
           actions: [
+            if (installing) IconButton(tooltip:'下载任务',icon:const Icon(Icons.downloading),onPressed:()=>DownloadTasks.open(context)),
             if (section==CatalogSection.packs || section==CatalogSection.worlds)
               TextButton.icon(onPressed:disabled || busy ? null : ()=>content(),
                 icon:const Icon(Icons.file_open_outlined),label:Text(section==CatalogSection.packs?'导入 MRPACK':'导入地图 ZIP')),

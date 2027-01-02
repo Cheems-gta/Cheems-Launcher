@@ -1,7 +1,7 @@
 name: Cheems core integration lab
 on:
   push:
-    branches: [cheems-core-integration]
+    branches: [cheems-core-integration, cheems-ui-console]
     paths: ['integration/**', '.github/workflows/core-lab.yml']
   workflow_dispatch:
 permissions:

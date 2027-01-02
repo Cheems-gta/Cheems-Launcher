@@ -21,7 +21,8 @@ class LauncherAppearance {
     String id = 'meadow';
     try {
       final prefs = await SharedPreferences.getInstance();
-      id = sceneryId(prefs.getString(sceneryKey));
+      final stored=prefs.getString(sceneryKey);
+      id = stored==null || stored=='ridge'?'ridge':sceneryId(stored);
       final root = await getApplicationSupportDirectory();
       final file = File('${root.path}/launcher-wallpaper.img');
       if (await file.exists()) return LauncherAppearance(id, file.path);

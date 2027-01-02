@@ -169,6 +169,6 @@ class _StartGameButtonState extends State<StartGameButton> {
   @override
   Widget build(BuildContext context) => FilledButton.icon(
     onPressed: progress == null && widget.version != null ? start : null,
-    icon: const Icon(Icons.play_arrow), label: Text(progress ?? '开始游戏'),
+    icon: const Icon(Icons.play_arrow), label: FittedBox(fit: BoxFit.scaleDown, child: Text(progress ?? '启动游戏', maxLines: 1)),
   );
 }

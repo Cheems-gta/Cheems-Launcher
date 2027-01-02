@@ -15,7 +15,7 @@ import 'fabric.dart';
 import 'game_install.dart';
 import 'game_launch_plan.dart';
 import 'component_icon.dart';
-import 'start_game_button.dart';
+import 'download_tasks.dart';
 
 typedef InstallFiles = Future<void> Function(
   VersionDetails details, String loader, ValueChanged<InstallProgress> progress,
@@ -24,7 +24,7 @@ typedef InstallFiles = Future<void> Function(
 class VersionDetailsPage extends StatefulWidget {
   final GameVersion version;
   final bool installed;
-  final VoidCallback? onAccountChanged;
+
   final Future<VersionDetails> Function(GameVersion)? loadDetails;
   final InstallFiles? installFiles;
   final ComponentCatalog? componentCatalog;
@@ -32,7 +32,7 @@ class VersionDetailsPage extends StatefulWidget {
     super.key,
     required this.version,
     this.installed = false,
-    this.onAccountChanged,
+
     this.loadDetails,
     this.installFiles,
     this.componentCatalog,
@@ -47,7 +47,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
   InstallTab tab = InstallTab.loaders;
   final drafts = <String,ComponentPlan>{};
   VersionDetails? details;
-  bool loading = true, downloading = false, launching = false, done = false;
+  bool loading = true, downloading = false, done = false;
   late bool installed = widget.installed || widget.version.kind == 'installed';
   String saved = '', choice = '', savedRevision = '', revision = '';
   ComponentCatalog? components;
@@ -122,8 +122,9 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
 
   Future<void> download() async {
     final value = details;
-    if (loading || downloading || launching || value == null) return;
+    if (loading || downloading || value == null) return;
     final target = choice;
+    final task = DownloadTasks.begin('Minecraft ${widget.version.id} · $current');
     setState(() {
       downloading = true;
       done = false;
@@ -132,6 +133,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     });
     try {
       await (widget.installFiles ?? install)(value, target, (p) {
+        task.report(p.stage,p.fraction);
         if (mounted) setState(() => progress = p);
       });
       final prefs = await SharedPreferences.getInstance();
@@ -157,6 +159,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
     } catch (e) {
       if (mounted) setState(() => error = '${progress?.stage ?? "下载"}失败：$e，请重试。');
     } finally {
+      task.finish(success:done);
       if (mounted) setState(() => downloading = false);
     }
   }
@@ -216,7 +219,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
   Widget build(BuildContext context) {
     final value=details;
     final p=progress;
-    final disabled=loading || downloading || launching || value==null;
+    final disabled=loading || downloading || value==null;
     final theme=Theme.of(context);
     final screen=MediaQuery.sizeOf(context);
     final small=screen.height<430 || screen.width<850;
@@ -237,11 +240,11 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
       children:[
         OutlinedButton.icon(
           onPressed:disabled?null:download,icon:const Icon(Icons.download_rounded),label:Text(action)),
-        if (gap == null) StartGameButton(
-          version:installed && !changed && !loading && !downloading && error==null?widget.version:null,
-          onBusyChanged:(busy)=>setState(()=>launching=busy),
-          onAccountChanged:widget.onAccountChanged,
-        ),
+        if (gap == null) FilledButton(
+          key: const ValueKey('use-installed'),
+          onPressed:installed && !changed && !disabled && error==null
+              ? () => Navigator.pop(context,false) : null,
+          child:const Text('选用并返回主页')),
       ],
     );
     return PopScope(canPop:!downloading,child:Scaffold(
@@ -252,7 +255,9 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
         title:Text('安装组件 · ${widget.version.id}',style:TextStyle(
           fontSize:small?18:22,fontWeight:FontWeight.w700,color:const Color(0xff16372c))),
         actions:[
-          if(installed) InstalledActions(game:game,onRemoved:downloading || launching ? null :
+          if(downloading) IconButton(tooltip:'下载任务',icon:const Icon(Icons.downloading),
+            onPressed:()=>DownloadTasks.open(context)),
+          if(installed) InstalledActions(game:game,onRemoved:downloading ? null :
               ()=>Navigator.pop(context,true)),
           if(screen.width>=(installed?790:640) && metadata.isNotEmpty && MediaQuery.textScalerOf(context).scale(14)<19)
             Text(metadata,style:theme.textTheme.bodySmall),
@@ -298,7 +303,7 @@ class _VersionDetailsPageState extends State<VersionDetailsPage> {
                 if(value==null) TextButton(onPressed:loading?null:load,child:const Text('重试')),
               ])))),
           if(done) Padding(padding:EdgeInsets.symmetric(vertical:3),
-            child:Text(gap == null ? '游戏文件已就绪，可以开始游戏。' : '文件已校验，仅下载。',style:const TextStyle(color:Color(0xff185d49)))),
+            child:Text(gap == null ? '文件已就绪，请返回主页启动。' : '文件已校验，仅下载。',style:const TextStyle(color:Color(0xff185d49)))),
           if(graphicsPreview.contains(widget.version.id) && !downloading)
             const Text('部分设备的主菜单可能出现黑块或画面倒置，遇到时可换用 1.21.1。',style:TextStyle(color:Color(0xff924818))),
         ])),

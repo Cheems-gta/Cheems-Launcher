@@ -6,6 +6,7 @@ import 'package:cheems_launcher/fabric.dart';
 import 'package:cheems_launcher/game_launch_plan.dart';
 import 'package:cheems_launcher/mod_loaders.dart';
 import 'package:cheems_launcher/start_game_button.dart';
+import 'package:cheems_launcher/download_tasks.dart';
 import 'package:cheems_launcher/version_details_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +51,8 @@ void main() {
       final available = loadersFor(game.id);
       if (available.isEmpty) {
         expect(find.text(runtimeGap(game.id)==null ? '原版 · 兼容测试' : '仅下载游戏文件'), findsOneWidget);
-        expect(find.byType(StartGameButton),runtimeGap(game.id)==null ? findsOneWidget : findsNothing);
+        expect(find.byType(StartGameButton),findsNothing);
+        expect(find.byKey(const ValueKey('use-installed')),runtimeGap(game.id)==null ? findsOneWidget : findsNothing);
       } else {
         expect(find.text('原版'), findsOneWidget);
       }
@@ -74,7 +76,7 @@ void main() {
     await tap(t, 'Fabric');
     await tap(t, '0.16.14 · 默认');
     expect(find.text('Fabric 0.16.14'), findsOneWidget);
-    expect(t.widget<StartGameButton>(find.byType(StartGameButton)).version, isNull);
+    expect(t.widget<FilledButton>(find.byKey(const ValueKey('use-installed'))).onPressed, isNull);
     await t.tap(find.text('下载游戏'));
     await t.pump();
     expect(find.text('Forge'), findsNothing);
@@ -84,7 +86,8 @@ void main() {
     await t.pumpAndSettle();
     expect(activeLoader(prefs, '1.21.1'), 'fabric');
     expect(activeLoader(prefs, '1.20.1'), '');
-    expect(t.widget<StartGameButton>(find.byType(StartGameButton)).version, runtimeVersion);
+    expect(t.widget<FilledButton>(find.byKey(const ValueKey('use-installed'))).onPressed, isNotNull);
+    expect(DownloadTasks.items.value.first.stage,'已完成');
     await tap(t, '原版');
     await tap(t, '切换到原版');
     expect(requested, ['1.21.1/fabric', '1.21.1/']);
